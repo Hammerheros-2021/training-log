@@ -13,9 +13,9 @@
 <title>Keel · Team</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;600&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Archivo:wght@400;500;600&display=swap">
-<script>(function(){var L=['bone','forest','keel','keellight','auto'],S=[[8.6,16.6],[8,17.5],[7,18.5],[6.5,20.3],[5.5,21.2],[5,22],[5.2,21.8],[6,20.8],[7,19.6],[7.8,18.4],[8,16.6],[8.6,16.2]],v='auto';
+<script>(function(){var L=['keel','keellight','auto'],S=[[8.6,16.6],[8,17.5],[7,18.5],[6.5,20.3],[5.5,21.2],[5,22],[5.2,21.8],[6,20.8],[7,19.6],[7.8,18.4],[8,16.6],[8.6,16.2]],v='auto';
 try{var q=new URLSearchParams(location.search).get('look');if(q&&L.indexOf(q)>=0)localStorage.setItem('keelLook',q);v=localStorage.getItem('keelLook')||'auto'}catch(e){}if(L.indexOf(v)<0)v='auto';
-if(v==='auto'){v=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'forest':'bone'}document.documentElement.dataset.look=v})()</script>
+if(v==='auto'){v=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'keel':'keellight'}document.documentElement.dataset.look=v})()</script>
 <style>
 :root{
   --bg:#0B0C10; --surface:#15171E; --raised:#1C1F28; --line:#262935; --line-2:#323646;
@@ -409,7 +409,7 @@ html[data-look] .tabs a[aria-current="page"] svg{color:var(--logo-b)}
 .sw-bone{background:linear-gradient(135deg,#F4F1EB 50%,#24412F 50%)}.sw-forest{background:linear-gradient(135deg,#0E0E10 50%,#B7EBCF 50%)}
 .sw-midnight{background:linear-gradient(135deg,#0A0D12 50%,#BFDDF5 50%)}.sw-dusk{background:linear-gradient(135deg,#0F0E10 50%,#F5B48E 50%)}
 .sw-keel{background:linear-gradient(135deg,#000 50%,#5B6CFF 50%)}.sw-keellight{background:linear-gradient(135deg,#F7F7FA 50%,#E23D9E 50%)}.sw-platinum{background:linear-gradient(135deg,#0E0F11 50%,#F1F4F7 50%)}
-.sw-auto{background:linear-gradient(90deg,#F4F1EB 50%,#0A100D 50%)}
+.sw-auto{background:linear-gradient(90deg,#F7F7FA 50%,#0B0C10 50%)}
 .sideLooks{display:flex;gap:3px;flex-wrap:wrap}
 .side .foot .sideLooks button,.sideLooks button{width:24px;height:24px;flex:none;padding:0;border-radius:50%;display:grid;place-items:center}.sideLooks .sw{width:20px;height:20px}
 .sideLooks button[aria-pressed="true"] .sw{outline:2px solid var(--text);outline-offset:2px}
@@ -517,6 +517,6 @@ details.kmore>summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--
 <body>
 <div id="root"><div class="spin"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/coach/coach.js?v=c9f"></script>
+<script src="/coach/coach.js?v=c9g"></script>
 </body>
 </html>
