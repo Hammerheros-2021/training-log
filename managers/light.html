@@ -1,12 +1,13 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Keel for managers</title>
 <meta name="description" content="The whole player. One screen. Training, work, sleep, food and life, joined up for the player and the backroom.">
 <meta property="og:title" content="Keel for managers"><meta property="og:description" content="The whole player. One screen.">
 <meta property="og:image" content="https://training-log-lac-iota.vercel.app/managers/img/og_keellight.png"><meta property="og:type" content="website">
 <meta name="theme-color" content="#F7F7FA"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap">
-<style>*{margin:0;box-sizing:border-box}html,body{height:100%;background:#F7F7FA;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+<style>*{margin:0;box-sizing:border-box}html,body{width:100%;height:100%;position:fixed;inset:0;overscroll-behavior:none;touch-action:manipulation;background:#F7F7FA;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#view{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
 #deck>section{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}
 aside{display:none!important}.foot .pg::after{content:none!important}
@@ -14,7 +15,7 @@ aside{display:none!important}.foot .pg::after{content:none!important}
 #fs{position:fixed;right:10px;top:10px;z-index:6;border:0;border-radius:8px;padding:6px 10px;font:500 12px Inter,Arial,sans-serif;background:rgba(127,127,127,.18);color:#666A76}
 #hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;font:500 12px Inter,Arial,sans-serif;color:#666A76;opacity:.85;pointer-events:none;animation:hh 1s 6s forwards}
 @keyframes hh{to{opacity:0}}
-@media (orientation:portrait){#hint::after{content:" · turn your phone sideways"}}
+body.rot #hint{left:auto;right:-60px;top:50%;bottom:auto;transform:translateY(-50%) rotate(90deg)}body.rot #fs{display:none}
 :root{--bg:#F7F7FA;--surface:#FDFDFE;--line:#E1E2EA;--text:#14151A;--body:#3A3D47;--muted:#666A76;--good:#0F8A5F;--caution:#9A620E;--alert:#C23A3A;--accent:#4152D6;--good-bg:#E1F4EA;--caution-bg:#FBEFD9;--alert-bg:#FBE4E4;--f1:#C2287F;--f2:#4152D6;--f3:#0F8A5F;--frame:#D6D8E1;--shadow:rgba(20,22,40,0.14);--hfont:'Inter Tight',Arial,sans-serif;--hw:600;}
 body{font-family:'Inter',Arial,sans-serif;color:var(--text);}
 section{background:var(--bg);padding:128px 128px 160px;display:flex;flex-direction:column;gap:56px;counter-increment:page;}
@@ -101,7 +102,7 @@ section.tight{gap:40px;}
 .flow3 .arrow{display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--accent);}
 .tot{font-family:'JetBrains Mono',monospace;font-size:96px;line-height:1;color:var(--text);}
 </style></head><body>
-<div id="stage"><div id="deck"><section id="cover" style="justify-content:center;gap:44px" data-transition="fade">
+<div id="view"><div id="stage"><div id="deck"><section id="cover" style="justify-content:center;gap:44px" data-transition="fade">
 <img src="img/keellight_logo.png" alt="Keel" style="width:420px;height:231px;object-fit:contain;object-position:left" class="rise">
 <h1 class="rise" style="--i:1;width:1500px">The whole player.<br>One screen.</h1>
 <p class="lede rise" style="--i:2;width:1200px">Training, work, sleep, food and life, joined up for the player and the backroom.</p>
@@ -216,28 +217,28 @@ section.tight{gap:40px;}
 <div class="shot pop" style="width:1560px;height:537px"><img src="img/keellight_c_patterns.jpg" alt="Patterns Keel found: a high-speed running spike, top speed down, faster after a good night, and low balance mornings with less high-speed running, each with the sessions and check-ins behind it" style="width:1560px;height:537px;object-fit:cover;object-position:top left"></div>
 <p class="txt rise" style="--i:1">Only shown with enough data behind them. A start to a conversation, not a diagnosis.</p>
 <div class="foot"><p>Keel · for managers</p><p class="pg"></p></div><aside>Keel only shows a link once there is enough data on both sides, and hides anything that could be explained by something else. Each card says how many sessions and check-ins it rests on.</aside>
-</section></div></div><div id="bar"></div><button id="fs" type="button">Full screen</button><div id="hint">Tap or swipe to go through</div>
+</section></div></div></div><div id="bar"></div><button id="fs" type="button">Full screen</button><div id="hint">Tap or swipe to go through</div>
 <script>
 (function(){
 const S=[...document.querySelectorAll('#deck > section')];const stage=document.getElementById('stage');
 const auto=new URLSearchParams(location.search).has('auto');
 let i=0,f=0;
 function frags(s){return [...new Set([...s.querySelectorAll('.fragment')].map(e=>+e.dataset.fragmentIndex))].sort((a,b)=>a-b)}
-function fit(){const w=innerWidth,h=innerHeight,k=Math.min(w/1920,h/1080);stage.style.transform=`translate(${(w-1920*k)/2}px,${(h-1080*k)/2}px) scale(${k})`}
+let rot=false;function fit(){const v=document.getElementById('view');const w=v.clientWidth,h=v.clientHeight;rot=h>w*1.15;if(rot){const k=Math.min(h/1920,w/1080);stage.style.transform=`translate(${(w+1080*k)/2}px,${(h-1920*k)/2}px) rotate(90deg) scale(${k})`}else{const k=Math.min(w/1920,h/1080);stage.style.transform=`translate(${(w-1920*k)/2}px,${(h-1080*k)/2}px) scale(${k})`}document.body.classList.toggle('rot',rot)}
 function setFrag(s,n){const fs=frags(s);const cur=fs[n-1];s.querySelectorAll('.fragment').forEach(e=>{const x=+e.dataset.fragmentIndex;e.classList.toggle('visible',n>0&&x<=cur);e.classList.toggle('current-fragment',n>0&&x===cur)})}
 function show(n,frag){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>{s.style.display=k===i?'flex':'none'});f=frag||0;setFrag(S[i],f);
   document.getElementById('bar').style.width=((i+1)/S.length*100)+'%';try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
 function next(){const fs=frags(S[i]);if(f<fs.length){f++;setFrag(S[i],f)}else if(i<S.length-1)show(i+1,0)}
 function prev(){if(f>0){f--;setFrag(S[i],f)}else if(i>0){show(i-1,frags(S[i-1]).length)}}
 S.forEach((s,k)=>{const p=s.querySelector('.foot .pg');if(p)p.textContent=k+1});
-addEventListener('resize',fit);fit();
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
 const h=parseInt((location.hash||'').slice(1));show(h>0?h-1:0,0);
 addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}});
 let sx=null,sy=null;
 addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
-  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev()}else if(Math.abs(dx)<10&&Math.abs(dy)<10){(e.changedTouches[0].clientX<innerWidth*0.3)?prev():next()}});
-addEventListener('click',e=>{if(e.pointerType==='touch'||e.target.closest('#fs'))return;(e.clientX<innerWidth*0.3)?prev():next()});
+addEventListener('touchend',e=>{if(sx==null)return;let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(rot){const t=dx;dx=dy;dy=-t}
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev()}else if(Math.abs(dx)<10&&Math.abs(dy)<10){(rot?e.changedTouches[0].clientY<innerHeight*0.3:e.changedTouches[0].clientX<innerWidth*0.3)?prev():next()}});
+addEventListener('click',e=>{if(e.pointerType==='touch'||e.target.closest('#fs'))return;(rot?e.clientY<innerHeight*0.3:e.clientX<innerWidth*0.3)?prev():next()});
 document.getElementById('fs').addEventListener('click',()=>{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)});
 if(auto){const T=window.__T||{};const step=()=>{const s=S[i];const fs=frags(s);let ms;
   if(f<fs.length){ms=f===0?(T.lead||2600):(T.frag||3600);const el=s.querySelector('.fragment[data-fragment-index="'+fs[f-1]+'"] .zimg');if(f>0&&s.querySelector('.zimg.fragment.visible'))ms=T.scroll||7600}
