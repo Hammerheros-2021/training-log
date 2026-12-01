@@ -7551,6 +7551,103 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
       const m=lst.find(t=>t.name.toLowerCase()===r.name.toLowerCase());if(!c.wk||c.wk==='off')c.wk=m?m.id:'custom';c.wkAdd=(c.wkAdd||[]).concat(r.tasks.filter(t=>!(m&&m.tasks.some(x=>x.n===t.n))));c.wkText='';c.wkSay=false;c.wkTouched=true}
     catch(z){toast('Could not work that out. Try again.')}c.wkBusy=false;p1CiDraw();return}},true);
 
+// ================= P3: Gains and the club =================
+// From the player's own days: what tonight is worth tomorrow, and a club % to chase over 4 weeks.
+// Every lever compares the player's own nights (hard training days matched), shows how many days back it,
+// and only shows a number once there's enough data. Weeks 0-2: no numbers. Weeks 2-6: early, with ranges. 6+: full.
+const P3G_LEV=[
+ {id:'sleep7',t:r=>r.sleep==null?null:r.sleep>=7,v:'bal',same:true,act:()=>{const b=p3GBed();return b?`In bed by ${b}`:'7 hours or more of sleep tonight'},why:'7h+ nights'},
+ {id:'nodrink',t:r=>(r.food>0||r.drinks>0)?r.drinks<2:null,v:'next',act:()=>'No drinks tonight',why:'nights without drinks'},
+ {id:'nocaf',t:r=>(r.food>0)?!r.lateCaf:null,v:'next',act:()=>'No coffee after 2pm',why:'days with no late coffee'},
+ {id:'prot',t:r=>r.protOk,v:'next',act:()=>'Hit your protein today',why:'days you hit protein'},
+ {id:'phone',t:r=>r.screen==null?null:r.screen>=60,v:'next',act:()=>'Phone away an hour before bed',why:'phone-away nights'},
+ {id:'hc',t:r=>r.d&&(r.d.sauna||r.d.cold||r.d.hc)?((r.d.hc||[]).length>0):((r.d&&r.d.ci)?false:null),v:'next',act:()=>'Sauna or cold water today',why:'heat or cold days'}];
+function p3GBed(){try{const DD=D();const end=sampleMode?SAMPLE.now:todayDate();const w=[];for(let i=1;i<=21;i++){const d=DD[iso(addD(end,-i))];const m=d&&d.wake?tmin(p2T(d.wake)):null;if(m!=null)w.push(m)}
+  if(w.length<5)return null;let b=Math.round((med(w)-7.25*60)/15)*15;b=(b+1440)%1440;return fmtT(b)}catch(e){return null}}
+function p3GFit(rows,L){const g=rows.map(r=>({t:L.t(r),v:L.same?r.bal:r.next,c:!!(L.same?r.prevHard:r.hard)})).filter(x=>(x.t===true||x.t===false)&&x.v!=null&&!isNaN(x.v));
+  const A=g.filter(x=>x.t),B=g.filter(x=>!x.t);if(A.length<4||B.length<4)return {na:A.length,nb:B.length};
+  let ws=0,ds=0;[true,false].forEach(cv=>{const a=A.filter(x=>x.c===cv).map(x=>x.v),b=B.filter(x=>x.c===cv).map(x=>x.v);if(a.length>=2&&b.length>=2){const w=Math.min(a.length,b.length);ws+=w;ds+=w*(avg(a)-avg(b))}});
+  const raw=avg(A.map(x=>x.v))-avg(B.map(x=>x.v));const eff=ws?ds/ws:raw;
+  const vr=a=>{const m=avg(a);return a.length>1?a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1):0};const se=Math.sqrt(vr(A.map(x=>x.v))/A.length+vr(B.map(x=>x.v))/B.length);
+  const h=Math.floor(g.length/2);const half=p=>{const a=p.filter(x=>x.t).map(x=>x.v),b=p.filter(x=>!x.t).map(x=>x.v);return a.length>=3&&b.length>=3?avg(a)-avg(b):null};
+  const h1=half(g.slice(0,h)),h2=half(g.slice(h));const both=h1==null||h2==null?null:(h1>0&&h2>0);
+  return {eff,se,na:A.length,nb:B.length,p:A.length/(A.length+B.length),both}}
+function p3Gain(){const rows=p1Series(56);rows.forEach((r,i)=>{r.prevHard=i>0?rows[i-1].hard:null});const end=sampleMode?SAMPLE.now:todayDate();const k=iso(end);
+  const have=rows.filter(r=>r.bal!=null).length;const stage=have<14?'base':have<42?'early':'full';
+  const past=rows.filter(r=>r.k!==k&&r.bal!=null).slice(-28).map(r=>r.bal);const norm=past.length>=7?med(past):null;const today=readiness(D()[k]);
+  const lev=[],locked=[];
+  if(stage!=='base'&&norm)P3G_LEV.forEach(L=>{const f=p3GFit(rows.filter(r=>r.k!==k||L.same),L);if(f.eff==null){const need=Math.max(0,4-Math.min(f.na,f.nb));if(f.na+f.nb>=4&&need>0)locked.push({L,need});return}
+    const minN=stage==='full'?7:4;const lo=f.eff-f.se;
+    if(f.eff<=1||Math.min(f.na,f.nb)<minN||(stage==='full'&&(lo<=0||f.both===false))){if(f.eff>1&&Math.min(f.na,f.nb)<minN)locked.push({L,need:minN-Math.min(f.na,f.nb)});return}
+    lev.push({...f,L,lo:Math.max(.5,lo),hi:f.eff+f.se})});
+  lev.sort((a,b)=>b.eff-a.eff);
+  const top=lev.slice(0,3);const pc=x=>norm?x/norm*100:0;
+  const base=today!=null?today:norm;const sum=top.reduce((a,x)=>a+x.eff,0)*.7,sumLo=top.reduce((a,x)=>a+x.lo,0)*.7,sumHi=top.reduce((a,x)=>a+x.hi,0)*.7;
+  const tmr=base?Math.min(15,Math.round(sum/base*100)):0;const tmrLo=base?Math.max(1,Math.min(12,Math.round(sumLo/base*100))):0,tmrHi=base?Math.min(20,Math.round(sumHi/base*100)):0;
+  const raw=base?sum/base*100:0;const sc=raw>0?tmr/raw:1;top.forEach(x=>{x.share=base?x.eff*.7/base*100*sc:0;x.shLo=base?x.lo*.7/base*100*sc:0;x.shHi=base?x.hi*.7/base*100*sc:0});
+  const tLo=Math.max(1,Math.round(top.reduce((a,x)=>a+Math.max(1,Math.round(x.shLo)),0))),tHi=Math.round(top.reduce((a,x)=>a+Math.max(2,Math.round(x.shHi)),0));
+  const cons=norm?top.reduce((a,x)=>a+x.eff*Math.max(0,.86-x.p),0)/norm*100:0;
+  return {stage,have,norm,today,top,locked:locked.slice(0,2),tmr,tmrLo:top.length?tLo:tmrLo,tmrHi:top.length?tHi:tmrHi,cons,pc,rows,k}}
+// the club: a target frozen when it unlocks, progress against the norm at that point
+function p3GM(){return Object.assign({club:null,plans:{}},meta.gains||{})}
+function p3Club(G){G=G||p3Gain();if(G.stage!=='full'||!G.norm||!G.top.length)return null;const M=p3GM();let c=M.club;
+  if(!c){const tgt=Math.max(3,Math.min(15,Math.round(G.cons)));if(tgt<3||G.cons<1.5)return null;c={target:tgt,base:G.norm,since:G.k,ids:G.top.map(x=>x.L.id)};if(!sampleMode)persistMeta('gains',{...M,club:c})}
+  const r14=G.rows.filter(r=>r.bal!=null&&r.k>=c.since).slice(-14).map(r=>r.bal);const now=r14.length>=3?avg(r14):null;const prog=now==null?0:Math.round((now-c.base)/c.base*1000)/10;
+  const ids=c.ids||[];const hit=r=>ids.filter(id=>{const L=P3G_LEV.find(x=>x.id===id);return L&&L.t(r)===true}).length;let streak=0;
+  for(let i=G.rows.length-2;i>=0;i--){const r=G.rows[i];if(hit(r)>=Math.min(2,ids.length))streak++;else break}
+  const wk=G.rows.slice(-8,-1);const rate=ids.map(id=>{const L=P3G_LEV.find(x=>x.id===id);return {L,n:wk.filter(r=>L&&L.t(r)===true).length}});
+  const days=Math.max(0,28-Math.round((parse(G.k)-parse(c.since))/864e5));
+  return {...c,prog,streak,rate,days}}
+// track record: each past day predicted from the days before it only, then compared with what happened
+function p3GRecord(G){G=G||p3Gain();if(G.stage==='base')return null;const out=[];const rows=G.rows;
+  for(let j=rows.length-20;j<rows.length;j++){if(j<14)continue;const r=rows[j];if(r.bal==null)continue;const prev=rows.slice(0,j).filter(x=>x.bal!=null);if(prev.length<14)continue;
+    const norm=med(prev.slice(-28).map(x=>x.bal));const y=rows[j-1];let pred=norm;
+    P3G_LEV.forEach(L=>{const f=p3GFit(rows.slice(0,j),L);if(f.eff==null||Math.min(f.na,f.nb)<4||f.eff<=1)return;const t=L.t(L.same?r:y);if(t==null)return;pred+=t?f.eff*(1-f.p):-f.eff*f.p});
+    if(y&&y.hard)pred-=3;out.push(Math.abs(pred-r.bal))}
+  if(out.length<10)return null;return {n:out.length,ok:out.filter(x=>x<=5).length}}
+// Koach's line: the number and tonight's plan
+const _p3GRead=p1ReadHTML;
+p1ReadHTML=function(k){let h=_p3GRead.apply(this,arguments);try{if(!h||h.includes('p1readc')||h.includes('p1readsick'))return h;const end=sampleMode?SAMPLE.now:todayDate();if(k&&k!==iso(end))return h;
+  const G=p3Gain();if(G.stage==='base'){const need=14-G.have;return h.replace(/(<span class="p1rht"><small>)([\s\S]*?)(<\/small>)/,`$1$2$3`).replace(/<ul>/,`<ul><li><span><b>Your numbers are coming.</b> ${need} more day${need===1?'':'s'} with your check-in and band on, and Keel can start putting numbers on your days.</span></li>`)}
+  if(!G.norm||G.today==null)return h;const diff=Math.round((G.today-G.norm)/G.norm*100);
+  const small=`Koach · Balance ${Math.round(G.today)}, ${diff<0?Math.abs(diff)+'% under':diff>0?diff+'% over':'right on'} your norm`;
+  const early=G.stage==='early';const pct=early?`${G.tmrLo} to ${Math.max(G.tmrLo+1,G.tmrHi)}%`:`${G.tmr}%`;
+  const head=!G.top.length?null:diff<0?`Get ${pct} back by tomorrow.`:`Worth another ${pct} tomorrow.`;
+  h=h.replace(/(<span class="p1rht"><small>)[\s\S]*?(<\/small>)/,`$1${esc(small)}$2`);if(head)h=h.replace(/(<span class="p1rht"><small>[\s\S]*?<\/small><b>)[\s\S]*?(<\/b>)/,`$1${esc(head)}${early?' <span class="p3gearly">Early</span>':''}$2`);
+  const li=G.top.map(x=>`<li class="p3gli"><span><b>${esc(x.L.act())}.</b> ${early?`Worth ${Math.max(1,Math.round(x.shLo))} to ${Math.max(2,Math.round(x.shHi))}%`:`Worth ${Math.max(1,Math.round(x.share))}%`} (${x.na} ${x.L.why} against ${x.nb} without${early?', getting surer':''}).</span></li>`).join('')
+    +G.locked.map(x=>`<li class="p3gli p3glock"><span><b>${esc(x.L.act())}.</b> ${x.need} more day${x.need===1?'':'s'} either way and Keel can call it.</span></li>`).join('');
+  const y=G.rows[G.rows.length-2];const why=(G.today<G.norm&&y)?(()=>{const bits=[];const d=D()[k]||{};const sh=sleepHours(d);if(sh!=null)bits.push(`${Math.floor(sh)}h ${Math.round((sh%1)*60)}m sleep`);if(y.load)bits.push(`yesterday's ${Math.round(y.load)} load`);if(y.drinks>=2)bits.push('a few drinks');if(y.mind>=4)bits.push('a heavy work day');
+    const good=G.rows.filter(r=>r.sleep!=null&&r.sleep>=7&&r.bal!=null&&r.k!==k&&(y.load==null||Math.abs((G.rows[G.rows.indexOf(r)-1]||{}).load-y.load)<=y.load*.35+50)).map(r=>r.bal);
+    return bits.length?`<li class="p3gli"><span><b>Why today's down:</b> ${esc(bits.join(' after '))}.${good.length>=3&&sh!=null&&sh<7?` Your 7h+ nights at that load average ${Math.round(avg(good))}.`:''}</span></li>`:''})():'';
+  const plan=p3GM().plans[k];const lock=G.top.length?(plan?`<button type="button" class="linkbtn" data-p3glock>Tonight's plan is locked in ✓</button>`:`<button type="button" class="linkbtn" data-p3glock>Lock in tonight's plan ›</button>`):'';
+  const prev=p3GM().plans[iso(addD(end,-1))];let back='';if(prev){const r=G.rows[G.rows.length-2];const got=(prev.ids||[]).filter(id=>{const L=P3G_LEV.find(x=>x.id===id);return L&&L.t(L.same?G.rows[G.rows.length-1]:r)===true}).length;back=`<li class="p3gli"><span><b>Last night's plan:</b> ${got} of ${(prev.ids||[]).length} done.${prev.pred&&G.today!=null?` Keel said ${Math.round(prev.pred)}, you're at ${Math.round(G.today)}.`:''}</span></li>`}
+  h=h.replace(/<ul>/,`<ul>${back}${li}${why}`);h=h.replace(/(<\/ul>)/,`$1${lock}`);}catch(e){console.warn('gains',e)}return h};
+// the Balance ring carries the club
+const _p3GRings=p3Rings;p3Rings=function(k,s){let h=_p3GRings.apply(this,arguments);try{const c=p3Club();if(c&&(c.prog!==0||c.since!==iso(sampleMode?SAMPLE.now:todayDate())))h=h.replace(/(data-p3ring="balance">[\s\S]*?<span>Balance)/,`$1<small class="p3gclub" data-p3club>${c.prog>=0?'+':''}${c.prog}%</small>`)}catch(e){}return h};
+function p3ClubSheet(){const G=p3Gain(),c=p3Club(G),R=p3GRecord(G);if(!c)return;const pct=Math.max(0,Math.min(100,c.prog/c.target*100));
+  p1Sheet(`<div class="kshead"><div><h2>Your ${c.target}% club</h2><small class="ds">Worked out from your own days. Your norm when it started: balance ${Math.round(c.base)}.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  <section class="p1blk"><div class="p3gcl"><span>You're at <b>${c.prog>=0?'+':''}${c.prog}%</b></span><span>Streak <b>${c.streak} day${c.streak===1?'':'s'}</b></span></div><div class="p3gbar"><span style="width:${pct}%"></span></div><small class="ds">Your last 14 days of balance against your norm. ${c.days?c.days+' days left in this block.':'Keep it there.'}</small></section>
+  <section class="p1blk"><h3>Your levers this week</h3>${c.rate.map(x=>x.L?`<div class="p3gr"><span>${esc(x.L.act())}</span><b>${x.n} of 7</b></div>`:'').join('')}<small class="ds">Hit them on 6 nights out of 7 to get there.</small></section>
+  ${R?`<section class="p1blk"><h3>How good are Keel's calls?</h3><p>Last ${R.n} days: <b>${R.ok} within 5 points</b> of what Keel predicted, each made only from the days before it.</p></section>`:''}`)}
+window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);
+  if(c('[data-p3club]')){e.preventDefault();e.stopImmediatePropagation();p3ClubSheet();return}
+  if(c('[data-p3glock]')){e.preventDefault();e.stopImmediatePropagation();const G=p3Gain();const M=p3GM();const k=G.k;if(M.plans[k]){toast('Already locked in for tonight');return}
+    const pred=(G.today!=null?G.today:G.norm)+G.top.reduce((a,x)=>a+x.eff,0)*.7;const plans={...M.plans,[k]:{ids:G.top.map(x=>x.L.id),pred:Math.round(pred)}};Object.keys(plans).sort().slice(0,-30).forEach(x=>delete plans[x]);
+    if(!sampleMode)await persistMeta('gains',{...M,plans});else meta.gains={...M,plans};render();toast('Locked in. Keel checks it in the morning.');return}},true);
+// stress spikes: when a band sends a spike at rest (days[k].spikes), one tap says what it was; tagged days become levers
+const P3SPK=['Work deadline','Row','Travel','Caffeine','Feeling sick','Match nerves','Other'];
+function p3SpikeHTML(){const k=iso(sampleMode?SAMPLE.now:todayDate());const sp=((D()[k]||{}).spikes||[]).filter(s=>!s.tag);if(!sp.length)return '';const s=sp[sp.length-1];
+  return `<div class="p3spk" role="dialog" aria-label="Stress spike"><div class="p3spkh"><b>Stress spike at ${esc(fmtT(tmin(p2T(s.at))||0))}</b><button type="button" class="x" data-p3spkx aria-label="Not now">${ico('x')}</button></div><p>${s.hr?`Heart rate up ${Math.round(s.hr)}`:'Heart rate up'}${s.hrv?`, HRV down ${Math.round(s.hrv)}%`:''} while you were still. What was it?</p><div class="p3off">${P3SPK.map(t=>`<button type="button" data-p3spk="${esc(t)}" data-at="${esc(s.at)}">${t}</button>`).join('')}</div></div>`}
+function p3SpikeShow(){if(document.querySelector('.p3spk'))return;const h=p3SpikeHTML();if(h)document.body.insertAdjacentHTML('beforeend',h)}
+window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-p3spk],[data-p3spkx]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const box=b.closest('.p3spk');
+  if(b.hasAttribute('data-p3spk')){const k=iso(sampleMode?SAMPLE.now:todayDate());const d=D()[k]||{};const spikes=(d.spikes||[]).map(s=>s.at===b.dataset.at?{...s,tag:b.dataset.p3spk}:s);if(!sampleMode)await persistDay(k,{spikes});else days[k]={...d,spikes};toast('Got it. Keel learns from that.')}
+  if(box)box.remove()},true);
+const _p3GRender=render;render=function(){const r=_p3GRender.apply(this,arguments);try{if(!location.hash||location.hash==='#today'||location.hash==='#')setTimeout(p3SpikeShow,600)}catch(e){}return r};
+// what tagged spikes cost, shown on Patterns once there are enough tagged days
+const _p3GPat=p1Patterns;p1Patterns=function(){const P=_p3GPat.apply(this,arguments);try{const rows=P.rows||p1Series(56);const tags={};rows.forEach(r=>((r.d&&r.d.spikes)||[]).forEach(s=>{if(s.tag)(tags[s.tag]=tags[s.tag]||new Set()).add(r.k)}));
+  Object.entries(tags).forEach(([t,set])=>{const c=p3Link(rows,r=>set.has(r.k),r=>r.next,{exp:-1,thr:4});if(c){const n=rows.filter(r=>r.next!=null&&!set.has(r.k)).map(r=>r.next);const pc=Math.round(Math.abs(c.a-c.b)/(avg(n)||1)*100);
+    P.list.push({ic:'activity',col:'var(--k-pink)',t:`${t} days cost you ${pc}% balance the next morning.`,s:`${c.na} tagged days compared with ${c.nb} others.`,w:c.w})}});P.list.sort((a,b)=>b.w-a.w)}catch(e){}return P};
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}
