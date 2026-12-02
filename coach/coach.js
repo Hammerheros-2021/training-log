@@ -2232,6 +2232,38 @@ document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.clos
   if(c('[data-vnsend]')){e.preventDefault();vnStop(true);return}
   if(x=c('[data-vnplay]')){e.preventDefault();vnPlay(x.dataset.vnplay,vnCoachUrl);return}});
 
+// ================= 2 Dec (later): same rules as the app. Tappable things look tappable, one switch, one pick, one time bar, Koach in colour =================
+(function(){
+  // links ending in › and the Back link become pills; Koach cards get the gradient edge
+  let q=0;const run=()=>{q=0;try{
+    document.querySelectorAll('#app a, #app button, main a, main button').forEach(e=>{if(e.classList.contains('kqtap'))return;const t=(e.textContent||'').trim();
+      if((/›$/.test(t)||e.classList.contains('back'))&&e.children.length<=2){const s=getComputedStyle(e);const bd=parseFloat(s.borderTopWidth)>0&&s.borderTopColor!=='rgba(0, 0, 0, 0)';const bg=s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.backgroundImage!=='none';if(!bd&&!bg)e.classList.add('kqtap')}});
+    document.querySelectorAll('.card').forEach(cd=>{const h=cd.querySelector('h2, h3');if(h&&/^Koach/.test((h.textContent||'').trim()))cd.classList.add('kqkoach')});
+    document.querySelectorAll('.seg a, .seg button').forEach(e=>{if(/^Koach/.test((e.textContent||'').trim()))e.classList.add('kqkt')});
+  }catch(e){}};
+  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.documentElement,{subtree:true,childList:true})})();
+// ---- event times: drag a start and finish on one bar ----
+const CTB={};
+function ctbFmt(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function ctbMin(t){if(!t)return null;const [h,mm]=String(t).split(':').map(Number);return h*60+(mm||0)}
+function ctbHTML(id,o){CTB[id]=o;const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';const d=o.b-o.a;
+  return `<div class="ctb" data-ctb="${id}"><div class="ctbbig"><b class="ctbv">${ctbFmt(o.a)} to ${ctbFmt(o.b)}</b><span class="ctbd">${Math.floor(d/60)?Math.floor(d/60)+' h ':''}${d%60?d%60+' min':''}</span></div>
+   <div class="ctbt"><div class="ctbtr"></div><div class="ctbf" style="left:${X(o.a)};width:calc(${X(o.b)} - ${X(o.a)})"></div>
+   <button type="button" class="ctbh" data-h="a" style="left:${X(o.a)}" aria-label="Starts"><svg viewBox="0 0 24 24" width="13" height="13" fill="#5B6CFF"><path d="M7 5v14l12-7z"/></svg></button>
+   <button type="button" class="ctbh" data-h="b" style="left:${X(o.b)}" aria-label="Ends"><svg viewBox="0 0 24 24" width="11" height="11" fill="#E23D9E"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+   <div class="ctbk">${o.ticks.map(t=>`<span style="left:${X(t)}">${ctbFmt(t).slice(0,2)}</span>`).join('')}</div></div></div>`}
+function ctbPaint(el){const o=CTB[el.dataset.ctb];const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';el.querySelector('[data-h="a"]').style.left=X(o.a);el.querySelector('[data-h="b"]').style.left=X(o.b);const f=el.querySelector('.ctbf');f.style.left=X(o.a);f.style.width=`calc(${X(o.b)} - ${X(o.a)})`;
+  const d=o.b-o.a;el.querySelector('.ctbv').textContent=`${ctbFmt(o.a)} to ${ctbFmt(o.b)}`;el.querySelector('.ctbd').textContent=`${Math.floor(d/60)?Math.floor(d/60)+' h ':''}${d%60?d%60+' min':''}`}
+(function(){let dr=null;const at=(el,x)=>{const o=CTB[el.dataset.ctb];const r=el.querySelector('.ctbt').getBoundingClientRect();let m=o.min+(x-r.left)/r.width*(o.max-o.min);m=Math.round(m/o.step)*o.step;return Math.max(o.min,Math.min(o.max,m))};
+  const mv=(el,h,x)=>{const o=CTB[el.dataset.ctb];let m=at(el,x);if(h==='a'){const len=o.b-o.a;m=Math.min(m,o.max-15);o.a=m;if(o.b<=m+15)o.b=Math.min(o.max,m+len)}else o.b=Math.max(m,o.a+15);ctbPaint(el);o.on&&o.on(o.a,o.b)};
+  document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.ctbt');if(!t)return;const el=t.closest('.ctb');const o=CTB[el.dataset.ctb];e.preventDefault();let h=e.target.closest('.ctbh');h=h?h.dataset.h:(Math.abs(at(el,e.clientX)-o.a)<Math.abs(at(el,e.clientX)-o.b)?'a':'b');dr={el,h};try{t.setPointerCapture(e.pointerId)}catch(z){}mv(el,h,e.clientX)},{passive:false});
+  document.addEventListener('pointermove',e=>{if(dr){e.preventDefault();mv(dr.el,dr.h,e.clientX)}},{passive:false});
+  const up=()=>{dr=null};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
+render=(function(old){return function(){const r=old.apply(this,arguments);try{const s=document.getElementById('evStart'),en=document.getElementById('evEnd');if(s&&en&&!document.querySelector('[data-ctb="ev"]')){
+  let a=ctbMin(s.value),b=ctbMin(en.value);if(a==null)a=19*60;if(b==null||b<=a)b=a+75;const lo=Math.max(0,Math.floor(a/60)*60-180),hi=Math.min(24*60,Math.ceil(b/60)*60+180);const ticks=[];for(let t=lo;t<=hi;t+=60)ticks.push(t);
+  const grid=s.closest('.grid')||s.closest('.field');grid.insertAdjacentHTML('afterend',ctbHTML('ev',{min:lo,max:hi,step:5,a,b,ticks,on:(x,y)=>{s.value=ctbFmt(x);en.value=ctbFmt(y);s.dispatchEvent(new Event('input',{bubbles:true}));en.dispatchEvent(new Event('input',{bubbles:true}))}}));
+  [s,en].forEach(i=>{const f=i.closest('.field');if(f)f.style.display='none'})}}catch(e){}return r}})(render);
+
 (async()=>{
   try{if(/[?&]demo\b/.test(location.search))throw 0;const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){if(/[?&](preview|demo)\b/.test(location.search)){SESSION={user:{email:'preview',id:'x'}};TEAMS=[demoTeam()];TEAM=TEAMS[0];const as=(location.search.match(/as=(\w+)/)||[])[1];if(as)S.demoAs=as;const d=buildDemo();SQUAD=d.squad;NOTES=d.notes;attachNotes();Object.assign(SC,buildDemoSC());Object.assign(NUT,buildDemoNut());Object.assign(RH,buildDemoRehab());Object.assign(HUB,buildDemoHub());SQUAD.forEach(p=>p._di={});GPS.rows=buildDemoGPS();GPS.loaded=true;render();return}
