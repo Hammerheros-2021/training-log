@@ -7067,7 +7067,7 @@ function rotBar(r){const ref=r.tg.t||r.tg.lo||r.tg.hi||1;const top=Math.max(r.tg
     <div class="rotbt">${lo!=null&&hi!=null?`<i class="zone" style="left:${lo}%;width:${hi-lo}%"></i>`:''}<i class="a" style="width:${pc(r.now)}%"></i><i class="b" style="left:${pc(r.now)}%;width:${Math.max(0,pc(r.end)-pc(r.now))}%"></i>${r.n.macro&&r.tg.t?`<i class="t" style="left:${pc(r.tg.t)}%"></i>`:`${lo!=null?`<i class="t" style="left:${lo}%"></i>`:''}${hi!=null?`<i class="t" style="left:${hi}%"></i>`:''}`}</div></div>`}
 // the button: beside the high / low buttons on today's food, or on its own if there are none
 microsHTML=(function(old){return function(t,dt,k){const h=old.apply(this,arguments);if(k!==iso(todayDate())||(typeof sampleMode!=='undefined'&&sampleMode))return h;
-  const b=`<button type="button" class="p3nwb rot" data-rotopen aria-label="Rest of today: will I hit my targets?">${ico('sparkles')}<span>Rest of today</span></button>`;
+  const b=`<button type="button" class="p3nwb rot" data-rotfridge aria-label="What to eat for the rest of today">${ico('sparkles')}<span>What to eat</span></button>`;
   return h.includes('<div class="p3nwi">')?h.replace('<div class="p3nwi">','<div class="p3nwi">'+b):`<div class="p3nwi">${b}</div>`+h}})(microsHTML);
 window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);
   if(c('[data-rotopen]')){e.preventDefault();e.stopImmediatePropagation();if(!ROT.busy&&!ROT.tipsBusy)ROT={busy:false,err:'',items:null,text:'',tips:null};rotSheet();return}
@@ -7801,7 +7801,7 @@ function p3RotCard(){if(location.hash!=='#food'||typeof fView==='undefined'||fVi
   const first=main.querySelector('section.card,article.card');if(!first)return;const gl=rotGapLine();
   first.insertAdjacentHTML('afterend',`<section class="card p3rotc"><div class="p3rotch"><span class="p3rotci">${ico('sparkles')}</span><div><b>Rest of today</b><small>${esc(gl||'What should I eat?')}</small></div></div>
     <div class="p3rotcb"><button type="button" class="ghost" data-rotopen>I'll eat…</button><button type="button" class="primary" data-rotfridge>What's in my fridge?</button></div></section>`)}
-const _p3RotR=render;render=function(){const r=_p3RotR.apply(this,arguments);try{p3RotCard()}catch(e){}return r};
+
 let ROTF={text:'',busy:false,err:'',dish:null,seen:[]};
 function rotFridgeSheet(){const d=ROTF.dish;const has=d&&d.items&&d.items.length;let res='';
   if(has){const keep=ROT.items;ROT.items=d.items;const rows=rotRows();ROT.items=keep;const ok=rows.filter(r=>r.cls==='ok').length;
@@ -7810,14 +7810,14 @@ function rotFridgeSheet(){const d=ROTF.dish;const has=d&&d.items&&d.items.length
     res=`<section class="p3dish"><small class="p3ksey">Koach suggests</small><h3>${esc(d.name)}</h3>${d.why?`<p class="ds">${esc(d.why)}</p>`:''}
       <div class="p3dishm"><span><b class="num">${Math.round(tot.kcal)}</b> kcal</span><span><b class="num">${Math.round(tot.protein)}</b> g protein</span><span><b class="num">${Math.round(tot.carbs)}</b> g carbs</span><span><b class="num">${Math.round(tot.fat)}</b> g fat</span></div>
       ${d.steps&&d.steps.length?`<details class="p3dishs"><summary>How to make it</summary><ol>${d.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}
-      <div class="p3dishb"><button type="button" class="primary" data-rotflog>Log it as ${esc(d.meal||'Dinner').toLowerCase()}</button><button type="button" class="ghost" data-rotfagain ${ROTF.busy?'disabled':''}>Another idea</button></div></section>
+      <div class="p3dishb"><button type="button" class="primary" data-rotflog>Log it as ${esc(d.meal||'Dinner').toLowerCase()}</button><button type="button" class="ghost" data-rotfagain ${ROTF.busy?'disabled':''}>${ROTF.busy?'Finding one…':'Something else'}</button></div></section>
       <div class="rotsum"><b>${ok} of ${rows.length}</b> on target by tonight with this.</div><div class="rotkey"><span><i class="a"></i>Eaten</span><span><i class="b"></i>This dish</span><span><i class="t"></i>Target</span></div>
       ${sec('Macros',rows.filter(r=>r.n.macro))}${sec('Vitamins and minerals',rows.filter(r=>!r.n.macro))}`}
   const gl=rotGapLine();
-  p1Sheet(`<div class="kshead"><div><h2>What's in my fridge?</h2><small class="ds">${esc(gl?gl+'. ':'')}Say what you have, Koach suggests a dish that fills the gap.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  p1Sheet(`<div class="kshead"><div><h2>What to eat</h2><small class="ds">${esc(gl?gl+'. ':'')}Say what you have in, Koach suggests a dish that fills the gap.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
   <textarea id="rotFT" class="in rotT" rows="3" placeholder="e.g. Chicken fillets, bacon, eggs, an onion, peppers, rice and the usual basics" style="width:100%;box-sizing:border-box">${esc(ROTF.text||'')}</textarea>
-  <div style="display:flex;gap:8px;margin-top:8px">${speakBtn('rotFT')}<button type="button" class="rotgo" data-rotfgo ${ROTF.busy?'disabled':''}>${ROTF.busy?'Thinking of something…':has?'Suggest again':'Suggest a dish'}</button></div>
-  ${ROTF.err?`<p class="ds" style="color:var(--bad)">${esc(ROTF.err)}</p>`:''}${res}`);
+  <div style="display:flex;gap:8px;margin-top:8px">${speakBtn('rotFT')}<button type="button" class="rotgo" data-rotfgo ${ROTF.busy?'disabled':''}>${ROTF.busy?'Thinking of something…':has?'Suggest again':'Suggest something'}</button></div>
+  ${ROTF.err?`<p class="ds" style="color:var(--bad)">${esc(ROTF.err)}</p>`:''}${res}${has?'':`<button type="button" class="linkbtn p3rotplan" data-rotopen>Already know what you'll eat? Check it ›</button>`}`);
   const t=document.getElementById('rotFT');if(t){t.style.height='auto';t.style.height=Math.max(84,t.scrollHeight+2)+'px'}}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='rotFT')ROTF.text=e.target.value});
 async function rotFridgeGo(again){const txt=(ROTF.text||'').trim();if(!txt){toast('Say or type what you have');return}
