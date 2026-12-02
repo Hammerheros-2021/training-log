@@ -7818,7 +7818,7 @@ function rotFridgeSheet(){const d=ROTF.dish;const has=d&&d.items&&d.items.length
   <textarea id="rotFT" class="in rotT" rows="3" placeholder="e.g. Chicken fillets, bacon, eggs, an onion, peppers, rice and the usual basics" style="width:100%;box-sizing:border-box">${esc(ROTF.text||'')}</textarea>
   <div style="display:flex;gap:8px;margin-top:8px">${speakBtn('rotFT')}<button type="button" class="rotgo" data-rotfgo ${ROTF.busy?'disabled':''}>${ROTF.busy?'Thinking of something…':has?'Suggest again':'Suggest something'}</button></div>
   ${ROTF.err?`<p class="ds" style="color:var(--bad)">${esc(ROTF.err)}</p>`:''}${res}${has?'':`<button type="button" class="linkbtn p3rotplan" data-rotopen>Already know what you'll eat? Check it ›</button>`}`);
-  const t=document.getElementById('rotFT');if(t){t.style.height='auto';t.style.height=Math.max(84,t.scrollHeight+2)+'px'}}
+  p3TaFit(document.getElementById('rotFT'))}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='rotFT')ROTF.text=e.target.value});
 async function rotFridgeGo(again){const txt=(ROTF.text||'').trim();if(!txt){toast('Say or type what you have');return}
   const rows=rotGap().filter(r=>r.cls!=='ok');const lines=rows.map(r=>`${r.n.l}: ${rotF(r.now,r.n.u)} ${r.n.u} so far, target ${r.tg.txt||((r.tg.lo!=null?r.tg.lo:'')+(r.tg.hi!=null?'-'+r.tg.hi:''))} (${r.cls==='over'?'over':'short'})`).join('\n');
@@ -7842,6 +7842,12 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
     const items=d.items.map(x=>({...x,dish:d.name.slice(0,50),at:fmtT(new Date().getHours()*60+new Date().getMinutes())}));
     if(!sampleMode)await persistDay(k,{food:(day.food||[]).concat(items)});else days[k]={...day,food:(day.food||[]).concat(items)};
     ROTF={text:ROTF.text,busy:false,err:'',dish:null,seen:[]};p1Sheet(null);render();toast(`${d.name} logged`);return}},true);
+
+// typed or spoken text boxes show everything up to 4 lines, then scroll; never less than 3 lines tall
+function p3TaFit(t){if(!t)return;const go=()=>{const cs=getComputedStyle(t);const lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.4||22;const pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
+  t.style.setProperty('height','auto','important');const want=t.scrollHeight+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);t.style.setProperty('height',Math.round(Math.min(Math.max(want,3*lh+pad),4*lh+pad))+'px','important');t.style.overflowY=want>4*lh+pad+1?'auto':'hidden'};go();requestAnimationFrame(go);setTimeout(go,250)}
+rotFit=function(){p3TaFit(document.getElementById('rotT'))};
+document.addEventListener('input',e=>{if(e.target&&(e.target.id==='rotFT'||e.target.id==='rotT'))p3TaFit(e.target)});
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}

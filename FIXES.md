@@ -23,3 +23,4 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 | 17 | 2 Dec | Today Session tile should tick when done; 1 of 2 when there are two | Pushed 2 Dec |
 | 18 | 2 Dec | Rest of today too hidden; want "I have chicken fillets, what should I eat?" | Pushed 2 Dec: Rest of today card at the top of Food showing the gap, with "I'll eat…" and "What's in my fridge?" (suggests a dish, shows macros and vitamins with it, log it or ask for another) |
 | 19 | 2 Dec | Card on Food not wanted; keep the button under the rings, a bit more obvious, called What to eat; one flow with Something else | Fixed, not pushed (preview sent) |
+| 20 | 2 Dec | Spoken text cut off at 1.5 lines in the box | Fixed, not pushed: box shows 3 to 4 lines, then scrolls (also fixed for every text box in a panel) |
