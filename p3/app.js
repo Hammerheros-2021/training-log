@@ -8327,7 +8327,7 @@ function p3BpFig(view,marks){const parts=view==='F'?BM2_F:BM2_B;const sideOf=h=>
   return `<figure class="bm2fig"><svg viewBox="28 6 144 426" role="img" aria-label="${view==='F'?'Front':'Back'} of the body"><path class="bm2body" d="${BM2_BODY_F}"/>${g('a')}${j('a')}<g transform="translate(200,0) scale(-1,1)">${g('b')}${j('b')}</g>${mid}</svg><figcaption>${view==='F'?'Front':'Back'}</figcaption></figure>`}
 function p3BodyPick(marks){return `<div class="card bm2hero p3bp"><div class="bm2figs">${p3BpFig('F',marks)}${p3BpFig('B',marks)}</div></div>`}
 // the slider used for every "how much / how bad"
-function p3Slider(id,v,min,max,o){o=o||{};const pct=(v-min)/(max-min)*100;return `<div class="p3sl"><div class="p3slh"><span class="label" style="margin:0">${o.label||''}</span><b class="p3slv" style="color:${o.col?o.col(v):'#fff'}">${v}<small>/${max}</small></b></div>
+function p3Slider(id,v,min,max,o){o=o||{};const pct=(v-min)/(max-min)*100;return `<div class="p3sl"><div class="p3slh"><span class="label" style="margin:0">${o.label||''}</span><b class="p3slv" style="color:${o.col?o.col(v):'var(--text)'}">${v}<small>/${max}</small></b></div>
   <input type="range" class="p3range${o.grad?' grad':''}" id="${id}" min="${min}" max="${max}" step="1" value="${v}" style="--p:${pct}%;--tc:${o.col?o.col(v):'#5B6CFF'}">
   ${o.ends?`<div class="p3slk">${o.ends.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div>`}
 // niggle sheet: tap the body, slide how bad
@@ -8425,6 +8425,56 @@ p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.c
   outer.insertAdjacentHTML('beforebegin',`<div class="p3tmbph${set?'':' off'}">${p3TBar('cif-phone',{min:lo,max:lo+7*60,step:15,a,icA:'phone',labA:'Phone away at',ticks:[19,20,21,22,23,24,25,26].map(h=>h*60),big:false,onChange:(v,_,end)=>{c.screenOff=p3TmbFmt(v);const box=host.querySelector('.p3tmbph');if(box){box.classList.remove('off');box.querySelector('.p3tmbpv').textContent=p3TmbFmt(v)}if(end)setTimeout(p1Queue,0)}})}<div class="p3tmbpl"><span class="p3tmbpv">${set?p3TmbFmt(a):'Not set'}</span>${set?'':'<small>Drag to set</small>'}</div></div>`);
   outer.style.display='none'}})(p1CiDraw);
 P3TMB_IC.phone='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#5B6CFF" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/></svg>';
+
+// ================= 2 Dec (later): paint the hours of your day =================
+const P3PTY=[['farm','Farm','Farm','#F2B94B','hard'],['desk','Desk','Desk / office','#5B6CFF','easy'],['drive','Driving','Driving','#9B7BFF','easy'],['family','Family','Childcare / family','#34E3A0','steady'],['trade','Trade','Construction / trade','#FF8A5B','hard'],['feet','On feet','On your feet (shop, care, teaching)','#3FB6D9','steady'],['house','House','Housework / garden','#C9A0FF','steady'],['rest','Rest','Rest / downtime','#8B8FA3','easy']];
+const P3PTH=[];for(let h=5;h<=22;h++)P3PTH.push(h);
+let P3PNT=null;
+function p3PtOf(type){const t=P3PTY.find(x=>x[2]===type||x[1]===type);if(t)return t[0];if(/Desk|Studying/.test(type||''))return 'desk';return null}
+function p3PaintOpen(k,back){const d=D()[k]||{};const hrs={};(d.blocks||[]).forEach(b=>{const a=tmin(b.from),z=tmin(b.to);const id=p3PtOf(b.type);if(a==null||z==null||!id)return;for(const h of P3PTH){const s=h*60,e=s+60;const ov=Math.min(e,z<a?z+1440:z)-Math.max(s,a);if(ov>=30)hrs[h]=id}});
+  P3PNT={k,hrs,cur:P3PNT&&P3PNT.k===k?P3PNT.cur:'farm',more:false,phys:(d.blocks||[]).some(b=>b.phys==='hard')?'hard':(d.blocks||[]).some(b=>b.phys==='steady')?'steady':'steady',mind:+d.mindHrs||0,tags:(d.dayTags||[]).slice(),back:!!back};p3PaintDraw()}
+function p3PaintTot(){const t={};Object.values(P3PNT.hrs).forEach(id=>t[id]=(t[id]||0)+1);return t}
+function p3PaintDraw(){const s=P3PNT;if(!s)return;const tot=p3PaintTot();const T=id=>P3PTY.find(x=>x[0]===id);const when=s.k===iso(todayDate())?'Today':s.k===iso(addD(todayDate(),-1))?'Yesterday':fmtD(parse(s.k),{weekday:'long'});
+  const types=s.more?P3PTY:P3PTY.slice(0,5);
+  p1Sheet(`<div class="kshead"><div><h2>${when}'s day</h2><small class="ds">Pick what you were doing, then swipe across the hours.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+   <div class="p3ptt">${types.map(([id,l,,c])=>`<button type="button" data-p3pt="${id}" aria-pressed="${s.cur===id}" style="--c:${c}"><i></i>${l}</button>`).join('')}${s.more?'':`<button type="button" data-p3ptmore class="p3ptm">More</button>`}<button type="button" data-p3pt="clear" aria-pressed="${s.cur==='clear'}" class="p3ptc">${ico('x')} Clear</button></div>
+   <div class="p3ptg" data-p3ptg>${P3PTH.map(h=>{const id=s.hrs[h];const t=id&&T(id);return `<div class="p3ptc2${t?' on':''}" data-h="${h}" style="${t?`--c:${t[3]};--tc:${['desk','drive','rest'].includes(t[0])?'#fff':'#0A0B0F'}`:''}"><b>${String(h).padStart(2,'0')}</b><small>${t?t[1]:''}</small></div>`}).join('')}</div>
+   <div class="p3ptsum">${Object.keys(tot).length?Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<span><i style="background:${T(id)[3]}"></i>${T(id)[1]} <b>${n} h</b></span>`).join(''):'<span class="ds">Nothing painted yet</span>'}</div>
+   ${(tot.farm||tot.trade||tot.feet||tot.house)?`<div class="label">The physical work was</div>${p3Switch('data-p3ptphys',[['easy','Light'],['steady','Steady'],['hard','Hard']],s.phys)}`:''}
+   ${p3Slider('p3ptMind',s.mind,0,10,{label:'Mentally tough hours',ends:['None','','A long day']})}
+   <button type="button" class="primary p3ngsave" data-p3ptsave>Save</button>`);
+  const g=document.querySelector('[data-p3ptg]');if(g)g.style.touchAction='none'}
+(function(){let down=null;
+  const cellAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest&&e.closest('.p3ptc2')};
+  const paint=(cell,mode)=>{if(!cell||!P3PNT)return;const h=+cell.dataset.h;const id=mode;if(id==='clear'){delete P3PNT.hrs[h]}else P3PNT.hrs[h]=id;
+    const t=P3PTY.find(x=>x[0]===P3PNT.hrs[h]);cell.classList.toggle('on',!!t);cell.style.setProperty('--c',t?t[3]:'');cell.style.setProperty('--tc',t&&['desk','drive','rest'].includes(t[0])?'#fff':'#0A0B0F');cell.querySelector('small').textContent=t?t[1]:'';try{navigator.vibrate&&navigator.vibrate(5)}catch(e){}};
+  document.addEventListener('pointerdown',e=>{const cell=e.target.closest&&e.target.closest('.p3ptc2');if(!cell||!P3PNT)return;e.preventDefault();const h=+cell.dataset.h;
+    const mode=P3PNT.cur!=='clear'&&P3PNT.hrs[h]===P3PNT.cur?'clear':P3PNT.cur;down={mode,moved:false};paint(cell,mode)},{passive:false});
+  document.addEventListener('pointermove',e=>{if(!down)return;e.preventDefault();const cell=cellAt(e.clientX,e.clientY);if(cell){down.moved=true;paint(cell,down.mode)}},{passive:false});
+  const up=()=>{if(!down)return;down=null;const sc=(document.getElementById('p1Host')||{}).scrollTop;p3PaintDraw();const h=document.getElementById('p1Host');if(h)h.scrollTop=sc};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='p3ptMind'&&P3PNT){P3PNT.mind=+e.target.value;const w=e.target.closest('.p3sl');e.target.style.setProperty('--p',(P3PNT.mind/10*100)+'%');if(w)w.querySelector('.p3slv').innerHTML=`${P3PNT.mind}<small>/10</small>`}});
+async function p3PaintSave(){const s=P3PNT;const T=id=>P3PTY.find(x=>x[0]===id);const blocks=[];let run=null;
+  for(const h of P3PTH){const id=s.hrs[h];if(run&&run.id===id&&id){run.to=h+1;continue}if(run)blocks.push(run);run=id?{id,from:h,to:h+1}:null}if(run)blocks.push(run);
+  const bl=blocks.map(b=>{const t=T(b.id);const phys=/hard/.test(t[4])&&s.phys?s.phys:t[4];return {from:String(b.from).padStart(2,'0')+':00',to:String(b.to%24).padStart(2,'0')+':00',type:t[2],phys:['farm','trade','feet','house'].includes(b.id)?s.phys:t[4],mind:'easy'}});
+  let desk=0,car=0,manual=0,fam=0,hard=0;bl.forEach(b=>{const h=p1Hrs(b);if(/Desk|Studying/.test(b.type))desk+=h;else if(/Driving/.test(b.type))car+=h;else if(/Childcare/.test(b.type))fam+=h;else if(/Farm|Construction|On your feet|Housework/.test(b.type))manual+=h;if(b.phys==='hard')hard+=h;else if(b.phys==='steady')hard+=h/2});
+  const r=x=>Math.round(x*2)/2;const farm=hard<=0?0:hard<2?1:hard<4?2:hard<7?3:4;
+  const fields={blocks:bl,deskHrs:r(desk),carHrs:r(car),farmHrs:r(manual),familyHrs:r(fam),farm,mindHrs:s.mind,dayTags:s.tags};
+  days[s.k]={...(days[s.k]||{date:s.k}),...fields};await persistDay(s.k,fields);const back=s.back;P3PNT=null;toast('Day saved');
+  if(back&&P1.ci)p1CiDraw();else{p1Sheet(null);render()}}
+window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;if(!P3PNT&&!c('[data-p3paint]'))return;
+  if(x=c('[data-p3paint]')){e.preventDefault();e.stopImmediatePropagation();p3PaintOpen(x.dataset.p3paint,!!P1.ci);return}
+  if(x=c('[data-p3pt]')){e.stopImmediatePropagation();P3PNT.cur=x.dataset.p3pt;const sc=(document.getElementById('p1Host')||{}).scrollTop;p3PaintDraw();const h=document.getElementById('p1Host');if(h)h.scrollTop=sc;return}
+  if(c('[data-p3ptmore]')){e.stopImmediatePropagation();P3PNT.more=true;p3PaintDraw();return}
+  if(x=c('[data-p3ptphys]')){e.stopImmediatePropagation();P3PNT.phys=x.dataset.p3ptphys;const sc=(document.getElementById('p1Host')||{}).scrollTop;p3PaintDraw();const h=document.getElementById('p1Host');if(h)h.scrollTop=sc;return}
+  if(c('[data-p3ptsave]')){e.stopImmediatePropagation();p3PaintSave();return}
+  if(P3PNT&&P3PNT.back&&c('#p1X')&&document.querySelector('[data-p3ptg]')){e.preventDefault();e.stopImmediatePropagation();P3PNT=null;if(P1.ci)p1CiDraw();else p1Sheet(null);return}},true);
+// open it from the old "Your day" door, and from the check-in's "Yesterday's work"
+p1DayOpen=function(which){const k=which||(new Date().getHours()<14?iso(addD(todayDate(),-1)):iso(todayDate()));p3PaintOpen(k,false)};
+p3JbCiHTML=(function(old){return function(c){const h=old(c);const yk=iso(addD(parse(c.k),-1));const y=D()[yk]||{};const bl=y.blocks||[];
+  const tot={};bl.forEach(b=>{const id=p3PtOf(b.type);if(id)tot[id]=(tot[id]||0)+p1Hrs(b)});const sum=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([id,n])=>{const t=P3PTY.find(x=>x[0]===id);return `<span><i style="background:${t[3]}"></i>${t[1]} ${Math.round(n*2)/2} h</span>`}).join('');
+  const row=`<div class="p3ptci">${sum?`<div class="p3ptsum sm">${sum}</div>`:''}<button type="button" class="kqtap" data-p3paint="${yk}">${sum?'Change the hours':'Paint yesterday\'s hours'} ›</button></div>`;
+  const i=h.indexOf('</section>');return i<0?h:h.slice(0,i)+row+h.slice(i)}})(p3JbCiHTML);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
