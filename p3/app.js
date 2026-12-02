@@ -8070,7 +8070,7 @@ p1ExportPDF=async function(){P1X.busy=true;render();try{await kpdfLoad()}catch(e
   if(P1X.tables){const T=p1Tables();Object.entries(T).forEach(([n,r])=>{if(r.length<2)return;const per=24;for(let i=1;i<r.length;i+=per){const part=r.slice(i,i+per);
     pages.push(`<p class="kqk">Day by day</p><h1 class="kqt" style="font-size:30px">${esc(n)}${i>1?' (cont.)':''}</h1><div style="height:8px"></div><table class="kqtab"><thead><tr>${r[0].map(h=>`<th>${esc(String(h))}</th>`).join('')}</tr></thead><tbody>${part.map(x=>`<tr>${x.map((c,ci)=>ci===0&&/^\d{4}-\d\d-\d\d$/.test(c)?`<td style="white-space:nowrap">${esc(fmtD(parse(c),{weekday:'short',day:'numeric',month:'short'}))}</td>`:`<td>${esc((x=>x.length>70?x.slice(0,68)+'…':x)(String(c)))}</td>`).join('')}</tr>`).join('')}</tbody></table>`)}})}
   const out=pages.map((b,i)=>kpdfPage(b,{tag:'Report',foot:'Patterns are links in your own data, not medical advice.',n:i+1,of:pages.length}));
-  try{const r=await kpdfMake(out,`Keel report ${P1X.from} to ${P1X.to}.pdf`);if(r==='saved')toast('Report saved to your downloads')}catch(e){console.log('KPDF '+(e&&e.stack||e));toast('Could not make the report. Try again.')}P1X.busy=false;render()};
+  try{const mf=P1X.from&&P1X.from.slice(8)==='01'&&iso(addD(parse(P1X.to),1)).slice(8)==='01'&&P1X.from.slice(0,7)===P1X.to.slice(0,7);const r=await kpdfMake(out,mf?`Keel report ${fmtD(parse(P1X.from),{month:'long',year:'numeric'})}.pdf`:`Keel report ${P1X.from} to ${P1X.to}.pdf`);if(r==='saved')toast('Report saved to your downloads')}catch(e){console.log('KPDF '+(e&&e.stack||e));toast('Could not make the report. Try again.')}P1X.busy=false;render()};
 p1ExportView=(function(old){return function(){return old.apply(this,arguments).replace('<div class="row2"><button type="button" class="primary p1btn" id="p1XX"',`<label class="p1xtab"><input type="checkbox" data-p1xtab ${P1X.tables?'checked':''}> Add the day-by-day tables to the PDF</label><div class="row2"><button type="button" class="primary p1btn" id="p1XX"`)
   .replace(/The PDF opens a report you can save or share from your phone's print menu\./,'The PDF is a one-page summary in Keel colours, ready to save or send.').replace(/PDF report<\/button>/,P1X.busy?'Making it…</button>':'PDF report</button>')}})(p1ExportView);
 document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.p1xtab!=null)P1X.tables=e.target.checked});
@@ -8156,7 +8156,7 @@ p1ExportPDF=async function(){P1X.busy=true;render();try{await kpdfLoad()}catch(e
     if(it.length&&it.reduce((a,x)=>a+x[1].d,0)>=3)pages.push(`<p class="kqk">Niggles</p><h1 class="kqt">${it.length} area${it.length>1?'s':''}</h1><p class="kqsay">Most often: <b>${esc(it[0][0].toLowerCase())}</b>, ${it[0][1].d} days, worst ${it[0][1].m} out of 10.</p>
       ${card('Days sore','By area',kqH(it.map(([l,v])=>({l,v:v.d,c:v.m>=6?KQC.red:v.m>=3?KQC.amber:KQC.green})),'days'),lg(KQC.green,'Mild')+lg(KQC.amber,'3 to 5')+lg(KQC.red,'6 and up'))}`)}
   const out=pages.map((b,i)=>kpdfPage(b,{tag:'Report',foot:'Patterns are links in your own data, not medical advice.',n:i+1,of:pages.length}));
-  try{const r=await kpdfMake(out,`Keel report ${P1X.from} to ${P1X.to}.pdf`);if(r==='saved')toast('Report saved to your downloads')}catch(e){console.log('KPDF '+(e&&e.stack||e));toast('Could not make the report. Try again.')}P1X.busy=false;render()};
+  try{const mf=P1X.from&&P1X.from.slice(8)==='01'&&iso(addD(parse(P1X.to),1)).slice(8)==='01'&&P1X.from.slice(0,7)===P1X.to.slice(0,7);const r=await kpdfMake(out,mf?`Keel report ${fmtD(parse(P1X.from),{month:'long',year:'numeric'})}.pdf`:`Keel report ${P1X.from} to ${P1X.to}.pdf`);if(r==='saved')toast('Report saved to your downloads')}catch(e){console.log('KPDF '+(e&&e.stack||e));toast('Could not make the report. Try again.')}P1X.busy=false;render()};
 p1ExportView=(function(old){return function(){return old.apply(this,arguments).replace(/<label class="p1xtab">[\s\S]*?<\/label>/,'').replace('The PDF is a one-page summary in Keel colours, ready to save or send.','The PDF is all charts in Keel colours: a summary page, then a page for each area you tick.')}})(p1ExportView);
 
 // ================= 2 Dec (later): Koach's take on the period + dates along every chart =================
@@ -8208,6 +8208,29 @@ p1ExportPDF=(function(old){return async function(){
   const orig=kpdfMake;kpdfMake=function(pages,file){const ax=kqAxis(rows,6);let out=pages.map(p=>p.replace(/<div class="ax"(?: style="[^"]*")?><span>[^<]*<\/span><span>[^<]*<\/span><\/div>/g,ax));
     if(page)out.splice(1,0,kpdfPage(page,{tag:'Report',foot:'Patterns are links in your own data, not medical advice.',n:1,of:1}));out=out.map((p,i)=>p.replace(/<span>\d+ \/ \d+<\/span><\/div><\/div>$/,`<span>${i+1} / ${out.length}</span></div></div>`));return orig(out,file)};
   try{await old.apply(this,arguments)}finally{kpdfMake=orig}}})(p1ExportPDF);
+
+// ================= 2 Dec (later): monthly report, Koach tells you when it's ready =================
+function kqMonth(off){const t=todayDate();const a=new Date(t.getFullYear(),t.getMonth()+off,1);const b=new Date(a.getFullYear(),a.getMonth()+1,0);return {key:iso(a).slice(0,7),from:iso(a),to:iso(b),name:fmtD(a,{month:'long'}),full:fmtD(a,{month:'long',year:'numeric'})}}
+function kqMonthDays(m){const DD=D();let n=0;for(let x=parse(m.from);x<=parse(m.to);x=addD(x,1)){const d=DD[iso(x)];if(d&&(sleepHours(d)!=null||(d.food||[]).length||d.energy))n++}return n}
+function kqRepState(){return meta.monthRep||{}}
+function kqRepDue(){const m=kqMonth(-1);const st=kqRepState();if(st[m.key]&&st[m.key].gone)return null;if(todayDate().getDate()>14)return null;if(kqMonthDays(m)<7)return null;return m}
+async function kqRepMark(key,x){const st=Object.assign({},kqRepState());st[key]=Object.assign({},st[key]||{},x);meta.monthRep=st;await persistMeta('monthRep',st)}
+async function kqRepRun(m,btn){const keep={from:P1X.from,to:P1X.to,groups:P1X.groups};P1X.from=m.from;P1X.to=m.to;P1X.groups={sleep:1,train:1,food:1,work:1,weather:1,body:1};
+  if(btn){btn.disabled=true;btn.dataset.t=btn.innerHTML;btn.innerHTML='Koach is writing it…'}
+  try{await p1ExportPDF();await kqRepMark(m.key,{got:new Date().toISOString()})}finally{Object.assign(P1X,keep);if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=btn.dataset.t}}render()}
+const KQDL='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>';
+function kqRepCard(m){const got=(kqRepState()[m.key]||{}).got;return `<div class="kqrep" data-kqrepcard="${m.key}"><span class="kqrepk">K</span><div class="kqrepb"><small>Koach</small><b>Your ${esc(m.name)} report is ready.</b><span>How the month went, what worked, where to focus, and the charts.</span>
+  <div class="kqrepa"><button type="button" class="primary" data-kqrep="${m.key}">${KQDL} ${got?'Download again':'Download PDF'}</button>${got?`<button type="button" class="ghost" data-kqrepx="${m.key}">Done</button>`:''}</div></div><button type="button" class="kqrepx" data-kqrepx="${m.key}" aria-label="Hide">${ico('x')}</button></div>`}
+render=(function(old){return function(){old.apply(this,arguments);try{const k=document.querySelector('.p3koach');if(!k||document.querySelector('.kqrep'))return;const m=kqRepDue();if(!m)return;k.insertAdjacentHTML('afterend',kqRepCard(m))}catch(e){}}})(render);
+// in Koach's pull-up panel too
+p3KoachSheet=(function(old){return function(){const r=old.apply(this,arguments);try{const m=kqRepDue();const host=document.getElementById('p1Host');if(m&&host&&!host.querySelector('.kqrep')){const a=host.querySelector('.kshead');if(a)a.insertAdjacentHTML('afterend',kqRepCard(m))}}catch(e){}return r}})(p3KoachSheet);
+// past months on the Export screen
+p1ExportView=(function(old){return function(){const ms=[-1,-2,-3].map(kqMonth).filter(m=>kqMonthDays(m)>=7);const h=old.apply(this,arguments);if(!ms.length)return h;
+  const row=`<div class="kqmon"><div class="label">Monthly reports</div><div class="kqmonr">${ms.map(m=>`<button type="button" data-kqrep="${m.key}">${KQDL}<span><b>${esc(m.name)}</b><small>${kqMonthDays(m)} days logged</small></span></button>`).join('')}</div></div>`;
+  return h.replace('<div class="row2"><button type="button" class="primary p1btn" id="p1XX"',row+'<div class="label" style="margin-top:6px">Or pick your own dates</div><div class="row2"><button type="button" class="primary p1btn" id="p1XX"')}})(p1ExportView);
+window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-kqrep]')){e.preventDefault();e.stopImmediatePropagation();const key=x.dataset.kqrep;const off=[-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12].find(o=>kqMonth(o).key===key);if(off==null)return;kqRepRun(kqMonth(off),x);return}
+  if(x=c('[data-kqrepx]')){e.preventDefault();e.stopImmediatePropagation();await kqRepMark(x.dataset.kqrepx,{gone:true});document.querySelectorAll('.kqrep').forEach(n=>n.remove());return}},true);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
