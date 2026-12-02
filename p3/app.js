@@ -8015,9 +8015,7 @@ function kpdfPage(body,o){o=o||{};return `<div class="kqg"><div class="kqh">${KP
 async function kpdfMake(pages,file){await kpdfLoad();const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;z-index:-1';box.innerHTML=`<style>${KPDF_CSS}</style><div class="kqhold"></div>`;document.body.appendChild(box);const hold=box.querySelector('.kqhold');
   try{try{await document.fonts.ready}catch(e){}const pdf=new window.jspdf.jsPDF({unit:'pt',format:'a4',orientation:'portrait'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();
     for(let i=0;i<pages.length;i++){hold.innerHTML=pages[i];const c=await html2canvas(hold.firstElementChild,{scale:2,backgroundColor:'#0A0B0F',logging:false,useCORS:true});if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,W,H)}
-    const blob=pdf.output('blob');const f=new File([blob],file,{type:'application/pdf'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:file.replace(/\.pdf$/,'')});return 'shared'}catch(e){if(e&&e.name==='AbortError')return 'cancel'}}
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 'saved'}
+    const blob=pdf.output('blob');return kpdfReady(blob,file)}
   finally{box.remove()}}
 window.kpdfMake=kpdfMake;
 // ---- recipe card ----
@@ -8239,6 +8237,56 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
   document.querySelectorAll('main .linkbtn, main .kqtap, #p1Host .linkbtn, #p1Host .kqtap, .bigcta em').forEach(e=>{if(e.querySelector('.kqchev'))return;const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n,last=null;while(n=w.nextNode())if(/[›▴▾]\s*$/.test(n.nodeValue))last=n;if(last){const m=last.nodeValue.match(/^([\s\S]*?)\s*([›▴▾])\s*$/);last.nodeValue=m[1]+' ';const c=document.createElement('span');c.className='kqchev';c.textContent=m[2];last.after(c)}});
   document.querySelectorAll('#p1Host .ovp > summary .label, #p1Host section > .label, #p1Host .card > .label, #p1Host .p3ks > h3').forEach(e=>e.classList.add('kqlab'))}catch(e){}};
   new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.documentElement,{subtree:true,childList:true})})();
+
+// ================= 2 Dec (later): log a niggle in one tap, no check-in needed =================
+let P3NG={area:null,side:'Left',pain:3,note:''};
+const P3NG_SIDE=a=>!/back|neck|other/i.test(a||'');
+function p3NgToday(){return ((D()[iso(todayDate())]||{}).niggles||[]).filter(n=>+n.pain>0)}
+function p3NgYest(){const t=p3NgToday();return (((D()[iso(addD(todayDate(),-1))]||{}).niggles)||[]).filter(n=>+n.pain>0&&!t.some(x=>x.area===n.area&&x.side===n.side))}
+function p3NgLab(n){return `${n.area}${n.side&&n.side!=='Both'&&P3NG_SIDE(n.area)?' ('+n.side[0]+')':''}`}
+function p3NgCol(p){return p>=6?'#FF6B7A':p>=3?'#F2B94B':'#34E3A0'}
+function p3NgRow(){const t=p3NgToday();const ic='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg>';
+  if(!t.length)return `<button type="button" class="p3wi p3ngrow" data-p3ng><span>${ic}</span><b>Anything sore?</b><small>Log a niggle</small></button>`;
+  return `<button type="button" class="p3wi p3ngrow on" data-p3ng><span>${ic}</span><b>Niggles today</b><small class="p3ngch">${t.map(n=>`<i style="--c:${p3NgCol(+n.pain)}">${esc(p3NgLab(n))} ${+n.pain}</i>`).join('')}</small></button>`}
+render=(function(old){return function(){old.apply(this,arguments);try{if(document.querySelector('.p3ngrow'))return;const h=(location.hash||'#today').slice(1)||'today';
+  if(h==='today'){const w=document.querySelector('main .p3wi[data-wiopen]');if(w)w.insertAdjacentHTML('afterend',p3NgRow())}
+  else if(h==='recover'){const m=document.querySelector('main');const hd=m&&m.querySelector('h1, h2, .p3pgh');if(hd){const box=hd.closest('header,section,.card')||hd;box.insertAdjacentHTML('afterend',p3NgRow())}}}catch(e){}}})(render);
+function p3NgSheet(){const st=P3NG;const t=p3NgToday(),y=p3NgYest();
+  p1Sheet(`<div class="kshead"><div><h2>Log a niggle</h2><small class="ds">Anything sore, tight or not right. Even a 1 or 2 is worth logging.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+   ${t.length?`<div class="label">Today</div><div class="p3ngl">${t.map((n,i)=>`<div><i style="background:${p3NgCol(+n.pain)}"></i><span><b>${esc(p3NgLab(n))}</b>${n.note?`<small>${esc(n.note)}</small>`:''}</span><em>${+n.pain}/10</em><button type="button" class="kqtap" data-p3ngedit="${i}">Change</button></div>`).join('')}</div>`:''}
+   ${y.length?`<div class="label">Still sore from yesterday?</div><div class="p3ngy">${y.map((n,i)=>`<button type="button" data-p3ngy="${i}">${esc(p3NgLab(n))} <small>was ${+n.pain}/10</small></button>`).join('')}</div>`:''}
+   <div class="label">Where</div><div class="p3nga">${AREAS.map(a=>`<button type="button" data-p3nga="${esc(a)}" aria-pressed="${st.area===a}">${esc(a)}</button>`).join('')}</div>
+   ${st.area&&P3NG_SIDE(st.area)?`<div class="label">Side</div><div class="p3hseg">${['Left','Right','Both'].map(s=>`<button type="button" data-p3ngs="${s}" aria-pressed="${st.side===s}">${s}</button>`).join('')}</div>`:''}
+   <div class="label">How bad, out of 10</div><div class="p3ngp">${[1,2,3,4,5,6,7,8,9,10].map(p=>`<button type="button" data-p3ngp="${p}" aria-pressed="${st.pain===p}" style="--c:${p3NgCol(p)}">${p}</button>`).join('')}</div>
+   <small class="ds p3ngh">${st.pain>=6?'That\'s a lot. Koach will ease today\'s load, and get it looked at if it doesn\'t settle.':st.pain>=3?'Noticeable. Koach will keep an eye on it and adjust if it builds.':'Mild. Worth logging so a pattern shows early.'}</small>
+   <div class="label">What happened? <span class="ds" style="text-transform:none;letter-spacing:0">Optional</span></div><textarea id="p3ngN" class="in" rows="2" maxlength="160" placeholder="e.g. Tight after sprints, felt it lifting bales">${esc(st.note)}</textarea>
+   <button type="button" class="primary p3ngsave" data-p3ngsave ${st.area?'':'disabled'}>${st.area?`Save ${esc(p3NgLab({area:st.area,side:st.side}))}, ${st.pain}/10`:'Pick where it is'}</button>`)}
+async function p3NgSave(n){const k=iso(todayDate());const cur=((D()[k]||{}).niggles||[]).filter(x=>!(x.area===n.area&&(x.side||'')===(n.side||'')));const nn=[...cur,n];days[k]={...(days[k]||{date:k}),niggles:nn};await persistDay(k,{niggles:nn})}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='p3ngN')P3NG.note=e.target.value});
+window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;const re=()=>{const h=document.getElementById('p1Host');const sc=h?h.scrollTop:0;p3NgSheet();const h2=document.getElementById('p1Host');if(h2)h2.scrollTop=sc};
+  if(c('[data-p3ng]')){e.preventDefault();e.stopImmediatePropagation();P3NG={area:null,side:'Left',pain:3,note:''};p3NgSheet();return}
+  if(x=c('[data-p3nga]')){e.stopImmediatePropagation();P3NG.area=x.dataset.p3nga;if(!P3NG_SIDE(P3NG.area))P3NG.side='Both';else if(P3NG.side==='Both'&&!x)P3NG.side='Left';re();return}
+  if(x=c('[data-p3ngs]')){e.stopImmediatePropagation();P3NG.side=x.dataset.p3ngs;re();return}
+  if(x=c('[data-p3ngp]')){e.stopImmediatePropagation();P3NG.pain=+x.dataset.p3ngp;try{navigator.vibrate&&navigator.vibrate(8)}catch(z){}re();return}
+  if(x=c('[data-p3ngedit]')){e.stopImmediatePropagation();const n=p3NgToday()[+x.dataset.p3ngedit];if(n){P3NG={area:n.area,side:n.side||'Both',pain:+n.pain,note:n.note||''};re();const h=document.getElementById('p1Host');const a=h&&h.querySelector('.p3nga');if(a)a.scrollIntoView({block:'start'})}return}
+  if(x=c('[data-p3ngy]')){e.stopImmediatePropagation();const n=p3NgYest()[+x.dataset.p3ngy];if(n){P3NG={area:n.area,side:n.side||'Both',pain:+n.pain,note:n.note||''};re();const h=document.getElementById('p1Host');const a=h&&h.querySelector('.p3ngp');if(a)a.scrollIntoView({block:'center'})}return}
+  if(c('[data-p3ngsave]')){e.stopImmediatePropagation();const s=P3NG;if(!s.area)return;const side=P3NG_SIDE(s.area)?s.side:'Both';await p3NgSave({area:s.area,side,pain:s.pain,note:(s.note||'').trim().slice(0,160)});
+    toast(`${p3NgLab({area:s.area,side})} logged, ${s.pain}/10`);P3NG={area:null,side:'Left',pain:3,note:''};p1Sheet(null);render();return}},true);
+
+// ---- the PDF is made first, then a small bar offers Share / Save and Open. The tap on the bar is what lets the phone open its share sheet ----
+let KPR=null;
+function kpdfPhone(){return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))}
+function kpdfReady(blob,file){const f=new File([blob],file,{type:'application/pdf'});const url=URL.createObjectURL(blob);
+  if(!kpdfPhone()){const a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove()},2000);return 'saved'}
+  if(KPR){try{URL.revokeObjectURL(KPR.url)}catch(e){}const o=document.getElementById('kqready');if(o)o.remove()}
+  KPR={f,url,file};const share=!!(navigator.canShare&&navigator.canShare({files:[f]}));
+  document.body.insertAdjacentHTML('beforeend',`<div id="kqready" role="dialog" aria-label="PDF ready"><div class="kqrdi">${KQDL}</div><div class="kqrdt"><b>Your PDF is ready</b><small>${esc(file.replace(/\.pdf$/,''))}</small></div>
+    <div class="kqrda">${share?`<button type="button" class="primary" data-kprshare>Share / Save</button>`:''}<button type="button" class="${share?'ghost':'primary'}" data-kpropen>Open</button></div><button type="button" class="kqrdx" data-kprx aria-label="Close">${ico('x')}</button></div>`);
+  return 'ready'}
+window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);if(!KPR)return;
+  if(c('[data-kprshare]')){e.preventDefault();e.stopImmediatePropagation();navigator.share({files:[KPR.f],title:KPR.file.replace(/\.pdf$/,'')}).then(()=>{const o=document.getElementById('kqready');if(o)o.remove()}).catch(err=>{if(!err||err.name!=='AbortError'){toast('Sharing didn\'t work. Tap Open instead.',3500)}});return}
+  if(c('[data-kpropen]')){e.preventDefault();e.stopImmediatePropagation();const w=window.open(KPR.url,'_blank');if(!w){location.href=KPR.url}return}
+  if(c('[data-kprx]')){e.preventDefault();e.stopImmediatePropagation();const o=document.getElementById('kqready');if(o)o.remove();return}},true);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
