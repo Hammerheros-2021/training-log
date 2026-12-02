@@ -21,3 +21,4 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 | 15 | 2 Dec | Day card: "Add a second session" text over "See the session" | Pushed 2 Dec: second-session row sits below the card |
 | 16 | 2 Dec | "Done" written out instead of a green tick | Pushed 2 Dec: green tick on the day card |
 | 17 | 2 Dec | Today Session tile should tick when done; 1 of 2 when there are two | Pushed 2 Dec |
+| 18 | 2 Dec | Rest of today too hidden; want "I have chicken fillets, what should I eat?" | Fixed, not pushed: Rest of today card at the top of Food showing the gap, with "I'll eat…" and "What's in my fridge?" (suggests a dish, shows macros and vitamins with it, log it or ask for another) |

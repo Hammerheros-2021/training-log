@@ -7791,6 +7791,58 @@ document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closes
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.open)return;if(!d.matches('.ovp,.p3kmore details'))return;
   const box=d.closest('.ovpts,.p3ks,#p1Host')||d.parentElement;box.querySelectorAll('details.ovp[open], .p3kmore details[open]').forEach(x=>{if(x!==d)x.open=false})},true);
 
+// ================= Rest of today: easy to find, and "what's in my fridge?" =================
+// A card at the top of today's food shows the gap. "I'll eat…" checks a plan; "What's in my fridge?" suggests a dish
+// from what you have, and shows what it does to your macros and vitamins before you log it.
+function rotGap(){const keep=ROT.items;ROT.items=null;let rows=[];try{rows=rotRows()}catch(e){}ROT.items=keep;return rows}
+function rotGapLine(){const rows=rotGap();const sh=rows.filter(r=>r.n.macro&&(r.cls==='short'||r.cls==='near'));if(!rows.length)return '';
+  if(!sh.length)return 'Macros on track so far';return sh.slice(0,2).map(r=>r.n.k==='kcal'?`${rotF(r.tg.lo-r.now,'kcal')} kcal to go`:`${rotF(r.tg.lo-r.now,r.n.u)} ${r.n.u} ${r.n.l.toLowerCase()} to go`).join(' · ')}
+function p3RotCard(){if(location.hash!=='#food'||typeof fView==='undefined'||fView!=='today'||iso(sel)!==iso(todayDate()))return;const main=document.querySelector('main.view');if(!main||main.querySelector('.p3rotc'))return;
+  const first=main.querySelector('section.card,article.card');if(!first)return;const gl=rotGapLine();
+  first.insertAdjacentHTML('afterend',`<section class="card p3rotc"><div class="p3rotch"><span class="p3rotci">${ico('sparkles')}</span><div><b>Rest of today</b><small>${esc(gl||'What should I eat?')}</small></div></div>
+    <div class="p3rotcb"><button type="button" class="ghost" data-rotopen>I'll eat…</button><button type="button" class="primary" data-rotfridge>What's in my fridge?</button></div></section>`)}
+const _p3RotR=render;render=function(){const r=_p3RotR.apply(this,arguments);try{p3RotCard()}catch(e){}return r};
+let ROTF={text:'',busy:false,err:'',dish:null,seen:[]};
+function rotFridgeSheet(){const d=ROTF.dish;const has=d&&d.items&&d.items.length;let res='';
+  if(has){const keep=ROT.items;ROT.items=d.items;const rows=rotRows();ROT.items=keep;const ok=rows.filter(r=>r.cls==='ok').length;
+    const sec=(t,rs)=>rs.length?`<div class="label" style="margin:14px 0 6px">${t}</div>${rs.map(rotBar).join('')}`:'';
+    const tot=d.items.reduce((a,x)=>{a.kcal+=x.kcal||0;a.protein+=x.protein||0;a.carbs+=x.carbs||0;a.fat+=x.fat||0;return a},{kcal:0,protein:0,carbs:0,fat:0});
+    res=`<section class="p3dish"><small class="p3ksey">Koach suggests</small><h3>${esc(d.name)}</h3>${d.why?`<p class="ds">${esc(d.why)}</p>`:''}
+      <div class="p3dishm"><span><b class="num">${Math.round(tot.kcal)}</b> kcal</span><span><b class="num">${Math.round(tot.protein)}</b> g protein</span><span><b class="num">${Math.round(tot.carbs)}</b> g carbs</span><span><b class="num">${Math.round(tot.fat)}</b> g fat</span></div>
+      ${d.steps&&d.steps.length?`<details class="p3dishs"><summary>How to make it</summary><ol>${d.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}
+      <div class="p3dishb"><button type="button" class="primary" data-rotflog>Log it as ${esc(d.meal||'Dinner').toLowerCase()}</button><button type="button" class="ghost" data-rotfagain ${ROTF.busy?'disabled':''}>Another idea</button></div></section>
+      <div class="rotsum"><b>${ok} of ${rows.length}</b> on target by tonight with this.</div><div class="rotkey"><span><i class="a"></i>Eaten</span><span><i class="b"></i>This dish</span><span><i class="t"></i>Target</span></div>
+      ${sec('Macros',rows.filter(r=>r.n.macro))}${sec('Vitamins and minerals',rows.filter(r=>!r.n.macro))}`}
+  const gl=rotGapLine();
+  p1Sheet(`<div class="kshead"><div><h2>What's in my fridge?</h2><small class="ds">${esc(gl?gl+'. ':'')}Say what you have, Koach suggests a dish that fills the gap.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  <textarea id="rotFT" class="in rotT" rows="3" placeholder="e.g. Chicken fillets, bacon, eggs, an onion, peppers, rice and the usual basics" style="width:100%;box-sizing:border-box">${esc(ROTF.text||'')}</textarea>
+  <div style="display:flex;gap:8px;margin-top:8px">${speakBtn('rotFT')}<button type="button" class="rotgo" data-rotfgo ${ROTF.busy?'disabled':''}>${ROTF.busy?'Thinking of something…':has?'Suggest again':'Suggest a dish'}</button></div>
+  ${ROTF.err?`<p class="ds" style="color:var(--bad)">${esc(ROTF.err)}</p>`:''}${res}`);
+  const t=document.getElementById('rotFT');if(t){t.style.height='auto';t.style.height=Math.max(84,t.scrollHeight+2)+'px'}}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='rotFT')ROTF.text=e.target.value});
+async function rotFridgeGo(again){const txt=(ROTF.text||'').trim();if(!txt){toast('Say or type what you have');return}
+  const rows=rotGap().filter(r=>r.cls!=='ok');const lines=rows.map(r=>`${r.n.l}: ${rotF(r.now,r.n.u)} ${r.n.u} so far, target ${r.tg.txt||((r.tg.lo!=null?r.tg.lo:'')+(r.tg.hi!=null?'-'+r.tg.hi:''))} (${r.cls==='over'?'over':'short'})`).join('\n');
+  const h=new Date().getHours();const meal=h<11?'Breakfast':h<15?'Lunch':h<21?'Dinner':'Snack';
+  if(again&&ROTF.dish)ROTF.seen=[...ROTF.seen,ROTF.dish.name].slice(-4);ROTF.busy=true;ROTF.err='';rotFridgeSheet();
+  try{const j=await sample.json(`Someone wants ONE dish for ${meal.toLowerCase()} using what they have: """${txt}""". Assume basics like oil, butter, salt, pepper, garlic, stock and dried herbs are there too; don't assume anything else.
+Where they are today against their targets:\n${lines||'On track so far.'}
+About them: ${ABOUT}. Food approach: ${APPROACH}.
+Pick the dish that best closes their biggest gaps without pushing anything over. Use realistic amounts of what they named (one portion). ${ROTF.seen.length?`Don't suggest these again: ${ROTF.seen.join('; ')}.`:''}
+Give it a short name, one line on why (which gaps it closes), 3 to 5 short steps, and the ingredients as food items.
+${foodRules()}
+Reply ONLY with JSON: {"name":"...","why":"...","steps":["..."],"items":[ ...food items as above... ]}. Plain Irish English, no em dashes.`);
+    const it=cleanItems(j&&j.items,meal,true,'fridge');if(!it.length)throw {code:'invalid_json'};
+    ROTF.dish={name:String(j.name||'Your dish').slice(0,60),why:String(j.why||'').replace(/\s*—\s*/g,', ').slice(0,200),steps:(Array.isArray(j.steps)?j.steps:[]).map(x=>String(x).replace(/\s*—\s*/g,', ').slice(0,160)).slice(0,6),items:it,meal}}
+  catch(e){ROTF.err=foodErr(e)}ROTF.busy=false;if(document.getElementById('rotFT'))rotFridgeSheet()}
+window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);
+  if(c('[data-rotfridge]')){e.preventDefault();e.stopImmediatePropagation();if(!ROTF.busy)ROTF.err='';rotFridgeSheet();return}
+  if(c('[data-rotfgo]')){e.preventDefault();e.stopImmediatePropagation();if(!ROTF.busy)rotFridgeGo(!!ROTF.dish);return}
+  if(c('[data-rotfagain]')){e.preventDefault();e.stopImmediatePropagation();if(!ROTF.busy)rotFridgeGo(true);return}
+  if(c('[data-rotflog]')){e.preventDefault();e.stopImmediatePropagation();const d=ROTF.dish;if(!d)return;const k=iso(todayDate());const day=D()[k]||{};
+    const items=d.items.map(x=>({...x,dish:d.name.slice(0,50),at:fmtT(new Date().getHours()*60+new Date().getMinutes())}));
+    if(!sampleMode)await persistDay(k,{food:(day.food||[]).concat(items)});else days[k]={...day,food:(day.food||[]).concat(items)};
+    ROTF={text:ROTF.text,busy:false,err:'',dish:null,seen:[]};p1Sheet(null);render();toast(`${d.name} logged`);return}},true);
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}
