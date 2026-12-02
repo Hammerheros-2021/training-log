@@ -8233,6 +8233,13 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
   if(x=c('[data-kqrep]')){e.preventDefault();e.stopImmediatePropagation();const key=x.dataset.kqrep;const off=[-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12].find(o=>kqMonth(o).key===key);if(off==null)return;kqRepRun(kqMonth(off),x);return}
   if(x=c('[data-kqrepx]')){e.preventDefault();e.stopImmediatePropagation();await kqRepMark(x.dataset.kqrepx,{gone:true});document.querySelectorAll('.kqrep').forEach(n=>n.remove());return}},true);
 
+// ---- tappable things look tappable: any bare button or link ending in "›" becomes a pill; Koach panel labels get a colour mark ----
+(function(){let q=0;const run=()=>{q=0;try{document.querySelectorAll('main button, main a, #p1Host button, #p1Host a').forEach(e=>{if(e.classList.contains('kqtap')||e.classList.contains('linkbtn'))return;const t=(e.textContent||'').trim();if(!/›$/.test(t)||e.children.length>2)return;
+    const s=getComputedStyle(e);const bd=parseFloat(s.borderTopWidth)>0&&s.borderTopColor!=='rgba(0, 0, 0, 0)';const bg=s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.backgroundImage!=='none';if(bd||bg)return;e.classList.add('kqtap')});
+  document.querySelectorAll('main .linkbtn, main .kqtap, #p1Host .linkbtn, #p1Host .kqtap, .bigcta em').forEach(e=>{if(e.querySelector('.kqchev'))return;const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n,last=null;while(n=w.nextNode())if(/[›▴▾]\s*$/.test(n.nodeValue))last=n;if(last){const m=last.nodeValue.match(/^([\s\S]*?)\s*([›▴▾])\s*$/);last.nodeValue=m[1]+' ';const c=document.createElement('span');c.className='kqchev';c.textContent=m[2];last.after(c)}});
+  document.querySelectorAll('#p1Host .ovp > summary .label, #p1Host section > .label, #p1Host .card > .label, #p1Host .p3ks > h3').forEach(e=>e.classList.add('kqlab'))}catch(e){}};
+  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.documentElement,{subtree:true,childList:true})})();
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}

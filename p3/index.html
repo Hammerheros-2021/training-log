@@ -2212,6 +2212,25 @@ html[data-look="forest"]{--bg:#0E0E10!important;--surface:#18181B!important;--li
 .kqrepd{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:13.5px}
 .kqmon{margin:4px 0 8px}.kqmonr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.kqmonr button{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;text-align:left}
 .kqmonr button span{display:flex;flex-direction:column}.kqmonr b{font-weight:500;font-size:14px}.kqmonr small{font-size:11.5px;color:var(--text-muted,var(--muted))}
+
+/* 2 Dec: tappable things look tappable; a touch more Keel colour on Koach */
+.linkbtn,.kqtap,.p3howl{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;min-height:36px!important;padding:8px 14px!important;margin-top:4px;border-radius:999px!important;border:1px solid rgba(91,108,255,.38)!important;background:rgba(91,108,255,.12)!important;color:var(--text)!important;font-weight:500!important;font-size:13.5px!important;text-decoration:none!important;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s}
+.linkbtn:active,.kqtap:active,.p3howl:active{transform:scale(.97);background:rgba(91,108,255,.22)!important}
+.kqchev{color:#7B8CFF;font-weight:600}
+.p3kclose,.p3l5e{padding:6px 12px!important;min-height:30px!important;font-size:12.5px!important}
+summary.sect{padding-right:4px}
+summary.sect::after{content:""!important;flex:none;width:28px;height:28px;border-radius:50%;border:1px solid rgba(91,108,255,.38);background:rgba(91,108,255,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237B8CFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .2s}
+details[open]>summary.sect::after{transform:rotate(180deg)}
+.p3koach .p1read{border:1px solid transparent!important;background:linear-gradient(var(--surface,#111),var(--surface,#111)) padding-box,linear-gradient(120deg,rgba(226,61,158,.55),rgba(91,108,255,.55) 55%,rgba(52,227,160,.45)) border-box!important}
+.p3koach .p1read summary small{background:linear-gradient(90deg,#E23D9E,#7B8CFF);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#p1Host .label,#p1Host .kshead small,#p1Host h3.lbl{position:relative}
+.bigcta em{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:8px;padding:8px 14px;border-radius:999px;border:1px solid rgba(91,108,255,.38);background:rgba(91,108,255,.12);font-style:normal;font-weight:500;font-size:13.5px}
+.p3hrun{white-space:nowrap;font-size:11px!important;padding:2px 7px!important}
+.kqlab{display:inline-flex;align-items:center;gap:8px}.kqlab::before{content:"";width:14px;height:3px;border-radius:3px;background:linear-gradient(90deg,#E23D9E,#5B6CFF)}
+.kqrepl{color:var(--text)!important}.kqrepl svg{color:#7B8CFF!important}
+.kqrep{border-color:rgba(91,108,255,.35)!important;background:linear-gradient(120deg,rgba(226,61,158,.08),rgba(91,108,255,.08))}
+.kqrepd{border-color:rgba(91,108,255,.38)!important;background:rgba(91,108,255,.14)!important}
+.p3dpdf{border-style:solid!important;border-color:rgba(91,108,255,.38)!important;background:rgba(91,108,255,.10)!important}
 </style>
 </head>
 <body class="kloading">
@@ -2237,6 +2256,6 @@ html[data-look="forest"]{--bg:#0E0E10!important;--surface:#18181B!important;--li
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p6v"></script>
+<script src="/p3/app.js?v=p6w"></script>
 </body>
 </html>
