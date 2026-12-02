@@ -8266,8 +8266,8 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
   if(x=c('[data-p3nga]')){e.stopImmediatePropagation();P3NG.area=x.dataset.p3nga;if(!P3NG_SIDE(P3NG.area))P3NG.side='Both';else if(P3NG.side==='Both'&&!x)P3NG.side='Left';re();return}
   if(x=c('[data-p3ngs]')){e.stopImmediatePropagation();P3NG.side=x.dataset.p3ngs;re();return}
   if(x=c('[data-p3ngp]')){e.stopImmediatePropagation();P3NG.pain=+x.dataset.p3ngp;try{navigator.vibrate&&navigator.vibrate(8)}catch(z){}re();return}
-  if(x=c('[data-p3ngedit]')){e.stopImmediatePropagation();const n=p3NgToday()[+x.dataset.p3ngedit];if(n){P3NG={area:n.area,side:n.side||'Both',pain:+n.pain,note:n.note||''};re();const h=document.getElementById('p1Host');const a=h&&h.querySelector('.p3nga');if(a)a.scrollIntoView({block:'start'})}return}
-  if(x=c('[data-p3ngy]')){e.stopImmediatePropagation();const n=p3NgYest()[+x.dataset.p3ngy];if(n){P3NG={area:n.area,side:n.side||'Both',pain:+n.pain,note:n.note||''};re();const h=document.getElementById('p1Host');const a=h&&h.querySelector('.p3ngp');if(a)a.scrollIntoView({block:'center'})}return}
+  if(x=c('[data-p3ngedit]')){e.stopImmediatePropagation();const n=p3NgToday()[+x.dataset.p3ngedit];if(n){P3NG={area:n.area,side:n.side||'Both',pain:+n.pain,note:n.note||'',m:n.m||Object.keys(P3BP_AREA).find(k=>P3BP_AREA[k]===n.area)};re();const h=document.getElementById('p1Host');const a=h&&h.querySelector('.p3nga');if(a)a.scrollIntoView({block:'start'})}return}
+  if(x=c('[data-p3ngy]')){e.stopImmediatePropagation();const n=p3NgYest()[+x.dataset.p3ngy];if(n){P3NG={area:n.area,side:n.side||'Both',pain:+n.pain,note:n.note||'',m:n.m||Object.keys(P3BP_AREA).find(k=>P3BP_AREA[k]===n.area)};re();const h=document.getElementById('p1Host');const a=h&&h.querySelector('.p3ngp');if(a)a.scrollIntoView({block:'center'})}return}
   if(c('[data-p3ngsave]')){e.stopImmediatePropagation();const s=P3NG;if(!s.area)return;const side=P3NG_SIDE(s.area)?s.side:'Both';await p3NgSave({area:s.area,side,pain:s.pain,note:(s.note||'').trim().slice(0,160)});
     toast(`${p3NgLab({area:s.area,side})} logged, ${s.pain}/10`);P3NG={area:null,side:'Left',pain:3,note:''};p1Sheet(null);render();return}},true);
 
@@ -8311,6 +8311,120 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
     const since=prev&&prev.since||(y&&y.types&&y.types.length&&!y.better?(y.since||iso(addD(todayDate(),-1))):k);const sick={types:P3SKQ.types,sev:P3SKQ.sev,meds:P3SKQ.meds,since};
     days[k]={...(days[k]||{date:k}),sick};await persistDay(k,{sick});toast('Logged. Koach will go easy on you.');p1Sheet(null);render();return}
   if(c('[data-p3skbetter]')){e.stopImmediatePropagation();const cur=(D()[k]||{}).sick||{};const sick={...cur,better:true};days[k]={...(days[k]||{date:k}),sick};await persistDay(k,{sick});toast('Good to hear');p1Sheet(null);render();return}},true);
+
+// ================= 2 Dec (later): one way to pick things, and the body map for niggles =================
+// muscle key -> how the niggle is named (matches the old list where it can)
+const P3BP_AREA={quads:'Quad',hams:'Hamstring',calves:'Calf / Achilles',adductors:'Groin / adductor',hipflex:'Hip / glute',glutes:'Hip / glute',gmed:'Hip / glute',lowback:'Lower back',upback:'Neck / upper back',delts:'Shoulder',cuff:'Shoulder',shins:'Shin',chest:'Chest',abs:'Abs',obliques:'Side / obliques',arms:'Arm',grip:'Forearm / wrist',lats:'Lats',knee:'Knee',ankle:'Ankle',foot:'Foot',neck:'Neck / upper back',achilles:'Calf / Achilles',bknee:'Knee'};
+const P3BP_MID=new Set(['abs','lowback','upback','neck']);
+const P3BP_J={F:[['knee',82,305,8],['ankle',84,398,7],['foot',84,416,7]],B:[['bknee',82,300,7],['achilles',82,388,7]],FM:[['neck',100,58,7]],BM:[['neck',100,46,7]]};
+// which side of the person: front view, the drawing's left half is their right
+function p3BpSide(view,half,k){if(P3BP_MID.has(k))return 'Both';return view==='F'?(half==='a'?'Right':'Left'):(half==='a'?'Left':'Right')}
+function p3BpFig(view,marks){const parts=view==='F'?BM2_F:BM2_B;const sideOf=h=>h;
+  const col=(k,h)=>{const m=marks.find(x=>x.k===k&&(x.side==='Both'||x.side===p3BpSide(view,h,k)));return m?m.c:null};
+  const g=(h)=>parts.map(([k,svg])=>{const c=col(k,h);return `<g class="bm2m p3bpm${c?' on':''}" data-p3bp="${k}|${h}|${view}" style="--mc:${c||'#5B8DEF'}">${svg}</g>`}).join('');
+  const j=(h)=>(P3BP_J[view]||[]).map(([k,x,y,r])=>{const c=col(k,h);return `<circle class="p3bpj${c?' on':''}" data-p3bp="${k}|${h}|${view}" cx="${x}" cy="${y}" r="${r}" style="--mc:${c||'#5B8DEF'}"/>`}).join('');
+  const mid=(P3BP_J[view+'M']||[]).map(([k,x,y,r])=>{const c=col(k,'a');return `<circle class="p3bpj${c?' on':''}" data-p3bp="${k}|a|${view}" cx="${x}" cy="${y}" r="${r}" style="--mc:${c||'#5B8DEF'}"/>`}).join('');
+  return `<figure class="bm2fig"><svg viewBox="28 6 144 426" role="img" aria-label="${view==='F'?'Front':'Back'} of the body"><path class="bm2body" d="${BM2_BODY_F}"/>${g('a')}${j('a')}<g transform="translate(200,0) scale(-1,1)">${g('b')}${j('b')}</g>${mid}</svg><figcaption>${view==='F'?'Front':'Back'}</figcaption></figure>`}
+function p3BodyPick(marks){return `<div class="card bm2hero p3bp"><div class="bm2figs">${p3BpFig('F',marks)}${p3BpFig('B',marks)}</div></div>`}
+// the slider used for every "how much / how bad"
+function p3Slider(id,v,min,max,o){o=o||{};const pct=(v-min)/(max-min)*100;return `<div class="p3sl"><div class="p3slh"><span class="label" style="margin:0">${o.label||''}</span><b class="p3slv" style="color:${o.col?o.col(v):'#fff'}">${v}<small>/${max}</small></b></div>
+  <input type="range" class="p3range${o.grad?' grad':''}" id="${id}" min="${min}" max="${max}" step="1" value="${v}" style="--p:${pct}%;--tc:${o.col?o.col(v):'#5B6CFF'}">
+  ${o.ends?`<div class="p3slk">${o.ends.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div>`}
+// niggle sheet: tap the body, slide how bad
+p3NgSheet=function(){const st=P3NG;const t=p3NgToday(),y=p3NgYest();
+  const marks=t.filter(n=>!(st.area&&n.area===st.area&&n.side===st.side)).map(n=>({k:n.m||Object.keys(P3BP_AREA).find(k=>P3BP_AREA[k]===n.area),side:n.side||'Both',c:p3NgCol(+n.pain)}));
+  if(st.m)marks.push({k:st.m,side:st.side,c:p3NgCol(st.pain)});
+  p1Sheet(`<div class="kshead"><div><h2>Log a niggle</h2><small class="ds">Tap where it's sore, front or back.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+   ${y.length?`<div class="p3ngy">${y.map((n,i)=>`<button type="button" data-p3ngy="${i}">${esc(p3NgLab(n))} <small>still sore?</small></button>`).join('')}</div>`:''}
+   ${p3BodyPick(marks)}
+   ${st.area?`<div class="p3bpsel" style="--c:${p3NgCol(st.pain)}"><i></i><b>${esc((st.side&&st.side!=='Both'?st.side+' ':'')+st.area.toLowerCase())}</b><button type="button" class="kqtap" data-p3bpclr>Clear</button></div>`:`<div class="p3bpsel empty"><b>Nothing picked yet</b></div>`}
+   ${t.length?`<div class="p3ngtoday">${t.map((n,i)=>`<button type="button" data-p3ngedit="${i}" style="--c:${p3NgCol(+n.pain)}"><i></i>${esc(p3NgLab(n))} ${+n.pain}/10</button>`).join('')}<small class="ds">Logged today. Tap one to change it.</small></div>`:''}
+   ${p3Slider('p3ngPain',st.pain,1,10,{label:'How bad',grad:1,col:p3NgCol,ends:['Barely','Noticeable','Can\'t train']})}
+   <textarea id="p3ngN" class="in" rows="2" maxlength="160" placeholder="What happened? Optional. e.g. Tight after sprints">${esc(st.note)}</textarea>
+   <button type="button" class="primary p3ngsave" data-p3ngsave ${st.area?'':'disabled'}>${st.area?`Save ${esc((st.side&&st.side!=='Both'?st.side.toLowerCase()+' ':'')+st.area.toLowerCase())}, ${st.pain}/10`:'Tap where it\'s sore'}</button>`)};
+document.addEventListener('input',e=>{const t=e.target;if(!t)return;if(t.id==='p3ngPain'){P3NG.pain=+t.value;const w=t.closest('.p3sl');const c=p3NgCol(P3NG.pain);t.style.setProperty('--p',((P3NG.pain-1)/9*100)+'%');t.style.setProperty('--tc',c);if(w){const v=w.querySelector('.p3slv');v.innerHTML=`${P3NG.pain}<small>/10</small>`;v.style.color=c}
+  const b=document.querySelector('[data-p3ngsave]');if(b&&P3NG.area)b.textContent=`Save ${(P3NG.side&&P3NG.side!=='Both'?P3NG.side.toLowerCase()+' ':'')+P3NG.area.toLowerCase()}, ${P3NG.pain}/10`;
+  const sel=document.querySelector('.p3bpsel');if(sel)sel.style.setProperty('--c',c);document.querySelectorAll('.p3bp .on.p3cur').forEach(g=>g.style.setProperty('--mc',c))}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='p3ngPain'){const h=document.getElementById('p1Host');const sc=h?h.scrollTop:0;p3NgSheet();const h2=document.getElementById('p1Host');if(h2)h2.scrollTop=sc}});
+window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-p3bp]')){e.preventDefault();e.stopImmediatePropagation();const [k,half,view]=x.dataset.p3bp.split('|');const side=p3BpSide(view,half,k);const area=P3BP_AREA[k]||'Other';
+    if(P3NG.m===k&&P3NG.side===side){P3NG.m=null;P3NG.area=null}else{const ex=p3NgToday().find(n=>n.area===area&&(n.side||'Both')===side);P3NG={...P3NG,m:k,area,side,pain:ex?+ex.pain:P3NG.pain,note:ex?ex.note||'':P3NG.note}}
+    try{navigator.vibrate&&navigator.vibrate(8)}catch(z){}const h=document.getElementById('p1Host');const sc=h?h.scrollTop:0;p3NgSheet();const h2=document.getElementById('p1Host');if(h2)h2.scrollTop=sc;return}
+  if(c('[data-p3bpclr]')){e.stopImmediatePropagation();P3NG.m=null;P3NG.area=null;const h=document.getElementById('p1Host');const sc=h?h.scrollTop:0;p3NgSheet();const h2=document.getElementById('p1Host');if(h2)h2.scrollTop=sc;return}},true);
+// keep the muscle key with the niggle so the map can light it up again
+p3NgSave=(function(old){return async function(n){if(P3NG.m)n.m=P3NG.m;return old(n)}})(p3NgSave);
+
+// ---- unwell: icon tiles, tap any; medicines the same way ----
+const P3SKI={'Headache':['Headache','<circle cx="12" cy="9" r="6"/><path d="M8 15v3a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-3"/><path d="M13 6l-2 3h2l-2 3"/>'],'Cold or flu':['Cold / flu','<path d="M17.5 19H8a5 5 0 1 1 1.2-9.9A6 6 0 0 1 21 11a4 4 0 0 1-3.5 8z"/>'],'Sore throat':['Throat','<path d="M8 3c0 6 8 6 8 12v6M16 3c0 4-3 5-4 8"/>'],'Stomach or nausea':['Stomach','<path d="M9 3v4a4 4 0 0 0 4 4h1a5 5 0 0 1 0 10H9a4 4 0 0 1-4-4v-1"/>'],'Vomiting':['Sick','<circle cx="12" cy="8" r="5"/><path d="M10 14l-1 6M14 14l1 6M12 14v7"/>'],'Diarrhoea':['Runs','<path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/>'],'Fever':['Fever','<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/>'],'Other':['Other','<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>']};
+const P3MEDL={'Painkillers':'Painkillers','Cold and flu tablets':'Cold and flu tablets','Antibiotics':'Antibiotics','Other medicine':'Other medicine','Seen a doctor or pharmacist':'Seen a doctor'};
+function p3Tile(attr,label,svg,on){return `<button type="button" class="p3tile2${on?' on':''}" ${attr} aria-pressed="${on}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${svg}</svg><span>${label}</span></button>`}
+function p3Pick(attr,label,on){return `<button type="button" class="p3pick${on?' on':''}" ${attr} aria-pressed="${on}"><i></i><span>${label}</span></button>`}
+function p3Switch(attr,opts,cur){return `<div class="p3swx">${opts.map(([v,l])=>`<button type="button" ${attr}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`}
+p3SickSheet=function(){const st=P3SKQ;const k=iso(todayDate());const cur=(D()[k]||{}).sick;const on=cur&&cur.types&&cur.types.length&&!cur.better;
+  p1Sheet(`<div class="kshead"><div><h2>Feeling unwell</h2><small class="ds">Tap all that apply. Koach eases your plan while you get over it.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+   ${on?`<button type="button" class="kqtap" data-p3skbetter style="margin:0 0 12px">I'm feeling better ›</button>`:''}
+   <div class="p3tiles2">${SICK.map(x=>{const [l,svg]=P3SKI[x]||[x,P3SKI.Other[1]];return p3Tile(`data-p3skt="${esc(x)}"`,l,svg,st.types.includes(x))}).join('')}</div>
+   <div class="label">How bad</div>${p3Switch('data-p3sks',[['mild','Mild'],['moderate','Moderate'],['bad','Bad']],st.sev)}
+   <div class="label">Taken anything? <span class="ds" style="text-transform:none;letter-spacing:0">Tap any</span></div><div class="p3picks">${SICKMED.map(x=>p3Pick(`data-p3skm="${esc(x)}"`,P3MEDL[x]||x,st.meds.includes(x))).join('')}</div>
+   <button type="button" class="primary p3ngsave" data-p3sksave ${st.types.length?'':'disabled'}>${st.types.length?'Save':'Tap what\'s wrong'}</button>`)};
+
+// ---- check-in hooks: "Niggle or injury" opens the body map, then comes back to the check-in ----
+let P3NGBACK=false;
+window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);
+  if(c('#p1Hurt')){e.preventDefault();e.stopImmediatePropagation();P3NGBACK=!!P1.ci;P3NG={area:null,side:'Left',pain:3,note:''};p3NgSheet();return}
+  if(P3NGBACK&&c('#p1X')&&document.querySelector('#p1Host .p3bp')){e.preventDefault();e.stopImmediatePropagation();P3NGBACK=false;if(P1.ci)p1CiDraw();else p1Sheet(null);return}},true);
+p3NgSave=(function(old){return async function(n){const r=await old(n);try{const k=iso(todayDate());if(P1.ci&&P1.ci.k===k)P1.ci.niggles=(days[k].niggles||[]).map(x=>({...x}))}catch(e){}
+  if(P3NGBACK){P3NGBACK=false;setTimeout(()=>{if(P1.ci)p1CiDraw()},50)}return r}})(p3NgSave);
+
+// sliders: keep the blue fill in step with the thumb
+(function(){const set=r=>{const mn=+r.min||0,mx=+r.max||100;r.style.setProperty('--p',((+r.value-mn)/((mx-mn)||1)*100)+'%')};
+  document.addEventListener('input',e=>{if(e.target&&e.target.matches&&e.target.matches('.p1sl input[type=range]'))set(e.target)});
+  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;document.querySelectorAll('.p1sl input[type=range]').forEach(set)})}).observe(document.documentElement,{subtree:true,childList:true})})();
+
+// ================= 2 Dec (later): the time bar. One or two handles you drag along a stretch of the day =================
+// times are minutes from midnight of the day the bar starts on; values past 24:00 roll into the next morning
+const P3TMB={};
+function p3TmbFmt(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function p3TmbMin(t,lo){if(!t)return null;const [h,mm]=String(t).split(':').map(Number);let v=h*60+(mm||0);while(v<lo)v+=1440;return v}
+const P3TMB_IC={moon:'<svg viewBox="0 0 24 24" width="17" height="17" fill="#5B6CFF"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',sun:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F2B94B" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="#F2B94B"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',dot:'<i style="width:10px;height:10px;border-radius:50%;background:#5B6CFF;display:block"></i>',play:'<svg viewBox="0 0 24 24" width="14" height="14" fill="#5B6CFF"><path d="M7 5v14l12-7z"/></svg>',stop:'<svg viewBox="0 0 24 24" width="12" height="12" fill="#F2B94B"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'};
+// o: {min,max,step,a,b(optional),icA,icB,ticks:[...],grad,onChange(a,b),big:true}
+function p3TBar(id,o){P3TMB[id]=Object.assign({step:10},o);const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';const two=o.b!=null;
+  const ticks=(o.ticks||[]).map(t=>`<span style="left:${X(t)}">${p3TmbFmt(t).slice(0,2)}</span>`).join('');
+  return `<div class="p3tmb" data-p3tmb="${id}">${o.big!==false?`<div class="p3tmbbig"><b class="num p3tmbv">${two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a)}</b><span class="p3tmbr">${two?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}</span></div>`:''}
+   <div class="p3tmbt"><div class="p3tmbtr"></div>${two?`<div class="p3tmbfill" style="left:${X(o.a)};width:calc(${X(o.b)} - ${X(o.a)});${o.grad?`background:${o.grad}`:''}"></div>`:''}
+    <button type="button" class="p3tmbh" data-h="a" style="left:${X(o.a)}" aria-label="${o.labA||'Time'}">${P3TMB_IC[o.icA||'dot']}</button>${two?`<button type="button" class="p3tmbh" data-h="b" style="left:${X(o.b)}" aria-label="${o.labB||'End'}">${P3TMB_IC[o.icB||'dot']}</button>`:''}
+    <div class="p3tmbk">${ticks}</div></div></div>`}
+function p3TmbDur(a,b){const m=Math.max(0,b-a);const h=Math.floor(m/60),mm=m%60;return `${h}<small> h</small>${mm?` ${mm}<small> m</small>`:''}`}
+function p3TmbPaint(el){const o=P3TMB[el.dataset.p3tmb];if(!o)return;const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';const two=o.b!=null;
+  el.querySelector('[data-h="a"]').style.left=X(o.a);if(two){el.querySelector('[data-h="b"]').style.left=X(o.b);const f=el.querySelector('.p3tmbfill');f.style.left=X(o.a);f.style.width=`calc(${X(o.b)} - ${X(o.a)})`}
+  const bg=el.querySelector('.p3tmbbig');if(bg){bg.querySelector('.p3tmbv').innerHTML=two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a);const s=bg.querySelector('.p3tmbr');if(s)s.textContent=two?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}}
+(function(){let drag=null;
+  const at=(el,x)=>{const o=P3TMB[el.dataset.p3tmb];const r=el.querySelector('.p3tmbt').getBoundingClientRect();let m=o.min+(x-r.left)/r.width*(o.max-o.min);m=Math.round(m/o.step)*o.step;return Math.max(o.min,Math.min(o.max,m))};
+  const move=(el,h,x)=>{const o=P3TMB[el.dataset.p3tmb];let m=at(el,x);if(o.b!=null){if(h==='a')m=Math.min(m,o.b-(o.gap||30));else m=Math.max(m,o.a+(o.gap||30))}if(o[h]===m)return;o[h]=m;p3TmbPaint(el);try{navigator.vibrate&&m%60===0&&navigator.vibrate(4)}catch(e){}o.onChange&&o.onChange(o.a,o.b,false)};
+  document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.p3tmbt');if(!t)return;const el=t.closest('.p3tmb');const o=P3TMB[el.dataset.p3tmb];if(!o)return;e.preventDefault();
+    let h=e.target.closest('.p3tmbh');h=h?h.dataset.h:(o.b!=null?(Math.abs(at(el,e.clientX)-o.a)<Math.abs(at(el,e.clientX)-o.b)?'a':'b'):'a');
+    drag={el,h};el.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(z){}move(el,h,e.clientX)},{passive:false});
+  document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();move(drag.el,drag.h,e.clientX)},{passive:false});
+  const up=()=>{if(!drag)return;const o=P3TMB[drag.el.dataset.p3tmb];drag.el.classList.remove('drag');drag=null;o&&o.onChange&&o.onChange(o.a,o.b,true)};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
+// sleep: one bar from 7 pm to midday, the moon is bed, the sun is waking
+function p3SleepBar(id,c,cb){const lo=19*60;let a=p3TmbMin(c.bed,lo),b=p3TmbMin(c.wake,lo+60);if(a==null)a=22*60+30;if(b==null||b<=a)b=a+8*60;a=Math.max(lo,Math.min(a,lo+17*60));b=Math.min(lo+17*60,b);
+  return p3TBar(id,{min:lo,max:lo+17*60,step:10,a,b,icA:'moon',icB:'sun',labA:'Into bed',labB:'Woke for good',gap:60,grad:'linear-gradient(90deg,#5B6CFF,#9B7BFF 55%,#F2B94B)',ticks:[20,22,24,26,28,30,32,34].map(h=>h*60),onChange:(a,b,end)=>cb(p3TmbFmt(a),p3TmbFmt(b),end)})}
+// quick check-in: the bar replaces the two wheels and the "Same as last night" button
+p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.ci;if(!c)return;const host=document.getElementById('p1Host');if(!host)return;
+  if(c.quick){const bw=host.querySelector('.p3bw');if(bw&&!host.querySelector('[data-p3tmb="ci-sleep"]')){if(!c.sleepSet&&c.prevBW){c.bed=c.prevBW.bed;c.wake=c.prevBW.wake}c.sleepSet=true;
+      bw.outerHTML=p3SleepBar('ci-sleep',c,(bed,wake)=>{c.bed=bed;c.wake=wake;c.sleepSet=true;p3QciSleep()})+`<p class="ds p3tmbnote">Starts at last night's times. Drag the moon or the sun if it was different.</p>`;
+      const sm=host.querySelector('[data-p3same]');if(sm)sm.remove();const hd=host.querySelector('.p3qh');if(hd)hd.querySelector('.p3qsl')&&(hd.querySelector('.p3qsl').style.display='none');p3QciSleep()}}
+  else{const wb=host.querySelector('[data-wh="cif-bed"]'),ww=host.querySelector('[data-wh="cif-wake"]');const anchor=wb&&(wb.closest('.field')||wb.parentElement);
+    if(anchor&&!host.querySelector('[data-p3tmb="cif-sleep"]')){const row=anchor.closest('.row2')||anchor;row.insertAdjacentHTML('beforebegin',p3SleepBar('cif-sleep',c,(bed,wake)=>{c.bed=bed;c.wake=wake;const ib=host.querySelector('#p1bed'),iw=host.querySelector('#p1wake');if(ib)ib.value=bed;if(iw)iw.value=wake;const h=p1SleepCalc(c);const bb=document.querySelector('.p1sleep b');if(bb)bb.textContent=(h!=null?h:'–')+' h';setTimeout(p1Queue,0)}));row.style.display='none'}}}})(p1CiDraw);
+
+// phone away: one handle on the evening bar
+p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.ci;if(!c||c.quick)return;const host=document.getElementById('p1Host');const w=host&&host.querySelector('[data-wh="cif-scr"]');if(!w||host.querySelector('[data-p3tmb="cif-phone"]'))return;
+  const lo=19*60;let a=p3TmbMin(c.screenOff,lo);const set=a!=null;if(a==null)a=21*60+30;
+  const outer=(w.parentElement&&w.parentElement.querySelector(':scope > button'))?w.parentElement:w;
+  outer.insertAdjacentHTML('beforebegin',`<div class="p3tmbph${set?'':' off'}">${p3TBar('cif-phone',{min:lo,max:lo+7*60,step:15,a,icA:'phone',labA:'Phone away at',ticks:[19,20,21,22,23,24,25,26].map(h=>h*60),big:false,onChange:(v,_,end)=>{c.screenOff=p3TmbFmt(v);const box=host.querySelector('.p3tmbph');if(box){box.classList.remove('off');box.querySelector('.p3tmbpv').textContent=p3TmbFmt(v)}if(end)setTimeout(p1Queue,0)}})}<div class="p3tmbpl"><span class="p3tmbpv">${set?p3TmbFmt(a):'Not set'}</span>${set?'':'<small>Drag to set</small>'}</div></div>`);
+  outer.style.display='none'}})(p1CiDraw);
+P3TMB_IC.phone='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#5B6CFF" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/></svg>';
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
