@@ -7700,7 +7700,7 @@ function p3Tag2(x){const k=p3K2(x.ty);return `<i class="p3tag p3tag2" style="--c
 function p3Extra2Cells(){document.querySelectorAll('.p3wk1[data-goto], .p3mc[data-p3mday]').forEach(c=>{if(c.querySelector('.p3tag2'))return;const k=c.dataset.goto||c.dataset.p3mday;const ex=p3Extras(k);if(!ex.length)return;
   const t=c.querySelector('i.p3tag');const h=p3Tag2(ex[0])+(ex.length>1?`<small class="p3more2">+${ex.length-1}</small>`:'');if(t)t.insertAdjacentHTML('afterend',h);else c.insertAdjacentHTML('beforeend',h)})}
 function p3Extra2Rows(k){const ex=p3Extras(k);return `<div class="p3also">${ex.length?`<div class="p3alsoh">Also on this day</div>${ex.map(x=>`<div class="p3alsor">${p3Tag2(x)}<span><b>${esc(x.title)}</b>${x.at?` · ${esc(fmtT(tmin(p2T(x.at))||0))}`:''}${x.team?' · team':''}</span>${x.own?`<button type="button" class="x" data-p3rm2="${k}|${esc(x.id)}" aria-label="Remove">${ico('x')}</button>`:''}</div>`).join('')}`:''}<button type="button" class="linkbtn" data-p3add2="${k}">${ico('plus')} Add ${ex.length?'another':'a second'} session</button></div>`}
-p3DayPeek=(function(old){return function(k){const h=old(k);const i=h.lastIndexOf('</div>');return i<0?h:h.slice(0,i)+p3Extra2Rows(k)+h.slice(i)}})(p3DayPeek);
+p3DayPeek=(function(old){return function(k){return old(k).replace(/>\s*Done\s*</g,`><span class="p3tick" aria-label="Done">${ico('check')}</span><`)+p3Extra2Rows(k)}})(p3DayPeek);
 let P3A2=null;
 function p3Add2Sheet(){const a=P3A2;p1Sheet(`<div class="kshead"><div><h2>Add a session</h2><small class="ds">${esc(fmtD(parse(a.k),{weekday:'long',day:'numeric',month:'short'}))}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
   <section class="p1blk"><div class="p3off">${P3K2.map(([v,l])=>`<button type="button" data-p3a2ty="${v}" aria-pressed="${a.ty===v}">${l}</button>`).join('')}</div></section>
@@ -7748,9 +7748,48 @@ function p3MeLayout(){if(tab()!=='profile')return;const app=document.querySelect
   const fbd=app.querySelector('.p3mefb')||null;
   if(acct){acct.classList.add('p3meacct')}
   if(wear)wear.classList.add('p3mewear');
-  if(plan)plan.classList.add('p3meplan');grp('Plan',[goals,start,plan]);grp('Connected',[team,wear,work]);grp('App',[look,setup]);grp('Help',[fbd,testers]);grp('Account',[acct]);
+  let rb=null;if(plan){rb=plan.querySelector('#rebuild')||plan.querySelector('button');if(rb){rb.className='p3merow';rb.innerHTML=`<span>Change answers and rebuild my plan</span><i aria-hidden="true">›</i>`}plan.remove()}grp('Plan',[goals,start,rb]);grp('Connected',[team,wear,work]);grp('App',[look,setup]);grp('Help',[fbd,testers]);grp('Account',[acct]);
   if(top)top.remove();app.prepend(wrap)}
 const _p3MeR=render;render=function(){const r=_p3MeR.apply(this,arguments);try{p3MeLayout()}catch(e){console.warn('me',e)}return r};
+
+// a finished session: snap the board or add exercises straight from it, without hunting for Edit
+function p3DoneActs(){const ed=document.querySelector('#sEdit');if(!ed||document.querySelector('.p3dact'))return;const head=ed.closest('.chead')||ed.parentElement;if(!head)return;
+  head.insertAdjacentHTML('afterend',`<div class="p3dact"><button type="button" class="ghost" data-p3dact="cam">${ico('camera')} Snap board</button><button type="button" class="ghost" data-p3dact="pho">${ico('image')} Photos</button><button type="button" class="ghost" data-p3dact="ex">${ico('plus')} Exercises</button></div>`)}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3dact]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const ed=document.querySelector('#sEdit');if(!ed)return;const w=b.dataset.p3dact;ed.click();
+  if(w==='cam'||w==='pho'){const f=document.querySelector(w==='cam'?'#scanFile':'#scanFile2');if(f){f.scrollIntoView({block:'center'});f.click()}}
+  else{const a=document.querySelector('#addH');if(a){a.click();setTimeout(()=>{const x=document.querySelector('#addH');if(x)x.scrollIntoView({block:'center'})},100)}}},true);
+const _p3DAR=render;render=function(){const r=_p3DAR.apply(this,arguments);try{p3DoneActs()}catch(e){}return r};
+
+// Today's Session tile ticks like Check in when it's done; with two sessions it says 1 of 2
+p3Tiles=(function(old){return function(){let h=old.apply(this,arguments);try{const k=iso(todayDate()),d=D()[k]||{};const pl=planFor(todayDate());const lg=L()[k];
+  const planned=pl&&!pl.pre&&pl.type&&pl.type!=='R'?1:0;const extra=p3Extras(k).filter(x=>x.ty!=='meet').length;const total=planned+extra;
+  const done=(lg&&(lg.status==='done'||lg.status==='partial')?1:0)+Math.min(extra,((d.extras||[]).length));const all=total?done>=total:(d.extras||[]).length>0;
+  const sub=total>1?`${Math.min(done,total)} of ${total} done`:all?'Done':'';
+  h=h.replace(/<button type="button" class="p1tile p3tile( done)?" data-p1tile="move">[\s\S]*?<\/button>/,`<button type="button" class="p1tile p3tile${all?' done':''}" data-p1tile="move"><span class="p1ti">${ico(all?'check':'footprints')}</span><span class="p3tlab"><b>Session</b>${sub?`<small>${sub}</small>`:''}</span></button>`)}catch(e){}return h}})(p3Tiles);
+
+// ================= Koach opens as a panel, not inside the page =================
+// Today never stretches or jumps. Tap Koach and the read slides up with a clear close at the top.
+// Overview points and the "More from Koach" notes open one at a time.
+function p3KoachSheet(det){const sm=det.querySelector(':scope > summary');const eyebrow=sm?(sm.querySelector('small')||{}).textContent||'':'';const head=sm?(sm.querySelector('b')||{}).innerHTML||'Koach':'Koach';
+  const cl=det.cloneNode(true);cl.querySelector(':scope > summary')?.remove();cl.querySelectorAll('.p3kclose').forEach(x=>x.remove());
+  const ul=cl.querySelector(':scope > ul');const ov=cl.querySelector('.p3ov');let ovHTML='';
+  if(ov){const acc=ov.querySelector('#coachAcc');if(acc){const st=(acc.querySelector('summary small')||{}).textContent||'';const body=acc.querySelector('.kcbody');const evn=acc.querySelector('.evn');
+      ovHTML=`<section class="p1blk p3ks"><h3>Koach's overview <small class="ds">${esc(st)}</small></h3>${body?body.innerHTML:''}${evn?evn.outerHTML:''}</section>`}else ovHTML=`<section class="p1blk p3ks">${ov.innerHTML}</section>`;ov.remove()}
+  const lockEl=cl.querySelector('[data-p3glock]');const lockH=lockEl?lockEl.outerHTML:'';if(lockEl)lockEl.remove();
+  const rest=[...cl.children].filter(x=>x!==ul).map(x=>x.outerHTML).join('');
+  const lis=ul?[...ul.children]:[];const gl=lis.filter(x=>x.classList.contains('p3gli')&&!x.classList.contains('p3ghowl'));const how=lis.find(x=>x.classList.contains('p3ghowl'));const others=lis.filter(x=>!gl.includes(x)&&x!==how);
+  const flat=[];others.forEach(x=>{if(x.classList.contains('p3kmore'))x.querySelectorAll('li').forEach(y=>flat.push(y));else flat.push(x)});
+  const note=x=>{const b=x.querySelector('b');const lead=b?b.textContent.trim():'';const full=x.innerHTML;const restT=b?full.replace(b.outerHTML,'').trim():full;
+    return lead&&restT.replace(/<[^>]+>/g,'').trim()?`<details class="ovp p3knote"><summary><span class="ovh">${esc(lead.replace(/[.:]$/,''))}</span><span class="ovc" aria-hidden="true">${ico('chevron-right')}</span></summary><p>${restT}</p></details>`:`<div class="p3krow">${full}</div>`};
+  const rows=a=>a.map(x=>`<div class="p3krow${x.classList.contains('p3glock')?' p3glock':''}">${x.innerHTML}</div>`).join('');
+  p1Sheet(`<div class="kshead p3kshead"><div><small class="p3ksey">${esc(eyebrow)}</small><h2>${head}</h2></div><button type="button" class="x p3ksx" id="p1X" aria-label="Close">${ico('x')}</button></div>
+    ${gl.length?`<section class="p1blk p3ks"><h3>Tonight</h3>${rows(gl)}${lockH?`<div class="p3krow p3khow">${lockH}</div>`:''}${how?`<div class="p3krow p3khow">${how.innerHTML}</div>`:''}</section>`:''}
+    ${flat.length?`<section class="p1blk p3ks"><h3>From Koach</h3><div class="ovpts">${flat.map(note).join('')}</div></section>`:''}
+    ${rest?`<section class="p1blk p3ks p3kacts">${rest}</section>`:''}${ovHTML}`)}
+document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('.p3koach details.p1read > summary');if(!sm)return;e.preventDefault();e.stopImmediatePropagation();p3KoachSheet(sm.parentElement)},true);
+// one open at a time: overview points, More from Koach, and any fold-out list in a sheet
+document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.open)return;if(!d.matches('.ovp,.p3kmore details'))return;
+  const box=d.closest('.ovpts,.p3ks,#p1Host')||d.parentElement;box.querySelectorAll('details.ovp[open], .p3kmore details[open]').forEach(x=>{if(x!==d)x.open=false})},true);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}

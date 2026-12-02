@@ -15,3 +15,9 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 | 9 | 2 Dec | Today shudders when you come back to it (Koach card jumps) | Pushed 2 Dec: Koach's overview refreshes its own card only |
 | 10 | 2 Dec | Recover: heat and cold log on top; header too wordy and cold | Pushed 2 Dec: heat/cold card gone (log it from the grid), header "Recover your body and your mind." |
 | 11 | 2 Dec | Me tab thrown together | Pushed 2 Dec: grouped into Plan, Connected, App, Help, Account with a proper header |
+| 12 | 2 Dec | Koach's card still stretches the page; Close hard to see; overview points all stay open | Fixed, not pushed: Koach opens as a pull-up panel with a big close; points and notes open one at a time |
+| 13 | 2 Dec | Plan > See the session on a finished class: can't snap the board or add exercises | Fixed, not pushed: Snap board, Photos and Exercises buttons on the finished session |
+| 14 | 2 Dec | Me: Your goals and Your plan overlap | Fixed, not pushed: plan panel gone, rebuild kept as a row under goals |
+| 15 | 2 Dec | Day card: "Add a second session" text over "See the session" | Fixed, not pushed: second-session row sits below the card |
+| 16 | 2 Dec | "Done" written out instead of a green tick | Fixed, not pushed: green tick on the day card |
+| 17 | 2 Dec | Today Session tile should tick when done; 1 of 2 when there are two | Fixed, not pushed |
