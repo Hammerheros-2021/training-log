@@ -8098,7 +8098,11 @@ function kqH(items,unit){const mx=Math.max(...items.map(x=>x.v),1);return `<div 
 const KQ3_CSS=`.kqnone{height:90px;display:grid;place-items:center;color:#666A7D;font-size:12px}.kqsay{font-size:15px;color:#DADCE5;margin:0 0 18px;max-width:640px}.kqsay b{color:#fff;font-weight:500}
 .kqch .lg{display:flex;gap:14px;font-size:11px;color:#8B8FA3}.kqch .lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .kqg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kqdn{display:flex;align-items:center;gap:16px}.kqlg{display:flex;flex-direction:column;gap:8px;flex:1}.kqlg div{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#B9BCCB}.kqlg i{width:10px;height:10px;border-radius:3px}.kqlg span{flex:1}.kqlg b{color:#fff;font-weight:500}
-.kqhb{display:flex;flex-direction:column;gap:11px;padding:4px 0}.kqhb div{display:grid;grid-template-columns:120px 1fr 60px;align-items:center;gap:10px;font-size:12.5px;color:#B9BCCB}.kqhb i{height:10px;border-radius:10px;background:#1E2029;position:relative;overflow:hidden}.kqhb u{position:absolute;inset:0 auto 0 0;border-radius:10px}.kqhb b{text-align:right;color:#fff;font-weight:500}`;
+.kqhb{display:flex;flex-direction:column;gap:11px;padding:4px 0}.kqhb div{display:grid;grid-template-columns:120px 1fr 60px;align-items:center;gap:10px;font-size:12.5px;color:#B9BCCB}.kqhb i{height:10px;border-radius:10px;background:#1E2029;position:relative;overflow:hidden}.kqhb u{position:absolute;inset:0 auto 0 0;border-radius:10px}.kqhb b{text-align:right;color:#fff;font-weight:500}
+.kqtile em{display:block;font-style:normal;font-size:10.5px;margin-top:4px;color:#8B8FA3}.kqtk{border-radius:16px;padding:14px 16px;background:#15161D;border:1px solid #23252F}.kqtk.w{border-color:rgba(52,227,160,.35)}.kqtk.f{border-color:rgba(242,185,75,.35)}
+.kqtk.p{background:linear-gradient(135deg,rgba(226,61,158,.10),rgba(91,108,255,.08));border-color:#2A2C3A}.kqtkl{font-size:13px;color:#DADCE5;padding:7px 0 7px 16px;position:relative;border-bottom:1px dashed #23252F}.kqtkl:last-child{border:0}
+.kqtk.w .kqtkl::before,.kqtk.f .kqtkl::before{content:"";position:absolute;left:0;top:13px;width:7px;height:7px;border-radius:50%;background:#34E3A0}.kqtk.f .kqtkl::before{background:#F2B94B}
+.kqwatch{margin-top:12px;border-radius:14px;padding:12px 16px;border:1px solid #2A2C3A;font-size:13px;color:#DADCE5}.kqwatch b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8B8FA3;font-weight:500;margin-bottom:3px}`;
 kpdfMake=(function(old){return function(pages,file){return old(pages.map(p=>p.replace('<div class="kqg">',`<div class="kqg"><style>${KQ3_CSS}</style>`)),file)}})(kpdfMake);
 p1ExportPDF=async function(){P1X.busy=true;render();try{await kpdfLoad()}catch(e){P1X.busy=false;render();toast('Could not make the report. Try again.');return}
   const rows=p1Rows();const G=P1X.groups||{};const name=userName()||'';const n=rows.length;const f=k=>fmtD(parse(k),{day:'numeric',month:'short'});
@@ -8154,6 +8158,56 @@ p1ExportPDF=async function(){P1X.busy=true;render();try{await kpdfLoad()}catch(e
   const out=pages.map((b,i)=>kpdfPage(b,{tag:'Report',foot:'Patterns are links in your own data, not medical advice.',n:i+1,of:pages.length}));
   try{const r=await kpdfMake(out,`Keel report ${P1X.from} to ${P1X.to}.pdf`);if(r==='saved')toast('Report saved to your downloads')}catch(e){console.log('KPDF '+(e&&e.stack||e));toast('Could not make the report. Try again.')}P1X.busy=false;render()};
 p1ExportView=(function(old){return function(){return old.apply(this,arguments).replace(/<label class="p1xtab">[\s\S]*?<\/label>/,'').replace('The PDF is a one-page summary in Keel colours, ready to save or send.','The PDF is all charts in Keel colours: a summary page, then a page for each area you tick.')}})(p1ExportView);
+
+// ================= 2 Dec (later): Koach's take on the period + dates along every chart =================
+function kqAxis(rows,m){const n=rows.length;m=Math.min(m||6,n);const f=k=>fmtD(parse(k),{day:'numeric',month:'short'});const ix=[];for(let j=0;j<m;j++)ix.push(Math.round(j*(n-1)/((m-1)||1)));return `<div class="ax">${[...new Set(ix)].map(i=>`<span>${f(rows[i].k)}</span>`).join('')}</div>`}
+function kqDigest(rows){const ok=kqOk;const A=a=>{const v=ok(a);return v.length?Math.round(avg(v)*10)/10:null};const n=rows.length;
+  const sl=rows.map(r=>sleepHours(r.d)),bal=rows.map(r=>readiness(r.d));const fed=rows.filter(r=>(r.d.food||[]).length);
+  const wk=[];rows.forEach((r,i)=>{const w=Math.floor(i/7);wk[w]=wk[w]||{from:r.k,sl:[],bal:[],load:0,s:0};wk[w].sl.push(sl[i]);wk[w].bal.push(bal[i]);wk[w].load+=dayLoadAll(r.k)||0;wk[w].s+=(r.l&&r.l.status==='done'?1:0)+(r.d.extras||[]).length});
+  const cf=rows.map(r=>r.caf&&r.caf.last||'').filter(Boolean);const late=cf.filter(t=>t>='14:00').length;
+  const ng={};rows.forEach(r=>(r.d.niggles||[]).filter(x=>+x.pain>0).forEach(x=>{const a=x.area||'other';ng[a]=ng[a]||{days:0,worst:0};ng[a].days++;ng[a].worst=Math.max(ng[a].worst,+x.pain)}));
+  let pats=[];try{pats=p1Patterns().list.slice(0,6).map(p=>p.t+' ('+p.s+')')}catch(e){}
+  return {days:n,sleep:{avg:A(sl),nights7plus:ok(sl).filter(h=>h>=7).length,nightsUnder6:ok(sl).filter(h=>h<6).length,logged:ok(sl).length},
+    balance:{avg:A(bal),daysUnder50:ok(bal).filter(b=>b<50).length},checkins:{energy:A(rows.map(r=>+r.d.energy||null)),mood:A(rows.map(r=>+r.d.mood||null)),stress:A(rows.map(r=>+r.d.stress||null)),soreness:A(rows.map(r=>+r.d.sore||null))},
+    food:{daysLogged:fed.length,kcal:A(fed.map(r=>r.ft.kcal)),protein:A(fed.map(r=>r.ft.protein)),carbs:A(fed.map(r=>r.ft.carbs)),fat:A(fed.map(r=>r.ft.fat)),fibre:A(fed.map(r=>r.ft.fibre)),water:A(rows.map(r=>{try{return p3Fluid(r.d).t||null}catch(e){return null}})),daysCaffeineAfter2pm:late,standardDrinks:Math.round(rows.reduce((a,r)=>a+(r.d.food||[]).reduce((b,x)=>b+stdDrinks(x),0),0)*10)/10},
+    training:{sessions:rows.filter(r=>r.l&&r.l.status==='done').length+rows.reduce((a,r)=>a+(r.d.extras||[]).length,0),missed:rows.filter(r=>r.l&&r.l.status==='missed').length,avgEffort:A(rows.map(r=>r.l&&r.l.rpe?+r.l.rpe:null))},
+    work:{deskH:Math.round(rows.reduce((a,r)=>a+(+r.d.deskHrs||0),0)),drivingH:Math.round(rows.reduce((a,r)=>a+(+r.d.carHrs||0),0)),physicalH:Math.round(rows.reduce((a,r)=>a+(+r.d.farmHrs||0),0)),familyH:Math.round(rows.reduce((a,r)=>a+(+r.d.familyHrs||0),0))},
+    weeks:wk.map(w=>({from:w.from,sleep:A(w.sl),balance:A(w.bal),load:Math.round(w.load),sessions:w.s})),niggles:ng,patterns:pats}}
+function kqTakeLocal(D,P){const W=[],F=[],N=[];const d=(a,b)=>a!=null&&b!=null?a-b:null;
+  if(D.sleep.avg>=7)W.push(`Sleep held at ${D.sleep.avg} h a night, ${D.sleep.nights7plus} nights at 7 or more.`);else F.push(`Sleep averaged ${D.sleep.avg} h. Getting to 7 is the cheapest win you have.`);
+  if(D.training.sessions)W.push(`${D.training.sessions} sessions done${D.training.missed?`, ${D.training.missed} missed`:''}.`);
+  if(D.food.protein&&D.food.protein>=150)W.push(`Protein strong at ${D.food.protein} g a day.`);
+  if(D.food.daysCaffeineAfter2pm>4)F.push(`Caffeine after 2 pm on ${D.food.daysCaffeineAfter2pm} days. Cut it at 2 and sleep follows.`);
+  if(D.balance.daysUnder50)F.push(`Balance dropped under 50 on ${D.balance.daysUnder50} days. Look at what came the day before.`);
+  if(D.food.water!=null&&D.food.water<3)F.push(`Water ${D.food.water} L a day. Aim for 3.`);
+  N.push('Same bedtime every night, phone out of the room.','Keep the protein up at every meal, not just dinner.','Put the hardest session after your best night of sleep.');
+  return {headline:D.sleep.avg>=7?'A solid block. Sleep and consistency carried it.':'Good work in places, but sleep held you back.',worked:W.slice(0,3),focus:F.slice(0,3),plan:N}}
+async function kqTake(rows,prev){const D=kqDigest(rows),P=prev?kqDigest(prev):null;
+  try{const j=await sample.json(`You are Koach, a straight-talking performance coach in the Keel app. Write Koach's take on this person's last ${D.days} days for the front of their report.
+About them: ${ABOUT}.
+Their numbers for the period (JSON): ${JSON.stringify(D)}
+The ${D.days} days before, for comparison (JSON): ${P?JSON.stringify(P):'not enough data'}
+Look across everything: sleep, balance, check-ins, food, drink, training, work, niggles, the week by week trend and the patterns. Go beyond what a graph shows: link things up, say what drove the good and the bad weeks.
+Rules: plain Irish English, short sentences, no em dashes, no medical claims, numbers from the data only, speak to them as "you".
+Return JSON only: {"headline":"one sentence verdict, max 14 words","summary":"2 or 3 sentences on how the period went overall","worked":["3 points, each max 20 words"],"focus":["3 points, each max 20 words"],"plan":["3 specific things to do in the next two weeks, each max 18 words"],"watch":"one sentence on the one thing to keep an eye on"}`,{max:900});
+    if(j&&j.headline&&Array.isArray(j.worked))return j}catch(e){}
+  return kqTakeLocal(D,P)}
+p1ExportPDF=(function(old){return async function(){
+  // wrap kpdfMake for this one run: swap in the axis with dates, and add Koach's take as page 2
+  const rows=p1Rows();const n=rows.length;let prev=null;try{const keep=[P1X.from,P1X.to];const a=parse(P1X.from<P1X.to?P1X.from:P1X.to);P1X.to=iso(addD(a,-1));P1X.from=iso(addD(a,-n));prev=p1Rows();[P1X.from,P1X.to]=keep}catch(e){}
+  P1X.busy=true;render();let take=null;try{take=await kqTake(rows,prev)}catch(e){}
+  const D=kqDigest(rows),Q=prev?kqDigest(prev):null;
+  const cmp=(l,a,b,u,up)=>{const dv=a!=null&&b!=null?Math.round((a-b)*10)/10:null;const good=dv==null||dv===0?null:(dv>0)===up;
+    return `<div class="kqtile"><b>${a==null?'–':a}${u&&a!=null?' '+u:''}</b><span>${l}</span>${dv!=null&&dv!==0?`<em class="${good?'kqok':'kqsh'}">${dv>0?'▲':'▼'} ${Math.abs(dv)}${u?' '+u:''} on the ${n} days before</em>`:dv===0?'<em>Same as before</em>':''}</div>`};
+  const sec=(t,cls,arr)=>`<div class="kqtk ${cls}"><p class="kqsec">${t}</p>${(arr||[]).map(x=>`<div class="kqtkl">${esc(x)}</div>`).join('')}</div>`;
+  const page=take?`<p class="kqk">Koach's take</p><h1 class="kqt" style="font-size:34px">${esc(take.headline)}</h1>${take.summary?`<p class="kqsay">${esc(take.summary)}</p>`:''}
+    <div class="kqtiles">${cmp('Sleep a night',D.sleep.avg,Q&&Q.sleep.avg,'h',true)+cmp('Balance',D.balance.avg,Q&&Q.balance.avg,'',true)+cmp('Sessions',D.training.sessions,Q&&Q.training.sessions,'',true)+cmp('Protein a day',D.food.protein!=null?Math.round(D.food.protein):null,Q&&Q.food.protein!=null?Math.round(Q.food.protein):null,'g',true)}</div>
+    <div class="kqg2">${sec('What worked','w',take.worked)}${sec('Where to focus','f',take.focus)}</div>
+    <div class="kqtk p" style="margin-top:12px"><p class="kqsec">For the next two weeks</p><ol class="kqol" style="margin-top:4px">${(take.plan||[]).map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol></div>
+    ${take.watch?`<div class="kqwatch"><b>Keep an eye on</b>${esc(take.watch)}</div>`:''}`:null;
+  const orig=kpdfMake;kpdfMake=function(pages,file){const ax=kqAxis(rows,6);let out=pages.map(p=>p.replace(/<div class="ax"(?: style="[^"]*")?><span>[^<]*<\/span><span>[^<]*<\/span><\/div>/g,ax));
+    if(page)out.splice(1,0,kpdfPage(page,{tag:'Report',foot:'Patterns are links in your own data, not medical advice.',n:1,of:1}));out=out.map((p,i)=>p.replace(/<span>\d+ \/ \d+<\/span><\/div><\/div>$/,`<span>${i+1} / ${out.length}</span></div></div>`));return orig(out,file)};
+  try{await old.apply(this,arguments)}finally{kpdfMake=orig}}})(p1ExportPDF);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
