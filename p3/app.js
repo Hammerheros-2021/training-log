@@ -8075,6 +8075,86 @@ p1ExportView=(function(old){return function(){return old.apply(this,arguments).r
   .replace(/The PDF opens a report you can save or share from your phone's print menu\./,'The PDF is a one-page summary in Keel colours, ready to save or send.').replace(/PDF report<\/button>/,P1X.busy?'Making it…</button>':'PDF report</button>')}})(p1ExportView);
 document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.p1xtab!=null)P1X.tables=e.target.checked});
 
+// ================= 2 Dec (later): the report is all charts, a summary page then one page per area, no tables =================
+const KQC={pink:'#E23D9E',blue:'#5B6CFF',green:'#34E3A0',amber:'#F2B94B',red:'#FF6B7A',grey:'#4A4E60',violet:'#9B7BFF'};
+function kqNum(v,d){return v==null||isNaN(v)?'–':(Math.round(v*Math.pow(10,d||0))/Math.pow(10,d||0)).toLocaleString('en-IE')}
+function kqOk(a){return a.filter(x=>x!=null&&!isNaN(x)&&x!=='')}
+// daily bars, each coloured by a rule, optional reference line
+function kqBars(vals,o){o=o||{};const W=660,H=o.h||110,n=vals.length;const ok=kqOk(vals);if(ok.length<2)return '<div class="kqnone">Not enough logged yet</div>';
+  const mx=Math.max(o.max||0,...ok,o.ref||0)*1.08||1;const bw=W/n;const g=Math.max(1,bw*.22);
+  const bars=vals.map((v,i)=>v==null||isNaN(v)||v===''?'':`<rect x="${(i*bw+g/2).toFixed(1)}" y="${(H-v/mx*H).toFixed(1)}" width="${(bw-g).toFixed(1)}" height="${Math.max(1,v/mx*H).toFixed(1)}" rx="${Math.min(3,(bw-g)/2).toFixed(1)}" fill="${o.col?o.col(v,i):KQC.blue}"/>`).join('');
+  const ref=o.ref?`<line x1="0" x2="${W}" y1="${(H-o.ref/mx*H).toFixed(1)}" y2="${(H-o.ref/mx*H).toFixed(1)}" stroke="#fff" stroke-opacity=".55" stroke-dasharray="5 5"/>`:'';
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none">${bars}${ref}</svg>`}
+// several lines on one scale
+function kqLines(series,lo,hi,h){const W=660,H=h||100;const n=(series[0]||{v:[]}).v.length;if(n<2)return '';
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none">${[.25,.5,.75].map(f=>`<line x1="0" x2="${W}" y1="${H*f}" y2="${H*f}" stroke="#23252F"/>`).join('')}${series.map(s=>{let d='',pen=false;s.v.forEach((x,i)=>{if(x==null||isNaN(x)||x===''){pen=false;return}const X=(i/(n-1)*W).toFixed(1),Y=(H-6-(x-lo)/((hi-lo)||1)*(H-12)).toFixed(1);d+=(pen?'L':'M')+X+','+Y;pen=true});return `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`}).join('')}</svg>`}
+// a ring split into parts
+function kqDonut(parts,mid,sub){const t=parts.reduce((a,p)=>a+p.v,0)||1;let a0=-Math.PI/2;const R=62,r=44,C=80;
+  const seg=parts.map(p=>{const a1=a0+p.v/t*Math.PI*2;const big=a1-a0>Math.PI?1:0;const P=(a,rr)=>`${(C+rr*Math.cos(a)).toFixed(2)},${(C+rr*Math.sin(a)).toFixed(2)}`;const d=`M${P(a0,R)}A${R},${R} 0 ${big} 1 ${P(a1-.001,R)}L${P(a1-.001,r)}A${r},${r} 0 ${big} 0 ${P(a0,r)}Z`;a0=a1;return `<path d="${d}" fill="${p.c}"/>`}).join('');
+  return `<div class="kqdn"><svg viewBox="0 0 160 160" width="150" height="150">${seg}<text x="80" y="78" text-anchor="middle" fill="#fff" font-size="22" font-family="Inter Tight,Inter">${mid}</text><text x="80" y="98" text-anchor="middle" fill="#8B8FA3" font-size="10.5" font-family="Inter">${sub}</text></svg>
+    <div class="kqlg">${parts.map(p=>`<div><i style="background:${p.c}"></i><span>${p.l}</span><b>${Math.round(p.v/t*100)}%</b></div>`).join('')}</div></div>`}
+// horizontal bars for totals
+function kqH(items,unit){const mx=Math.max(...items.map(x=>x.v),1);return `<div class="kqhb">${items.map(x=>`<div><span>${esc(x.l)}</span><i><u style="width:${(x.v/mx*100).toFixed(1)}%;background:${x.c||`linear-gradient(90deg,${KQC.blue},${KQC.green})`}"></u></i><b>${kqNum(x.v,x.v<10?1:0)}${unit?' '+unit:''}</b></div>`).join('')}</div>`}
+const KQ3_CSS=`.kqnone{height:90px;display:grid;place-items:center;color:#666A7D;font-size:12px}.kqsay{font-size:15px;color:#DADCE5;margin:0 0 18px;max-width:640px}.kqsay b{color:#fff;font-weight:500}
+.kqch .lg{display:flex;gap:14px;font-size:11px;color:#8B8FA3}.kqch .lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kqg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kqdn{display:flex;align-items:center;gap:16px}.kqlg{display:flex;flex-direction:column;gap:8px;flex:1}.kqlg div{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#B9BCCB}.kqlg i{width:10px;height:10px;border-radius:3px}.kqlg span{flex:1}.kqlg b{color:#fff;font-weight:500}
+.kqhb{display:flex;flex-direction:column;gap:11px;padding:4px 0}.kqhb div{display:grid;grid-template-columns:120px 1fr 60px;align-items:center;gap:10px;font-size:12.5px;color:#B9BCCB}.kqhb i{height:10px;border-radius:10px;background:#1E2029;position:relative;overflow:hidden}.kqhb u{position:absolute;inset:0 auto 0 0;border-radius:10px}.kqhb b{text-align:right;color:#fff;font-weight:500}`;
+kpdfMake=(function(old){return function(pages,file){return old(pages.map(p=>p.replace('<div class="kqg">',`<div class="kqg"><style>${KQ3_CSS}</style>`)),file)}})(kpdfMake);
+p1ExportPDF=async function(){P1X.busy=true;render();try{await kpdfLoad()}catch(e){P1X.busy=false;render();toast('Could not make the report. Try again.');return}
+  const rows=p1Rows();const G=P1X.groups||{};const name=userName()||'';const n=rows.length;const f=k=>fmtD(parse(k),{day:'numeric',month:'short'});
+  const ax=`<div class="ax"><span>${f(rows[0].k)}</span><span>${f(rows[n-1].k)}</span></div>`;
+  const card=(t,right,body,leg,foot)=>`<div class="kqch"><div class="h"><b>${t}</b><span>${right||''}</span></div>${leg?`<div class="lg" style="margin:-2px 0 6px">${leg}</div>`:''}${body}${foot?ax:''}</div>`;
+  const tile=(v,l)=>`<div class="kqtile"><b>${v}</b><span>${l}</span></div>`;const lg=(c,l)=>`<span><i style="background:${c}"></i>${l}</span>`;
+  const sl=rows.map(r=>sleepHours(r.d));const slOk=kqOk(sl);const good=slOk.filter(h=>h>=7).length;const bal=rows.map(r=>readiness(r.d));const balOk=kqOk(bal);
+  const fed=rows.filter(r=>(r.d.food||[]).length);const tl=rows.map(r=>dayLoad(r.k)||0);const wl=rows.map(r=>Math.max(0,(dayLoadAll(r.k)||0)-(dayLoad(r.k)||0)));
+  const done=rows.filter(r=>r.l&&r.l.status==='done').length+rows.reduce((a,r)=>a+(r.d.extras||[]).length,0);
+  let pats=[];try{pats=p1Patterns().list.slice(0,4)}catch(e){}
+  const pages=[];
+  // 1. summary
+  pages.push(`<p class="kqk">Your report${name?' · '+esc(name):''}</p><h1 class="kqt">${f(rows[0].k)} to ${f(rows[n-1].k)}</h1>
+    <p class="kqsay">${n} days. ${slOk.length?`You slept <b>${kqNum(avg(slOk),1)} h</b> a night and hit 7 hours on <b>${good} of ${slOk.length}</b> nights. `:''}${done?`<b>${done} sessions</b> done. `:''}${balOk.length?`Balance averaged <b>${kqNum(avg(balOk))}</b>.`:''}</p>
+    <div class="kqtiles t3">${tile(kqNum(avg(slOk),1)+' h','Average sleep')+tile(kqNum(avg(balOk)),'Average balance')+tile(done,'Sessions done')}</div>
+    ${card('Balance','Out of 100',kqBars(bal,{h:120,max:100,col:v=>v>=70?KQC.green:v>=50?KQC.blue:KQC.amber}),lg(KQC.green,'70 and up')+lg(KQC.blue,'50 to 69')+lg(KQC.amber,'Under 50'),true)}
+    ${card('Load','Training and work',kqBars(rows.map((r,i)=>tl[i]+wl[i]),{h:100,col:(v,i)=>tl[i]>=wl[i]?KQC.pink:KQC.amber}),lg(KQC.pink,'Mostly training')+lg(KQC.amber,'Mostly work'))}
+    ${pats.length?`<p class="kqsec" style="margin-top:6px">What links up for you</p><div class="kqpat">${pats.map(p=>`<div><b>${esc(p.t)}</b><small>${esc(p.s)}</small></div>`).join('')}</div>`:''}`);
+  // 2. sleep and how you feel
+  if(G.sleep!==false){const S=k=>rows.map(r=>{const v=+r.d[k];return isNaN(v)||!r.d[k]?null:v});const en=S('energy'),mo=S('mood'),st=S('stress');
+    const best=rows.reduce((b,r,i)=>sl[i]!=null&&(b==null||sl[i]>sl[b])?i:b,null);
+    pages.push(`<p class="kqk">Sleep and how you feel</p><h1 class="kqt">${kqNum(avg(slOk),1)} hours a night</h1>
+      <p class="kqsay">7 hours or more on <b>${good} of ${slOk.length}</b> nights.${best!=null?` Best night <b>${kqNum(sl[best],1)} h</b> on ${f(rows[best].k)}.`:''}</p>
+      ${card('Sleep each night','Line is 7 hours',kqBars(sl,{h:140,ref:7,col:v=>v>=7?KQC.green:v>=6?KQC.blue:KQC.amber}),lg(KQC.green,'7 h and up')+lg(KQC.blue,'6 to 7 h')+lg(KQC.amber,'Under 6 h'),true)}
+      ${card('How you felt','Check-ins, 1 to 5',kqLines([{v:en,c:KQC.green},{v:mo,c:KQC.blue},{v:st,c:KQC.pink}],1,5,120),lg(KQC.green,`Energy ${kqNum(avg(kqOk(en)),1)}`)+lg(KQC.blue,`Mood ${kqNum(avg(kqOk(mo)),1)}`)+lg(KQC.pink,`Stress ${kqNum(avg(kqOk(st)),1)}`),true)}`)}
+  // 3. food
+  if(G.food!==false&&fed.length){const kc=rows.map(r=>(r.d.food||[]).length?r.ft.kcal:null),pr=rows.map(r=>(r.d.food||[]).length?r.ft.protein:null);
+    const P=avg(fed.map(r=>r.ft.protein))*4,C=avg(fed.map(r=>r.ft.carbs))*4,F=avg(fed.map(r=>r.ft.fat))*9;
+    const wa=rows.map(r=>{try{return p3Fluid(r.d).t||null}catch(e){return +r.d.water||null}});const dr=rows.reduce((a,r)=>a+(r.d.food||[]).reduce((b,x)=>b+stdDrinks(x),0),0);const drd=rows.filter(r=>(r.d.food||[]).some(x=>stdDrinks(x)>0)).length;
+    pages.push(`<p class="kqk">Food and drink</p><h1 class="kqt">${kqNum(avg(fed.map(r=>r.ft.kcal)))} kcal a day</h1>
+      <p class="kqsay">Food logged on <b>${fed.length} of ${n}</b> days. Protein averaged <b>${kqNum(avg(fed.map(r=>r.ft.protein)))} g</b>.${dr?` <b>${kqNum(dr,1)}</b> standard drinks over ${drd} days.`:' No alcohol logged.'}</p>
+      <div class="kqg2" style="margin-bottom:12px">${card('Where your calories come from','Daily average',kqDonut([{l:'Protein',v:P,c:KQC.green},{l:'Carbs',v:C,c:KQC.blue},{l:'Fat',v:F,c:KQC.pink}],kqNum(avg(fed.map(r=>r.ft.kcal))),'kcal'))}
+        ${card('Water','Litres a day',kqBars(wa,{h:118,ref:3,col:v=>v>=3?KQC.blue:KQC.grey}))}</div>
+      ${card('Calories','Line is your average',kqBars(kc,{h:110,ref:avg(kqOk(kc)),col:()=>KQC.violet}),'',true)}
+      ${card('Protein','Grams',kqBars(pr,{h:100,ref:avg(kqOk(pr)),col:()=>KQC.green}),'',true)}`)}
+  // 4. training and work
+  if(G.train!==false||G.work!==false){const hrs=[['Desk','deskHrs',KQC.blue],['Driving','carHrs',KQC.violet],['Physical work','farmHrs',KQC.amber],['Family','familyHrs',KQC.green],['Mentally tough','mindHrs',KQC.pink]].map(([l,k,c])=>({l,c,v:rows.reduce((a,r)=>a+(+r.d[k]||0),0)})).filter(x=>x.v>0);
+    const wk=[];rows.forEach((r,i)=>{const w=Math.floor(i/7);wk[w]=wk[w]||{t:0,w:0,s:0,k:r.k};wk[w].t+=tl[i];wk[w].w+=wl[i];wk[w].s+=(r.l&&r.l.status==='done'?1:0)+(r.d.extras||[]).length});
+    const mx=Math.max(...wk.map(w=>w.t+w.w),1);const W=660,H=130,bw=W/wk.length,g=bw*.3;
+    const stack=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none">${wk.map((w,i)=>{const ht=w.t/mx*H,hw=w.w/mx*H;return `<rect x="${i*bw+g/2}" y="${H-ht}" width="${bw-g}" height="${ht}" rx="3" fill="${KQC.pink}"/><rect x="${i*bw+g/2}" y="${H-ht-hw}" width="${bw-g}" height="${Math.max(0,hw-2)}" rx="3" fill="${KQC.amber}"/>`}).join('')}</svg><div class="ax">${wk.map(w=>`<span>w/c ${f(w.k)}</span>`).join('')}</div>`;
+    const rpe=rows.map(r=>r.l&&r.l.rpe?+r.l.rpe:null);
+    pages.push(`<p class="kqk">Training and work</p><h1 class="kqt">${done} sessions</h1>
+      <p class="kqsay">About <b>${kqNum(done/n*7,1)} a week</b>.${hrs.length?` Biggest chunk of your day outside training: <b>${hrs.slice().sort((a,b)=>b.v-a.v)[0].l.toLowerCase()}</b>.`:''}</p>
+      ${card('Load each week','Training and work',stack,lg(KQC.pink,'Training')+lg(KQC.amber,'Work'))}
+      <div class="kqg2" style="margin-top:12px">${card('Sessions each week','',kqH(wk.map(w=>({l:'w/c '+f(w.k),v:w.s,c:`linear-gradient(90deg,${KQC.pink},${KQC.blue})`}))))}
+        ${hrs.length?card('Hours outside training','Total',kqH(hrs,'h')):card('How hard','Effort 1 to 10',kqBars(rpe,{h:120,max:10,col:v=>v>=8?KQC.pink:KQC.blue}))}</div>
+      ${hrs.length&&kqOk(rpe).length>1?`<div style="margin-top:12px">${card('How hard','Effort 1 to 10',kqBars(rpe,{h:90,max:10,col:v=>v>=8?KQC.pink:KQC.blue}),lg(KQC.pink,'8 and up')+lg(KQC.blue,'Under 8'),true)}</div>`:''}`)}
+  // 5. niggles, only if there are any
+  if(G.body!==false){const by={};rows.forEach(r=>(r.d.niggles||[]).filter(x=>+x.pain>0).forEach(x=>{const a=(x.area||'Other')+(x.side?' ('+x.side+')':'');by[a]=by[a]||{d:0,m:0};by[a].d++;by[a].m=Math.max(by[a].m,+x.pain)}));
+    const it=Object.entries(by).sort((a,b)=>b[1].d-a[1].d).slice(0,8);
+    if(it.length&&it.reduce((a,x)=>a+x[1].d,0)>=3)pages.push(`<p class="kqk">Niggles</p><h1 class="kqt">${it.length} area${it.length>1?'s':''}</h1><p class="kqsay">Most often: <b>${esc(it[0][0].toLowerCase())}</b>, ${it[0][1].d} days, worst ${it[0][1].m} out of 10.</p>
+      ${card('Days sore','By area',kqH(it.map(([l,v])=>({l,v:v.d,c:v.m>=6?KQC.red:v.m>=3?KQC.amber:KQC.green})),'days'),lg(KQC.green,'Mild')+lg(KQC.amber,'3 to 5')+lg(KQC.red,'6 and up'))}`)}
+  const out=pages.map((b,i)=>kpdfPage(b,{tag:'Report',foot:'Patterns are links in your own data, not medical advice.',n:i+1,of:pages.length}));
+  try{const r=await kpdfMake(out,`Keel report ${P1X.from} to ${P1X.to}.pdf`);if(r==='saved')toast('Report saved to your downloads')}catch(e){console.log('KPDF '+(e&&e.stack||e));toast('Could not make the report. Try again.')}P1X.busy=false;render()};
+p1ExportView=(function(old){return function(){return old.apply(this,arguments).replace(/<label class="p1xtab">[\s\S]*?<\/label>/,'').replace('The PDF is a one-page summary in Keel colours, ready to save or send.','The PDF is all charts in Keel colours: a summary page, then a page for each area you tick.')}})(p1ExportView);
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}
