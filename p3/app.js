@@ -7982,6 +7982,99 @@ window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closes
   if(c('[data-vnsend]')){e.preventDefault();e.stopImmediatePropagation();vnStop(true);return}
   if(x=c('[data-vnplay]')){e.preventDefault();e.stopImmediatePropagation();const id=x.dataset.vnplay;if(id.startsWith('demo-')){toast('Example voice note. Real ones play here.');return}vnPlay(id,vnPlayerUrl);return}},true);
 
+// ================= 2 Dec: one Keel PDF template (recipe card + data report); What to eat remembers today's dish =================
+// ---- the template: A4 pages drawn in Keel colours, made into a real PDF on the phone, then shared or saved ----
+let KPDFW=null;
+function kpdfLib(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function kpdfLoad(){if(!window.html2canvas)await kpdfLib('/p3/vendor/html2canvas.min.js');if(!(window.jspdf&&window.jspdf.jsPDF))await kpdfLib('/p3/vendor/jspdf.umd.min.js');
+  if(!KPDFW){try{KPDFW=(await (await fetch('/keel-wordmark.svg')).text()).replace(/^[\s\S]*?<svg/,'<svg')}catch(e){KPDFW='<b style="font:600 30px Inter">keel</b>'}}}
+const KPDF_CSS=`.kqg{width:794px;height:1123px;box-sizing:border-box;padding:46px 52px 40px;background:#0A0B0F;color:#EDEEF3;font:13px/1.5 Inter,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.kqg *{box-sizing:border-box}.kqg>*{flex-shrink:0}.kqg::before{content:"";position:absolute;right:-180px;top:-200px;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(91,108,255,.22),rgba(226,61,158,.08) 60%,transparent)}
+.kqh{display:flex;align-items:center;justify-content:space-between;position:relative}.kqh svg{height:34px;width:auto}.kqh small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8B8FA3}
+.kqrule{height:3px;border-radius:3px;background:linear-gradient(90deg,#E23D9E,#5B6CFF 50%,#34E3A0);margin:18px 0 26px}
+.kqk{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8B8FA3;margin:0 0 6px}
+.kqt{font:300 40px/1.08 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px;color:#fff}
+.kqw{font-size:14px;color:#B9BCCB;margin:0 0 22px;max-width:620px}
+.kqtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:26px}.kqtiles.t3{grid-template-columns:repeat(3,1fr)}
+.kqtile{border-radius:16px;padding:14px 16px;background:#15161D;border:1px solid #23252F}.kqtile b{display:block;font:400 28px/1.1 "Inter Tight",Inter,sans-serif;color:#fff}.kqtile span{font-size:11.5px;color:#8B8FA3}
+.kqcols{display:grid;grid-template-columns:1fr 1.35fr;gap:28px}
+.kqsec{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8B8FA3;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid #23252F}
+.kqul{list-style:none;margin:0;padding:0}.kqul li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #23252F;font-size:13px}.kqul li em{font-style:normal;color:#8B8FA3;text-align:right}
+.kqol{margin:0;padding:0;list-style:none;counter-reset:s}.kqol li{counter-increment:s;display:flex;gap:12px;padding:0 0 12px;font-size:13.5px;color:#DADCE5}
+.kqol li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(135deg,#E23D9E,#5B6CFF)}
+.kqbar{margin:0 0 10px}.kqbar div{display:flex;justify-content:space-between;font-size:12px;color:#B9BCCB;margin-bottom:4px}.kqbar div b{font-weight:500;color:#fff}
+.kqbar i{display:block;height:8px;border-radius:8px;background:#1E2029;position:relative;overflow:hidden}.kqbar i u{position:absolute;top:0;bottom:0;left:0;border-radius:8px}
+.kqbar i u.a{background:#4A4E60}.kqbar i u.b{background:linear-gradient(90deg,#5B6CFF,#34E3A0)}.kqbar i s{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;border-radius:2px}
+.kqok{color:#34E3A0}.kqsh{color:#F2B94B}.kqov{color:#FF6B7A}
+.kqch{border-radius:16px;padding:12px 16px 8px;background:#15161D;border:1px solid #23252F;margin-bottom:12px}.kqch .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.kqch .h b{font-weight:500;color:#fff}.kqch .h span{font-size:12px;color:#8B8FA3}
+.kqch .ax{display:flex;justify-content:space-between;font-size:10.5px;color:#666A7D;margin-top:2px}
+.kqpat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kqpat div{border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,rgba(226,61,158,.10),rgba(91,108,255,.08));border:1px solid #2A2C3A}.kqpat b{display:block;font-weight:500;color:#fff;margin-bottom:3px}.kqpat small{color:#A9ADBE;font-size:12px}
+.kqtab{width:100%;border-collapse:collapse;font-size:10.5px}.kqtab th{text-align:left;font-weight:500;color:#8B8FA3;padding:6px 6px;border-bottom:1px solid #2A2C3A;font-size:10px;text-transform:uppercase;letter-spacing:.06em}.kqtab td{padding:5px 6px;border-bottom:1px solid #1C1E27;color:#DADCE5}.kqtab tr:nth-child(even) td{background:#101118}
+.kqf{margin-top:auto;display:flex;justify-content:space-between;font-size:10.5px;color:#666A7D;padding-top:16px;border-top:1px solid #1C1E27;position:relative}`;
+function kpdfPage(body,o){o=o||{};return `<div class="kqg"><div class="kqh">${KPDFW||''}<small>${esc(o.tag||'')}</small></div><div class="kqrule"></div>${body}<div class="kqf"><span>${esc(o.foot||'Made with Keel')}</span><span>${o.n?o.n+' / '+o.of:''}</span></div></div>`}
+async function kpdfMake(pages,file){await kpdfLoad();const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;z-index:-1';box.innerHTML=`<style>${KPDF_CSS}</style><div class="kqhold"></div>`;document.body.appendChild(box);const hold=box.querySelector('.kqhold');
+  try{try{await document.fonts.ready}catch(e){}const pdf=new window.jspdf.jsPDF({unit:'pt',format:'a4',orientation:'portrait'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();
+    for(let i=0;i<pages.length;i++){hold.innerHTML=pages[i];const c=await html2canvas(hold.firstElementChild,{scale:2,backgroundColor:'#0A0B0F',logging:false,useCORS:true});if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,W,H)}
+    const blob=pdf.output('blob');const f=new File([blob],file,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:file.replace(/\.pdf$/,'')});return 'shared'}catch(e){if(e&&e.name==='AbortError')return 'cancel'}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 'saved'}
+  finally{box.remove()}}
+window.kpdfMake=kpdfMake;
+// ---- recipe card ----
+function rotCardPages(d){const tot=(d.items||[]).reduce((a,x)=>{a.kcal+=+x.kcal||0;a.protein+=+x.protein||0;a.carbs+=+x.carbs||0;a.fat+=+x.fat||0;return a},{kcal:0,protein:0,carbs:0,fat:0});
+  let rows=[];try{const keep=ROT.items;ROT.items=d.items;rows=rotRows();ROT.items=keep}catch(e){}
+  const mac=rows.filter(r=>r.n.macro).slice(0,4);const vit=rows.filter(r=>!r.n.macro).sort((a,b)=>(b.end-b.now)/((b.tg.lo||b.tg.t||1))-(a.end-a.now)/((a.tg.lo||a.tg.t||1))).slice(0,4);
+  const bar=r=>{const ref=Math.max(r.end,r.tg.hi||0,r.tg.lo||r.tg.t||0)*1.08||1;const tg=r.tg.lo||r.tg.t||r.tg.hi;const cl=r.cls==='ok'?'kqok':r.cls==='over'?'kqov':'kqsh';
+    return `<div class="kqbar"><div><span>${esc(r.n.l)}</span><b class="${cl}">${esc(r.lab)}</b></div><i><u class="b" style="width:${Math.min(100,r.end/ref*100)}%"></u><u class="a" style="width:${Math.min(100,r.now/ref*100)}%"></u>${tg?`<s style="left:${Math.min(99,tg/ref*100)}%"></s>`:''}</i></div>`};
+  const name=userName();const when=fmtD(new Date(),{weekday:'long',day:'numeric',month:'long'});
+  const body=`<p class="kqk">${esc(d.mine?'Your dish':'Koach suggests')} · ${esc((d.meal||'Dinner').toLowerCase())}</p><h1 class="kqt">${esc(d.name)}</h1>${d.why&&!d.mine?`<p class="kqw">${esc(d.why)}</p>`:'<div style="height:12px"></div>'}
+   <div class="kqtiles"><div class="kqtile"><b>${Math.round(tot.kcal)}</b><span>kcal</span></div><div class="kqtile"><b>${Math.round(tot.protein)} g</b><span>protein</span></div><div class="kqtile"><b>${Math.round(tot.carbs)} g</b><span>carbs</span></div><div class="kqtile"><b>${Math.round(tot.fat)} g</b><span>fat</span></div></div>
+   <div class="kqcols"><div><p class="kqsec">What you need</p><ul class="kqul">${(d.items||[]).map(x=>`<li><span>${esc(x.name)}</span><em>${esc(x.qty||'')}</em></li>`).join('')}</ul>
+     ${mac.length?`<p class="kqsec" style="margin-top:26px">Where it leaves you today</p>${mac.concat(vit).map(bar).join('')}`:''}</div>
+     <div><p class="kqsec">How to make it</p><ol class="kqol">${(d.steps||[]).map(s=>`<li><span>${esc(s)}</span></li>`).join('')||'<li><span>Cook as you normally would.</span></li>'}</ol></div></div>`;
+  return [kpdfPage(body,{tag:'Recipe card',foot:`${name?'For '+name+' · ':''}${when}. Amounts are one portion.`})]}
+// ---- What to eat remembers today's dish (and what you said), so closing the app doesn't lose it ----
+function rotLastGet(){const r=meta.rotLast;return r&&r.k===iso(todayDate())?r:null}
+function rotLastSet(x){const r=Object.assign({k:iso(todayDate())},rotLastGet()||{},x);meta.rotLast=r;try{localStorage.setItem('keelRotLast',JSON.stringify(r))}catch(e){}persistMeta('rotLast',r)}
+try{if(!meta.rotLast){const r=JSON.parse(localStorage.getItem('keelRotLast')||'null');if(r)meta.rotLast=r}}catch(e){}
+rotFridgeSheet=(function(old){return function(){const L=rotLastGet();if(L&&!ROTF.dish&&!ROTF.busy&&L.dish&&!ROTF._r){ROTF.dish=L.dish;if(!ROTF.text)ROTF.text=L.text||''}ROTF._r=true;
+  old.apply(this,arguments);try{const host=document.getElementById('p1Host');const d=ROTF.dish;const card=host&&host.querySelector('.p3dish');if(!card||!d)return;
+    if(L&&L.dish&&L.dish.name===d.name&&L.logged){const b=card.querySelector('[data-rotflog]');if(b){b.disabled=true;b.textContent='Logged today'}}
+    if(!card.querySelector('[data-rotfpdf]'))card.insertAdjacentHTML('beforeend',`<button type="button" class="p3dpdf" data-rotfpdf><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>Recipe card (PDF)</button>`)}catch(e){}}})(rotFridgeSheet);
+// save the dish as soon as Koach gives one; mark it logged when you log it
+rotFridgeGo=(function(old){return async function(){await old.apply(this,arguments);if(ROTF.dish&&!ROTF.err)rotLastSet({dish:ROTF.dish,text:ROTF.text||'',logged:false})}})(rotFridgeGo);
+window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);
+  if(c('[data-rotflog]')&&ROTF.dish){const d=ROTF.dish;setTimeout(()=>rotLastSet({dish:d,text:ROTF.text||'',logged:true}),0)}
+  if(c('[data-rotfmine]')){setTimeout(()=>{if(ROTF.dish)rotLastSet({dish:ROTF.dish,logged:false})},0)}
+  const x=c('[data-rotfpdf]');if(!x)return;e.preventDefault();e.stopImmediatePropagation();const d=ROTF.dish;if(!d)return;x.disabled=true;const t=x.innerHTML;x.lastChild.textContent='Making the card…';
+  try{await kpdfLoad();const r=await kpdfMake(rotCardPages(d),`Keel - ${d.name.replace(/[\\/:*?"<>|]/g,'')}.pdf`);if(r==='saved')toast('Recipe card saved to your downloads')}catch(err){toast('Could not make the card. Try again.')}x.disabled=false;x.innerHTML=t},true);
+// ---- the data report in the same template: a one-page summary, the day-by-day tables only if you ask ----
+P1X.tables=false;
+function kpLine(vals,c1,c2,lo,hi){const v=vals.map(x=>x==null||isNaN(x)?null:+x);const W=660,H=78,n=v.length;const ok=v.filter(x=>x!=null);if(n<2||ok.length<2)return '<div style="height:78px;display:grid;place-items:center;color:#666A7D;font-size:12px">Not enough logged yet</div>';
+  const mn=lo!=null?lo:Math.min(...ok),mx=hi!=null?hi:Math.max(...ok);const rg=(mx-mn)||1;const id='g'+Math.random().toString(36).slice(2,7);let d='',a='',pen=false,first=null,last=null;
+  v.forEach((x,i)=>{if(x==null){pen=false;return}const X=(i/(n-1)*W).toFixed(1),Y=(H-8-(x-mn)/rg*(H-20)).toFixed(1);d+=(pen?'L':'M')+X+','+Y;if(first==null)first=X;last=X;pen=true});
+  const av=avg(ok);const ay=(H-8-(av-mn)/rg*(H-20)).toFixed(1);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+    <line x1="0" x2="${W}" y1="${ay}" y2="${ay}" stroke="#3A3D4C" stroke-dasharray="4 5"/><path d="${d}" fill="none" stroke="url(#${id})" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+p1ExportPDF=async function(){P1X.busy=true;render();try{await kpdfLoad()}catch(e){P1X.busy=false;render();toast('Could not make the report. Try again.');return}const rows=p1Rows();const name=userName()||'';const A=a=>{const v=a.filter(x=>x!=null&&!isNaN(x));return v.length?Math.round(avg(v)*10)/10:'–'};
+  const f=k=>fmtD(parse(k),{day:'numeric',month:'short'});const span=`${f(rows[0].k)} to ${f(rows[rows.length-1].k)} · ${rows.length} days`;
+  const sum=[[A(rows.map(r=>sleepHours(r.d))),'h','Average sleep'],[A(rows.map(r=>readiness(r.d))),'','Average balance'],[rows.filter(r=>r.l&&r.l.status==='done').length+rows.reduce((a,r)=>a+(r.d.extras||[]).length,0),'','Sessions done'],
+    [(v=>v==='–'?v:Math.round(v).toLocaleString('en-IE'))(A(rows.filter(r=>(r.d.food||[]).length).map(r=>r.ft.kcal))),'','Average kcal'],[(v=>v==='–'?v:Math.round(v))(A(rows.filter(r=>(r.d.food||[]).length).map(r=>r.ft.protein))),'g','Average protein'],[rows.filter(r=>maxPain(r.d)>=3).length,'','Days with niggles']];
+  let pats=[];try{pats=p1Patterns().list.slice(0,4)}catch(e){}
+  const ch=(t,vals,c1,c2,u,lo,hi)=>{const ok=vals.filter(x=>x!=null&&!isNaN(x));return `<div class="kqch"><div class="h"><b>${t}</b><span>${ok.length&&u!=null?'Average '+(Math.round(avg(ok)*10)/10)+(u||''):''}</span></div>${kpLine(vals,c1,c2,lo,hi)}<div class="ax"><span>${f(rows[0].k)}</span><span>${f(rows[rows.length-1].k)}</span></div></div>`};
+  const p1=`<p class="kqk">Your report${name?' · '+esc(name):''}</p><h1 class="kqt">${esc(span)}</h1><div style="height:10px"></div>
+    <div class="kqtiles t3">${sum.map(([v,u,l])=>`<div class="kqtile"><b>${v}${u&&v!=='–'?' '+u:''}</b><span>${l}</span></div>`).join('')}</div>
+    ${ch('Sleep',rows.map(r=>sleepHours(r.d)),'#5B6CFF','#34E3A0',' h')}${ch('Balance',rows.map(r=>readiness(r.d)),'#E23D9E','#5B6CFF','',0,100)}${ch('Training and work load',rows.map(r=>dayLoadAll(r.k)),'#F2B94B','#E23D9E',null,0)}
+    ${pats.length?`<p class="kqsec" style="margin-top:8px">What links up for you</p><div class="kqpat">${pats.map(p=>`<div><b>${esc(p.t)}</b><small>${esc(p.s)}</small></div>`).join('')}</div>`:''}`;
+  const pages=[p1];
+  if(P1X.tables){const T=p1Tables();Object.entries(T).forEach(([n,r])=>{if(r.length<2)return;const per=24;for(let i=1;i<r.length;i+=per){const part=r.slice(i,i+per);
+    pages.push(`<p class="kqk">Day by day</p><h1 class="kqt" style="font-size:30px">${esc(n)}${i>1?' (cont.)':''}</h1><div style="height:8px"></div><table class="kqtab"><thead><tr>${r[0].map(h=>`<th>${esc(String(h))}</th>`).join('')}</tr></thead><tbody>${part.map(x=>`<tr>${x.map((c,ci)=>ci===0&&/^\d{4}-\d\d-\d\d$/.test(c)?`<td style="white-space:nowrap">${esc(fmtD(parse(c),{weekday:'short',day:'numeric',month:'short'}))}</td>`:`<td>${esc((x=>x.length>70?x.slice(0,68)+'…':x)(String(c)))}</td>`).join('')}</tr>`).join('')}</tbody></table>`)}})}
+  const out=pages.map((b,i)=>kpdfPage(b,{tag:'Report',foot:'Patterns are links in your own data, not medical advice.',n:i+1,of:pages.length}));
+  try{const r=await kpdfMake(out,`Keel report ${P1X.from} to ${P1X.to}.pdf`);if(r==='saved')toast('Report saved to your downloads')}catch(e){console.log('KPDF '+(e&&e.stack||e));toast('Could not make the report. Try again.')}P1X.busy=false;render()};
+p1ExportView=(function(old){return function(){return old.apply(this,arguments).replace('<div class="row2"><button type="button" class="primary p1btn" id="p1XX"',`<label class="p1xtab"><input type="checkbox" data-p1xtab ${P1X.tables?'checked':''}> Add the day-by-day tables to the PDF</label><div class="row2"><button type="button" class="primary p1btn" id="p1XX"`)
+  .replace(/The PDF opens a report you can save or share from your phone's print menu\./,'The PDF is a one-page summary in Keel colours, ready to save or send.').replace(/PDF report<\/button>/,P1X.busy?'Making it…</button>':'PDF report</button>')}})(p1ExportView);
+document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.p1xtab!=null)P1X.tables=e.target.checked});
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}

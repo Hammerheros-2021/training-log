@@ -27,3 +27,6 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 | 21 | 2 Dec | From HubFit: log a recipe in one tap | Banked, not pushed: heart a dish in What to eat to save it; "Your dishes" row at the top, tap one, Log it |
 | 22 | 2 Dec | From HubFit: tickable habits | Banked, not pushed: Koach picks with their % at the top of Change (they come first each day), "+11%" tag on the tile, water and number habits show progress, add your own (tick it off, or count it with a target), day run in the header |
 | 23 | 2 Dec | From HubFit: voice notes | Banked, not pushed: mic in Messages on the coach dashboard and in the app; words written out live as you talk and shown under the note; play with progress. Needs supabase/voice.sql run once before it works for real teams |
+| 24 | 2 Dec | What to eat: dish gone when you come back into the app | Banked, not pushed: today's dish and what you said are kept for the day (shows "Logged today" once logged) |
+| 25 | 2 Dec | Want the dish as a Keel-branded one-page PDF to save or send | Banked, not pushed: "Recipe card (PDF)" on the dish; shares from the phone or saves to files |
+| 26 | 2 Dec | Exported report all over the place, not on brand | Banked, not pushed: same Keel template, one-page summary (tiles, 3 trend charts, patterns); day-by-day tables only if ticked, also on brand |
