@@ -7680,6 +7680,78 @@ function p3GHow(){const G=p3Gain();const x=G.top[0];const n=Math.round(G.norm||0
   <section class="p1blk"><p class="ds">These are patterns in your own data, not guarantees. Other things you don't log can play a part.</p></section>`)}
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3ghow]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();p3GHow()},true);
 
+// planned session: the warm-up routine folds out of the Warm-up line itself, so it's written once
+function p3WuMerge(){document.querySelectorAll('.sbody').forEach(sb=>{const wu=sb.querySelector(':scope > details.wu');if(!wu)return;const row=[...sb.querySelectorAll(':scope > .ex')].find(x=>/^warm-?up$/i.test((x.querySelector('.nm')||{}).textContent||''));if(!row)return;
+  const d=document.createElement('details');d.className='exd';const sm=document.createElement('summary');row.replaceWith(d);sm.appendChild(row);const dose=row.querySelector('.dose');if(dose)dose.insertAdjacentHTML('beforeend','<i class="exchev" aria-hidden="true"></i>');
+  d.appendChild(sm);const body=document.createElement('div');body.className='exdb';[...wu.children].filter(x=>x.tagName!=='SUMMARY').forEach(x=>body.appendChild(x));d.appendChild(body);wu.remove()})}
+const _p3WuR=render;render=function(){const r=_p3WuR.apply(this,arguments);try{p3WuMerge()}catch(e){}return r};
+
+// ================= P3: more than one thing in a day =================
+// A day can hold a second session or a meeting: your own (added from the day in Plan) and your team's calendar events.
+// They show as a second tag in the week and month, on the day card, and on the session page.
+const P3K2=[['run','Run','Run','--e'],['gym','Gym','Gym','--s'],['class','Class','Class','--h'],['train','Team training','Train','--k-green'],['match','Match','Match','--k-pink'],['meet','Meeting','Meet','--k-violet'],['rec','Recovery','Rec','--k-sky'],['other','Other','Other','--line']];
+const P3K2EV={training:'train',match:'match',gym:'gym',recovery:'rec',meeting:'meet'};
+function p3P2(){return (meta.plan2&&typeof meta.plan2==='object')?meta.plan2:{}}
+function p3Extras(k){const out=[];(p3P2()[k]||[]).forEach(x=>out.push({...x,own:true}));
+  try{((MYT.d&&MYT.d.events)||[]).filter(e=>e.day===k).forEach(e=>out.push({id:'t'+(e.id||Math.random()),ty:P3K2EV[e.kind]||'other',title:e.title||'Team session',at:e.start_time||e.start||e.time||'',team:true}))}catch(e){}
+  return out.sort((a,b)=>String(a.at||'99').localeCompare(String(b.at||'99')))}
+const p3K2=ty=>P3K2.find(x=>x[0]===ty)||P3K2[P3K2.length-1];
+function p3Tag2(x){const k=p3K2(x.ty);return `<i class="p3tag p3tag2" style="--c:var(${k[3]})">${k[2]}</i>`}
+function p3Extra2Cells(){document.querySelectorAll('.p3wk1[data-goto], .p3mc[data-p3mday]').forEach(c=>{if(c.querySelector('.p3tag2'))return;const k=c.dataset.goto||c.dataset.p3mday;const ex=p3Extras(k);if(!ex.length)return;
+  const t=c.querySelector('i.p3tag');const h=p3Tag2(ex[0])+(ex.length>1?`<small class="p3more2">+${ex.length-1}</small>`:'');if(t)t.insertAdjacentHTML('afterend',h);else c.insertAdjacentHTML('beforeend',h)})}
+function p3Extra2Rows(k){const ex=p3Extras(k);return `<div class="p3also">${ex.length?`<div class="p3alsoh">Also on this day</div>${ex.map(x=>`<div class="p3alsor">${p3Tag2(x)}<span><b>${esc(x.title)}</b>${x.at?` · ${esc(fmtT(tmin(p2T(x.at))||0))}`:''}${x.team?' · team':''}</span>${x.own?`<button type="button" class="x" data-p3rm2="${k}|${esc(x.id)}" aria-label="Remove">${ico('x')}</button>`:''}</div>`).join('')}`:''}<button type="button" class="linkbtn" data-p3add2="${k}">${ico('plus')} Add ${ex.length?'another':'a second'} session</button></div>`}
+p3DayPeek=(function(old){return function(k){const h=old(k);const i=h.lastIndexOf('</div>');return i<0?h:h.slice(0,i)+p3Extra2Rows(k)+h.slice(i)}})(p3DayPeek);
+let P3A2=null;
+function p3Add2Sheet(){const a=P3A2;p1Sheet(`<div class="kshead"><div><h2>Add a session</h2><small class="ds">${esc(fmtD(parse(a.k),{weekday:'long',day:'numeric',month:'short'}))}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  <section class="p1blk"><div class="p3off">${P3K2.map(([v,l])=>`<button type="button" data-p3a2ty="${v}" aria-pressed="${a.ty===v}">${l}</button>`).join('')}</div></section>
+  <section class="p1blk"><div class="field"><span class="label">What</span><input id="p3a2t" maxlength="40" value="${esc(a.title)}" placeholder="e.g. Players' meeting"></div><div class="field"><span class="label">Time</span><input id="p3a2at" type="time" value="${esc(a.at||'')}"></div></section>
+  <button type="button" class="primary p1save" data-p3a2save>Add to ${esc(fmtD(parse(a.k),{weekday:'long'}))}</button>`)}
+window.addEventListener('input',e=>{if(!P3A2)return;if(e.target.id==='p3a2t')P3A2.title=e.target.value;if(e.target.id==='p3a2at')P3A2.at=e.target.value},true);
+window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-p3add2]')){e.preventDefault();e.stopImmediatePropagation();P3A2={k:x.dataset.p3add2,ty:'meet',title:'Meeting',at:''};p3Add2Sheet();return}
+  if(x=c('[data-p3a2ty]')){e.preventDefault();e.stopImmediatePropagation();const k=p3K2(x.dataset.p3a2ty);if(!P3A2.title||P3K2.some(z=>z[1]===P3A2.title))P3A2.title=k[1];P3A2.ty=k[0];p3Add2Sheet();return}
+  if(c('[data-p3a2save]')){e.preventDefault();e.stopImmediatePropagation();const a=P3A2;const P=JSON.parse(JSON.stringify(p3P2()));(P[a.k]=P[a.k]||[]).push({id:'s'+Date.now().toString(36),ty:a.ty,title:(a.title||p3K2(a.ty)[1]).trim(),at:a.at||''});
+    Object.keys(P).forEach(k=>{if(k<iso(addD(todayDate(),-60)))delete P[k]});if(!sampleMode)await persistMeta('plan2',P);else meta.plan2=P;P3A2=null;p1Sheet(null);render();toast('Added');return}
+  if(x=c('[data-p3rm2]')){e.preventDefault();e.stopImmediatePropagation();const [k,id]=x.dataset.p3rm2.split('|');const P=JSON.parse(JSON.stringify(p3P2()));P[k]=(P[k]||[]).filter(z=>z.id!==id);if(!P[k].length)delete P[k];if(!sampleMode)await persistMeta('plan2',P);else meta.plan2=P;render();return}},true);
+// the session page for a day lists anything else on that day under the main session
+function p3Extra2Page(){if(location.hash!=='#training'||typeof tView==='undefined'||tView!=='today')return;const main=document.querySelector('main.view');if(!main||main.querySelector('.p3alsocard'))return;const k=iso(sel);const ex=p3Extras(k);if(!ex.length)return;
+  const anchor=main.querySelector('section.card.sess, .card .sbody');const card=anchor?anchor.closest('.card'):null;if(!card)return;
+  card.insertAdjacentHTML('afterend',`<section class="card p3alsocard"><div class="chead"><div style="flex:1"><h2>Also ${k===iso(todayDate())?'today':'on this day'}</h2></div></div>${p3Extra2Rows(k).replace('<div class="p3alsoh">Also on this day</div>','')}</section>`)}
+const _p3E2R=render;render=function(){const r=_p3E2R.apply(this,arguments);try{p3Extra2Cells();p3Extra2Page()}catch(e){console.warn(e)}return r};
+
+// Today stays still: when Koach's overview refreshes itself in the background, only its own card updates, not the whole page
+let P3QUIET=false;const _p3QR=render;render=function(){if(P3QUIET)return;return _p3QR.apply(this,arguments)};
+const _p3QAI=runAI;runAI=async function(){if(!(P1OV&&P1OV.auto&&tab()==='dashboard'))return _p3QAI.apply(this,arguments);
+  P3QUIET=true;let r;try{r=await _p3QAI.apply(this,arguments)}finally{P3QUIET=false}
+  try{const ov=document.querySelector('.p3ov');const acc=document.querySelector('#coachAcc');const open=acc&&acc.open;if(ov&&!aiState.busy){ov.innerHTML=coachHTML(aiState.text||(meta.overview?meta.overview.text:''),meta.overview);const a2=document.querySelector('#coachAcc');if(a2&&open)a2.open=true}}catch(e){}return r};
+
+// Recover: heat and cold logs from the grid below like everything else; the header says it in one line
+viewRecover=(function(old){return function(){let h=old.apply(this,arguments);
+  h=h.replace(/<article class="card p2hc">[\s\S]*?<\/article>/,'');
+  h=h.replace(/<p>Recovery is where your body adapts[\s\S]*?<\/p>/,'<i class="p3rhf" aria-hidden="true"></i>');h=h.replace('<section class="rhero"><div><h2>Recover</h2>','<section class="rhero"><div><h2 class="p3rhh">Recover your body<br>and your mind.</h2>');
+  h=h.replace(/<div class="rstats">[\s\S]*?<\/div><\/section>/,m=>{const n=(m.match(/<b class="num">([^<]*)<\/b>/g)||[]).map(x=>x.replace(/<[^>]+>/g,''));
+    return `<div class="p3rhs"><span><b class="num">${n[0]||0}</b> sessions</span><span><b class="num">${n[1]||0}</b> min</span><span><b class="num">${n[2]||'–'}</b> feel after</span><small>this week</small></div></section>`});
+  return h}})(viewRecover);
+
+// ================= P3: Me, laid out like the other pages =================
+// Same controls as before, grouped: you and your plan, connected, the app, help, account.
+function p3MeLayout(){if(tab()!=='profile')return;const app=document.querySelector('#app');if(!app||app.querySelector('.p3me'))return;
+  const kids=[...app.children];const txt=e=>(e.querySelector('h2,h3,summary,b')||e).textContent.trim();const find=re=>kids.find(e=>re.test(txt(e)));
+  const top=kids.find(e=>e.classList.contains('dtop'));const goals=kids.find(e=>e.classList.contains('kpbtn')&&/goals/i.test(e.textContent));const start=kids.find(e=>e.classList.contains('kpbtn')&&/start date/i.test(e.textContent));
+  const plan=find(/^Your plan/);const team=kids.find(e=>e.id==='teamFold');const work=find(/^Your work days/);const look=kids.find(e=>e.id==='lookFold');const setup=kids.find(e=>e.classList.contains('p1setup'));
+  const fb=find(/^Send feedback/);const testers=kids.find(e=>e.classList.contains('p2testers'));const acct=find(/^Account/);const wear=kids.find(e=>e.classList.contains('p3wear'));
+  const wrap=document.createElement('div');wrap.className='p3me';
+  let name=top?(top.querySelector('b')||{}).textContent||'':'';if(!name||name==='Your profile'){try{const g=greet();const m2=g.match(/,\s*([^.!]+)/);if(m2)name=m2[1].trim()}catch(e){}}const mail=top?(top.querySelector('small')||{}).textContent||'':'';const sub=goals?(goals.querySelector('small,.sub,span:nth-child(2) small')||{}).textContent||'':'';
+  wrap.insertAdjacentHTML('beforeend',`<section class="p3mehd"><span class="p3meav" aria-hidden="true">${esc((name||mail||'?').trim()[0]||'?').toUpperCase()}</span><div><h1>${esc(name&&name!=='Your profile'?name:'You')}</h1><small>${esc(mail)}</small></div></section>`);
+  const grp=(label,els)=>{els=els.filter(Boolean);if(!els.length)return;const g=document.createElement('section');g.className='p3meg';g.innerHTML=`<h3 class="p3megl">${label}</h3>`;els.forEach(e=>g.appendChild(e));wrap.appendChild(g)};
+  if(fb){const d=document.createElement('details');d.className='panel p3fold p3mefb';const sm=document.createElement('summary');sm.innerHTML='<b>Send feedback</b><span class="ds">What works, what doesn\'t</span>';d.appendChild(sm);[...fb.children].filter(x=>!/^H[23]$/.test(x.tagName)).forEach(x=>d.appendChild(x));fb.replaceWith(d);fb.remove&&0;kids[kids.indexOf(fb)]=d}
+  const fbd=app.querySelector('.p3mefb')||null;
+  if(acct){acct.classList.add('p3meacct')}
+  if(wear)wear.classList.add('p3mewear');
+  if(plan)plan.classList.add('p3meplan');grp('Plan',[goals,start,plan]);grp('Connected',[team,wear,work]);grp('App',[look,setup]);grp('Help',[fbd,testers]);grp('Account',[acct]);
+  if(top)top.remove();app.prepend(wrap)}
+const _p3MeR=render;render=function(){const r=_p3MeR.apply(this,arguments);try{p3MeLayout()}catch(e){console.warn('me',e)}return r};
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}

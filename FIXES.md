@@ -4,9 +4,14 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 
 | # | Noted | Glitch | Status |
 |---|-------|--------|--------|
-| 1 | 2 Dec | Scan the class board only opens Photos. Needs Camera and Photos. | Fixed, not pushed |
-| 2 | 2 Dec | Plan > Week: tapping a day is glitchy (page jumps, today and the tapped day both outlined, ticks redraw) | Fixed, not pushed: only the tapped day is outlined, cards no longer re-animate or jump on a tap |
-| 3 | 2 Dec | First open of the day: two Check in buttons on Today (top and bottom) | Fixed, not pushed: Koach's card no longer acts as a second Check in (the habits row still has its Check in tick) |
-| 4 | 2 Dec | Gains: explain how the % numbers are worked out, in plain words | Fixed, not pushed: "How is this worked out?" in Koach's card |
-| 5 | 2 Dec | Koach's other recommendations open long and take over the screen; need a tidier way, like the gains part | Fixed, not pushed: gains show, the rest folds into "More from Koach", Close at the bottom |
-| 6 | 2 Dec | Plan > day > See the session on today's Hyrox class just opens and closes, won't go in (Today > Session works) | Fixed, not pushed: See the session now opens the session |
+| 1 | 2 Dec | Scan the class board only opens Photos. Needs Camera and Photos. | Pushed 2 Dec |
+| 2 | 2 Dec | Plan > Week: tapping a day is glitchy (page jumps, today and the tapped day both outlined, ticks redraw) | Pushed 2 Dec: only the tapped day is outlined, cards no longer re-animate or jump on a tap |
+| 3 | 2 Dec | First open of the day: two Check in buttons on Today (top and bottom) | Pushed 2 Dec: Koach's card no longer acts as a second Check in (the habits row still has its Check in tick) |
+| 4 | 2 Dec | Gains: explain how the % numbers are worked out, in plain words | Pushed 2 Dec: "How is this worked out?" in Koach's card |
+| 5 | 2 Dec | Koach's other recommendations open long and take over the screen; need a tidier way, like the gains part | Pushed 2 Dec: gains show, the rest folds into "More from Koach", Close at the bottom |
+| 6 | 2 Dec | Plan > day > See the session on today's Hyrox class just opens and closes, won't go in (Today > Session works) | Pushed 2 Dec: See the session now opens the session |
+| 7 | 2 Dec | Planned session: warm-up written twice (list, then a separate dropdown) | Pushed 2 Dec: the warm-up routine folds out of the Warm-up line |
+| 8 | 2 Dec | Only one thing per day; coaches add training plus a meeting, elite athletes train twice | Pushed 2 Dec: add a second session from the day; team events show too; second tag in week and month |
+| 9 | 2 Dec | Today shudders when you come back to it (Koach card jumps) | Pushed 2 Dec: Koach's overview refreshes its own card only |
+| 10 | 2 Dec | Recover: heat and cold log on top; header too wordy and cold | Pushed 2 Dec: heat/cold card gone (log it from the grid), header "Recover your body and your mind." |
+| 11 | 2 Dec | Me tab thrown together | Pushed 2 Dec: grouped into Plan, Connected, App, Help, Account with a proper header |
