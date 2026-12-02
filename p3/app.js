@@ -8247,7 +8247,7 @@ function p3NgLab(n){return `${n.area}${n.side&&n.side!=='Both'&&P3NG_SIDE(n.area
 function p3NgCol(p){return p>=6?'#FF6B7A':p>=3?'#F2B94B':'#34E3A0'}
 function p3NgRow(){const t=p3NgToday();const ic='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg>';
   if(!t.length)return `<button type="button" class="p3wi p3ngrow" data-p3ng><span>${ic}</span><b>Anything sore?</b><small>Log a niggle</small></button>`;
-  return `<button type="button" class="p3wi p3ngrow on" data-p3ng><span>${ic}</span><b>Niggles today</b><small class="p3ngch">${t.map(n=>`<i style="--c:${p3NgCol(+n.pain)}">${esc(p3NgLab(n))} ${+n.pain}</i>`).join('')}</small></button>`}
+  return `<button type="button" class="p3wi p3ngrow on" data-p3ng><span>${ic}</span><b>Sore today</b><small class="p3ngch">${t.map(n=>`<i style="--c:${p3NgCol(+n.pain)}">${esc(p3NgLab(n))} ${+n.pain}</i>`).join('')}</small></button>`}
 render=(function(old){return function(){old.apply(this,arguments);try{if(document.querySelector('.p3ngrow'))return;const h=(location.hash||'#today').slice(1)||'today';
   if(h==='today'){const w=document.querySelector('main .p3wi[data-wiopen]');if(w)w.insertAdjacentHTML('afterend',p3NgRow())}
   else if(h==='recover'){const m=document.querySelector('main');const hd=m&&m.querySelector('h1, h2, .p3pgh');if(hd){const box=hd.closest('header,section,.card')||hd;box.insertAdjacentHTML('afterend',p3NgRow())}}}catch(e){}}})(render);
