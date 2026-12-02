@@ -7571,7 +7571,7 @@ function p3GFit(rows,L){const g=rows.map(r=>({t:L.t(r),v:L.same?r.bal:r.next,c:!
   const vr=a=>{const m=avg(a);return a.length>1?a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1):0};const se=Math.sqrt(vr(A.map(x=>x.v))/A.length+vr(B.map(x=>x.v))/B.length);
   const h=Math.floor(g.length/2);const half=p=>{const a=p.filter(x=>x.t).map(x=>x.v),b=p.filter(x=>!x.t).map(x=>x.v);return a.length>=3&&b.length>=3?avg(a)-avg(b):null};
   const h1=half(g.slice(0,h)),h2=half(g.slice(h));const both=h1==null||h2==null?null:(h1>0&&h2>0);
-  return {eff,se,na:A.length,nb:B.length,p:A.length/(A.length+B.length),both}}
+  return {eff,se,na:A.length,nb:B.length,p:A.length/(A.length+B.length),both,a:avg(A.map(x=>x.v)),b:avg(B.map(x=>x.v))}}
 function p3Gain(){const rows=p1Series(56);rows.forEach((r,i)=>{r.prevHard=i>0?rows[i-1].hard:null});const end=sampleMode?SAMPLE.now:todayDate();const k=iso(end);
   const have=rows.filter(r=>r.bal!=null).length;const stage=have<14?'base':have<42?'early':'full';
   const past=rows.filter(r=>r.k!==k&&r.bal!=null).slice(-28).map(r=>r.bal);const norm=past.length>=7?med(past):null;const today=readiness(D()[k]);
@@ -7621,7 +7621,7 @@ p1ReadHTML=function(k){let h=_p3GRead.apply(this,arguments);try{if(!h||h.include
     return bits.length?`<li class="p3gli"><span><b>Why today's down:</b> ${esc(bits.join(' after '))}.${good.length>=3&&sh!=null&&sh<7?` Your 7h+ nights at that load average ${Math.round(avg(good))}.`:''}</span></li>`:''})():'';
   const plan=p3GM().plans[k];const lock=G.top.length?(plan?`<button type="button" class="linkbtn" data-p3glock>Tonight's plan is locked in ✓</button>`:`<button type="button" class="linkbtn" data-p3glock>Lock in tonight's plan ›</button>`):'';
   const prev=p3GM().plans[iso(addD(end,-1))];let back='';if(prev){const r=G.rows[G.rows.length-2];const got=(prev.ids||[]).filter(id=>{const L=P3G_LEV.find(x=>x.id===id);return L&&L.t(L.same?G.rows[G.rows.length-1]:r)===true}).length;back=`<li class="p3gli"><span><b>Last night's plan:</b> ${got} of ${(prev.ids||[]).length} done.${prev.pred&&G.today!=null?` Keel said ${Math.round(prev.pred)}, you're at ${Math.round(G.today)}.`:''}</span></li>`}
-  h=h.replace(/<ul>/,`<ul>${back}${li}${why}`);h=h.replace(/(<\/ul>)/,`$1${lock}`);}catch(e){console.warn('gains',e)}return h};
+  h=h.replace(/<ul>/,`<ul>${back}${li}${why}<li class="p3gli p3ghowl"><span><button type="button" class="linkbtn" data-p3ghow>How is this worked out? ›</button></span></li>`);h=h.replace(/(<\/ul>)/,`$1${lock}`);}catch(e){console.warn('gains',e)}return h};
 // the Balance ring carries the club
 const _p3GRings=p3Rings;p3Rings=function(k,s){let h=_p3GRings.apply(this,arguments);try{const c=p3Club();if(c&&(c.prog!==0||c.since!==iso(sampleMode?SAMPLE.now:todayDate())))h=h.replace(/(data-p3ring="balance">[\s\S]*?<span>Balance)/,`$1<small class="p3gclub" data-p3club>${c.prog>=0?'+':''}${c.prog}%</small>`)}catch(e){}return h};
 function p3ClubSheet(){const G=p3Gain(),c=p3Club(G),R=p3GRecord(G);if(!c)return;const pct=Math.max(0,Math.min(100,c.prog/c.target*100));
@@ -7647,6 +7647,38 @@ const _p3GRender=render;render=function(){const r=_p3GRender.apply(this,argument
 const _p3GPat=p1Patterns;p1Patterns=function(){const P=_p3GPat.apply(this,arguments);try{const rows=P.rows||p1Series(56);const tags={};rows.forEach(r=>((r.d&&r.d.spikes)||[]).forEach(s=>{if(s.tag)(tags[s.tag]=tags[s.tag]||new Set()).add(r.k)}));
   Object.entries(tags).forEach(([t,set])=>{const c=p3Link(rows,r=>set.has(r.k),r=>r.next,{exp:-1,thr:4});if(c){const n=rows.filter(r=>r.next!=null&&!set.has(r.k)).map(r=>r.next);const pc=Math.round(Math.abs(c.a-c.b)/(avg(n)||1)*100);
     P.list.push({ic:'activity',col:'var(--k-pink)',t:`${t} days cost you ${pc}% balance the next morning.`,s:`${c.na} tagged days compared with ${c.nb} others.`,w:c.w})}});P.list.sort((a,b)=>b.w-a.w)}catch(e){}return P};
+
+// Plan > a day: "See the session" opens the session itself (same place as Today > Session), not a fold-out
+p3DayPeek=(function(old){return function(k){return old(k).replace(/<details class="p3pkd"[^>]*><summary>See the session<\/summary>[\s\S]*?<\/details>/,`<button type="button" class="linkbtn p3pko" data-p3open="${k}">See the session ›</button>`)}})(p3DayPeek);
+
+// cards only slide in when you change page; tapping inside a page (a day in the week, a tick) redraws in place with no jump
+let P3RKEY=null;const _p3NoRise=render;render=function(){let key='';try{key=location.hash+'|'+(typeof tView!=='undefined'?tView:'')+'|'+(typeof fView!=='undefined'?fView:'')+'|'+(typeof pView!=='undefined'?pView:'')}catch(e){}
+  document.documentElement.classList.toggle('norise',key===P3RKEY);P3RKEY=key;return _p3NoRise.apply(this,arguments)};
+
+// one Check in button on Today: Koach's card no longer doubles as a second one before you've checked in
+const _p3OneCi=p1ReadHTML;p1ReadHTML=function(){const h=_p3OneCi.apply(this,arguments);if(!h||!h.includes('p1readc'))return h;
+  return h.replace(/<button type="button" class="card p1read p1readc" data-p1tile="ci">/,'<div class="card p1read p1readc">').replace(/<\/button>\s*$/,'</div>').replace(/Check in for your read on today ›/,'Your read on today shows here once you\'ve checked in.')};
+
+// Koach's dropdown stays short: the gains (or the first two notes) show, the rest fold into one line, and Close sits at the bottom
+const _p3KShort=p1ReadHTML;p1ReadHTML=function(){let h=_p3KShort.apply(this,arguments);try{if(!h||!h.includes('<details class="card p1read'))return h;
+  const m=h.match(/<ul>([\s\S]*?)<\/ul>/);if(!m)return h;const lis=m[1].match(/<li[\s\S]*?<\/li>/g)||[];if(lis.length<=3)return h;
+  const g=lis.filter(x=>x.includes('p3gli')),o=lis.filter(x=>!x.includes('p3gli'));const keep=g.length?g:o.slice(0,2),fold=g.length?o:o.slice(2);
+  const plain=x=>x.replace(/<li[^>]*>/,'<li>');
+  const more=fold.length?`<li class="p3kmore"><details><summary>More from Koach · ${fold.length}</summary><ul>${fold.map(plain).join('')}</ul></details></li>`:'';
+  h=h.replace(m[0],`<ul>${keep.join('')}${more}</ul>`);const cl=`<button type="button" class="linkbtn p3kclose" data-p3kclose>Close ▴</button>`;h=h.includes('<div class="p3ov">')?h.replace('<div class="p3ov">',cl+'<div class="p3ov">'):h.replace(/<\/details>\s*$/,cl+'</details>')}catch(e){}return h};
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3kclose]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const d=b.closest('details.p1read');if(d){d.open=false;const r=d.getBoundingClientRect();if(r.top<0)window.scrollBy({top:r.top-80,behavior:'smooth'})}},true);
+
+function p3GHow(){const G=p3Gain();const x=G.top[0];const n=Math.round(G.norm||0);
+  const ex=x?`<p>For example, <b>${esc(x.L.why)}</b>: your balance averaged <b>${Math.round(x.a)}</b> over ${x.na} days, against <b>${Math.round(x.b)}</b> over ${x.nb} days without. Matched for hard training days, that's about <b>${x.eff.toFixed(1)} points</b>.</p>`:'';
+  p1Sheet(`<div class="kshead"><div><h2>How Keel works out your %</h2><small class="ds">All from your own days. Nobody else's data goes into your numbers.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  <section class="p1blk"><h3>1. Your norm</h3><p>The middle of your last 28 mornings' balance${n?`: <b>${n}</b>`:''}. "Under your norm" compares today with that.</p></section>
+  <section class="p1blk"><h3>2. Each lever</h3><p>Keel compares your mornings after you did something with mornings after you didn't. Hard training days are only compared with hard days, so training doesn't skew it.</p>${ex}</section>
+  <section class="p1blk"><h3>3. Tonight's number</h3><p>Your top levers are added up, then cut by 30% because they overlap (good sleep and no late coffee often come together). That's turned into a % of today's balance and capped at 15%, so it never over-promises.</p></section>
+  <section class="p1blk"><h3>4. When it shows</h3><p>No numbers in your first 14 days. Up to 6 weeks you get a range, marked Early. A lever only shows when there are enough days both ways, and after 6 weeks it must hold up in both halves of your data, or it's hidden.</p></section>
+  <section class="p1blk"><h3>5. Your club</h3><p>What you'd gain by hitting your levers 6 nights out of 7 instead of how often you do now. Progress is your last 14 days of balance against your norm on the day the club started.</p></section>
+  <section class="p1blk"><h3>6. Keel's track record</h3><p>Each past day is predicted only from the days before it, then checked against what actually happened. That's the "within 5 points" count in your club.</p></section>
+  <section class="p1blk"><p class="ds">These are patterns in your own data, not guarantees. Other things you don't log can play a part.</p></section>`)}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3ghow]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();p3GHow()},true);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}

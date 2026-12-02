@@ -2039,6 +2039,12 @@ details.p3balf>summary>span{flex:1;display:flex;flex-direction:column}details.p3
 .p3spk{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:p3spkin .35s ease both}
 .p3spkh{display:flex;justify-content:space-between;align-items:center}.p3spkh .x{border:0;background:none;color:inherit;padding:4px}.p3spk p{font-size:14px;color:var(--muted);margin:4px 0 8px}
 @keyframes p3spkin{from{transform:translateY(-20px);opacity:0}}
+html.norise .card,html.norise .panel{animation:none!important}
+.p3wstrip:has(.p3wk1.sel:not(.today)) .p3wk1.today{border:1px dashed var(--line)!important;background:transparent!important}
+.p3wstrip:has(.p3wk1.sel:not(.today)) .p3wk1.today b{color:var(--accent,var(--fade-blue))}
+.p3kmore{list-style:none}.p3kmore summary{cursor:pointer;color:var(--muted);font-size:14px;padding:4px 0;list-style:none}.p3kmore summary::-webkit-details-marker{display:none}.p3kmore summary::after{content:" ▾"}.p3kmore details[open] summary::after{content:" ▴"}.p3kmore ul{padding:0;margin:6px 0 0}
+.p3kclose{display:block;margin:4px auto 0;color:var(--muted)}
+.xboards{display:flex;gap:8px;flex-wrap:wrap}
 .p3off{display:flex;flex-wrap:wrap;gap:6px}.p3off button,.p3offn{border:1px solid var(--line,#e6e1d6);background:var(--surface,#fff);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:500;color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px}.p3offn .ki{width:15px;height:15px}
 .p3off button[aria-pressed="true"]{background:#fdf0e1;border-color:#e8a33d;color:#8a5a12}.p3sickq{margin-top:10px}
 .p3full{display:block;margin:8px auto 0}
@@ -2127,6 +2133,6 @@ html[data-look="forest"]{--bg:#0E0E10!important;--surface:#18181B!important;--li
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p6l"></script>
+<script src="/p3/app.js?v=p6m"></script>
 </body>
 </html>
