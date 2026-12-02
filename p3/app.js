@@ -3516,7 +3516,7 @@ function p3Koach(k){let h=p1ReadHTML(k)||'';let ov='';try{ov=p1Overview(k)||''}c
 function p3Rings(k,s){const d=D()[k]||{};const dt=dayTypeFor(k),ft=foodTotals(d),kt=nutTarget('kcal',dt).t||1;const sh=sleepHours(d),need=sleepNeed(k);
   let hs=[];try{hs=myHabits()}catch(e){}const hd=hs.filter(id=>{try{return habDone(id,k)}catch(e){return false}}).length;
   const R=(id,val,max,txt,lab)=>`<button type="button" class="p3ring" data-p3ring="${id}">${ring(val,max,72,4,'fade',txt,'')}<span>${lab}</span></button>`;
-  return `<section class="p3rings" aria-label="Your day">${R('balance',s,100,s!=null?Math.round(s):'–','Balance')}${R('food',Math.round(ft.kcal),kt,(ft.kcal?Math.round(ft.kcal/kt*100):0)+'%','Food')}${R('sleep',sh,need,sh!=null?sh+'h':'–','Sleep')}${R('ticks',hd,Math.max(1,hs.length),hs.length?`${hd}/${hs.length}`:'–','Ticks')}</section>`}
+  return `<section class="p3rings" aria-label="Your day">${R('balance',s,100,s!=null?Math.round(s):'–','Balance',1)}${R('food',Math.round(ft.kcal),kt,(ft.kcal?Math.round(ft.kcal/kt*100):0)+'%','Food')}${R('sleep',sh,need,sh!=null?sh+'h':'–','Sleep')}${R('ticks',hd,Math.max(1,hs.length),hs.length?`${hd}/${hs.length}`:'–','Ticks')}</section>`}
 function p3Today(k,s){return p1Top()+p3Koach(k)+injuryBanner()+p3Rings(k,s)+p1Tiles()+p2Habits(k)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3ring]');if(!b)return;const id=b.dataset.p3ring,k=iso(todayDate());
   if(id==='food'){P1F.open=true;p1FoodSheet();return}
@@ -3724,7 +3724,7 @@ p2Habits=function(k){if(sampleMode)return '';const {ids,why}=p3Five(k);const don
     <div class="p2hl">${ids.map(id=>{const h=P2HABITS.find(x=>x[0]===id);const dn=habDone(id,k);return `<button type="button" class="p2h${dn?' on':''}" data-p2hab="${id}" ${h[3]?'data-auto="1"':''} aria-pressed="${dn}">${ico(dn?'check':h[2])}<span>${esc(h[1])}${why[id]&&!dn?`<small>${esc(why[id])}</small>`:''}</span></button>`}).join('')}</div></section>`};
 p3Rings=function(k,s){const d=D()[k]||{};const dt=dayTypeFor(k),ft=foodTotals(d),kt=nutTarget('kcal',dt).t||1;const sh=sleepHours(d),need=sleepNeed(k);const {ids}=p3Five(k);const hd=ids.filter(id=>{try{return habDone(id,k)}catch(e){return false}}).length;
   const R=(id,val,max,txt,lab)=>`<button type="button" class="p3ring" data-p3ring="${id}">${ring(val,max,72,4,'fade',txt,'')}<span>${lab}</span></button>`;
-  return `<section class="p3rings" aria-label="Your day">${R('balance',s,100,s!=null?Math.round(s):'–','Balance')}${R('food',Math.round(ft.kcal),kt,(ft.kcal?Math.round(ft.kcal/kt*100):0)+'%','Food')}${R('sleep',sh,need,sh!=null?sh+'h':'–','Sleep')}${R('ticks',hd,5,`${hd}/5`,'Habits')}</section>`};
+  return `<section class="p3rings" aria-label="Your day">${R('balance',s,100,s!=null?Math.round(s):'–','Balance',1)}${R('food',Math.round(ft.kcal),kt,(ft.kcal?Math.round(ft.kcal/kt*100):0)+'%','Food')}${R('sleep',sh,need,sh!=null?sh+'h':'–','Sleep')}${R('ticks',hd,5,`${hd}/5`,'Habits')}</section>`};
 // ================= P3 drop 4: faster meal plans shown day by day, Today without double-ups, heart rate and less text in Progress, Learn folds, quieter Say =================
 let P3RAW=null,P3PART=false;try{P3RAW=localStorage.getItem('p3rawSeen')}catch(e){}
 async function checkPlanJob(){
@@ -3745,7 +3745,7 @@ async function checkPlanJob(){
 // Today: four rings that are also the buttons (Balance, Sleep, Food, Drinks), then Check in, Session, Recover. Habits stay in their own card.
 p3Rings=function(k,s){const d=D()[k]||{};const dt=dayTypeFor(k),ft=foodTotals(d),kt=nutTarget('kcal',dt).t||1;const sh=sleepHours(d),need=sleepNeed(k);const w=p3Fluid(d).t;let lo=2.5;try{lo=p1WaterTarget().lo}catch(e){}
   const R=(id,val,max,txt,lab,plus)=>`<button type="button" class="p3ring" data-p3ring="${id}">${ring(val,max,72,4,'fade',txt,'')}<span>${lab}${plus?' <i class="p3plus">+</i>':''}</span></button>`;
-  return `<section class="p3rings" aria-label="Your day">${R('balance',s,100,s!=null?Math.round(s):'–','Balance')}${R('sleep',sh,need,sh!=null?sh+'h':'–','Sleep')}${R('food',Math.round(ft.kcal),kt,(ft.kcal?Math.round(ft.kcal/kt*100):0)+'%','Food',1)}${R('drinks',w,lo,w?(Math.round(w*10)/10)+'L':'0L','Drinks',1)}</section>`};
+  return `<section class="p3rings" aria-label="Your day">${R('balance',s,100,s!=null?Math.round(s):'–','Balance',1)}${R('sleep',sh,need,sh!=null?sh+'h':'–','Sleep')}${R('food',Math.round(ft.kcal),kt,(ft.kcal?Math.round(ft.kcal/kt*100):0)+'%','Food',1)}${R('drinks',w,lo,w?(Math.round(w*10)/10)+'L':'0L','Drinks',1)}</section>`};
 p3Tiles=function(){const k=iso(todayDate()),d=D()[k]||{};const ci=!!(d.sleepQ||d.energy||d.bed);
   const t=(id,icon,name,done,sub)=>`<button type="button" class="p1tile p3tile${done?' done':''}" data-p1tile="${id}"><span class="p1ti">${ico(done?'check':icon)}</span><span class="p3tlab"><b>${name}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
   return `<section class="p3tiles p3t3" aria-label="Add">${t('ci','sun','Check in',ci,ci?'Done':'')}${t('move','footprints','Session',false,'')}${t('rec','wind','Recover',false,'')}</section>`};
@@ -8248,9 +8248,7 @@ function p3NgCol(p){return p>=6?'#FF6B7A':p>=3?'#F2B94B':'#34E3A0'}
 function p3NgRow(){const t=p3NgToday();const ic='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg>';
   if(!t.length)return `<button type="button" class="p3wi p3ngrow" data-p3ng><span>${ic}</span><b>Anything sore?</b><small>Log a niggle</small></button>`;
   return `<button type="button" class="p3wi p3ngrow on" data-p3ng><span>${ic}</span><b>Sore today</b><small class="p3ngch">${t.map(n=>`<i style="--c:${p3NgCol(+n.pain)}">${esc(p3NgLab(n))} ${+n.pain}</i>`).join('')}</small></button>`}
-render=(function(old){return function(){old.apply(this,arguments);try{if(document.querySelector('.p3ngrow'))return;const h=(location.hash||'#today').slice(1)||'today';
-  if(h==='today'){const w=document.querySelector('main .p3wi[data-wiopen]');if(w)w.insertAdjacentHTML('afterend',p3NgRow())}
-  else if(h==='recover'){const m=document.querySelector('main');const hd=m&&m.querySelector('h1, h2, .p3pgh');if(hd){const box=hd.closest('header,section,.card')||hd;box.insertAdjacentHTML('afterend',p3NgRow())}}}catch(e){}}})(render);
+
 function p3NgSheet(){const st=P3NG;const t=p3NgToday(),y=p3NgYest();
   p1Sheet(`<div class="kshead"><div><h2>Log a niggle</h2><small class="ds">Anything sore, tight or not right. Even a 1 or 2 is worth logging.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
    ${t.length?`<div class="label">Today</div><div class="p3ngl">${t.map((n,i)=>`<div><i style="background:${p3NgCol(+n.pain)}"></i><span><b>${esc(p3NgLab(n))}</b>${n.note?`<small>${esc(n.note)}</small>`:''}</span><em>${+n.pain}/10</em><button type="button" class="kqtap" data-p3ngedit="${i}">Change</button></div>`).join('')}</div>`:''}
@@ -8287,6 +8285,32 @@ window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closes
   if(c('[data-kprshare]')){e.preventDefault();e.stopImmediatePropagation();navigator.share({files:[KPR.f],title:KPR.file.replace(/\.pdf$/,'')}).then(()=>{const o=document.getElementById('kqready');if(o)o.remove()}).catch(err=>{if(!err||err.name!=='AbortError'){toast('Sharing didn\'t work. Tap Open instead.',3500)}});return}
   if(c('[data-kpropen]')){e.preventDefault();e.stopImmediatePropagation();const w=window.open(KPR.url,'_blank');if(!w){location.href=KPR.url}return}
   if(c('[data-kprx]')){e.preventDefault();e.stopImmediatePropagation();const o=document.getElementById('kqready');if(o)o.remove();return}},true);
+
+// ---- the + on Balance: sore or unwell, logged in a few taps ----
+let P3SKQ={types:[],sev:'mild',meds:[]};
+function p3BodySheet(){const t=p3NgToday();const sk=(D()[iso(todayDate())]||{}).sick;const sick=sk&&sk.types&&sk.types.length&&!sk.better;
+  p1Sheet(`<div class="kshead"><div><h2>How's the body?</h2><small class="ds">Both feed straight into your balance and Koach's plan.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  <div class="p3bch"><button type="button" data-p3bcng><span class="p3bci" style="--c:#F2B94B">${'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg>'}</span><b>Something sore</b><small>${t.length?t.map(n=>esc(p3NgLab(n))+' '+n.pain+'/10').join(', '):'A niggle, tightness, a knock'}</small></button>
+   <button type="button" data-p3bcsk><span class="p3bci" style="--c:#FF6B7A">${'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/></svg>'}</span><b>Feeling unwell</b><small>${sick?esc(sk.types.join(', '))+', '+sk.sev:'Cold, headache, stomach, run down'}</small></button></div>`)}
+function p3SickSheet(){const st=P3SKQ;const k=iso(todayDate());const cur=(D()[k]||{}).sick;const on=cur&&cur.types&&cur.types.length&&!cur.better;
+  p1Sheet(`<div class="kshead"><div><h2>Feeling unwell</h2><small class="ds">Koach eases your plan and shows what to eat while you get over it.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+   ${on?`<button type="button" class="kqtap" data-p3skbetter style="margin:0 0 12px">I'm feeling better ›</button>`:''}
+   <div class="label">What's wrong</div><div class="p3nga">${SICK.map(x=>`<button type="button" data-p3skt="${esc(x)}" aria-pressed="${st.types.includes(x)}">${esc(x)}</button>`).join('')}</div>
+   <div class="label">How bad</div><div class="p3hseg">${[['mild','Mild'],['moderate','Moderate'],['bad','Bad']].map(([v,l])=>`<button type="button" data-p3sks="${v}" aria-pressed="${st.sev===v}">${l}</button>`).join('')}</div>
+   <div class="label">Taken anything? <span class="ds" style="text-transform:none;letter-spacing:0">Optional</span></div><div class="p3ngy">${SICKMED.map(x=>`<button type="button" data-p3skm="${esc(x)}" aria-pressed="${st.meds.includes(x)}">${esc(x)}</button>`).join('')}</div>
+   <button type="button" class="primary p3ngsave" data-p3sksave ${st.types.length?'':'disabled'}>${st.types.length?'Save':'Pick what\'s wrong'}</button>`)}
+window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;const k=iso(todayDate());
+  const re=f=>{const h=document.getElementById('p1Host');const sc=h?h.scrollTop:0;f();const h2=document.getElementById('p1Host');if(h2)h2.scrollTop=sc};
+  if(c('[data-p3ring="balance"] .p3plus')){e.preventDefault();e.stopImmediatePropagation();p3BodySheet();return}
+  if(c('[data-p3bcng]')){e.stopImmediatePropagation();P3NG={area:null,side:'Left',pain:3,note:''};p3NgSheet();return}
+  if(c('[data-p3bcsk]')){e.stopImmediatePropagation();const cur=(D()[k]||{}).sick;P3SKQ=cur&&cur.types&&!cur.better?{types:cur.types.slice(),sev:cur.sev||'mild',meds:(cur.meds||[]).slice()}:{types:[],sev:'mild',meds:[]};p3SickSheet();return}
+  if(x=c('[data-p3skt]')){e.stopImmediatePropagation();const v=x.dataset.p3skt;P3SKQ.types=P3SKQ.types.includes(v)?P3SKQ.types.filter(y=>y!==v):[...P3SKQ.types,v];re(p3SickSheet);return}
+  if(x=c('[data-p3sks]')){e.stopImmediatePropagation();P3SKQ.sev=x.dataset.p3sks;re(p3SickSheet);return}
+  if(x=c('[data-p3skm]')){e.stopImmediatePropagation();const v=x.dataset.p3skm;P3SKQ.meds=P3SKQ.meds.includes(v)?P3SKQ.meds.filter(y=>y!==v):[...P3SKQ.meds,v];re(p3SickSheet);return}
+  if(c('[data-p3sksave]')){e.stopImmediatePropagation();if(!P3SKQ.types.length)return;const prev=(D()[k]||{}).sick;const y=(D()[iso(addD(todayDate(),-1))]||{}).sick;
+    const since=prev&&prev.since||(y&&y.types&&y.types.length&&!y.better?(y.since||iso(addD(todayDate(),-1))):k);const sick={types:P3SKQ.types,sev:P3SKQ.sev,meds:P3SKQ.meds,since};
+    days[k]={...(days[k]||{date:k}),sick};await persistDay(k,{sick});toast('Logged. Koach will go easy on you.');p1Sheet(null);render();return}
+  if(c('[data-p3skbetter]')){e.stopImmediatePropagation();const cur=(D()[k]||{}).sick||{};const sick={...cur,better:true};days[k]={...(days[k]||{date:k}),sick};await persistDay(k,{sick});toast('Good to hear');p1Sheet(null);render();return}},true);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
