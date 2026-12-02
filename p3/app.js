@@ -3977,11 +3977,11 @@ function p3Msgs(){const out=[];const k=iso(todayDate());
   (MYP.list||[]).forEach(a=>{if(a.note)out.push({who:a.team||'Your team',what:'S&C',txt:a.note,when:a.start});const t=mypAt(a,k);if(t.started&&!t.finished&&t.days.length)out.push({who:a.team||'Your team',what:'S&C',txt:`Today: ${t.days[0].title||'session'}${a.load!==100?`, at ${a.load}%`:''}. Tap Start on Today when you're ready.`,when:k})});
   try{(MYR&&MYR.list||[]).forEach(r=>{if(r.note)out.push({who:r.by||'Physio',what:'Rehab',txt:r.note,when:r.updated||''})})}catch(e){}
   try{if(MYN&&MYN.d&&MYN.d.targets&&MYN.d.targets.note)out.push({who:MYN.d.targets.by||'Nutrition',what:'Food',txt:MYN.d.targets.note,when:''})}catch(e){}
-  if(P3TD.on&&(MYP.list||[]).some(a=>a.demo)){out.push({who:'Example team · Manager',what:'Training',txt:'Thursday moved to 7:30 pm, pitch 2. Still a hard one, so get dinner in by 5.',when:k},{who:'Example team · Nutrition',what:'Food',txt:'Match Sunday: start loading carbs Friday night. Rice or pasta with dinner.',when:k})}
+  if(P3TD.on&&(MYP.list||[]).some(a=>a.demo)){out.push({who:'Example team · Manager',what:'Voice note',vn:23,txt:'Lads, good session tonight. Keep the legs up tomorrow, get the sleep in, and I want everyone checked in by 10. Sunday is the big one.',when:k},{who:'Example team · Manager',what:'Training',txt:'Thursday moved to 7:30 pm, pitch 2. Still a hard one, so get dinner in by 5.',when:k},{who:'Example team · Nutrition',what:'Food',txt:'Match Sunday: start loading carbs Friday night. Rice or pasta with dinner.',when:k})}
   return out}
 function p3RealTeam(){try{return typeof MYT!=='undefined'&&MYT.d&&MYT.d.teams&&MYT.d.teams.length>0}catch(e){return false}}
 function p3MsgOpen(){if(p3RealTeam()){MYT.open=null;mytMsgSheet();return}const m=p3Msgs();p1Sheet(`<div class="kshead"><div><h2>Messages</h2><small class="ds">From your team and Koach</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
-  ${m.length?`<div class="p3msgs">${m.map(x=>`<div class="p3msg"><span class="p3mav" aria-hidden="true">${esc((x.who||'?')[0])}</span><div><div class="p3mh"><b>${esc(x.who)}</b><small>${esc(x.what)}</small></div><p>${esc(x.txt)}</p></div></div>`).join('')}</div>`:`<p class="ds">Nothing yet. When your coach, physio or nutritionist sends you something, it shows here.</p>`}
+  ${m.length?`<div class="p3msgs">${m.map(x=>`<div class="p3msg"><span class="p3mav" aria-hidden="true">${esc((x.who||'?')[0])}</span><div><div class="p3mh"><b>${esc(x.who)}</b><small>${esc(x.what)}</small></div>${x.vn?vnMsgHTML({id:'demo-'+x.vn,audio_secs:x.vn,body:x.txt}):`<p>${esc(x.txt)}</p>`}</div></div>`).join('')}</div>`:`<p class="ds">Nothing yet. When your coach, physio or nutritionist sends you something, it shows here.</p>`}
   <button type="button" class="linkbtn" data-p3teamdemo>${P3TD.on?'Hide the example team':'Show an example team'}</button>`)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#p3MsgBtn')){p3MsgOpen()}});
 function p3MsgBtnSync(){const bar=document.querySelector('.kbar .kacts,.kbar .khr,.kbar');if(!bar)return;let b=document.getElementById('p3MsgBtn');let n=0;try{n=p3RealTeam()?(+mytUnread()||0):p3Msgs().length}catch(e){}
@@ -5852,12 +5852,12 @@ function mytEvSheet(id){const e=MYT.d.events.find(x=>x.id===id);if(!e)return;con
    ${e.notes?`<div style="white-space:pre-wrap">${esc(e.notes)}</div>`:''}</div>`)}
 function mytMsgSheet(){const ths=mytThreads();const cur=ths.find(t=>t.team+'|'+t.key===MYT.open);
   if(!cur){openSheet(`<div class="vh"><b>Messages</b><span>From your team</span><button type="button" class="x" data-sclose aria-label="Close">×</button></div>
-    ${ths.map(t=>{const l=t.ms[t.ms.length-1];return `<button type="button" class="p3tmsg" data-mytopen="${esc(t.team+'|'+t.key)}"><span style="flex:1;min-width:0"><b>${esc(t.name)}</b><small>${l?esc((l.author_name?l.author_name.split(' ')[0]+': ':'')+l.body.slice(0,70)):esc(t.sub)}</small></span>${t.unread?`<em class="p3tub">${t.unread}</em>`:''}</button>`}).join('')}`);return}
+    ${ths.map(t=>{const l=t.ms[t.ms.length-1];return `<button type="button" class="p3tmsg" data-mytopen="${esc(t.team+'|'+t.key)}"><span style="flex:1;min-width:0"><b>${esc(t.name)}</b><small>${l?esc((l.author_name?l.author_name.split(' ')[0]+': ':'')+(vnIsAudio(l)?'🎤 ':'')+l.body.slice(0,70)):esc(t.sub)}</small></span>${t.unread?`<em class="p3tub">${t.unread}</em>`:''}</button>`}).join('')}`);return}
   let ld='';const body=cur.ms.map(m=>{const dk=iso(new Date(m.created_at));const sep=dk!==ld?`<div class="p3tdd">${dk===iso(todayDate())?'Today':esc(fmtD(parse(dk),{weekday:'short',day:'numeric',month:'short'}))}</div>`:'';ld=dk;const me=m.author_id===UID;
-    return sep+`<div class="p3tb${me?' me':''}"><small>${me?'You':esc(m.author_name||'Staff')} · ${esc(new Date(m.created_at).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}))}</small><div>${esc(m.body).replace(/\n/g,'<br>')}</div></div>`}).join('');
+    return sep+`<div class="p3tb${me?' me':''}"><small>${me?'You':esc(m.author_name||'Staff')} · ${esc(new Date(m.created_at).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}))}</small>${vnIsAudio(m)?vnMsgHTML(m):`<div>${esc(m.body).replace(/\n/g,'<br>')}</div>`}</div>`}).join('');
   openSheet(`<div class="vh"><button type="button" class="linkbtn" data-mytopen="">‹</button><b>${esc(cur.name)}</b><span></span><button type="button" class="x" data-sclose aria-label="Close">×</button></div>
    <div class="ds">${esc(cur.sub)}${cur.canPost?'':' Only the staff post here.'}</div><div class="p3tlist" id="mytScroll">${body||'<div class="ds">No messages yet.</div>'}</div>
-   ${cur.canPost?`<div class="p3tcomp"><textarea id="mytBody" rows="2" maxlength="2000" placeholder="Message the staff"></textarea><button type="button" class="primary" data-mytsend="${esc(cur.team)}">Send</button></div>`:''}`);
+   ${cur.canPost?`<div class="p3tcomp"><textarea id="mytBody" rows="2" maxlength="2000" placeholder="Message the staff"></textarea><button type="button" class="vnmic" data-vnmicp="${esc(cur.team)}" aria-label="Record a voice note">${VNMIC}</button><button type="button" class="primary" data-mytsend="${esc(cur.team)}">Send</button></div>`:''}`);
   const s=document.getElementById('mytScroll');if(s)s.scrollTop=s.scrollHeight;
   const now=new Date().toISOString();MYT.d.reads[cur.team+'|'+cur.key]=now;sb.from('team_message_reads').upsert({team_id:cur.team,user_id:UID,thread:cur.key,read_at:now},{onConflict:'team_id,user_id,thread'}).then(()=>{},()=>{})}
 const _mytDash=viewDashboard;viewDashboard=function(){return mytTodayCard()+_mytDash()};
@@ -7848,6 +7848,139 @@ function p3TaFit(t){if(!t)return;const go=()=>{const cs=getComputedStyle(t);cons
   t.style.setProperty('height','auto','important');const want=t.scrollHeight+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);t.style.setProperty('height',Math.round(Math.min(Math.max(want,3*lh+pad),4*lh+pad))+'px','important');t.style.overflowY=want>4*lh+pad+1?'auto':'hidden'};go();requestAnimationFrame(go);setTimeout(go,250)}
 rotFit=function(){p3TaFit(document.getElementById('rotT'))};
 document.addEventListener('input',e=>{if(e.target&&(e.target.id==='rotFT'||e.target.id==='rotT'))p3TaFit(e.target)});
+
+// ================= 2 Dec: saved dishes in What to eat; habits with numbers, your own habits, Koach picks with their % =================
+// ---- saved dishes: heart a dish, it shows under "Your dishes" next time, tap it, Log it ----
+function rotSaved(){const l=meta.dishes&&Array.isArray(meta.dishes.list)?meta.dishes.list:[];return l.slice(0,12)}
+function rotKcal(d){return Math.round((d.items||[]).reduce((a,x)=>a+(+x.kcal||0),0))}
+async function rotSaveSet(l){await persistMeta('dishes',{list:l.slice(0,12),updatedAt:new Date().toISOString()})}
+rotFridgeSheet=(function(old){return function(){old.apply(this,arguments);try{const host=document.getElementById('p1Host');if(!host)return;const d=ROTF.dish;const sv=rotSaved();
+  const card=host.querySelector('.p3dish');if(card&&d){if(d.mine){const ky=card.querySelector('.p3ksey');if(ky)ky.textContent='Your dish'}const on=sv.some(x=>x.name===d.name);const h=card.querySelector('h3');
+    if(h&&!card.querySelector('.p3dsave')){h.insertAdjacentHTML('beforebegin',`<button type="button" class="p3dsave${on?' on':''}" data-rotfsave aria-pressed="${on}" aria-label="${on?'Saved':'Save this dish'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>${on?'Saved':'Save'}</span></button>`)}}
+  if(sv.length&&!host.querySelector('.p3dmine')){const ta=host.querySelector('#rotFT');if(ta)ta.insertAdjacentHTML('beforebegin',`<div class="p3dmine"><div class="label">Your dishes</div><div class="p3dmr">${sv.map((x,i)=>`<button type="button" data-rotfmine="${i}" aria-pressed="${!!(d&&d.name===x.name)}"><b>${esc(x.name)}</b><small>${rotKcal(x)} kcal</small></button>`).join('')}</div><div class="label" style="margin-top:12px">Or something new</div></div>`)}
+}catch(e){}}})(rotFridgeSheet);
+window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(c('[data-rotfsave]')){e.preventDefault();e.stopImmediatePropagation();const d=ROTF.dish;if(!d)return;let l=rotSaved();
+    if(l.some(z=>z.name===d.name)){l=l.filter(z=>z.name!==d.name);toast('Taken out of your dishes')}else{l=[{name:d.name,why:d.why,steps:d.steps,items:d.items,meal:d.meal,at:iso(todayDate())},...l];toast('Saved to your dishes')}
+    await rotSaveSet(l);rotFridgeSheet();return}
+  if(x=c('[data-rotfmine]')){e.preventDefault();e.stopImmediatePropagation();const s=rotSaved()[+x.dataset.rotfmine];if(!s)return;
+    const h=new Date().getHours();ROTF.dish={...s,mine:true,meal:h<11?'Breakfast':h<15?'Lunch':h<21?'Dinner':'Snack',why:'One of your saved dishes. Bars below show where it leaves you today.'};ROTF.err='';rotFridgeSheet();
+    const card=document.querySelector('#p1Host .p3dish');if(card)card.scrollIntoView({block:'start',behavior:'smooth'});return}},true);
+
+// ---- habits ----
+// your own habits: yes or no, or a number with a target (e.g. 50 press-ups)
+function p3HabX(){return meta.habx&&Array.isArray(meta.habx.list)?meta.habx.list:[]}
+function p3HabXSync(){p3HabX().forEach(h=>{if(!P3L5POOL.some(p=>p[0]===h.id))P3L5POOL.push([h.id,h.l,h.kind==='num'?'hash':'star'])})}
+ICO['hash']=ICO['hash']||'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>';ICO['star']=ICO['star']||'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>';
+// Koach picks: the habits that line up with your biggest gains
+const P3HG={sleep7:'bed',nodrink:'nodrink',nocaf:'nocafpm',prot:'protein',phone:'phone',hc:'cold'};
+let P3HGC={t:0,v:{}};
+function p3HabGain(){if(Date.now()-P3HGC.t<4000)return P3HGC.v;const v={};try{const G=p3Gain();(G.top||[]).forEach(x=>{const id=P3HG[x.L.id];if(id&&x.share>=1)v[id]=Math.max(1,Math.round(x.share))})}catch(e){}P3HGC={t:Date.now(),v};return v}
+// the day's 3: Koach picks you've favourited come first, then your rotation fills the rest
+p3DayPicks=(function(old){return function(k){p3HabXSync();const g=p3HabGain();const f=p3Favs();const kp=f.filter(id=>g[id]).sort((a,b)=>g[b]-g[a]).slice(0,2);const rest=old(k).filter(id=>!kp.includes(id));
+  const o=kp.slice();for(const id of rest.concat(f)){if(o.length>=3)break;if(!o.includes(id))o.push(id)}return o.slice(0,3)}})(p3DayPicks);
+p3L5Ids=(k)=>P3L5FIX.concat(p3DayPicks(k||P3L5K||iso(todayDate())));
+// numbers: water shows how far along; your own number habits count up
+p3Log5=(function(old){return function(k){p3HabXSync();const it=old(k);const d=D()[k]||{};const g=p3HabGain();const X=p3HabX();
+  return it.map(x=>{const o={...x,gain:k===iso(todayDate())?g[x.id]||0:0};
+    if(x.id==='water'){try{const w=p3Fluid(d).t;const t=p1WaterTarget(k).lo||2;o.prog=Math.min(1,w/t);o.sub=`${(Math.round(w*10)/10)}/${t}L`}catch(e){}}
+    const h=X.find(z=>z.id===x.id);if(h){if(h.kind==='num'){const n=+((d.habn||{})[h.id])||0;o.prog=Math.min(1,n/(h.target||1));o.done=n>=(h.target||1);o.sub=`${n}/${h.target}${h.unit?' '+h.unit:''}`;o.a=`data-p3hnum="${h.id}"`}
+      else{o.done=(d.hab||[]).includes(h.id);o.a=`data-p3l5t="${h.id}"`}}
+    return o})}})(p3Log5);
+// a run: days in a row with at least 4 of 5
+function p3HabRun(k){let n=0;for(let i=1;i<=60;i++){const kk=iso(addD(parse(k),-i));let it;try{it=p3Log5(kk)}catch(e){break}if(it.filter(x=>x.done).length>=4)n++;else break}
+  try{if(p3Log5(k).filter(x=>x.done).length>=4)n++}catch(e){}return n}
+let P3HK=null;
+p2Habits=(function(old){return function(k){P3HK=k;return old.apply(this,arguments)}})(p2Habits);
+render=(function(old){return function(){P3HGC.t=0;old.apply(this,arguments);try{const card=document.querySelector('.p3l5');if(!card)return;const k=P3HK||iso(todayDate());const it=p3Log5(k);const bs=card.querySelectorAll('.p3l5b');
+  bs.forEach((b,i)=>{const x=it[i];if(!x)return;if(x.a&&/data-p3l5t/.test(x.a)&&!b.dataset.p3l5t)b.dataset.p3l5t=x.id;if(x.a&&/data-p3hnum/.test(x.a)){b.removeAttribute('data-p3l5t');b.dataset.p3hnum=x.a.match(/"(.+)"/)[1]}
+    b.classList.toggle('on',!!x.done);if(x.prog!=null&&!x.done){b.style.setProperty('--hp',Math.round(x.prog*100)+'%');b.classList.add('p3hprog')}
+    if(x.sub&&!b.querySelector('.p3hsub'))b.insertAdjacentHTML('beforeend',`<small class="p3hsub">${esc(x.sub)}</small>`);
+    if(x.gain&&!x.done&&!b.querySelector('.p3hg'))b.insertAdjacentHTML('afterbegin',`<em class="p3hg">+${x.gain}%</em>`)});
+  const r=p3HabRun(k);const hb=card.querySelector('.p3l5h b');if(hb&&r>=2&&!card.querySelector('.p3hrun'))hb.insertAdjacentHTML('afterend',`<span class="p3hrun">${r}-day run</span>`)}catch(e){}}})(render);
+// the picker: Koach picks at the top with what they're worth, your own at the bottom
+p3L5Sheet=(function(old){return function(){p3HabXSync();old.apply(this,arguments);try{const host=document.getElementById('p1Host');if(!host)return;const g=p3HabGain();const P=id=>(P3L5POOL.find(p=>p[0]===id)||[id,id,'circle']);const fav=p3Favs();
+  const ids=Object.keys(g).sort((a,b)=>g[b]-g[a]);
+  if(ids.length){const pick=host.querySelector('.p3l5pick');pick.insertAdjacentHTML('beforebegin',`<div class="label" style="margin:4px 0 6px">Koach picks for you</div><div class="p3l5pick p3hkp">${ids.map(id=>{const p=P(id);const on=fav.includes(id);return `<button type="button" data-p3fav="${id}" aria-pressed="${on}"><span class="p3l5i">${ico(p[2])}</span><span style="flex:1"><b>${esc(p[1])}</b><small class="ds" style="display:block">About +${g[id]}% on your balance the next day</small></span><span class="p3l5c">${on?ico('check'):''}</span></button>`}).join('')}</div><p class="ds" style="font-size:12px;margin:0 0 12px">From your own last 8 weeks. Picks you tick come first each day.</p><div class="label" style="margin:0 0 6px">Everything else</div>`);
+    ids.forEach(id=>{const b=pick.querySelector(`[data-p3fav="${id}"]`);if(b)b.remove()})}
+  const X=p3HabX();const pick=host.querySelectorAll('.p3l5pick');const last=pick[pick.length-1];
+  X.forEach(h=>{const b=last.querySelector(`[data-p3fav="${h.id}"]`);if(b){const s=b.querySelector('b');if(s)s.insertAdjacentHTML('afterend',`<small class="ds">${h.kind==='num'?`${h.target}${h.unit?' '+h.unit:''} a day`:'Yes or no'}</small>`)}});
+  const st=P3HNEW;last.insertAdjacentHTML('afterend',`<div class="p3hnew"><div class="label" style="margin:12px 0 6px">Add your own</div>
+    <input id="p3hnL" class="in" maxlength="28" placeholder="e.g. Press-ups, Stretch the hips, Pray" value="${esc(st.l)}">
+    <div class="segmini p3hseg"><button type="button" data-p3hk="yn" aria-pressed="${st.kind==='yn'}">Tick it off</button><button type="button" data-p3hk="num" aria-pressed="${st.kind==='num'}">Count it</button></div>
+    ${st.kind==='num'?`<div class="p3hnr"><input id="p3hnT" class="in" inputmode="numeric" placeholder="Target, e.g. 50" value="${esc(st.t)}"><input id="p3hnU" class="in" maxlength="12" placeholder="Unit, e.g. reps" value="${esc(st.u)}"></div>`:''}
+    <button type="button" class="primary p3hadd" data-p3hadd>Add habit</button></div>`)}catch(e){}}})(p3L5Sheet);
+let P3HNEW={l:'',kind:'yn',t:'',u:''};
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='p3hnL')P3HNEW.l=t.value;if(t.id==='p3hnT')P3HNEW.t=t.value.replace(/[^\d.]/g,'');if(t.id==='p3hnU')P3HNEW.u=t.value});
+window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-p3hk]')){e.stopImmediatePropagation();P3HNEW.kind=x.dataset.p3hk;const sc=(document.getElementById('p1Host')||{}).scrollTop;p3L5Sheet();const h=document.getElementById('p1Host');if(h)h.scrollTop=sc;return}
+  if(c('[data-p3hadd]')){e.stopImmediatePropagation();const l=P3HNEW.l.trim();if(!l){toast('Give it a name');return}const num=P3HNEW.kind==='num';const t=+P3HNEW.t;if(num&&!(t>0)){toast('Add a target number');return}
+    const h={id:'c_'+Date.now().toString(36),l:l.slice(0,28),kind:num?'num':'yn',target:num?t:null,unit:num?P3HNEW.u.trim().slice(0,12):''};
+    await persistMeta('habx',{list:[...p3HabX(),h],updatedAt:new Date().toISOString()});p3HabXSync();
+    let f=p3Favs();if(f.length<P3FAVMAX)f=[...f,h.id];await persistMeta('log5',Object.assign({},meta.log5||{},{fav:f,updatedAt:new Date().toISOString()}));
+    P3HNEW={l:'',kind:'yn',t:'',u:''};toast(`${h.l} added`);p3L5Sheet();render();return}
+  if(x=c('[data-p3hnum]')){e.preventDefault();e.stopImmediatePropagation();p3HNumSheet(x.dataset.p3hnum);return}
+  if(x=c('[data-p3hstep]')){e.stopImmediatePropagation();const id=x.dataset.p3hid;const k=iso(todayDate());const d=D()[k]||{};const hn={...(d.habn||{})};hn[id]=Math.max(0,(+hn[id]||0)+(+x.dataset.p3hstep));
+    days[k]={...(days[k]||{date:k}),habn:hn};persistDay(k,{habn:hn});try{navigator.vibrate&&navigator.vibrate(10)}catch(z){}p3HNumSheet(id);render();return}},true);
+function p3HNumSheet(id){const h=p3HabX().find(z=>z.id===id);if(!h)return;const k=iso(todayDate());const n=+(((D()[k]||{}).habn||{})[id])||0;const t=h.target||1;const st=t>=40?10:t>=10?5:1;
+  p1Sheet(`<div class="kshead"><div><h2>${esc(h.l)}</h2><small class="ds">Target ${t}${h.unit?' '+esc(h.unit):''} a day</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  <div class="p3hbig"><b class="num">${n}</b><span>of ${t}${h.unit?' '+esc(h.unit):''}</span><i style="--hp:${Math.min(100,Math.round(n/t*100))}%"></i></div>
+  <div class="p3hsteps"><button type="button" data-p3hstep="-${st}" data-p3hid="${id}">−${st}</button><button type="button" data-p3hstep="${st}" data-p3hid="${id}">+${st}</button><button type="button" data-p3hstep="${st*2}" data-p3hid="${id}">+${st*2}</button><button type="button" class="primary" data-p3hstep="${Math.max(0,t-n)}" data-p3hid="${id}" ${n>=t?'disabled':''}>${n>=t?'Done':'All done'}</button></div>`)}
+
+// ---- voice notes: hold a short talk, it's sent as audio with the words written out underneath ----
+const VN={rec:null,chunks:[],t0:0,tick:null,words:'',fin:'',sr:null,lv:[],an:null,stream:null,ctx:null,raf:null,host:null,send:null,au:null,playId:null,urls:{}};
+function vnFmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function vnBars(seed,n){let h=0;for(const ch of String(seed||'x'))h=(h*31+ch.charCodeAt(0))>>>0;const o=[];for(let i=0;i<n;i++){h=(h*1103515245+12345)>>>0;const r=(h>>>8)%1000/1000;o.push(Math.round(22+r*70*(0.55+0.45*Math.sin(i/n*Math.PI))))}return o}
+function vnIsAudio(m){return !!(m&&(m.audio_path||m.audio_url||m.audio_secs))}
+function vnMsgHTML(m){const id=String(m.id||'');const secs=+m.audio_secs||0;const bars=vnBars(id,28);const words=(m.body||'').trim();const has=words&&words!=='Voice note';
+  return `<div class="vnb" data-vnid="${esc(id)}"><button type="button" class="vnp" data-vnplay="${esc(id)}" aria-label="Play voice note"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="vnw">${bars.map(b=>`<i style="height:${b}%"></i>`).join('')}</span><small class="vns">${vnFmt(secs)}</small></div>${has?`<div class="vnt">${esc(words)}</div>`:''}`}
+function vnRecHTML(){const s=VN.t0?(Date.now()-VN.t0)/1000:0;const lv=VN.lv.slice(-32);while(lv.length<32)lv.unshift(6);
+  return `<div class="vnrec"><button type="button" class="vnx" data-vncancel aria-label="Cancel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+   <div class="vnmid"><div class="vnrow"><span class="vndot"></span><b class="vntime">${vnFmt(s)}</b><span class="vnlive">${lv.map(v=>`<i style="height:${Math.max(6,Math.min(100,v))}%"></i>`).join('')}</span></div>
+   <small class="vnwords">${esc((VN.fin+' '+VN.words).trim()||'Listening… the words get written out as you talk')}</small></div>
+   <button type="button" class="vnsend" data-vnsend aria-label="Send voice note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`}
+function vnPaint(){if(!VN.host)return;if(!VN.host.isConnected&&VN.sel){const f=document.querySelector(VN.sel);if(!f)return;VN.keep=f.innerHTML;VN.host=f;f.classList.add('vnon');f.innerHTML=vnRecHTML();return}const s=VN.t0?(Date.now()-VN.t0)/1000:0;const t=VN.host.querySelector('.vntime');if(!t){VN.host.innerHTML=vnRecHTML();return}t.textContent=vnFmt(s);
+  const lv=VN.lv.slice(-32);while(lv.length<32)lv.unshift(6);VN.host.querySelectorAll('.vnlive i').forEach((el,i)=>el.style.height=Math.max(6,Math.min(100,lv[i]))+'%');
+  const w=VN.host.querySelector('.vnwords');if(w)w.textContent=(VN.fin+' '+VN.words).trim()||'Listening… the words get written out as you talk';if(s>=180)vnStop(true)}
+async function vnStart(host,send,sel){if(VN.rec)return;VN.sel=sel||null;let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('Allow the microphone to send a voice note',3500);return}
+  VN.stream=st;VN.chunks=[];VN.words='';VN.fin='';VN.lv=[];VN.host=host;VN.send=send;VN.keep=host.innerHTML;
+  const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  try{VN.rec=new MediaRecorder(st,mt?{mimeType:mt}:undefined)}catch(e){toast('Voice notes need a newer browser');st.getTracks().forEach(t=>t.stop());return}
+  VN.rec.ondataavailable=e=>{if(e.data&&e.data.size)VN.chunks.push(e.data)};VN.rec.start(250);VN.t0=Date.now();
+  try{VN.ctx=new (window.AudioContext||window.webkitAudioContext)();const src=VN.ctx.createMediaStreamSource(st);VN.an=VN.ctx.createAnalyser();VN.an.fftSize=256;src.connect(VN.an);const buf=new Uint8Array(VN.an.fftSize);let last=0;
+    const loop=t=>{VN.raf=requestAnimationFrame(loop);if(t-last<90)return;last=t;VN.an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));VN.lv.push(8+m/128*160);vnPaint()};VN.raf=requestAnimationFrame(loop)}catch(e){}
+  VN.tick=setInterval(vnPaint,500);
+  try{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){const r=new SR();r.lang='en-IE';r.continuous=true;r.interimResults=true;
+    r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)VN.fin=(VN.fin+' '+x[0].transcript).trim();else it+=x[0].transcript}VN.words=it;vnPaint()};
+    r.onend=()=>{if(VN.rec&&VN.rec.state==='recording')try{r.start()}catch(e){}};r.start();VN.sr=r}}catch(e){}
+  host.innerHTML=vnRecHTML();host.classList.add('vnon')}
+function vnClean(){clearInterval(VN.tick);cancelAnimationFrame(VN.raf);try{VN.sr&&(VN.sr.onend=null,VN.sr.stop())}catch(e){}try{VN.ctx&&VN.ctx.close()}catch(e){}try{VN.stream&&VN.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  if(VN.host){VN.host.classList.remove('vnon');if(VN.keep!=null)VN.host.innerHTML=VN.keep}VN.sel=null;VN.rec=null;VN.sr=null;VN.ctx=null;VN.stream=null;VN.host=null;VN.t0=0}
+function vnStop(send){const r=VN.rec;if(!r)return;const secs=Math.round((Date.now()-VN.t0)/1000);const words=(VN.fin+' '+VN.words).trim();const cb=VN.send;
+  r.onstop=()=>{const blob=new Blob(VN.chunks,{type:r.mimeType||'audio/webm'});vnClean();if(!send)return;if(secs<1){toast('Too short. Hold on a second longer.');return}cb&&cb({blob,secs,words})};try{r.stop()}catch(e){vnClean()}}
+async function vnPlay(id,getUrl){const btn=document.querySelector(`[data-vnplay="${CSS.escape(id)}"]`);
+  if(VN.au&&VN.playId===id){if(VN.au.paused)VN.au.play();else VN.au.pause();return}
+  if(VN.au){VN.au.pause();VN.au=null;document.querySelectorAll('.vnb.on').forEach(b=>b.classList.remove('on'))}
+  const url=await getUrl(id);if(!url){toast('This voice note can\'t be played here');return}
+  const a=new Audio(url);VN.au=a;VN.playId=id;const box=btn&&btn.closest('.vnb');
+  const set=()=>{const b=document.querySelector(`.vnb[data-vnid="${CSS.escape(id)}"]`);if(!b)return;const p=a.duration&&isFinite(a.duration)?a.currentTime/a.duration:0;const bars=b.querySelectorAll('.vnw i');const n=Math.round(p*bars.length);bars.forEach((x,i)=>x.classList.toggle('pl',i<n));
+    b.classList.toggle('on',!a.paused);const s=b.querySelector('.vns');if(s&&a.duration&&isFinite(a.duration))s.textContent=vnFmt(a.paused&&!a.currentTime?a.duration:a.duration-a.currentTime);
+    const pb=b.querySelector('.vnp');if(pb)pb.innerHTML=a.paused?'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>':'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'};
+  a.ontimeupdate=set;a.onplay=set;a.onpause=set;a.onended=()=>{a.currentTime=0;set();const b=document.querySelector(`.vnb[data-vnid="${CSS.escape(id)}"]`);if(b)b.querySelectorAll('.vnw i').forEach(x=>x.classList.remove('pl'))};
+  try{await a.play()}catch(e){toast('Tap again to play')}}
+const VNMIC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+async function vnPlayerUrl(id){const m=(MYT&&MYT.d&&MYT.d.msgs||[]).find(x=>String(x.id)===String(id));if(!m)return null;if(m.audio_url)return m.audio_url;if(!m.audio_path)return null;if(VN.urls[m.audio_path])return VN.urls[m.audio_path];
+  const {data,error}=await sb.storage.from('keel-voice').createSignedUrl(m.audio_path,3600);if(error)return null;return VN.urls[m.audio_path]=data.signedUrl}
+async function vnPlayerSend(team,{blob,secs,words}){const ext=/mp4/.test(blob.type)?'m4a':'webm';const path=`${team}/${(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36))}.${ext}`;toast('Sending…');
+  const up=await sb.storage.from('keel-voice').upload(path,blob,{contentType:blob.type||'audio/webm'});if(up.error){toast('Could not send the voice note. Try again.',3500);return}
+  const {data,error}=await sb.from('team_messages').insert({team_id:team,channel:'direct',player_id:UID,body:(words||'Voice note').slice(0,2000),audio_path:path,audio_secs:secs}).select().single();
+  if(error){toast('Could not send. Try again.',3000);return}MYT.d.msgs.push(data);mytMsgSheet()}
+window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-vnmicp]')){e.preventDefault();e.stopImmediatePropagation();const f=x.closest('.p3tcomp');const team=x.dataset.vnmicp;if(f)vnStart(f,r=>vnPlayerSend(team,r),'.p3tcomp');return}
+  if(c('[data-vncancel]')){e.preventDefault();e.stopImmediatePropagation();vnStop(false);return}
+  if(c('[data-vnsend]')){e.preventDefault();e.stopImmediatePropagation();vnStop(true);return}
+  if(x=c('[data-vnplay]')){e.preventDefault();e.stopImmediatePropagation();const id=x.dataset.vnplay;if(id.startsWith('demo-')){toast('Example voice note. Real ones play here.');return}vnPlay(id,vnPlayerUrl);return}},true);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}

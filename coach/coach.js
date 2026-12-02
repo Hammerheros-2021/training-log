@@ -1213,6 +1213,7 @@ function buildDemoHub(){const T=todayK();const R=rng(4411);const ago=(d,h)=>new 
   msg('squad','Lads, training moved to 7:30 on Tuesday. Pitch is booked until 9.','Darren','manager',3,4);
   msg('squad','Hydration this week please: 2.5 L a day minimum, more on training days. It shows in the check-ins.','Sinéad (nutrition)','nutrition',2,8);
   msg('squad','Match Sunday: meet at 12:45, clubhouse. Full squad, bring both jerseys.','Darren','manager',0,5);
+  msg('squad','Lads, good session tonight. Keep the legs up tomorrow, get the sleep in, and I want everyone checked in by 10. Sunday is the big one.','Darren','manager',0,3,{audio_secs:23,audio_url:''});
   msg('group','Backs: speed work Thursday before the pitch session, 15 minutes early please.','Mark (S&C)','sc',1,6,{group_id:'g1'});
   msg('group','Forwards: gym moved to 8pm Monday so we get the rack to ourselves.','Mark (S&C)','sc',2,3,{group_id:'g2'});
   msg('group','Rehab group: Wednesday 6:30 in the physio room. Bring a towel and your band.','Aoife (physio)','physio',1,2,{group_id:'g4'});
@@ -1298,15 +1299,15 @@ const unreadIn=t=>t.ms.filter(m=>m.author_id!==myId()&&!String(m.author_id||'').
 function unreadTotal(){if(HUB.missing)return 0;const {top,dm}=threads();return top.concat(dm).reduce((a,t)=>a+unreadIn(t),0)}
 function whenTxt(iso_){const d=new Date(iso_);const k=iso(d);return k===todayK()?d.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}):fmtK(k,{weekday:'short',day:'numeric',month:'short'})}
 function viewMessages(){if(HUB.missing)return missingCard('Messages');const {top,dm}=threads();const cur=route().id||'';const q=(S.msgQ||'').toLowerCase();
-  const item=t=>{const u=unreadIn(t);const last=t.ms[t.ms.length-1];return `<button class="thr ${cur===t.key?'on':''}" data-thread="${esc(t.key)}">${t.p?`<span class="tav">${esc(t.p.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span>`:`<span class="tav" ${t.col?`style="color:${esc(t.col)}"`:''}>${ico(t.ic)}</span>`}<span class="tn"><b>${esc(t.name)}</b><small>${last?esc((last.author_name?first(last.author_name)+': ':'')+last.body.slice(0,60)):esc(t.sub)}</small></span>${u?`<em class="ub">${u}</em>`:last?`<small class="tw">${esc(whenTxt(last.created_at))}</small>`:''}</button>`};
+  const item=t=>{const u=unreadIn(t);const last=t.ms[t.ms.length-1];return `<button class="thr ${cur===t.key?'on':''}" data-thread="${esc(t.key)}">${t.p?`<span class="tav">${esc(t.p.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span>`:`<span class="tav" ${t.col?`style="color:${esc(t.col)}"`:''}>${ico(t.ic)}</span>`}<span class="tn"><b>${esc(t.name)}</b><small>${last?esc((last.author_name?first(last.author_name)+': ':'')+(vnIsAudio(last)?'🎤 ':'')+last.body.slice(0,60)):esc(t.sub)}</small></span>${u?`<em class="ub">${u}</em>`:last?`<small class="tw">${esc(whenTxt(last.created_at))}</small>`:''}</button>`};
   const list=`<div class="thlist"><input class="in" id="msgQ" placeholder="Find a player" value="${esc(S.msgQ||'')}" style="margin-bottom:8px">${top.filter(t=>!q||t.name.toLowerCase().includes(q)).map(item).join('')}<div class="navh" style="padding:12px 8px 4px">Players</div>${dm.filter(t=>!q||t.name.toLowerCase().includes(q)).map(item).join('')||'<div class="small muted" style="padding:8px">No players yet.</div>'}</div>`;
   const t=top.concat(dm).find(x=>x.key===cur);
   let pane;if(!t)pane=`<div class="empty" style="padding:60px 10px">${ico('msg','width:28px;height:28px')}<p style="margin-top:8px">Pick a thread. Post to the whole squad or a group, talk privately with a player, or use the staff room.</p></div>`;
   else{markRead(t.key);let lastDay='';
     pane=`<header class="thh"><button class="btn ghost sm thback" data-thread="">‹</button><div style="flex:1;min-width:0"><h2>${esc(t.name)}</h2><p class="small muted">${t.key==='staff'?'Only the backroom team sees this.':t.key==='squad'?'Every player sees this in Keel. Only staff can post here.':t.key.startsWith('group:')?'Players in this group see this in Keel. Only staff can post here.':'Private between '+esc(first(t.name))+' and the staff. Any of the staff can read and reply.'}</p></div>${t.p?`<a class="btn ghost sm" href="#player/${encodeURIComponent(t.p.id)}">Player page</a>`:''}</header>
      <div class="msgs" id="msgScroll">${t.ms.length?t.ms.map(m=>{const day=iso(new Date(m.created_at));const sep=day!==lastDay?`<div class="mday">${day===todayK()?'Today':esc(fmtK(day,{weekday:'long',day:'numeric',month:'short'}))}</div>`:'';lastDay=day;const mine=m.author_id===myId()||(isDemo()&&m.author_staff===S.demoAs);
-       return sep+`<div class="mb ${mine?'mine':''} ${m.author_staff?'':'pl'}"><div class="mh"><b>${esc(m.author_name||'')}</b>${m.author_staff?`<span class="chip">${esc(staffLabel(m.author_staff))}</span>`:''}<small>${esc(new Date(m.created_at).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}))}</small>${mine?`<button class="mdel" data-msgdel="${esc(m.id)}" aria-label="Delete">×</button>`:''}</div><div class="mt">${esc(m.body).replace(/\n/g,'<br>')}</div></div>`}).join(''):'<div class="empty">No messages yet.</div>'}</div>
-     <form class="compose" id="msgForm" data-thread="${esc(t.key)}"><textarea class="in" id="msgBody" rows="2" maxlength="2000" placeholder="${t.key==='staff'?'Message the staff':'Message '+esc(t.key.startsWith('direct:')?first(t.name):t.name)}"></textarea><button class="btn" type="submit" aria-label="Send">${ico('send','width:16px;height:16px')}</button></form>`}
+       return sep+`<div class="mb ${mine?'mine':''} ${m.author_staff?'':'pl'}"><div class="mh"><b>${esc(m.author_name||'')}</b>${m.author_staff?`<span class="chip">${esc(staffLabel(m.author_staff))}</span>`:''}<small>${esc(new Date(m.created_at).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}))}</small>${mine?`<button class="mdel" data-msgdel="${esc(m.id)}" aria-label="Delete">×</button>`:''}</div>${vnIsAudio(m)?vnMsgHTML(m):`<div class="mt">${esc(m.body).replace(/\n/g,'<br>')}</div>`}</div>`}).join(''):'<div class="empty">No messages yet.</div>'}</div>
+     <form class="compose" id="msgForm" data-thread="${esc(t.key)}"><textarea class="in" id="msgBody" rows="2" maxlength="2000" placeholder="${t.key==='staff'?'Message the staff':'Message '+esc(t.key.startsWith('direct:')?first(t.name):t.name)}"></textarea><button class="btn ghost vnmic" type="button" data-vnmic aria-label="Record a voice note">${VNMIC}</button><button class="btn" type="submit" aria-label="Send">${ico('send','width:16px;height:16px')}</button></form>`}
   return `<section class="card msgwrap ${t?'open':''}">${list}<div class="thpane">${pane}</div></section>`}
 async function markRead(key){const now=new Date().toISOString();const prev=HUB.reads[key];HUB.reads[key]=now;if(isDemo()||(prev&&now.slice(0,16)===prev.slice(0,16)))return;
   try{await sb.from('team_message_reads').upsert({team_id:TEAM.team_id,user_id:myId(),thread:key,read_at:now},{onConflict:'team_id,user_id,thread'})}catch(e){}}
@@ -2172,6 +2173,64 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='tDay')S.tDay=
 .linkish{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}`;document.head.appendChild(st)})();
 VIEWS.splice(VIEWS.findIndex(v=>v[0]==='trends'),0,['tests','Testing','load','Tools']);
 
+
+// ---- voice notes: hold a short talk, it's sent as audio with the words written out underneath ----
+const VN={rec:null,chunks:[],t0:0,tick:null,words:'',fin:'',sr:null,lv:[],an:null,stream:null,ctx:null,raf:null,host:null,send:null,au:null,playId:null,urls:{}};
+function vnFmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function vnBars(seed,n){let h=0;for(const ch of String(seed||'x'))h=(h*31+ch.charCodeAt(0))>>>0;const o=[];for(let i=0;i<n;i++){h=(h*1103515245+12345)>>>0;const r=(h>>>8)%1000/1000;o.push(Math.round(22+r*70*(0.55+0.45*Math.sin(i/n*Math.PI))))}return o}
+function vnIsAudio(m){return !!(m&&(m.audio_path||m.audio_url||m.audio_secs))}
+function vnMsgHTML(m){const id=String(m.id||'');const secs=+m.audio_secs||0;const bars=vnBars(id,28);const words=(m.body||'').trim();const has=words&&words!=='Voice note';
+  return `<div class="vnb" data-vnid="${esc(id)}"><button type="button" class="vnp" data-vnplay="${esc(id)}" aria-label="Play voice note"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="vnw">${bars.map(b=>`<i style="height:${b}%"></i>`).join('')}</span><small class="vns">${vnFmt(secs)}</small></div>${has?`<div class="vnt">${esc(words)}</div>`:''}`}
+function vnRecHTML(){const s=VN.t0?(Date.now()-VN.t0)/1000:0;const lv=VN.lv.slice(-32);while(lv.length<32)lv.unshift(6);
+  return `<div class="vnrec"><button type="button" class="vnx" data-vncancel aria-label="Cancel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+   <div class="vnmid"><div class="vnrow"><span class="vndot"></span><b class="vntime">${vnFmt(s)}</b><span class="vnlive">${lv.map(v=>`<i style="height:${Math.max(6,Math.min(100,v))}%"></i>`).join('')}</span></div>
+   <small class="vnwords">${esc((VN.fin+' '+VN.words).trim()||'Listening… the words get written out as you talk')}</small></div>
+   <button type="button" class="vnsend" data-vnsend aria-label="Send voice note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`}
+function vnPaint(){if(!VN.host)return;if(!VN.host.isConnected&&VN.sel){const f=document.querySelector(VN.sel);if(!f)return;VN.keep=f.innerHTML;VN.host=f;f.classList.add('vnon');f.innerHTML=vnRecHTML();return}const s=VN.t0?(Date.now()-VN.t0)/1000:0;const t=VN.host.querySelector('.vntime');if(!t){VN.host.innerHTML=vnRecHTML();return}t.textContent=vnFmt(s);
+  const lv=VN.lv.slice(-32);while(lv.length<32)lv.unshift(6);VN.host.querySelectorAll('.vnlive i').forEach((el,i)=>el.style.height=Math.max(6,Math.min(100,lv[i]))+'%');
+  const w=VN.host.querySelector('.vnwords');if(w)w.textContent=(VN.fin+' '+VN.words).trim()||'Listening… the words get written out as you talk';if(s>=180)vnStop(true)}
+async function vnStart(host,send,sel){if(VN.rec)return;VN.sel=sel||null;let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('Allow the microphone to send a voice note',3500);return}
+  VN.stream=st;VN.chunks=[];VN.words='';VN.fin='';VN.lv=[];VN.host=host;VN.send=send;VN.keep=host.innerHTML;
+  const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  try{VN.rec=new MediaRecorder(st,mt?{mimeType:mt}:undefined)}catch(e){toast('Voice notes need a newer browser');st.getTracks().forEach(t=>t.stop());return}
+  VN.rec.ondataavailable=e=>{if(e.data&&e.data.size)VN.chunks.push(e.data)};VN.rec.start(250);VN.t0=Date.now();
+  try{VN.ctx=new (window.AudioContext||window.webkitAudioContext)();const src=VN.ctx.createMediaStreamSource(st);VN.an=VN.ctx.createAnalyser();VN.an.fftSize=256;src.connect(VN.an);const buf=new Uint8Array(VN.an.fftSize);let last=0;
+    const loop=t=>{VN.raf=requestAnimationFrame(loop);if(t-last<90)return;last=t;VN.an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));VN.lv.push(8+m/128*160);vnPaint()};VN.raf=requestAnimationFrame(loop)}catch(e){}
+  VN.tick=setInterval(vnPaint,500);
+  try{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){const r=new SR();r.lang='en-IE';r.continuous=true;r.interimResults=true;
+    r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)VN.fin=(VN.fin+' '+x[0].transcript).trim();else it+=x[0].transcript}VN.words=it;vnPaint()};
+    r.onend=()=>{if(VN.rec&&VN.rec.state==='recording')try{r.start()}catch(e){}};r.start();VN.sr=r}}catch(e){}
+  host.innerHTML=vnRecHTML();host.classList.add('vnon')}
+function vnClean(){clearInterval(VN.tick);cancelAnimationFrame(VN.raf);try{VN.sr&&(VN.sr.onend=null,VN.sr.stop())}catch(e){}try{VN.ctx&&VN.ctx.close()}catch(e){}try{VN.stream&&VN.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  if(VN.host){VN.host.classList.remove('vnon');if(VN.keep!=null)VN.host.innerHTML=VN.keep}VN.sel=null;VN.rec=null;VN.sr=null;VN.ctx=null;VN.stream=null;VN.host=null;VN.t0=0}
+function vnStop(send){const r=VN.rec;if(!r)return;const secs=Math.round((Date.now()-VN.t0)/1000);const words=(VN.fin+' '+VN.words).trim();const cb=VN.send;
+  r.onstop=()=>{const blob=new Blob(VN.chunks,{type:r.mimeType||'audio/webm'});vnClean();if(!send)return;if(secs<1){toast('Too short. Hold on a second longer.');return}cb&&cb({blob,secs,words})};try{r.stop()}catch(e){vnClean()}}
+async function vnPlay(id,getUrl){const btn=document.querySelector(`[data-vnplay="${CSS.escape(id)}"]`);
+  if(VN.au&&VN.playId===id){if(VN.au.paused)VN.au.play();else VN.au.pause();return}
+  if(VN.au){VN.au.pause();VN.au=null;document.querySelectorAll('.vnb.on').forEach(b=>b.classList.remove('on'))}
+  const url=await getUrl(id);if(!url){toast('This voice note can\'t be played here');return}
+  const a=new Audio(url);VN.au=a;VN.playId=id;const box=btn&&btn.closest('.vnb');
+  const set=()=>{const b=document.querySelector(`.vnb[data-vnid="${CSS.escape(id)}"]`);if(!b)return;const p=a.duration&&isFinite(a.duration)?a.currentTime/a.duration:0;const bars=b.querySelectorAll('.vnw i');const n=Math.round(p*bars.length);bars.forEach((x,i)=>x.classList.toggle('pl',i<n));
+    b.classList.toggle('on',!a.paused);const s=b.querySelector('.vns');if(s&&a.duration&&isFinite(a.duration))s.textContent=vnFmt(a.paused&&!a.currentTime?a.duration:a.duration-a.currentTime);
+    const pb=b.querySelector('.vnp');if(pb)pb.innerHTML=a.paused?'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>':'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'};
+  a.ontimeupdate=set;a.onplay=set;a.onpause=set;a.onended=()=>{a.currentTime=0;set();const b=document.querySelector(`.vnb[data-vnid="${CSS.escape(id)}"]`);if(b)b.querySelectorAll('.vnw i').forEach(x=>x.classList.remove('pl'))};
+  try{await a.play()}catch(e){toast('Tap again to play')}}
+const VNMIC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+async function vnCoachUrl(id){const m=HUB.msgs.find(x=>String(x.id)===String(id));if(!m)return null;if(m.audio_url)return m.audio_url;if(!m.audio_path||isDemo())return null;if(VN.urls[m.audio_path])return VN.urls[m.audio_path];
+  const {data,error}=await sb.storage.from('keel-voice').createSignedUrl(m.audio_path,3600);if(error)return null;return VN.urls[m.audio_path]=data.signedUrl}
+async function vnCoachSend(key,{blob,secs,words}){const [ch,ex]=threadToChannel(key);const body=(words||'Voice note').slice(0,2000);
+  if(isDemo()){await postMsg(ch,body,Object.assign({},ex,{audio_secs:secs,audio_url:URL.createObjectURL(blob)}))}
+  else{const ext=/mp4/.test(blob.type)?'m4a':'webm';const path=`${TEAM.team_id}/${uid()}.${ext}`;toast('Sending…');
+    const up=await sb.storage.from('keel-voice').upload(path,blob,{contentType:blob.type||'audio/webm'});if(up.error){toast('Could not send the voice note. Try again.',3500);return}
+    if(!await postMsg(ch,body,Object.assign({},ex,{audio_path:path,audio_secs:secs})))return}
+  HUB.reads[key]=new Date().toISOString();render();const m=$('#msgScroll');if(m)m.scrollTop=m.scrollHeight}
+render=(function(old){return function(){const r=old.apply(this,arguments);try{if(VN.rec){const f=document.getElementById('msgForm');if(f&&f!==VN.host){VN.keep=f.innerHTML;VN.host=f;f.classList.add('vnon');f.innerHTML=vnRecHTML()}}}catch(e){}return r}})(render);
+document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-vnmic]')){e.preventDefault();const f=x.closest('form');if(f)vnStart(f,r=>vnCoachSend(f.dataset.thread,r),'#msgForm');return}
+  if(c('[data-vncancel]')){e.preventDefault();vnStop(false);return}
+  if(c('[data-vnsend]')){e.preventDefault();vnStop(true);return}
+  if(x=c('[data-vnplay]')){e.preventDefault();vnPlay(x.dataset.vnplay,vnCoachUrl);return}});
 
 (async()=>{
   try{if(/[?&]demo\b/.test(location.search))throw 0;const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
