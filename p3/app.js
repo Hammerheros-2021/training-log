@@ -1273,7 +1273,7 @@ const RECOV=[['Walk','🚶','Walk'],['Easy cycle','🚴','Easy cycle'],['Swim','
 let recS={pick:null};
 function recoveryHTML(k){
   const d=D()[k]||{};const list=d.recovery||[];const can=!sampleMode&&k<=iso(todayDate());
-  const done=list.map((r,i)=>{const R=RECOV.find(x=>x[0]===r.kind)||['', '•'];return `<span class="kchip">${R[1]} ${esc(r.kind)} <small>${r.min} min</small>${can?`<button type="button" data-rdel="${i}" aria-label="Remove">×</button>`:''}</span>`}).join('');
+  const done=list.map((r,i)=>{const R=RECOV.find(x=>x[0]===r.kind)||['', '•'];return `<span class="kchip">${R[1]} ${esc(r.kind)} <small>${r.min} min${r.temp!=null?' · '+r.temp+'°C':''}${r.at?' · '+r.at:''}</small>${can?`<button type="button" data-rdel="${i}" aria-label="Remove">×</button>`:''}</span>`}).join('');
   const mins=recS.pick?`<div class="rmins"><span>${esc(recS.pick)}: how long?</span>${[5,10,15,20,30,45,60,90].map(m=>`<button type="button" data-rmin="${m}">${m}</button>`).join('')}</div>`:'';
   const wk=(()=>{let n=0;for(let i=0;i<7;i++){const x=D()[iso(addD(parse(k),-i))];(x&&x.recovery||[]).forEach(()=>n++)}return n})();
   return `<article class="card"><div class="chead"><div style="flex:1"><h2>Recovery</h2><div class="sub">${list.length?`${list.length} logged ${k===iso(todayDate())?'today':'this day'} · ${wk} this week`:'Walks, swims, sauna, ice baths and anything that helps you recover. Tap to log.'}</div></div></div>
@@ -8170,7 +8170,7 @@ function kqDigest(rows){const ok=kqOk;const A=a=>{const v=ok(a);return v.length?
     food:{daysLogged:fed.length,kcal:A(fed.map(r=>r.ft.kcal)),protein:A(fed.map(r=>r.ft.protein)),carbs:A(fed.map(r=>r.ft.carbs)),fat:A(fed.map(r=>r.ft.fat)),fibre:A(fed.map(r=>r.ft.fibre)),water:A(rows.map(r=>{try{return p3Fluid(r.d).t||null}catch(e){return null}})),daysCaffeineAfter2pm:late,standardDrinks:Math.round(rows.reduce((a,r)=>a+(r.d.food||[]).reduce((b,x)=>b+stdDrinks(x),0),0)*10)/10},
     training:{sessions:rows.filter(r=>r.l&&r.l.status==='done').length+rows.reduce((a,r)=>a+(r.d.extras||[]).length,0),missed:rows.filter(r=>r.l&&r.l.status==='missed').length,avgEffort:A(rows.map(r=>r.l&&r.l.rpe?+r.l.rpe:null))},
     work:{deskH:Math.round(rows.reduce((a,r)=>a+(+r.d.deskHrs||0),0)),drivingH:Math.round(rows.reduce((a,r)=>a+(+r.d.carHrs||0),0)),physicalH:Math.round(rows.reduce((a,r)=>a+(+r.d.farmHrs||0),0)),familyH:Math.round(rows.reduce((a,r)=>a+(+r.d.familyHrs||0),0))},
-    weeks:wk.map(w=>({from:w.from,sleep:A(w.sl),balance:A(w.bal),load:Math.round(w.load),sessions:w.s})),niggles:ng,patterns:pats}}
+    weeks:wk.map(w=>({from:w.from,sleep:A(w.sl),balance:A(w.bal),load:Math.round(w.load),sessions:w.s})),niggles:ng,patterns:pats,recovery:(()=>{const o={};rows.forEach((r,i)=>(r.d.recovery||[]).forEach(x=>{const key=x.kind;o[key]=o[key]||{times:0,mins:0,restDay:0,afterTraining:0,morning:0,evening:0,temps:[],balanceNextDay:[]};const v=o[key];v.times++;v.mins+=+x.min||0;const c=x.ctx||{};if(c.rest)v.restDay++;if(c.after)v.afterTraining++;if(c.tod==='Morning')v.morning++;if(c.tod==='Evening'||c.tod==='Night')v.evening++;if(x.temp!=null)v.temps.push(x.temp);const nb=rows[i+1]?readiness(rows[i+1].d):null;if(nb!=null)v.balanceNextDay.push(nb)}));Object.values(o).forEach(v=>{v.avgTemp=v.temps.length?Math.round(avg(v.temps)):null;v.balanceNextDay=v.balanceNextDay.length?Math.round(avg(v.balanceNextDay)):null;delete v.temps});return o})()}}
 function kqTakeLocal(D,P){const W=[],F=[],N=[];const d=(a,b)=>a!=null&&b!=null?a-b:null;
   if(D.sleep.avg>=7)W.push(`Sleep held at ${D.sleep.avg} h a night, ${D.sleep.nights7plus} nights at 7 or more.`);else F.push(`Sleep averaged ${D.sleep.avg} h. Getting to 7 is the cheapest win you have.`);
   if(D.training.sessions)W.push(`${D.training.sessions} sessions done${D.training.missed?`, ${D.training.missed} missed`:''}.`);
@@ -8185,7 +8185,7 @@ async function kqTake(rows,prev){const D=kqDigest(rows),P=prev?kqDigest(prev):nu
 About them: ${ABOUT}.
 Their numbers for the period (JSON): ${JSON.stringify(D)}
 The ${D.days} days before, for comparison (JSON): ${P?JSON.stringify(P):'not enough data'}
-Look across everything: sleep, balance, check-ins, food, drink, training, work, niggles, the week by week trend and the patterns. Go beyond what a graph shows: link things up, say what drove the good and the bad weeks.
+Look across everything: sleep, balance, check-ins, food, drink, training, work, niggles, recovery (what, when, rest day or after training, how hot or cold, and balance the next day), the week by week trend and the patterns. Go beyond what a graph shows: link things up, say what drove the good and the bad weeks.
 Rules: plain Irish English, short sentences, no em dashes, no medical claims, numbers from the data only, speak to them as "you".
 Return JSON only: {"headline":"one sentence verdict, max 14 words","summary":"2 or 3 sentences on how the period went overall","worked":["3 points, each max 20 words"],"focus":["3 points, each max 20 words"],"plan":["3 specific things to do in the next two weeks, each max 18 words"],"watch":"one sentence on the one thing to keep an eye on"}`,{max:900});
     if(j&&j.headline&&Array.isArray(j.worked))return j}catch(e){}
@@ -8475,6 +8475,45 @@ p3JbCiHTML=(function(old){return function(c){const h=old(c);const yk=iso(addD(pa
   const tot={};bl.forEach(b=>{const id=p3PtOf(b.type);if(id)tot[id]=(tot[id]||0)+p1Hrs(b)});const sum=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([id,n])=>{const t=P3PTY.find(x=>x[0]===id);return `<span><i style="background:${t[3]}"></i>${t[1]} ${Math.round(n*2)/2} h</span>`}).join('');
   const row=`<div class="p3ptci">${sum?`<div class="p3ptsum sm">${sum}</div>`:''}<button type="button" class="kqtap" data-p3paint="${yk}">${sum?'Change the hours':'Paint yesterday\'s hours'} ›</button></div>`;
   const i=h.indexOf('</section>');return i<0?h:h.slice(0,i)+row+h.slice(i)}})(p3JbCiHTML);
+
+// ================= 3 Dec: recovery logging. Assumes you've just done it; time, how long and roughly how hot or cold; the day's context is worked out for you =================
+ICO.bath=ICO.bath||'<path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-.5C4.7 3 4 3.7 4 4.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M2 12h20M7 19v2M17 19v2"/>';
+EMI['🛁']=EMI['🛁']||'bath';
+if(!RECOV.some(x=>x[0]==='Hot bath'))RECOV.splice(RECOV.findIndex(x=>x[0]==='Hot tub')+1,0,['Hot bath','🛁','Hot tub / sauna']);
+RQC['Hot bath']='var(--k-amber)';
+// [min,max,default,step] minutes; temp [min,max,default] °C
+const P3RD={'Walk':[5,120,30,5],'Easy cycle':[10,120,40,5],'Swim':[5,90,30,5],'Sea swim':[1,45,10,1],'Ice bath':[1,15,4,1],'Sauna':[5,40,15,1],'Hot tub':[5,60,20,5],'Hot bath':[5,60,20,5],'Loosen-out':[5,45,15,5],'Stretch / yoga':[5,90,20,5],'Foam roll':[5,30,10,1],'Massage':[15,90,45,5],'Nap':[10,90,20,5]};
+const P3RT={'Ice bath':[0,15,8],'Sea swim':[4,20,11],'Sauna':[60,100,80],'Hot tub':[34,40,38],'Hot bath':[36,42,39]};
+let P3RS=null;
+function p3RecTod(m){return m<12*60?'Morning':m<17*60?'Afternoon':m<21*60?'Evening':'Night'}
+function p3RecCtx(k,at){const d=D()[k]||{};const l=(logs||{})[k];const done=l&&l.status==='done';const ex=(d.extras||[]).filter(x=>x.status!=='missed');
+  const tday=k===iso(todayDate());let after=null,afterH=null;
+  const sess=[];if(done)sess.push({n:l.name||l.title||'your session',t:l.time||l.start||null});ex.forEach(x=>sess.push({n:x.name||x.kind||'a session',t:x.time||x.at||null}));
+  sess.forEach(s=>{const sm=s.t?tmin(s.t):null;if(sm!=null&&sm<=at&&(after==null||sm>after.t)){after={n:s.n,t:sm}}});
+  if(after){afterH=Math.round((at-after.t)/30)/2}else if(sess.length&&!sess.some(s=>s.t))after={n:sess[0].n,t:null};
+  const rest=!sess.length&&!(l&&l.status==='planned'&&!tday);
+  return {tod:p3RecTod(at),rest,after:after?after.n:null,afterH}}
+function p3RecCtxLine(c){return [c.tod,c.rest?'rest day':c.after?(c.afterH!=null?(c.afterH<=0.5?'straight after ':`${c.afterH} h after `)+c.after.toLowerCase():'training day'):'training day'].join(' · ')}
+function p3RecSheet(){const s=P3RS;const k=s.k;const R=RECOV.find(x=>x[0]===s.kind)||['','•'];const dd=P3RD[s.kind]||[5,90,20,5];const tt=P3RT[s.kind];
+  const now=new Date();const nowM=Math.floor((now.getHours()*60+now.getMinutes())/5)*5;const tday=k===iso(todayDate());const mx=tday?Math.max(nowM,6*60):23*60+55;
+  const ctx=p3RecCtx(k,s.at);const icon=R[1]&&EMI&&EMI[R[1]]?ico(EMI[R[1]]):`<span>${R[1]}</span>`;
+  p1Sheet(`<div class="kshead"><div style="display:flex;align-items:center;gap:12px"><span class="p3rsi" style="--rc:${RQC[s.kind]||'var(--k-blue)'}">${icon}</span><div><h2>${esc(s.kind)}</h2><small class="ds">${tday?'Logged as just done. Drag back if it was earlier.':'Set when you did it.'}</small></div></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+   ${p3TBar('rec-at',{min:5*60,max:mx,step:5,a:Math.min(s.at,mx),icA:'dot',labA:'When',big:true,ticks:(mx-300<=360?[5,6,7,8,9,10,11].map(h=>h*60):[6,9,12,15,18,21].map(h=>h*60)).filter(t=>t<=mx),onChange:(v,_,end)=>{P3RS.at=v;const c=document.querySelector('.p3rsctx');if(c)c.textContent=p3RecCtxLine(p3RecCtx(k,v))}})}
+   <p class="p3rsctx">${esc(p3RecCtxLine(ctx))}</p>
+   ${p3Slider('p3rsMin',s.min,dd[0],dd[1],{label:'How long',ends:[dd[0]+' min',(dd[1]>=60?Math.round(dd[1]/60*10)/10+' h':dd[1]+' min')]}).replace(/<small>\/\d+<\/small>/,'<small> min</small>').replace('step="1"',`step="${dd[3]}"`)}
+   ${tt?p3Slider('p3rsTmp',s.temp,tt[0],tt[1],{label:'Roughly how '+(tt[1]<=20?'cold':'hot'),grad:1,col:v=>tt[1]<=20?(v<=6?'#5B8DEF':v<=11?'#3FB6D9':'#34E3A0'):(v>=(tt[0]+tt[1])/2+((tt[1]-tt[0])/4)?'#FF6B7A':'#F2B94B'),ends:tt[1]<=20?[tt[0]+'°C, bitter','About '+Math.round((tt[0]+tt[1])/2)+'°C',tt[1]+'°C, mild']:[tt[0]+'°C','',tt[1]+'°C']}).replace(/<small>\/\d+<\/small>/,'<small>°C</small>').replace('class="p3range grad"',`class="p3range grad ${tt[1]<=20?'cold':'hot'}"`):''}
+   <button type="button" class="primary p3ngsave" data-p3rssave>Save ${esc(s.kind.toLowerCase())}</button>`)}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!P3RS)return;if(t.id==='p3rsMin'||t.id==='p3rsTmp'){const v=+t.value;const mn=+t.min,mx=+t.max;t.style.setProperty('--p',((v-mn)/((mx-mn)||1)*100)+'%');const w=t.closest('.p3sl');
+  if(t.id==='p3rsMin'){P3RS.min=v;if(w)w.querySelector('.p3slv').innerHTML=`${v}<small> min</small>`}else{P3RS.temp=v;if(w)w.querySelector('.p3slv').innerHTML=`${v}<small>°C</small>`}}});
+window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-rpick]')){e.preventDefault();e.stopImmediatePropagation();const kind=x.dataset.rpick;const k=iso(sel)>iso(todayDate())?iso(todayDate()):iso(sel);const dd=P3RD[kind]||[5,90,20,5];const tt=P3RT[kind];
+    const now=new Date();const at=k===iso(todayDate())?Math.floor((now.getHours()*60+now.getMinutes())/5)*5:18*60;P3RS={kind,k,at,min:dd[2],temp:tt?tt[2]:null};p3RecSheet();return}
+  if(c('[data-p3rssave]')&&P3RS){e.stopImmediatePropagation();const s=P3RS;const d=D()[s.k]||{};const R=RECOV.find(x=>x[0]===s.kind);const ctx=p3RecCtx(s.k,s.at);
+    const ent={kind:s.kind,min:s.min,at:fmtT(s.at),ctx};if(s.temp!=null)ent.temp=s.temp;const list=(d.recovery||[]).concat([ent]);const fields={recovery:list};if(R&&R[2])fields.habits=[...new Set((d.habits||[]).concat([R[2]]))];
+    days[s.k]={...(days[s.k]||{date:s.k}),...fields};P3RS=null;recS.pick=null;await persistDay(s.k,fields);toast(`${s.kind} logged, ${s.min} min${ent.temp!=null?', '+ent.temp+'°C':''}`);p1Sheet(null);render();return}
+  if(P3RS&&c('#p1X')){P3RS=null}},true);
+
+render=(function(old){return function(){old.apply(this,arguments);try{document.querySelectorAll('[data-rpick="Hot bath"] > span:first-child').forEach(sp=>{if(!sp.querySelector('svg'))sp.innerHTML=ico('bath')})}catch(e){}}})(render);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
