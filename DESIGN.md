@@ -53,6 +53,7 @@ Check every change against this list before showing a preview. Add a dated line 
 - Niggle first, feeling unwell second, as two matching tiles side by side.
 - Time bars respect each other: phone away can't be after bedtime, and its scale follows the bedtime set above.
 - Morning check-in and edit check-in have the same layout and the same questions, in the same order: Yesterday, Heart rate, Last night (sleep bar, phone away, fell asleep straight away tick, woke in the night No/Once/More), how you feel, Injury and Unwell tiles.
+- One check-in only, no full/detailed version: how you feel is the five faces everywhere. Editing a day uses the same screen with Today / Yesterday / Other day tabs.
 - Heart rate is one row with a beating heart, the same in both check-ins. The heart rate sheet is a big heart that beats at your number.
 - Short labels: "Yesterday / Paint your hours", "Injury", "Unwell".
 - Option boxes are small and discreet, not big coloured panels.
@@ -65,3 +66,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 2026-12-03: Today locked. Koach size fixed to live. AI sparkle for Koach. Gradient for Koach dictation. No redundant titles. "i" for explanations. Quiet Fasted pill. Even 12px spacing on Plan. Ask and arrow spaced apart.
 - 2026-12-03 evening: check-in rules above (Yesterday on top, no Say it, no Anything off, niggle/unwell tiles, phone bar capped at bedtime, effort per kind of work).
 - 2026-12-03 17:30: both check-ins identical layout, simpler night questions, heart rate row and beating-heart sheet, short labels, discreet effort line. Effort sets: Farm Light/Steady/Hard, Desk Easy/Stressful, Driving none, Family Relaxed/Active, Trade Light/Heavy.
+- 2026-12-03 17:45: one check-in (no sliders version). Heart rate: proper gradient heart, 30-second count doubled, screen kept awake, beep and buzz at the end, simple In bed / Lying down / Sitting switch, no pictures. Training added as a kind of day (Pitch, Gym, Run, Class).

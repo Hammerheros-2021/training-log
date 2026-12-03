@@ -8701,6 +8701,61 @@ p3PaintDraw=(function(old){return function(){old.apply(this,arguments);const hos
 // desk "stressful" counts as a mentally tough block, not physical
 p3PaintSave=(function(old){return async function(){const s=P3PNT;const k=s&&s.k;const r=await old.apply(this,arguments);try{const d=days[k];if(d&&d.blocks){let ch=false;d.blocks.forEach(b=>{if(b.phys==='stress'){b.phys='easy';b.mind='hard';ch=true}});if(ch)await persistDay(k,{blocks:d.blocks})}}catch(e){}return r}})(p3PaintSave);
 
+// ================= 3 Dec (later still): one check-in, training as a kind of day, a better heart rate screen =================
+// one check-in: the edit is the same as the morning one, with the day tabs
+p1CiOpen=(function(old){return function(){old.apply(this,arguments);const c=P1.ci;if(!c)return;c.quick=true;try{localStorage.removeItem('p3cifull')}catch(e){}
+  if(!c.feel){const d=D()[c.k]||{};const v=[d.energy,d.mood,d.sleepQ].filter(isNum).map(Number);if(v.length)c.feel=Math.max(1,Math.min(5,Math.round(v.reduce((a,b)=>a+b,0)/v.length)))}p1CiDraw()}})(p1CiOpen);
+p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.ci;const sh=document.querySelector('#p1Host .ksheet');if(!c||!sh)return;
+  sh.querySelectorAll('[data-p3cifull]').forEach(x=>x.remove());
+  if(!sh.querySelector('.p2ciday')){const head=sh.querySelector('.kshead');const t=iso(todayDate()),y=iso(addD(todayDate(),-1));const d=D()[c.k]||{};
+    const h2=head&&head.querySelector('h2');if(h2)h2.textContent=(d.bed||d.feel||d.energy)?'Edit check-in':'Morning check-in';
+    if(head)head.insertAdjacentHTML('afterend',`<div class="p2ciday"><button type="button" data-p2ciday="${t}" aria-pressed="${c.k===t}">Today</button><button type="button" data-p2ciday="${y}" aria-pressed="${c.k===y}">Yesterday</button><label class="p2cidp${c.k!==t&&c.k!==y?' on':''}">${c.k!==t&&c.k!==y?fmtD(parse(c.k),{day:'numeric',month:'short'}):'Other day'}<input type="date" data-p2cidate max="${t}" value="${c.k}"></label></div>`)}
+  const yd=sh.querySelector('.kqyday');const tabs=sh.querySelector('.p2ciday');if(yd&&tabs&&tabs.nextElementSibling!==yd)tabs.after(yd,...[...sh.querySelectorAll('.kqhr')])}})(p1CiDraw);
+
+// Yesterday row: named for the day before the check-in day
+p3CiTop=(function(old){return function(c){const h=old(c);const t=iso(todayDate());if(!c.k||c.k===t)return h;const nm=fmtD(addD(parse(c.k),-1),{weekday:'long'});return h.replace('<b>Yesterday</b>',`<b>${nm}</b>`)}})(p3CiTop);
+// training as a kind of day: the session itself is logged separately, so painting it marks the time without adding load twice
+P3PTY.splice(5,0,['train','Training','Training','#E23D9E','none']);
+p3PaintDraw=(function(old){return function(){old.apply(this,arguments);const s=P3PNT;const tt=document.querySelector('#p1Host .p3ptt');if(!s||!tt||s.more||tt.querySelector('[data-p3pt="train"]'))return;const m=tt.querySelector('[data-p3ptmore]');if(m)m.insertAdjacentHTML('beforebegin',`<button type="button" data-p3pt="train" aria-pressed="${s.cur==='train'}" style="--c:#E23D9E"><i></i>Training</button>`)}})(p3PaintDraw);
+P3EFF.train=[['pitch','Pitch'],['gym','Gym'],['run','Run'],['class','Class']];P3EFFO.pitch=P3EFFO.gym=P3EFFO.run=P3EFFO['class']=1;
+p3PaintSave=(function(old){return async function(){const s=P3PNT;const k=s&&s.k;const r=await old.apply(this,arguments);try{const d=days[k];if(d&&d.blocks){let ch=false;d.blocks.forEach(b=>{if(b.type==='Training'&&['pitch','gym','run','class'].includes(b.phys)){b.what=b.phys;b.phys='none';ch=true}});if(ch)await persistDay(k,{blocks:d.blocks})}}catch(e){}return r}})(p3PaintSave);
+
+// heart rate: a proper heart, 30 seconds counted and doubled, screen kept awake, a beep and a buzz at the end
+const KQHG=(id,cls)=>`<svg class="${cls||''}" viewBox="0 0 100 92" aria-hidden="true"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8FB1"/><stop offset=".55" stop-color="#F0457E"/><stop offset="1" stop-color="#C21E6B"/></linearGradient><radialGradient id="${id}h" cx=".32" cy=".26" r=".42"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><path d="M50 88C47 85 6 58 6 30 6 15 17 4 30.5 4 39 4 46 8.5 50 15.5 54 8.5 61 4 69.5 4 83 4 94 15 94 30c0 28-41 55-44 58z" fill="url(#${id}g)"/><path d="M50 88C47 85 6 58 6 30 6 15 17 4 30.5 4 39 4 46 8.5 50 15.5 54 8.5 61 4 69.5 4 83 4 94 15 94 30c0 28-41 55-44 58z" fill="url(#${id}h)"/></svg>`;
+const KQPULSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12.5h4.3l1.5-3 2.5 6 2-4.5 1 1.5h6.3"/></svg>';
+p3HrRow=function(c){const h=(D()[c.k]||{}).hr;const bpm=h&&h.bpm;
+  return `<button type="button" class="kqyday kqhr${bpm?' on':''}" data-p2hropen="${c.k}"><span class="kqyi kqhri">${KQPULSE}</span><span class="kqyt"><b>${bpm?bpm+' bpm':'Heart rate'}</b><small>${bpm?'Morning pulse':'Morning pulse, now or later'}</small></span><span class="kqych">›</span></button>`};
+let KQH={t0:0,timer:null,lock:null,ac:null};const KQHSEC=30;
+function kqHrBeep(){try{const a=KQH.ac;if(!a)return;[0,.28].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.35,a.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d+.22);o.start(a.currentTime+d);o.stop(a.currentTime+d+.25)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}}
+function kqHrStop(done){clearInterval(KQH.timer);KQH.timer=null;try{KQH.lock&&KQH.lock.release()}catch(e){}KQH.lock=null;if(done){kqHrBeep();if(P2R){P2R.kq='enter';P2R.counted=true;p2HrDraw()}}}
+function kqHrTick(){if(!P2R||P2R.kq!=='count'){kqHrStop(false);return}const left=Math.max(0,KQHSEC-Math.floor((Date.now()-KQH.t0)/1000));const n=document.getElementById('kqhc');if(n)n.textContent=left;const r=document.querySelector('.kqhst .kqhp');if(r)r.style.strokeDashoffset=String(339.3*(1-(KQHSEC-left)/KQHSEC));if(left<=0)kqHrStop(true)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KQH.timer)kqHrTick()});
+p2HrDraw=function(){const r=P2R;if(!r)return;r.kq=r.kq||((D()[r.k]||{}).hr?'enter':'idle');const us=hrUsual(r.type,r.k);const isT=r.k===iso(todayDate());
+  const stage=r.kq==='count'?`<div class="kqhst on" style="--sp:.9s">${KQHG('kqh1','kqhh')}<svg class="kqhr2" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle class="kqhp" cx="60" cy="60" r="54" style="stroke-dashoffset:339.3"/></svg><div class="kqhin"><b class="num" id="kqhc">${KQHSEC}</b><small>count the beats</small></div></div>
+      <p class="kqhnote">It beeps and buzzes at 30 seconds. Keep counting till then.</p><button type="button" class="linkbtn" data-kqhstop style="width:100%">Stop</button>`
+    :r.kq==='enter'?`<div class="kqhst on" style="--sp:${(+r.bpm>=30?60/+r.bpm:1)}s">${KQHG('kqh2','kqhh')}<div class="kqhin"><input id="kqhn" type="number" inputmode="numeric" min="${r.counted?15:30}" max="200" placeholder="–" value="${esc(r.counted?(r.beats||''):(r.bpm||''))}" aria-label="${r.counted?'Beats you counted':'Beats per minute'}"><small>${r.counted?'in 30 sec':'bpm'}</small></div></div>
+      <p class="kqhnote" id="kqhres">${r.counted&&r.beats?`That's <b>${r.beats*2} bpm</b>`:us?`Your usual for this is about ${us}`:'&nbsp;'}</p>
+      <input type="hidden" id="p2bpm" value="${esc(r.counted?(r.beats?r.beats*2:''):(r.bpm||''))}"><button type="button" class="primary" data-p2hrsave style="width:100%">Save</button>
+      ${r.counted?'':'<button type="button" class="linkbtn" data-kqhgo style="width:100%">Count it instead</button>'}`
+    :`<button type="button" class="kqhst kqhtap" data-kqhgo aria-label="Start a 30 second count">${KQHG('kqh0','kqhh')}<div class="kqhin"><b>Tap to start</b><small>30 seconds</small></div></button>
+      <p class="kqhnote">Two fingers on the inside of your wrist or the side of your neck. Tap the heart and count each beat.</p>
+      <button type="button" class="linkbtn" data-kqhtype style="width:100%">Have it from a watch? Type it in</button>`;
+  p1Sheet(`<div class="kshead"><div><h2>Heart rate</h2><small class="ds">${isT?'Today':fmtD(parse(r.k),{weekday:'long',day:'numeric',month:'short'})}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+    <div class="kqhw">${p3Switch('data-kqhw',[['wake','In bed'],['lie','Lying down'],['sit','Sitting']],r.type)}</div>${stage}`);
+  if(r.kq==='enter')setTimeout(()=>{const i=document.getElementById('kqhn');if(i&&!i.value)i.focus()},80)};
+p2HrOpen=(function(old){return function(k){old.apply(this,arguments);if(!P2R)return;const d=D()[P2R.k]||{};P2R.kq=d.hr?'enter':'idle';P2R.counted=false;p2HrDraw()}})(p2HrOpen);
+document.addEventListener('click',async e=>{const t=e.target;const c=q=>t.closest&&t.closest(q);let x;if(!P2R||!document.querySelector('#p1Host .kqhst, #p1Host .kqhw'))return;
+  if(x=c('[data-kqhw]')){e.stopImmediatePropagation();P2R.type=x.dataset.kqhw;p2HrDraw();return}
+  if(c('[data-kqhgo]')){e.stopImmediatePropagation();try{KQH.ac=KQH.ac||new (window.AudioContext||window.webkitAudioContext)();KQH.ac.resume&&KQH.ac.resume()}catch(z){}
+    try{if(navigator.wakeLock)KQH.lock=await navigator.wakeLock.request('screen')}catch(z){}
+    P2R.kq='count';P2R.counted=false;P2R.beats='';p2HrDraw();KQH.t0=Date.now();clearInterval(KQH.timer);KQH.timer=setInterval(kqHrTick,250);return}
+  if(c('[data-kqhstop]')){e.stopImmediatePropagation();kqHrStop(false);P2R.kq='idle';p2HrDraw();return}
+  if(c('[data-kqhtype]')){e.stopImmediatePropagation();P2R.kq='enter';P2R.counted=false;p2HrDraw();return}
+  if(c('#p1X'))kqHrStop(false)},true);
+document.addEventListener('input',e=>{if(!e.target||e.target.id!=='kqhn'||!P2R)return;const v=+e.target.value;const hid=document.getElementById('p2bpm');const st=document.querySelector('.kqhst');const res=document.getElementById('kqhres');
+  if(P2R.counted){P2R.beats=e.target.value;if(hid)hid.value=v?v*2:'';if(res)res.innerHTML=v?`That's <b>${v*2} bpm</b>`:'&nbsp;';if(st&&v)st.style.setProperty('--sp',(60/(v*2))+'s')}
+  else{P2R.bpm=e.target.value;if(hid)hid.value=v||'';if(st&&v>=30)st.style.setProperty('--sp',(60/v)+'s')}});
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}
