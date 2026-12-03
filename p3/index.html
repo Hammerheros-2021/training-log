@@ -2342,7 +2342,7 @@ html[data-look] .p1cof button[aria-pressed="true"]::before{border:0;background:#
 .p3tmbh{position:absolute;top:13px;width:40px;height:40px;margin-left:-20px;border-radius:50%;border:0;padding:0;background:#fff;display:grid;place-items:center;box-shadow:0 3px 12px rgba(0,0,0,.45);transition:left .08s,transform .12s;cursor:grab;touch-action:none}
 .p3tmb.drag .p3tmbh,.p3tmb.drag .p3tmbfill{transition:none}.p3tmbh:active{transform:scale(1.12)}
 .p3tmbk{position:absolute;left:0;right:0;top:52px;height:14px}.p3tmbk span{position:absolute;transform:translateX(-50%);font-size:10.5px;color:var(--text-muted,var(--muted))}
-.p3tmbph{width:100%;grid-column:1/-1}.p3tmbph.off .p3tmbh{opacity:.55}.p3tmbpl{display:flex;justify-content:center;gap:8px;align-items:baseline;margin-top:-2px}.p3tmbpv{font-weight:500}.p3tmbpl small{font-size:12px;color:var(--text-muted,var(--muted))}
+.p3tmbph{width:100%;grid-column:1/-1}.p3tmbph.p3tmboff .p3tmbh{opacity:.55}.p3tmbph.p3tmboff .p3tmbpv{color:var(--text-muted,var(--muted))}.p3tmbpl{display:flex;justify-content:center;gap:8px;align-items:baseline;margin-top:-2px}.p3tmbpv{font-weight:500}.p3tmbpl small{font-size:12px;color:var(--text-muted,var(--muted))}
 .p3tmbnote{grid-column:1/-1;width:100%;text-align:center;font-size:12.5px;margin:4px 0 0}
 
 /* 2 Dec: paint the hours */
@@ -2358,6 +2358,9 @@ html[data-look] .p1cof button[aria-pressed="true"]::before{border:0;background:#
 .p3ptsum{flex:none!important;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:14px 0 4px;font-size:12.5px;color:var(--text-muted,var(--muted))}.p3ptsum span{display:inline-flex;align-items:center;gap:6px}.p3ptsum i{width:9px;height:9px;border-radius:3px}.p3ptsum b{color:var(--text);font-weight:500}
 .p3ptsum.sm{justify-content:flex-start;margin:4px 0 8px}
 .p3ptci{margin-top:10px}
+
+/* links that are whole cards never underline */
+a.rprog,a.rprog *,main a.card,main a.card *{text-decoration:none!important}
 </style>
 </head>
 <body class="kloading">
@@ -2383,6 +2386,6 @@ html[data-look] .p1cof button[aria-pressed="true"]::before{border:0;background:#
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p6z"></script>
+<script src="/p3/app.js?v=p7a"></script>
 </body>
 </html>
