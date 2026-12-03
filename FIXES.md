@@ -64,7 +64,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - 'Prototype 3' gone from the header, loading screen, sign-in and browser tab.
 - Coach dashboard: Koach cards, the Koach suggestions tab and Koach buttons carry the AI sparkle.
 
-## 44. Check-in cleaned up, effort per kind of work (3 Dec evening, banked)
+## 44. Check-in cleaned up, effort per kind of work (3 Dec evening, pushed)
 - "Yesterday" row at the top of both check-ins opens paint the hours, and shows the totals once done. The old "Yesterday's work" section, "Set up your work day" and the bottom "Yesterday: work, driving, family" button are gone.
 - "Say it instead" gone. "Anything off?" gone from the quick check-in.
 - Niggle or injury and Feeling unwell are two matching tiles side by side (niggle first), showing what's logged. Feeling unwell comes back to the check-in after saving.
