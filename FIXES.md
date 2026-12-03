@@ -44,3 +44,10 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 | 38 | 3 Dec | Recovery logging: quick, after the fact, with context | Banked, not pushed: tap a tile (new: Hot bath) and a sheet opens at now (drag back if earlier); how long on a slider sized for the type (ice bath 1 to 15 min); roughly how cold or hot (ice bath 0 to 15°C, sauna 60 to 100°C, bath 36 to 42°C). Saves time of day, rest day or training day, and how long after a session. Logged chip shows min, °C and time. Koach's take and the monthly report now read recovery by context and balance the next day |
 | 39 | 3 Dec | Food "Today so far" too busy; meal plan nudge card at the bottom | Banked, not pushed: How we work it out is a small i by the title, fasting is a quiet line under it, What to eat is the main button. The meal plan card is gone; the Meal plan button gets an amber dot and "Ends today" |
 | 40 | 3 Dec | Ask Koach bar taking space on Today | Banked, not pushed: bar removed from Today; small Ask button in Koach's card; the ask box sits at the top of Koach's dropdown |
+
+## 41. Plan tidied (3 Dec, banked)
+- Week and Month tabs coloured like Food's (sky and violet). Routes removed.
+- Koach note at the top of the day: looks at niggles, yesterday's session and what's next (e.g. "If the left calf is still sore tonight, swap Friday's threshold for an easy run or a strength session"). Replaces "Rest day / Log anything you did below".
+- The session's exercise list folds behind "See the session".
+- "Add a second session" reads "Add a session" on a rest day.
+- Month: colour bars instead of text tags, no bar on rest days, green dot for Team S&C, gradient ring on today, a legend underneath.

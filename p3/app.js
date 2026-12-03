@@ -7699,7 +7699,7 @@ const p3K2=ty=>P3K2.find(x=>x[0]===ty)||P3K2[P3K2.length-1];
 function p3Tag2(x){const k=p3K2(x.ty);return `<i class="p3tag p3tag2" style="--c:var(${k[3]})">${k[2]}</i>`}
 function p3Extra2Cells(){document.querySelectorAll('.p3wk1[data-goto], .p3mc[data-p3mday]').forEach(c=>{if(c.querySelector('.p3tag2'))return;const k=c.dataset.goto||c.dataset.p3mday;const ex=p3Extras(k);if(!ex.length)return;
   const t=c.querySelector('i.p3tag');const h=p3Tag2(ex[0])+(ex.length>1?`<small class="p3more2">+${ex.length-1}</small>`:'');if(t)t.insertAdjacentHTML('afterend',h);else c.insertAdjacentHTML('beforeend',h)})}
-function p3Extra2Rows(k){const ex=p3Extras(k);return `<div class="p3also">${ex.length?`<div class="p3alsoh">Also on this day</div>${ex.map(x=>`<div class="p3alsor">${p3Tag2(x)}<span><b>${esc(x.title)}</b>${x.at?` · ${esc(fmtT(tmin(p2T(x.at))||0))}`:''}${x.team?' · team':''}</span>${x.own?`<button type="button" class="x" data-p3rm2="${k}|${esc(x.id)}" aria-label="Remove">${ico('x')}</button>`:''}</div>`).join('')}`:''}<button type="button" class="linkbtn" data-p3add2="${k}">${ico('plus')} Add ${ex.length?'another':'a second'} session</button></div>`}
+function p3Extra2Rows(k){const ex=p3Extras(k);return `<div class="p3also">${ex.length?`<div class="p3alsoh">Also on this day</div>${ex.map(x=>`<div class="p3alsor">${p3Tag2(x)}<span><b>${esc(x.title)}</b>${x.at?` · ${esc(fmtT(tmin(p2T(x.at))||0))}`:''}${x.team?' · team':''}</span>${x.own?`<button type="button" class="x" data-p3rm2="${k}|${esc(x.id)}" aria-label="Remove">${ico('x')}</button>`:''}</div>`).join('')}`:''}<button type="button" class="linkbtn" data-p3add2="${k}">${ico('plus')} Add ${ex.length?'another':((p3DayBits(k).ty==='R')?'a':'a second')} session</button></div>`}
 p3DayPeek=(function(old){return function(k){return old(k).replace(/>\s*Done\s*</g,`><span class="p3tick" aria-label="Done">${ico('check')}</span><`)+p3Extra2Rows(k)}})(p3DayPeek);
 let P3A2=null;
 function p3Add2Sheet(){const a=P3A2;p1Sheet(`<div class="kshead"><div><h2>Add a session</h2><small class="ds">${esc(fmtD(parse(a.k),{weekday:'long',day:'numeric',month:'short'}))}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
@@ -8534,6 +8534,43 @@ render=(function(old){return function(){old.apply(this,arguments);try{const k=do
   k.insertAdjacentHTML('afterbegin',`<button type="button" class="kqaskbtn" data-p3ask aria-label="Ask Koach anything">${KQASK}<span>Ask</span></button>`)}catch(e){}try{document.querySelectorAll('main .p3koach .kcbody').forEach(b=>{if(!b.querySelector('.kqaskin'))b.insertAdjacentHTML('afterbegin',`<button type="button" class="p3askbar kqaskin" data-p3ask><span class="ki" aria-hidden="true">${KQASK}</span><span>Ask Koach anything</span></button>`)})}catch(e){}}})(render);
 // inside Koach's pull-up panel, the ask box sits at the top
 p3KoachSheet=(function(old){return function(){const r=old.apply(this,arguments);try{const host=document.getElementById('p1Host');if(host&&!host.querySelector('.kqaskin')){const a=host.querySelector('.kshead');if(a)a.insertAdjacentHTML('afterend',`<button type="button" class="p3askbar kqaskin" data-p3ask><span class="ki" aria-hidden="true">${KQASK}</span><span>Ask Koach anything</span></button>`)}}catch(e){}return r}})(p3KoachSheet);
+
+// ================= 3 Dec: Plan. Coloured Week and Month, Routes gone, Koach's note on the day, session folded, cleaner month =================
+planNav=function(cur){return p1Nav('data-pnav',cur==='today'?'':cur,[['plan','calendar','Week','','var(--k-sky)'],['month','calendar-days','Month','','var(--k-violet)']])};
+// "Add a second session" on a day with nothing on reads "Add a session"
+p3Extra2Rows=(function(old){return function(k){let h=old.apply(this,arguments);try{const f=p3DayBits(k);const ex=(D()[k]||{}).extras||[];if(f.ty==='R'&&!ex.length&&!(typeof p3Extras==='function'&&p3Extras(k).length))h=h.replace(' Add a second session',' Add a session')}catch(e){}return h}})(typeof p3Extra2Rows==='function'?p3Extra2Rows:(k=>''));
+// Koach's note for a day: looks at niggles, yesterday's session and what's coming
+function p3PlanNote(k){const lc=n=>/hyrox/i.test(n)?n.replace(/hyrox/i,'Hyrox').replace(/^(\w)/,c=>c.toLowerCase()).replace(/^hyrox/,'Hyrox'):n.toLowerCase();try{const d0=parse(k);const today=D()[k]||{};const yk=iso(addD(d0,-1));const y=D()[yk]||{};const f=p3DayBits(k);
+  const ng=[...(today.niggles||[]),...(y.niggles||[])].filter(n=>+n.pain>=2).sort((a,b)=>b.pain-a.pain)[0];
+  const yl=(logs||{})[yk];const yb=p3DayBits(yk);const yName=yl&&yl.status==='done'?lc(TNAME[yb.ty]||'session'):null;const yHard=yl&&yl.status==='done'&&((+yl.rpe||0)>=7||['T','X','H'].includes(yb.ty));
+  let nx=null;for(let i=1;i<=4;i++){const kk=iso(addD(d0,i));const b=p3DayBits(kk);if(b.ty&&b.ty!=='R'){nx={k:kk,ty:b.ty,day:fmtD(parse(kk),{weekday:'long'})};break}}
+  const lower=ng&&/calf|achilles|hamstring|quad|groin|knee|ankle|foot|hip|shin/i.test(ng.area||'');
+  const swapFor=ty=>({T:'an easy run or a strength session',X:'an easy run instead of the long one',H:'strength or a bike session',E:'a bike or a swim',S:'upper body and core'}[ty]||'something easy');
+  const area=ng?(ng.side&&ng.side!=='Both'?ng.side.toLowerCase()+' ':'')+(ng.area||'').toLowerCase():'';
+  const bal=typeof readiness==='function'?readiness(today):null;
+  if(f.ty==='R'){let t='Rest day';t+=yName?(yHard?`, and well timed after yesterday's ${yName}.`:`. Easy after yesterday's ${yName}.`):'.';
+    if(ng&&nx)t+=` If the ${area} is still sore tonight, swap ${nx.day}'s ${lc(TNAME[nx.ty]||'session')} for ${swapFor(nx.ty)}.`;else if(ng)t+=` Keep an eye on the ${area}: a walk and the mobility follow-along are plenty.`;else t+=' A walk or 10 minutes of mobility is plenty.';return t}
+  if(ng&&+ng.pain>=4&&lower&&['T','X','H','E'].includes(f.ty))return `The ${area} is at ${ng.pain}/10. Swap today's ${lc(TNAME[f.ty]||'session')} for ${swapFor(f.ty)}, and see how it is tomorrow.`;
+  if(bal!=null&&bal<45&&['T','X','H'].includes(f.ty))return `Balance is ${bal} today. Do the ${lc(TNAME[f.ty]||'session')} at about 80%, or swap it with the next easy day.`;
+  if(ng)return `Go ahead with today's ${lc(TNAME[f.ty]||'session')}, but stop if the ${area} gets worse.`;
+  return ''}catch(e){return ''}}
+const KQSP='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.8L18 9.5l-4.4 1.7L12 16l-1.6-4.8L6 9.5l4.4-1.7z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>';
+let P3SOF={};
+render=(function(old){return function(){old.apply(this,arguments);try{if((location.hash||'').replace('#','')!=='training')return;const m=document.querySelector('main');if(!m)return;
+  const k=(typeof P3WK!=='undefined'&&P3WK.sel)||iso(sel||todayDate());
+  // Koach's note replaces "Rest day / Log anything you did below"
+  const note=p3PlanNote(iso(sel||todayDate()));const st=m.querySelector(':scope > .stline');
+  if(note&&!m.querySelector('.kqnote')&&!m.querySelector('.p3month')){const html=`<div class="kqnote"><span class="kqni">${KQSP}</span><div><small>Koach</small><p>${esc(note)}</p></div></div>`;if(st&&st.classList.contains('rest'))st.outerHTML=html;else if(st)st.insertAdjacentHTML('afterend',html);else{const nav=m.querySelector('.p1nav');if(nav)nav.insertAdjacentHTML('afterend',html)}}
+  // the session itself folds away behind "See the session"
+  const art=st?null:null;m.querySelectorAll(':scope > article.card').forEach(a=>{const sb=a.querySelector(':scope > .sbody');if(!sb||a.querySelector('.kqsess'))return;const n=sb.querySelectorAll('li,.exrow,.ex,[data-ex]').length||sb.children.length;const id=a.querySelector('.shead')?a.querySelector('.shead').textContent.trim().slice(0,40):'s';
+    const det=document.createElement('details');det.className='kqsess';if(P3SOF[id])det.open=true;det.innerHTML=`<summary><span>See the session</span><small>${n} exercise${n===1?'':'s'}</small></summary>`;sb.parentNode.insertBefore(det,sb);det.appendChild(sb);det.addEventListener('toggle',()=>{P3SOF[id]=det.open})});
+  m.querySelectorAll('[data-pnav="route"]').forEach(b=>b.remove());
+}catch(e){}}})(render);
+// month: date, a colour bar per session, a tick when done; a legend underneath
+p3MonthHTML=(function(old){return function(){let h=old.apply(this,arguments);try{
+  h=h.replace(/<i class="p3tag" style="--c:var\(([^)]+)\)">([^<]*)<\/i>/g,(m,c,t)=>t==='Rest'?'<i class="kqbar rest"></i>':`<i class="kqbar" style="--c:var(${c})" title="${t}"></i>`).replace(/<span class="p3mteam">S&amp;C<\/span>/g,'<span class="kqsc" title="Team S&amp;C"></span>').replace(/<em>✓<\/em>/g,'<em class="kqdone">✓</em>');
+  const leg=`<div class="kqleg">${[['S','Strength'],['E','Easy'],['H','Class'],['T','Threshold'],['X','Long']].map(([k,l])=>`<span><i style="background:var(${TVAR[k]})"></i>${l}</span>`).join('')}<span><i class="sc"></i>Team S&amp;C</span></div>`;
+  h=h.replace('</div>'+p3DayPeek(P3WK.sel),'</div>'+leg+p3DayPeek(P3WK.sel))}catch(e){}return h}})(p3MonthHTML);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}

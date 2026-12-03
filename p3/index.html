@@ -2394,6 +2394,34 @@ main > .p3askbar{display:none!important}
 .kqaskbtn svg{color:#9AA6FF}
 .p3koach .p1read>summary,.p3koach .p1readc{padding-right:92px!important}
 .kqaskin{flex:none!important;margin:0 0 12px!important;width:100%}
+
+/* 3 Dec: Plan */
+.kqnote{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;margin:0 0 14px;border-radius:18px;border:1px solid transparent;background:linear-gradient(var(--surface,#111),var(--surface,#111)) padding-box,linear-gradient(120deg,rgba(226,61,158,.55),rgba(91,108,255,.55) 55%,rgba(52,227,160,.45)) border-box}
+.kqni{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#E23D9E,#5B6CFF)}
+.kqnote small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,#E23D9E,#7B8CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kqnote p{margin:2px 0 0;font-size:14.5px;line-height:1.45;color:var(--text)}
+details.kqsess{margin:4px 16px 14px;border-radius:14px;border:1px solid var(--line)}
+details.kqsess>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}details.kqsess>summary::-webkit-details-marker{display:none}
+details.kqsess>summary span{flex:1;font-weight:500}details.kqsess>summary small{color:var(--text-muted,var(--muted));font-size:12.5px}
+details.kqsess>summary::after{content:"";width:26px;height:26px;border-radius:50%;border:1px solid rgba(91,108,255,.38);background:rgba(91,108,255,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237B8CFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/13px no-repeat;transition:transform .2s}
+details.kqsess[open]>summary::after{transform:rotate(180deg)}details.kqsess>.sbody{border-top:1px solid var(--line)}
+/* month: calmer cells */
+.p3month .p3mgrid{gap:4px!important}
+.p3month .p3mc{min-height:50px!important;border:0!important;background:transparent!important;border-radius:12px!important;justify-content:flex-start;gap:5px!important;padding-top:7px!important}
+.p3month .p3mc b{font-weight:500!important;font-size:14.5px!important}
+.p3month .p3mc.today{background:color-mix(in srgb,var(--text) 6%,transparent)!important;box-shadow:inset 0 0 0 1.5px transparent;position:relative}
+.p3month .p3mc.today::before{content:"";position:absolute;inset:0;border-radius:12px;padding:1.5px;background:linear-gradient(120deg,#E23D9E,#5B6CFF,#34E3A0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.p3month .p3mc.sel{background:color-mix(in srgb,var(--text) 10%,transparent)!important}
+.kqbar{display:block;width:70%;height:5px;border-radius:5px;background:var(--c)}
+.p3mc.done .kqbar{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 40%,transparent)}
+.p1nav.p3navc button{background:color-mix(in srgb,var(--nc,var(--text)) 10%,var(--surface))!important}
+.p1nav.p3navc button[aria-pressed="true"]{background:color-mix(in srgb,var(--nc,var(--text)) 22%,var(--surface))!important;border-color:var(--nc)!important}
+.p1nav.p3navc button b{color:var(--text)}
+.p1nav.p3navc:has(>[data-pnav]:nth-child(2):last-child){display:grid!important;grid-template-columns:1fr 1fr!important}.p1nav.p3navc>[data-pnav]{justify-content:center!important}
+.kqbar.rest{background:transparent}
+.kqsc{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#34E3A0}
+.p3mc em.kqdone{position:static!important;font-size:10px!important;line-height:1;color:var(--text-muted,var(--muted))!important}
+.kqleg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:10px 0 4px;font-size:12px;color:var(--text-muted,var(--muted))}.kqleg span{display:inline-flex;align-items:center;gap:6px}.kqleg i{width:14px;height:5px;border-radius:5px}.kqleg i.sc{width:6px;height:6px;border-radius:50%;background:#34E3A0}
 </style>
 </head>
 <body class="kloading">
@@ -2419,6 +2447,6 @@ main > .p3askbar{display:none!important}
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p7e"></script>
+<script src="/p3/app.js?v=p7f"></script>
 </body>
 </html>
