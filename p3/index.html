@@ -2444,6 +2444,9 @@ html[data-look] .p1kav svg{color:var(--on-tint)}
 #p3askHost .kqtalk svg{color:#B57BFF}
 #p3askHost .kqtalk.on{background:linear-gradient(120deg,#E23D9E,#5B6CFF)!important;color:#fff!important}#p3askHost .kqtalk.on svg{color:#fff}
 #p3askGo svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+
+/* Today Koach: Ask sits top right, the dropdown arrow drops to bottom right so they don't crowd */
+main .p3koach .p1read>summary .p1rh::after{align-self:flex-end;margin-bottom:-4px}
 </style>
 </head>
 <body class="kloading">
@@ -2469,6 +2472,6 @@ html[data-look] .p1kav svg{color:var(--on-tint)}
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p7i"></script>
+<script src="/p3/app.js?v=p7j"></script>
 </body>
 </html>

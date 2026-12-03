@@ -1,0 +1,53 @@
+# Keel design rules (Darren's standing calls)
+
+Check every change against this list before showing a preview. Add a dated line whenever Darren gives a new opinion on visuals or layout.
+
+## Process
+- Never push a batch without a visual preview in chat first. Show Keel and Keel light.
+- Compare against what's live, so it's clear what changed.
+- Plain words. No jargon.
+
+## Today screen
+- Today is locked in. Don't add anything to it or make anything bigger.
+- Koach's card stays the size it is on live. Nothing else is ever bigger than that.
+
+## Koach
+- Koach is never bigger anywhere than his card on Today.
+- Koach always shows the AI sparkle icon: avatars, Ask, notes, sheets and buttons.
+- Anything that talks to Koach (dictation, Ask) uses the Keel gradient. Other dictation stays plain.
+- There's one Koach, not several Koach boxes.
+- Koach gives a short note and an action (e.g. "if the calf is still sore tonight, swap Friday's threshold for an easy run"). He doesn't write essays.
+- An "Ask" is a small icon that starts listening straight away. Don't use a text box on the main screens.
+
+## Clutter
+- Don't add titles that repeat what's already on screen (e.g. "Today so far" under "Today").
+- For explanations, use a small "i" button top right, not a text button like "How we work it out".
+- Secondary info goes in a small, quiet pill (e.g. "Fasted 11.9 h", with no from and to times). It must not outshine the main action.
+- The main action stands out, but at a medium size. Don't use full-width giants.
+- Put nudges and reminders as a dot on the relevant button (e.g. the Meal plan dot), not as extra cards.
+- A monthly report or download is one line plus a small button, not a big card.
+- Fold long lists away (e.g. "See the session"). Don't write the whole plan out in front.
+
+## Spacing
+- Use even gaps between stacked items (about 12px). Items shouldn't be cramped together, and there shouldn't be big holes before the next card.
+- Icons and controls need breathing room. Don't stack two controls tight together (e.g. Ask and the dropdown arrow).
+
+## Consistency
+- Buttons, selectors, time pickers, colours and icons must be the same everywhere. That includes the coach dashboard.
+- Tappable things must look tappable: tinted pills with a chevron ›.
+- Picks are blue with a tick. Switches have a grey track with a solid pick.
+- Sliders have a blue fill and a white thumb. Use colour only on scales.
+- No old-school toggle pills (like the old painkillers buttons). No "usual" quick-pick buttons, as they cheapen it.
+- Times all use the same time bar (the sleep-bar style). Don't use wheels.
+- Use the body map in the same style everywhere.
+- Use Keel colours and gradients. Tabs and nav get a little colour, tinted the way Food's nav is.
+
+## Input
+- Make it easy with thumbs: tap and paint, not fiddly dragging.
+- Log after the fact and keep it simple (e.g. recovery: type, duration, approximate temperature).
+
+## Reports
+- Use charts and short summaries, not walls of text. Use a sensible number of dates on the axes.
+
+## Log
+- 2026-12-03: Today locked. Koach size fixed to live. AI sparkle for Koach. Gradient for Koach dictation. No redundant titles. "i" for explanations. Quiet Fasted pill. Even 12px spacing on Plan. Ask and arrow spaced apart.
