@@ -2361,6 +2361,14 @@ html[data-look] .p1cof button[aria-pressed="true"]::before{border:0;background:#
 
 /* links that are whole cards never underline */
 a.rprog,a.rprog *,main a.card,main a.card *{text-decoration:none!important}
+
+/* 3 Dec: ONE Koach card on Today. The read and the overview sit in the same card */
+.p3koach{border-radius:24px;border:1px solid transparent;background:linear-gradient(var(--surface,#111),var(--surface,#111)) padding-box,linear-gradient(120deg,rgba(226,61,158,.55),rgba(91,108,255,.55) 55%,rgba(52,227,160,.45)) border-box;overflow:hidden;margin-bottom:14px}
+.p3koach>.card,.p3koach>.p1read,.p3koach .p1read{background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;border-radius:0!important}
+.p3koach>details.kcoach{background:transparent!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent)!important;box-shadow:none!important;margin:0!important;border-radius:0!important}
+.p3koach>details.kcoach>summary{padding:12px 18px!important;min-height:0!important;background:transparent!important}
+.p3koach>details.kcoach>summary .kpic{width:30px!important;height:30px!important;border-radius:10px!important}.p3koach>details.kcoach>summary .kpic svg{width:16px;height:16px}
+.p3koach>details.kcoach>summary .kct b{font-size:15px!important}.p3koach>details.kcoach>summary .kct small,.p3koach>details.kcoach>summary .kct .kqrepl{font-size:12.5px!important}
 </style>
 </head>
 <body class="kloading">
@@ -2386,6 +2394,6 @@ a.rprog,a.rprog *,main a.card,main a.card *{text-decoration:none!important}
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p7a"></script>
+<script src="/p3/app.js?v=p7b"></script>
 </body>
 </html>
