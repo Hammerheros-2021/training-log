@@ -8659,6 +8659,48 @@ function p3PhoneFit(){const c=P1.ci;const host=document.getElementById('p1Host')
   old.outerHTML=`<div class="p3tmbph${set?'':' p3tmboff'}">${p3TBar('cif-phone',{min,max,step:5,a,icA:'phone',labA:'Phone away at',ticks,big:false,onChange:(v,_,end)=>{c.screenOff=p3TmbFmt(v);const box=host.querySelector('.p3tmbph');if(box){box.classList.remove('p3tmboff');box.querySelector('.p3tmbpv').textContent=p3TmbFmt(v)}if(end)setTimeout(p1Queue,0)}})}<div class="p3tmbpl"><span class="p3tmbpv">${set?p3TmbFmt(a):'Not set'}</span>${set?'':'<small>Drag to set, up to bedtime</small>'}</div></div>`}
 p1CiDraw=(function(old){return function(){old.apply(this,arguments);try{p3PhoneFit()}catch(e){}}})(p1CiDraw);
 
+// ================= 3 Dec (later): one check-in layout for both, simpler night questions, heart rate row, discreet effort =================
+P3EFF.desk=[['easy','Easy'],['stress','Stressful']];P3EFF.family=[['easy','Relaxed'],['steady','Active']];P3EFF.trade=[['easy','Light'],['hard','Heavy']];P3EFFO.stress=1;
+const KQHEART='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+function p3HrRow(c){const h=(D()[c.k]||{}).hr;const bpm=h&&h.bpm;const sp=bpm?Math.max(.35,Math.min(1.6,60/bpm)):1.1;
+  return `<button type="button" class="kqyday kqhr${bpm?' on':''}" data-p2hropen="${c.k}"><span class="kqhi" style="--sp:${sp}s">${KQHEART}</span><span class="kqyt"><b>${bpm?bpm+' bpm':'Heart rate'}</b><small>${bpm?'Morning pulse':'Morning pulse, now or later'}</small></span><span class="kqych">›</span></button>`}
+p3CiTop=function(c){const yk=iso(addD(parse(c.k||iso(todayDate())),-1));const sum=p3YdaySum(yk);
+  return `<button type="button" class="kqyday" data-p3paint="${yk}"><span class="kqyi">${ico('clock')}</span><span class="kqyt"><b>Yesterday</b>${sum?`<span class="kqys">${sum}</span>`:'<small>Paint your hours</small>'}</span><span class="kqych">›</span></button>${p3HrRow(c)}`};
+p3CiBody=(function(old){return function(c){return old(c).replace('<b>Niggle or injury</b>','<b>Injury</b>').replace('>Something sore<','>Niggle or knock<').replace('<b>Feeling unwell</b>','<b>Unwell</b>')}})(p3CiBody);
+p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.ci;const host=document.getElementById('p1Host');const sh=host&&host.querySelector('.ksheet');if(!c||!sh||sh.querySelector('.kqslq'))return;
+  sh.querySelectorAll('.p2hrbtn,.p3pulse,.p3tmbnote,.p1sleep').forEach(x=>x.remove());const fb=sh.querySelector('[data-p3cifull]');if(fb)fb.textContent='Full check-in: sliders ›';
+  // the night: phone away, fell asleep straight away, woke in the night. Same in both.
+  const bar=sh.querySelector('[data-p3tmb="ci-sleep"],[data-p3tmb="cif-sleep"]');const sec=bar&&bar.closest('section');if(!sec)return;
+  ['latency','wakes','awakeMin'].forEach(n=>{const b=sec.querySelector(`[data-p1="${n}"]`);const f=b&&b.closest('.field');if(f)f.remove()});
+  let ph=sec.querySelector('.p3tmbph');
+  if(!ph){const wrapEl=sec.querySelector('[data-p3tmb="ci-sleep"]');const anchor=wrapEl.closest('.p3tmb')||wrapEl;anchor.insertAdjacentHTML('afterend','<div class="p3tmbph"></div>');ph=sec.querySelector('.p3tmbph')}
+  if(!sec.querySelector('.kqphl')){ph.insertAdjacentHTML('beforebegin','<span class="label kqphl">Phone away at <small>optional</small></span>');const oldL=[...sec.querySelectorAll('.label')].find(l=>/Phone away at \(optional\)/i.test(l.textContent));if(oldL)oldL.remove()}
+  const lat=c.latency==null||c.latency===''?null:+c.latency;const wk=c.wakes==null||c.wakes===''?null:Math.min(2,+c.wakes);
+  ph.insertAdjacentHTML('afterend',`<div class="kqslq"><button type="button" class="kqtick" data-kqlat aria-pressed="${lat===0}"><i>${ico('check')}</i>Fell asleep straight away</button>
+    <div class="kqwk"><span>Woke in the night</span>${p3Switch('data-kqwk',[['0','No'],['1','Once'],['2','More']],wk==null?'':String(wk))}</div></div>`);
+  try{p3PhoneFit()}catch(e){}}})(p1CiDraw);
+// the phone bar now lives in both check-ins
+p3PhoneFit=(function(old){return function(){const c=P1.ci;if(c&&c.quick){c.quick=false;try{old()}finally{c.quick=true}return}return old()}})(p3PhoneFit);
+document.addEventListener('click',e=>{const t=e.target;const c=P1.ci;if(!c)return;let x;
+  if(t.closest&&t.closest('[data-kqlat]')){e.stopImmediatePropagation();c.latency=+c.latency===0&&c.latency!==''&&c.latency!=null?30:0;p3CiRe();return}
+  if(t.closest&&(x=t.closest('[data-kqwk]'))){e.stopImmediatePropagation();c.wakes=+x.dataset.kqwk;c.awakeMin=c.wakes?(c.wakes>1?45:15):0;p3CiRe();return}},true);
+function p3CiRe(){const h=document.getElementById('p1Host');const sc=h?h.scrollTop:0;if(!P1.ci.quick)try{p1Queue()}catch(e){}p1CiDraw();const h2=document.getElementById('p1Host');if(h2)h2.scrollTop=sc}
+// the quick check-in only saves on Done
+p1Queue=(function(old){return function(){if(P1.ci&&P1.ci.quick)return;return old.apply(this,arguments)}})(p1Queue);
+// heart rate sheet: a heart that beats at your number
+p2HrDraw=(function(old){return function(){old.apply(this,arguments);const host=document.getElementById('p1Host');const inp=host&&host.querySelector('#p2bpm');if(!inp||host.querySelector('.kqbig'))return;
+  const box=inp.closest('.p2hrin');const sp=v=>{const n=+v;return n>=30&&n<=200?(60/n):1.1};
+  box.insertAdjacentHTML('beforebegin',`<div class="kqbig" style="--sp:${sp(inp.value)}s"><span class="kqbh">${KQHEART}</span><span class="kqring"></span></div>`);
+  const big=host.querySelector('.kqbig');big.appendChild(box);box.classList.add('kqin');const lb=box.querySelector(':scope > span');if(lb)lb.textContent='bpm';
+  inp.addEventListener('input',()=>{big.style.setProperty('--sp',sp(inp.value)+'s');big.classList.toggle('on',+inp.value>=30)});big.classList.toggle('on',+inp.value>=30)}})(p2HrDraw);
+// count step: the ring gets a heart beating inside it; open on the right "where are you" for the time of day
+p2HrDraw=(function(old){return function(){old.apply(this,arguments);const ring=document.querySelector('#p1Host .p2hring');if(ring&&!ring.querySelector('.kqrh'))ring.insertAdjacentHTML('afterbegin',`<span class="kqrh">${KQHEART}</span>`)}})(p2HrDraw);
+p2HrOpen=(function(old){return function(k){old.apply(this,arguments);try{const d=D()[P2R.k]||{};if(!d.hr&&P2R.k===iso(todayDate())){const h=new Date().getHours();const t=h<10?'wake':h>=21?'lie':'sit';if(P2R.type!==t){P2R.type=t;p2HrDraw()}}}catch(e){}}})(p2HrOpen);
+// paint: smaller, quieter effort line
+p3PaintDraw=(function(old){return function(){old.apply(this,arguments);const host=document.getElementById('p1Host');const b=host&&host.querySelector('.p3pteff');if(!b)return;const sm=b.querySelector('small');if(sm)sm.remove();const l=b.querySelector('.p3ptel');if(l)l.innerHTML=`<i></i>${l.textContent.replace(': how hard?','')}`}})(p3PaintDraw);
+// desk "stressful" counts as a mentally tough block, not physical
+p3PaintSave=(function(old){return async function(){const s=P3PNT;const k=s&&s.k;const r=await old.apply(this,arguments);try{const d=days[k];if(d&&d.blocks){let ch=false;d.blocks.forEach(b=>{if(b.phys==='stress'){b.phys='easy';b.mind='hard';ch=true}});if(ch)await persistDay(k,{blocks:d.blocks})}}catch(e){}return r}})(p3PaintSave);
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}

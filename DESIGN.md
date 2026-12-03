@@ -52,6 +52,10 @@ Check every change against this list before showing a preview. Add a dated line 
 - "Yesterday" (paint your hours) sits at the top of the check-in.
 - Niggle first, feeling unwell second, as two matching tiles side by side.
 - Time bars respect each other: phone away can't be after bedtime, and its scale follows the bedtime set above.
+- Morning check-in and edit check-in have the same layout and the same questions, in the same order: Yesterday, Heart rate, Last night (sleep bar, phone away, fell asleep straight away tick, woke in the night No/Once/More), how you feel, Injury and Unwell tiles.
+- Heart rate is one row with a beating heart, the same in both check-ins. The heart rate sheet is a big heart that beats at your number.
+- Short labels: "Yesterday / Paint your hours", "Injury", "Unwell".
+- Option boxes are small and discreet, not big coloured panels.
 - Work is logged by kind and effort (e.g. farm: tractor is light, shearing is hard), picked with a tap. No typing about carrying buckets.
 
 ## Reports
@@ -60,3 +64,4 @@ Check every change against this list before showing a preview. Add a dated line 
 ## Log
 - 2026-12-03: Today locked. Koach size fixed to live. AI sparkle for Koach. Gradient for Koach dictation. No redundant titles. "i" for explanations. Quiet Fasted pill. Even 12px spacing on Plan. Ask and arrow spaced apart.
 - 2026-12-03 evening: check-in rules above (Yesterday on top, no Say it, no Anything off, niggle/unwell tiles, phone bar capped at bedtime, effort per kind of work).
+- 2026-12-03 17:30: both check-ins identical layout, simpler night questions, heart rate row and beating-heart sheet, short labels, discreet effort line. Effort sets: Farm Light/Steady/Hard, Desk Easy/Stressful, Driving none, Family Relaxed/Active, Trade Light/Heavy.
