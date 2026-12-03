@@ -8519,7 +8519,7 @@ render=(function(old){return function(){old.apply(this,arguments);try{document.q
 render=(function(old){return function(){old.apply(this,arguments);try{
   const card=document.querySelector('main .p1ftot');if(card&&!card.dataset.kqc){card.dataset.kqc='1';const h2=card.querySelector('.chead h2');const tr=card.querySelector('.p3totr');
     const how=tr&&tr.querySelector('[data-howcalc]');const fast=tr&&tr.querySelector('[data-p3fast]');
-    const top=document.createElement('div');top.className='kqtop';if(fast){fast.classList.add('kqfastp');top.appendChild(fast)}else top.appendChild(document.createElement('span'));
+    const top=document.createElement('div');top.className='kqtop';if(fast){fast.classList.add('kqfastp');const sm=fast.querySelector('small');if(sm)sm.remove();top.appendChild(fast)}else top.appendChild(document.createElement('span'));
     if(how){how.remove();top.insertAdjacentHTML('beforeend',`<button type="button" class="kqinfo" data-howcalc aria-label="How we work it out">i</button>`)}
     const ch=card.querySelector('.chead');if(ch){ch.replaceWith(top)}else card.prepend(top);
     if(tr&&!tr.children.length)tr.remove()}

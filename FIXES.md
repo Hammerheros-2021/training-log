@@ -56,3 +56,4 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Today: Koach card back to its live size. Ask is a small round icon in its top corner. Tap it and it starts listening straight away; when you stop talking it sends the question and the answer comes up in the Ask sheet. No ask bar inside Koach's dropdown.
 - Food: "Today so far" title gone. Yellow Fasted pill top left, small "i" top right (how we work it out). What to eat a size between old and last proposal.
 - Plan: Team S&C is one slim line, tighter gaps, Koach note same style as Today (K avatar), max 3 lines, tap to see all. Shorter wording.
+- (42b) Fasted pill quieter: just "Fasted 11.9 h", no times, thin amber outline. Plan top: even 12px gaps between Team S&C, Week/Month, Koach and the session. Ask sheet: listening button in Keel gradient with a pulse, "Clear these" a plain link.
