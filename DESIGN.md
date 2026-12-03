@@ -46,8 +46,17 @@ Check every change against this list before showing a preview. Add a dated line 
 - Make it easy with thumbs: tap and paint, not fiddly dragging.
 - Log after the fact and keep it simple (e.g. recovery: type, duration, approximate temperature).
 
+## Check-in
+- No "Say it instead" in the check-in. Nobody talks through every point.
+- No "Anything off?" list: how you feel and the sliders already cover it.
+- "Yesterday" (paint your hours) sits at the top of the check-in.
+- Niggle first, feeling unwell second, as two matching tiles side by side.
+- Time bars respect each other: phone away can't be after bedtime, and its scale follows the bedtime set above.
+- Work is logged by kind and effort (e.g. farm: tractor is light, shearing is hard), picked with a tap. No typing about carrying buckets.
+
 ## Reports
 - Use charts and short summaries, not walls of text. Use a sensible number of dates on the axes.
 
 ## Log
 - 2026-12-03: Today locked. Koach size fixed to live. AI sparkle for Koach. Gradient for Koach dictation. No redundant titles. "i" for explanations. Quiet Fasted pill. Even 12px spacing on Plan. Ask and arrow spaced apart.
+- 2026-12-03 evening: check-in rules above (Yesterday on top, no Say it, no Anything off, niggle/unwell tiles, phone bar capped at bedtime, effort per kind of work).

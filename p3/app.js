@@ -8416,7 +8416,7 @@ p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.c
       bw.outerHTML=p3SleepBar('ci-sleep',c,(bed,wake)=>{c.bed=bed;c.wake=wake;c.sleepSet=true;p3QciSleep()})+`<p class="ds p3tmbnote">Starts at last night's times. Drag the moon or the sun if it was different.</p>`;
       const sm=host.querySelector('[data-p3same]');if(sm)sm.remove();const hd=host.querySelector('.p3qh');if(hd)hd.querySelector('.p3qsl')&&(hd.querySelector('.p3qsl').style.display='none');p3QciSleep()}}
   else{const wb=host.querySelector('[data-wh="cif-bed"]'),ww=host.querySelector('[data-wh="cif-wake"]');const anchor=wb&&(wb.closest('.field')||wb.parentElement);
-    if(anchor&&!host.querySelector('[data-p3tmb="cif-sleep"]')){const row=anchor.closest('.row2')||anchor;row.insertAdjacentHTML('beforebegin',p3SleepBar('cif-sleep',c,(bed,wake)=>{c.bed=bed;c.wake=wake;const ib=host.querySelector('#p1bed'),iw=host.querySelector('#p1wake');if(ib)ib.value=bed;if(iw)iw.value=wake;const h=p1SleepCalc(c);const bb=document.querySelector('.p1sleep b');if(bb)bb.textContent=(h!=null?h:'–')+' h';setTimeout(p1Queue,0)}));row.style.display='none'}}}})(p1CiDraw);
+    if(anchor&&!host.querySelector('[data-p3tmb="cif-sleep"]')){const row=anchor.closest('.row2')||anchor;row.insertAdjacentHTML('beforebegin',p3SleepBar('cif-sleep',c,(bed,wake)=>{c.bed=bed;c.wake=wake;const ib=host.querySelector('#p1bed'),iw=host.querySelector('#p1wake');if(ib)ib.value=bed;if(iw)iw.value=wake;try{p3PhoneFit()}catch(e){}const h=p1SleepCalc(c);const bb=document.querySelector('.p1sleep b');if(bb)bb.textContent=(h!=null?h:'–')+' h';setTimeout(p1Queue,0)}));row.style.display='none'}}}})(p1CiDraw);
 
 // phone away: one handle on the evening bar
 p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.ci;if(!c||c.quick)return;const host=document.getElementById('p1Host');const w=host&&host.querySelector('[data-wh="cif-scr"]');if(!w||host.querySelector('[data-p3tmb="cif-phone"]'))return;
@@ -8584,6 +8584,80 @@ p3MonthHTML=(function(old){return function(){let h=old.apply(this,arguments);try
   h=h.replace(/<i class="p3tag" style="--c:var\(([^)]+)\)">([^<]*)<\/i>/g,(m,c,t)=>t==='Rest'?'<i class="kqbar rest"></i>':`<i class="kqbar" style="--c:var(${c})" title="${t}"></i>`).replace(/<span class="p3mteam">S&amp;C<\/span>/g,'<span class="kqsc" title="Team S&amp;C"></span>').replace(/<em>✓<\/em>/g,'<em class="kqdone">✓</em>');
   const leg=`<div class="kqleg">${[['S','Strength'],['E','Easy'],['H','Class'],['T','Threshold'],['X','Long']].map(([k,l])=>`<span><i style="background:var(${TVAR[k]})"></i>${l}</span>`).join('')}<span><i class="sc"></i>Team S&amp;C</span></div>`;
   h=h.replace('</div>'+p3DayPeek(P3WK.sel),'</div>'+leg+p3DayPeek(P3WK.sel))}catch(e){}return h}})(p3MonthHTML);
+
+// ================= 3 Dec (evening): cleaner check-in, effort per kind of work, phone away fits under bedtime =================
+// --- effort for each kind of work, remembered per kind ---
+const P3EFF={farm:[['easy','Light','tractor, feeding, checking stock'],['steady','Steady','fencing, dosing, yard work'],['hard','Hard','shearing, lifting, handling stock']],
+  trade:[['easy','Light','site visits, finishing, quoting'],['steady','Steady','fitting, wiring, joinery'],['hard','Hard','blocks, lifting, digging']],
+  family:[['easy','Sitting','school runs, homework, minding'],['steady','Active','playing, training the kids, carrying']],
+  feet:[['steady','Steady','shop floor, ward, classroom'],['hard','Hard','lifting, moving patients, stock']],
+  house:[['easy','Light','tidying, cooking'],['steady','Steady','hoovering, garden'],['hard','Hard','digging, logs, heavy lifting']]};
+const P3EFFO={easy:.5,steady:.78,hard:1};
+function p3EffGet(id){try{const m=JSON.parse(localStorage.getItem('p3eff')||'{}');if(m[id])return m[id]}catch(e){}const o=P3EFF[id];return o?(o.find(x=>x[0]==='steady')||o[0])[0]:null}
+function p3EffSet(id,v){try{const m=JSON.parse(localStorage.getItem('p3eff')||'{}');m[id]=v;localStorage.setItem('p3eff',JSON.stringify(m))}catch(e){}}
+p3PaintOpen=(function(old){return function(k,back){old.apply(this,arguments);const s=P3PNT;if(!s)return;s.eff={};const d=D()[k]||{};
+  (d.blocks||[]).forEach(b=>{const a=tmin(b.from),z=tmin(b.to);const id=p3PtOf(b.type);if(a==null||z==null||!id||!P3EFF[id])return;for(const h of P3PTH){const st=h*60,e=st+60;const ov=Math.min(e,z<a?z+1440:z)-Math.max(st,a);if(ov>=30)s.eff[h]=b.phys||p3EffGet(id)}});
+  p3PaintDraw()}})(p3PaintOpen);
+p3PaintDraw=(function(old){return function(){old.apply(this,arguments);const s=P3PNT;const host=document.getElementById('p1Host');if(!s||!host)return;s.eff=s.eff||{};
+  // the one switch for the whole day goes; each kind of work carries its own effort
+  host.querySelectorAll('[data-p3ptphys]').forEach(b=>{const sw=b.closest('.p3swx')||b.parentElement;const lb=sw&&sw.previousElementSibling;if(lb&&lb.classList.contains('label'))lb.remove();if(sw)sw.remove()});
+  const opts=P3EFF[s.cur];const tt=host.querySelector('.p3ptt');
+  if(opts&&tt){const lev=p3EffGet(s.cur);const T=P3PTY.find(x=>x[0]===s.cur);const o=opts.find(x=>x[0]===lev)||opts[0];
+    tt.insertAdjacentHTML('afterend',`<div class="p3pteff" style="--c:${T[3]}"><div class="p3ptel">${T[1]}: how hard?</div>${p3Switch('data-p3pteff',opts.map(x=>[x[0],x[1]]),o[0])}<small class="ds">e.g. ${o[2]}</small></div>`)}
+  host.querySelectorAll('.p3ptc2.on').forEach(c=>{const h=+c.dataset.h;const id=s.hrs[h];if(!P3EFF[id])return;const ev=s.eff[h]||p3EffGet(id);const lab=(P3EFF[id].find(x=>x[0]===ev)||[])[1]||'';c.style.setProperty('--o',P3EFFO[ev]||1);c.querySelector('small').innerHTML=`${P3PTY.find(x=>x[0]===id)[1]}<em>${lab}</em>`})}})(p3PaintDraw);
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-p3pteff]');if(!x||!P3PNT)return;e.stopImmediatePropagation();p3EffSet(P3PNT.cur,x.dataset.p3pteff);const h=document.getElementById('p1Host');const sc=h?h.scrollTop:0;p3PaintDraw();const h2=document.getElementById('p1Host');if(h2)h2.scrollTop=sc},true);
+// painting stamps the current effort on each hour (same kind, different effort overwrites rather than clears)
+document.addEventListener('pointerdown',e=>{const cell=e.target.closest&&e.target.closest('.p3ptc2');if(!cell||!P3PNT)return;const h=+cell.dataset.h;const id=P3PNT.cur;P3PNT.eff=P3PNT.eff||{};
+  if(P3EFF[id]&&P3PNT.hrs[h]===id&&(P3PNT.eff[h]||p3EffGet(id))!==p3EffGet(id)){delete P3PNT.hrs[h]}P3PNT._effPaint=true},{capture:true,passive:false});
+const _p3PtMove=e=>{if(!P3PNT||!P3PNT._effPaint)return;const el=document.elementFromPoint(e.clientX,e.clientY);const cell=el&&el.closest&&el.closest('.p3ptc2');if(!cell)return;const h=+cell.dataset.h;const id=P3PNT.hrs[h];if(id&&P3EFF[id])P3PNT.eff[h]=p3EffGet(id);else delete P3PNT.eff[h]};
+document.addEventListener('pointerdown',_p3PtMove);document.addEventListener('pointermove',_p3PtMove);
+document.addEventListener('pointerup',()=>{if(P3PNT)P3PNT._effPaint=false},true);
+p3PaintSave=(function(old){return async function(){const s=P3PNT;if(!s||!s.eff)return old.apply(this,arguments);
+  // split runs where the effort changes, and give each block its own effort
+  const T=id=>P3PTY.find(x=>x[0]===id);const hrs=s.hrs;const runs=[];let run=null;
+  for(const h of P3PTH){const id=hrs[h];const ev=id&&P3EFF[id]?(s.eff[h]||p3EffGet(id)):null;if(run&&id&&run.id===id&&run.ev===ev){run.to=h+1;continue}if(run)runs.push(run);run=id?{id,ev,from:h,to:h+1}:null}if(run)runs.push(run);
+  const want=runs.map(r=>({from:String(r.from).padStart(2,'0')+':00',to:String(r.to%24).padStart(2,'0')+':00',type:T(r.id)[2],phys:r.ev||T(r.id)[4]}));
+  const hardest=want.some(b=>b.phys==='hard')?'hard':want.some(b=>b.phys==='steady')?'steady':'easy';s.phys=hardest;
+  const r=await old.apply(this,arguments);
+  try{const d=days[s.k];if(d&&d.blocks&&d.blocks.length===want.length){d.blocks.forEach((b,i)=>{b.phys=want[i].phys});await persistDay(s.k,{blocks:d.blocks})}
+    else if(d){d.blocks=want.map(b=>({...b,mind:'easy'}));await persistDay(s.k,{blocks:d.blocks})}}catch(e){}
+  return r}})(p3PaintSave);
+
+// --- check-in: "Yesterday" at the top, "Say it instead" and "Anything off?" gone, niggle and unwell as two matching tiles ---
+function p3YdaySum(yk){const bl=(D()[yk]||{}).blocks||[];const tot={};bl.forEach(b=>{const id=p3PtOf(b.type);if(id)tot[id]=(tot[id]||0)+p1Hrs(b)});
+  const e=Object.entries(tot).sort((a,b)=>b[1]-a[1]);if(!e.length)return '';return e.slice(0,3).map(([id,n])=>{const t=P3PTY.find(x=>x[0]===id);return `<span><i style="background:${t[3]}"></i>${t[1]} ${Math.round(n*2)/2} h</span>`}).join('')}
+function p3CiTop(c){const yk=iso(addD(parse(c.k||iso(todayDate())),-1));const sum=p3YdaySum(yk);
+  return `<button type="button" class="kqyday" data-p3paint="${yk}"><span class="kqyi">${ico('clock')}</span><span class="kqyt"><b>Yesterday</b>${sum?`<span class="kqys">${sum}</span>`:'<small>Paint your hours: farm, desk, driving, family</small>'}</span><span class="kqych">›</span></button>`}
+function p3CiBody(c){const k=c.k||iso(todayDate());const ng=((D()[k]||{}).niggles||[]).filter(n=>n&&n.area);const sk=(D()[k]||{}).sick;const skOn=sk&&sk.types&&sk.types.length&&!sk.better;
+  return `<div class="kqbody2"><button type="button" id="p1Hurt" class="kqbt${ng.length?' on':''}"><span class="kqbti">${ico('heart-pulse')}</span><b>Niggle or injury</b><small>${ng.length?esc(ng.map(n=>n.area.split(' /')[0]+' '+n.pain+'/10').join(', ')):'Something sore'}</small></button>
+    <button type="button" data-kqsick class="kqbt${skOn?' on':''}"><span class="kqbti">${ico('thermometer')}</span><b>Feeling unwell</b><small>${skOn?esc(sk.types.slice(0,2).join(', ')+' · '+(sk.sev||'mild')):'Cold, bug, run down'}</small></button></div>`}
+p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.ci;if(!c)return;const host=document.getElementById('p1Host');const sh=host&&host.querySelector('.ksheet');if(!sh||sh.querySelector('.kqyday'))return;
+  // out: say it, the old work section and the old day button
+  sh.querySelectorAll('#p1CiSay,.p1say,.dictbar,.dictmini,.p3wci,.p3myday').forEach(x=>x.remove());
+  let bodyAt=null;
+  if(c.quick){const off=sh.querySelector('[data-p3off]');const sec=off&&off.closest('section');if(sec){bodyAt=sec}}
+  else{const sk=sh.querySelector('#p1Sick');const hurt=sh.querySelector('#p1Hurt');if(hurt&&hurt!==sk)hurt.remove();bodyAt=sk}
+  if(bodyAt){bodyAt.insertAdjacentHTML('beforebegin',p3CiBody(c));bodyAt.remove()}
+  else{const save=sh.querySelector('.p1save, #p1CiSave');if(save)save.insertAdjacentHTML('beforebegin',p3CiBody(c))}
+  // in: Yesterday, at the top
+  const first=sh.querySelector(':scope > section, :scope > .p1blk, :scope > .p3seg, :scope > [class*="tabs"]');const head=sh.querySelector('.kshead');
+  const tabs=sh.querySelector(':scope > .p2ciday');
+  (tabs||head).insertAdjacentHTML('afterend',p3CiTop(c))}})(p1CiDraw);
+let P3SKBACK=false;
+document.addEventListener('click',e=>{const t=e.target;const c=s=>t.closest&&t.closest(s);
+  if(c('[data-kqsick]')){e.preventDefault();e.stopImmediatePropagation();P3SKBACK=!!P1.ci;const k=iso(todayDate());const cur=(D()[k]||{}).sick;P3SKQ=cur&&cur.types&&!cur.better?{types:cur.types.slice(),sev:cur.sev||'mild',meds:(cur.meds||[]).slice()}:{types:[],sev:'mild',meds:[]};p3SickSheet();return}
+  if(P3SKBACK&&c('#p1X')&&document.querySelector('#p1Host [data-p3sksave]')){e.preventDefault();e.stopImmediatePropagation();P3SKBACK=false;if(P1.ci)p1CiDraw();else p1Sheet(null);return}},true);
+p1Sheet=(function(old){return function(h){if(h==null&&P3SKBACK&&P1.ci&&document.querySelector('#p1Host [data-p3sksave]')){P3SKBACK=false;return p1CiDraw()}return old.apply(this,arguments)}})(p1Sheet);
+// painting from the check-in comes back to the check-in
+p3PaintSave=(function(old){return async function(){const back=!!P1.ci;const r=await old.apply(this,arguments);if(back&&P1.ci&&!document.querySelector('#p1Host .kqyday'))setTimeout(()=>{if(P1.ci)p1CiDraw()},60);return r}})(p3PaintSave);
+
+// --- phone away: the bar ends at your bedtime and moves with it ---
+function p3PhoneFit(){const c=P1.ci;const host=document.getElementById('p1Host');if(!c||c.quick||!host)return;const old=host.querySelector('.p3tmbph');if(!old)return;
+  const lo=17*60;let bed=p3TmbMin(c.bed,lo);if(bed==null)bed=23*60;const max=bed,min=Math.floor((bed-5*60)/60)*60;
+  let a=p3TmbMin(c.screenOff,lo);const set=a!=null;if(set&&a>max){a=max;c.screenOff=p3TmbFmt(a)}if(!set)a=Math.max(min,max-60);a=Math.max(min,a);
+  const ticks=[];for(let m=Math.ceil(min/60)*60;m<=max;m+=60)ticks.push(m);
+  old.outerHTML=`<div class="p3tmbph${set?'':' p3tmboff'}">${p3TBar('cif-phone',{min,max,step:5,a,icA:'phone',labA:'Phone away at',ticks,big:false,onChange:(v,_,end)=>{c.screenOff=p3TmbFmt(v);const box=host.querySelector('.p3tmbph');if(box){box.classList.remove('p3tmboff');box.querySelector('.p3tmbpv').textContent=p3TmbFmt(v)}if(end)setTimeout(p1Queue,0)}})}<div class="p3tmbpl"><span class="p3tmbpv">${set?p3TmbFmt(a):'Not set'}</span>${set?'':'<small>Drag to set, up to bedtime</small>'}</div></div>`}
+p1CiDraw=(function(old){return function(){old.apply(this,arguments);try{p3PhoneFit()}catch(e){}}})(p1CiDraw);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
