@@ -2240,6 +2240,11 @@ document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.clos
       if((/›$/.test(t)||e.classList.contains('back'))&&e.children.length<=2){const s=getComputedStyle(e);const bd=parseFloat(s.borderTopWidth)>0&&s.borderTopColor!=='rgba(0, 0, 0, 0)';const bg=s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.backgroundImage!=='none';if(!bd&&!bg)e.classList.add('kqtap')}});
     document.querySelectorAll('.card').forEach(cd=>{const h=cd.querySelector('h2, h3');if(h&&/^Koach/.test((h.textContent||'').trim()))cd.classList.add('kqkoach')});
     document.querySelectorAll('.seg a, .seg button').forEach(e=>{if(/^Koach/.test((e.textContent||'').trim()))e.classList.add('kqkt')});
+    // Koach always carries the AI sparkle
+    const SP='<svg class="kqsp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.6 4.8L18 9.5l-4.4 1.7L12 16l-1.6-4.8L6 9.5l4.4-1.7z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>';
+    document.querySelectorAll('.card.kqkoach h2:first-of-type, .seg .kqkt').forEach(h=>{if(!h.querySelector('.kqsp,.kqspb'))h.insertAdjacentHTML('afterbegin',`<span class="kqspb">${SP}</span>`)});
+    document.querySelectorAll('[data-koachall],[data-koachdraft="1"],[data-nutkoach],[data-koach]').forEach(b=>{if(!b.querySelector('.kqsp'))b.insertAdjacentHTML('afterbegin',SP)});
+    document.querySelectorAll('.flag').forEach(f=>{const w=f.querySelector('.who b');const ic=f.querySelector('.ic');if(w&&ic&&/^Koach/.test(w.textContent)&&!ic.querySelector('.kqsp')){ic.innerHTML=SP;ic.classList.add('kqic')}});
   }catch(e){}};
   new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.documentElement,{subtree:true,childList:true})})();
 // ---- event times: drag a start and finish on one bar ----

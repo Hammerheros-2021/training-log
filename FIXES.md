@@ -45,17 +45,21 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 | 39 | 3 Dec | Food "Today so far" too busy; meal plan nudge card at the bottom | Banked, not pushed: How we work it out is a small i by the title, fasting is a quiet line under it, What to eat is the main button. The meal plan card is gone; the Meal plan button gets an amber dot and "Ends today" |
 | 40 | 3 Dec | Ask Koach bar taking space on Today | Banked, not pushed: bar removed from Today; small Ask button in Koach's card; the ask box sits at the top of Koach's dropdown |
 
-## 41. Plan tidied (3 Dec, banked)
+## 41. Plan tidied (3 Dec, pushed)
 - Week and Month tabs coloured like Food's (sky and violet). Routes removed.
 - Koach note at the top of the day: looks at niggles, yesterday's session and what's next (e.g. "If the left calf is still sore tonight, swap Friday's threshold for an easy run or a strength session"). Replaces "Rest day / Log anything you did below".
 - The session's exercise list folds behind "See the session".
 - "Add a second session" reads "Add a session" on a rest day.
 - Month: colour bars instead of text tags, no bar on rest days, green dot for Team S&C, gradient ring on today, a legend underneath.
 
-## 42. Today left alone, Food card trimmed, Plan top calmer (3 Dec, banked)
+## 42. Today left alone, Food card trimmed, Plan top calmer (3 Dec, pushed)
 - Today: Koach card back to its live size. Ask is a small round icon in its top corner. Tap it and it starts listening straight away; when you stop talking it sends the question and the answer comes up in the Ask sheet. No ask bar inside Koach's dropdown.
 - Food: "Today so far" title gone. Yellow Fasted pill top left, small "i" top right (how we work it out). What to eat a size between old and last proposal.
 - Plan: Team S&C is one slim line, tighter gaps, Koach note same style as Today (K avatar), max 3 lines, tap to see all. Shorter wording.
 - (42b) Fasted pill quieter: just "Fasted 11.9 h", no times, thin amber outline. Plan top: even 12px gaps between Team S&C, Week/Month, Koach and the session. Ask sheet: listening button in Keel gradient with a pulse, "Clear these" a plain link.
 - (42c) Koach always shows the AI sparkle (Today card, Plan note, Ask icon, Ask sheet header and Ask button). Talking to Koach uses the Keel gradient: Speak has a gradient outline, and goes full gradient while listening.
 - (42d) Today Koach: dropdown arrow moved to bottom right so it isn't crowding the Ask sparkle. DESIGN.md added: Darren's standing design rules.
+
+## 43. Prototype 3 label removed, coach dashboard Koach sparkle (3 Dec, pushed)
+- 'Prototype 3' gone from the header, loading screen, sign-in and browser tab.
+- Coach dashboard: Koach cards, the Koach suggestions tab and Koach buttons carry the AI sparkle.
