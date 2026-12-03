@@ -8519,8 +8519,9 @@ render=(function(old){return function(){old.apply(this,arguments);try{document.q
 render=(function(old){return function(){old.apply(this,arguments);try{
   const card=document.querySelector('main .p1ftot');if(card&&!card.dataset.kqc){card.dataset.kqc='1';const h2=card.querySelector('.chead h2');const tr=card.querySelector('.p3totr');
     const how=tr&&tr.querySelector('[data-howcalc]');const fast=tr&&tr.querySelector('[data-p3fast]');
-    if(h2&&how){h2.insertAdjacentHTML('beforeend',`<button type="button" class="kqinfo" data-howcalc aria-label="How we work it out">i</button>`);how.remove()}
-    if(h2&&fast){const t=fast.cloneNode(true);const sm=t.querySelector('small');const sub=sm?sm.textContent:'';if(sm)sm.remove();h2.parentElement.insertAdjacentHTML('beforeend',`<button type="button" class="kqfast" data-p3fast>${esc(t.textContent.trim())}${sub?` · ${esc(sub)}`:''}</button>`);fast.remove()}
+    const top=document.createElement('div');top.className='kqtop';if(fast){fast.classList.add('kqfastp');top.appendChild(fast)}else top.appendChild(document.createElement('span'));
+    if(how){how.remove();top.insertAdjacentHTML('beforeend',`<button type="button" class="kqinfo" data-howcalc aria-label="How we work it out">i</button>`)}
+    const ch=card.querySelector('.chead');if(ch){ch.replaceWith(top)}else card.prepend(top);
     if(tr&&!tr.children.length)tr.remove()}
   // the meal plan nudge cards go; a dot on the Meal plan button says it instead
   const due=typeof planDue==='function'?planDue():null;
@@ -8531,10 +8532,17 @@ render=(function(old){return function(){old.apply(this,arguments);try{
 // ================= 3 Dec: Ask Koach lives in Koach's card, not as its own bar on Today =================
 const KQASK='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 10.5h5M9.5 13.5h3"/></svg>';
 render=(function(old){return function(){old.apply(this,arguments);try{const k=document.querySelector('main .p3koach');if(!k||k.querySelector('.kqaskbtn'))return;
-  k.insertAdjacentHTML('afterbegin',`<button type="button" class="kqaskbtn" data-p3ask aria-label="Ask Koach anything">${KQASK}<span>Ask</span></button>`)}catch(e){}try{document.querySelectorAll('main .p3koach .kcbody').forEach(b=>{if(!b.querySelector('.kqaskin'))b.insertAdjacentHTML('afterbegin',`<button type="button" class="p3askbar kqaskin" data-p3ask><span class="ki" aria-hidden="true">${KQASK}</span><span>Ask Koach anything</span></button>`)})}catch(e){}}})(render);
-// inside Koach's pull-up panel, the ask box sits at the top
-p3KoachSheet=(function(old){return function(){const r=old.apply(this,arguments);try{const host=document.getElementById('p1Host');if(host&&!host.querySelector('.kqaskin')){const a=host.querySelector('.kshead');if(a)a.insertAdjacentHTML('afterend',`<button type="button" class="p3askbar kqaskin" data-p3ask><span class="ki" aria-hidden="true">${KQASK}</span><span>Ask Koach anything</span></button>`)}}catch(e){}return r}})(p3KoachSheet);
+  k.insertAdjacentHTML('afterbegin',`<button type="button" class="kqaskbtn" data-kqask aria-label="Ask Koach, starts listening">${KQASK}</button>`)}catch(e){}}})(render);
+// tap Ask: the ask sheet opens and starts listening straight away; when you stop talking it sends the question
+let P3AUTO=false,P3AUTOT=null;
+function kqAskListen(){P3AUTO=true;p3AskOpen('');setTimeout(()=>{const b=document.querySelector('#p3askHost [data-speak]');if(!b)return;
+  if(canRecord()){rcStart('p3askT',b);rc.released=true;rc.mode='tap'}else{speakInto('p3askT',b);if(!gRec){P3AUTO=false;const t=$('#p3askT');if(t)t.focus()}}},120)}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-kqask]');if(!x)return;e.preventDefault();e.stopImmediatePropagation();kqAskListen()},true);
+document.addEventListener('input',e=>{if(!P3AUTO||e.isTrusted||!e.target||e.target.id!=='p3askT')return;clearTimeout(P3AUTOT);P3AUTOT=setTimeout(()=>{if(!P3AUTO)return;P3AUTO=false;try{if(gRec)gRec.stop()}catch(z){}if(($('#p3askT').value||'').trim())p3AskGo()},canRecord()?300:1600)},true);
+// typing yourself, or closing the sheet, cancels the auto-send
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='p3askT'){P3AUTO=false;clearTimeout(P3AUTOT)}},true);
 
+document.addEventListener('click',e=>{const n=e.target.closest&&e.target.closest('[data-kqnote]');if(n)n.classList.toggle('open')});
 // ================= 3 Dec: Plan. Coloured Week and Month, Routes gone, Koach's note on the day, session folded, cleaner month =================
 planNav=function(cur){return p1Nav('data-pnav',cur==='today'?'':cur,[['plan','calendar','Week','','var(--k-sky)'],['month','calendar-days','Month','','var(--k-violet)']])};
 // "Add a second session" on a day with nothing on reads "Add a session"
@@ -8545,11 +8553,11 @@ function p3PlanNote(k){const lc=n=>/hyrox/i.test(n)?n.replace(/hyrox/i,'Hyrox').
   const yl=(logs||{})[yk];const yb=p3DayBits(yk);const yName=yl&&yl.status==='done'?lc(TNAME[yb.ty]||'session'):null;const yHard=yl&&yl.status==='done'&&((+yl.rpe||0)>=7||['T','X','H'].includes(yb.ty));
   let nx=null;for(let i=1;i<=4;i++){const kk=iso(addD(d0,i));const b=p3DayBits(kk);if(b.ty&&b.ty!=='R'){nx={k:kk,ty:b.ty,day:fmtD(parse(kk),{weekday:'long'})};break}}
   const lower=ng&&/calf|achilles|hamstring|quad|groin|knee|ankle|foot|hip|shin/i.test(ng.area||'');
-  const swapFor=ty=>({T:'an easy run or a strength session',X:'an easy run instead of the long one',H:'strength or a bike session',E:'a bike or a swim',S:'upper body and core'}[ty]||'something easy');
+  const swapFor=ty=>({T:'an easy run or strength',X:'an easy run instead of the long one',H:'strength or a bike session',E:'a bike or a swim',S:'upper body and core'}[ty]||'something easy');
   const area=ng?(ng.side&&ng.side!=='Both'?ng.side.toLowerCase()+' ':'')+(ng.area||'').toLowerCase():'';
   const bal=typeof readiness==='function'?readiness(today):null;
-  if(f.ty==='R'){let t='Rest day';t+=yName?(yHard?`, and well timed after yesterday's ${yName}.`:`. Easy after yesterday's ${yName}.`):'.';
-    if(ng&&nx)t+=` If the ${area} is still sore tonight, swap ${nx.day}'s ${lc(TNAME[nx.ty]||'session')} for ${swapFor(nx.ty)}.`;else if(ng)t+=` Keep an eye on the ${area}: a walk and the mobility follow-along are plenty.`;else t+=' A walk or 10 minutes of mobility is plenty.';return t}
+  if(f.ty==='R'){let t='Rest day';t+=yName?` after yesterday's ${yName}.`:'.';
+    if(ng&&nx)t+=` If the ${area} is still sore tonight, swap ${nx.day.slice(0,3)}'s ${lc(TNAME[nx.ty]||'session')} for ${swapFor(nx.ty)}.`;else if(ng)t+=` Keep an eye on the ${area}: a walk and the mobility follow-along are plenty.`;else t+=' A walk or 10 minutes of mobility is plenty.';return t}
   if(ng&&+ng.pain>=4&&lower&&['T','X','H','E'].includes(f.ty))return `The ${area} is at ${ng.pain}/10. Swap today's ${lc(TNAME[f.ty]||'session')} for ${swapFor(f.ty)}, and see how it is tomorrow.`;
   if(bal!=null&&bal<45&&['T','X','H'].includes(f.ty))return `Balance is ${bal} today. Do the ${lc(TNAME[f.ty]||'session')} at about 80%, or swap it with the next easy day.`;
   if(ng)return `Go ahead with today's ${lc(TNAME[f.ty]||'session')}, but stop if the ${area} gets worse.`;
@@ -8560,7 +8568,7 @@ render=(function(old){return function(){old.apply(this,arguments);try{if((locati
   const k=(typeof P3WK!=='undefined'&&P3WK.sel)||iso(sel||todayDate());
   // Koach's note replaces "Rest day / Log anything you did below"
   const note=p3PlanNote(iso(sel||todayDate()));const st=m.querySelector(':scope > .stline');
-  if(note&&!m.querySelector('.kqnote')&&!m.querySelector('.p3month')){const html=`<div class="kqnote"><span class="kqni">${KQSP}</span><div><small>Koach</small><p>${esc(note)}</p></div></div>`;if(st&&st.classList.contains('rest'))st.outerHTML=html;else if(st)st.insertAdjacentHTML('afterend',html);else{const nav=m.querySelector('.p1nav');if(nav)nav.insertAdjacentHTML('afterend',html)}}
+  if(note&&!m.querySelector('.kqnote')&&!m.querySelector('.p3month')){const html=`<div class="kqnote" data-kqnote><span class="kqni">K</span><div><small>Koach</small><p>${esc(note)}</p></div></div>`;if(st&&st.classList.contains('rest'))st.outerHTML=html;else if(st)st.insertAdjacentHTML('afterend',html);else{const nav=m.querySelector('.p1nav');if(nav)nav.insertAdjacentHTML('afterend',html)}}
   // the session itself folds away behind "See the session"
   const art=st?null:null;m.querySelectorAll(':scope > article.card').forEach(a=>{const sb=a.querySelector(':scope > .sbody');if(!sb||a.querySelector('.kqsess'))return;const n=sb.querySelectorAll('li,.exrow,.ex,[data-ex]').length||sb.children.length;const id=a.querySelector('.shead')?a.querySelector('.shead').textContent.trim().slice(0,40):'s';
     const det=document.createElement('details');det.className='kqsess';if(P3SOF[id])det.open=true;det.innerHTML=`<summary><span>See the session</span><small>${n} exercise${n===1?'':'s'}</small></summary>`;sb.parentNode.insertBefore(det,sb);det.appendChild(sb);det.addEventListener('toggle',()=>{P3SOF[id]=det.open})});

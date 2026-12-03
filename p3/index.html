@@ -2378,10 +2378,12 @@ a.rprog,a.rprog *,main a.card,main a.card *{text-decoration:none!important}
 
 /* 3 Dec: Food, Today so far */
 .kqinfo{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:8px;vertical-align:3px;border-radius:50%;border:1px solid rgba(91,108,255,.45);background:rgba(91,108,255,.12);color:#8E9BFF;font:600 12px/1 Inter,sans-serif;font-style:italic;padding:0;cursor:pointer}
-.kqfast{display:block;margin-top:4px;padding:0;border:0;background:none;color:var(--text-muted,var(--muted));font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.kqtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:16px 16px 0}
+.kqtop .kqinfo{width:28px;height:28px;margin:0;font-size:14px;vertical-align:0}
+.kqtop .kqfastp{margin:0!important;padding:5px 12px!important;font-size:13px!important;min-height:0!important;line-height:1.2}.kqtop .kqfastp,.kqtop .kqfastp *{font-size:12.5px!important}.kqtop .kqfastp small{font-size:11px!important;margin-left:4px}
 .p1ftot .p3nwi{justify-content:center;align-items:center}.p1ftot .p3nwb.lo{flex:none;padding:7px 12px!important}
-.p1ftot .p3nwb.rot{padding:12px 22px!important;font-size:15px!important;font-weight:500;gap:8px!important;flex:1;max-width:260px;justify-content:center}
-.p1ftot .p3nwb.rot span{color:var(--text)!important}.p1ftot .p3nwb.rot .ki{width:18px;height:18px}
+.p1ftot .p3nwb.rot{padding:9px 18px!important;font-size:14.5px!important;font-weight:500;gap:7px!important;flex:none;justify-content:center}
+.p1ftot .p3nwb.rot span{color:var(--text)!important}.p1ftot .p3nwb.rot .ki{width:16px;height:16px}
 /* Meal plan button: a dot when it needs doing */
 [data-fview="plan"][aria-pressed].kqdue{position:relative}
 [data-fview="plan"][aria-pressed].kqdue .p1ni{position:relative}[data-fview="plan"][aria-pressed].kqdue .p1ni::after{content:"";position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:#F2B94B;box-shadow:0 0 0 3px var(--bg,#000)}
@@ -2390,16 +2392,21 @@ a.rprog,a.rprog *,main a.card,main a.card *{text-decoration:none!important}
 /* 3 Dec: Ask Koach folded into Koach's card */
 main > .p3askbar{display:none!important}
 .p3koach{position:relative}
-.kqaskbtn{position:absolute;top:12px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 10px;border-radius:999px;border:1px solid rgba(91,108,255,.4);background:rgba(91,108,255,.14);color:var(--text);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
-.kqaskbtn svg{color:#9AA6FF}
-.p3koach .p1read>summary,.p3koach .p1readc{padding-right:92px!important}
-.kqaskin{flex:none!important;margin:0 0 12px!important;width:100%}
+.kqaskbtn{position:absolute;top:10px;right:12px;z-index:2;width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(91,108,255,.4);background:rgba(91,108,255,.14);color:#9AA6FF;cursor:pointer}
+.kqaskbtn svg{width:16px;height:16px}
 
 /* 3 Dec: Plan */
-.kqnote{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;margin:0 0 14px;border-radius:18px;border:1px solid transparent;background:linear-gradient(var(--surface,#111),var(--surface,#111)) padding-box,linear-gradient(120deg,rgba(226,61,158,.55),rgba(91,108,255,.55) 55%,rgba(52,227,160,.45)) border-box}
-.kqni{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#E23D9E,#5B6CFF)}
+.kqnote{display:flex;gap:12px;align-items:center;padding:12px 16px;margin:0 0 12px;cursor:pointer;border-radius:18px;border:1px solid transparent;background:linear-gradient(var(--surface,#111),var(--surface,#111)) padding-box,linear-gradient(120deg,rgba(226,61,158,.55),rgba(91,108,255,.55) 55%,rgba(52,227,160,.45)) border-box}
+.kqni{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px/1 var(--font-body,inherit);background:linear-gradient(135deg,#E23D9E,#5B6CFF 60%,#34E3A0)}
 .kqnote small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,#E23D9E,#7B8CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
-.kqnote p{margin:2px 0 0;font-size:14.5px;line-height:1.45;color:var(--text)}
+.kqnote p{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.kqnote.open p{-webkit-line-clamp:unset;display:block}
+.kqnote small{font-size:12px!important;letter-spacing:0!important;text-transform:none!important}
+/* Plan top: slimmer Team S&C row */
+main > details.p3team>summary{padding:10px 14px!important;min-height:0!important}
+main > details.p3team>summary .p3tmi{width:28px!important;height:28px!important;flex:none}main > details.p3team>summary .p3tmi svg{width:16px;height:16px}
+main > details.p3team>summary>span:last-child{flex-direction:row!important;align-items:baseline;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}main > details.p3team>summary b{font-size:15px!important;flex:none}main > details.p3team>summary small{font-size:13px!important;overflow:hidden;text-overflow:ellipsis}main > details.p3team>summary small::before{content:'· '}
+main > details.p3team{margin-bottom:0!important}
+main > details.p3team + .p1nav{margin-top:-16px!important}main > .p1nav + .kqnote{margin-top:-14px!important}
 details.kqsess{margin:4px 16px 14px;border-radius:14px;border:1px solid var(--line)}
 details.kqsess>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}details.kqsess>summary::-webkit-details-marker{display:none}
 details.kqsess>summary span{flex:1;font-weight:500}details.kqsess>summary small{color:var(--text-muted,var(--muted));font-size:12.5px}
@@ -2447,6 +2454,6 @@ details.kqsess[open]>summary::after{transform:rotate(180deg)}details.kqsess>.sbo
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p7f"></script>
+<script src="/p3/app.js?v=p7g"></script>
 </body>
 </html>

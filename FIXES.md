@@ -51,3 +51,8 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - The session's exercise list folds behind "See the session".
 - "Add a second session" reads "Add a session" on a rest day.
 - Month: colour bars instead of text tags, no bar on rest days, green dot for Team S&C, gradient ring on today, a legend underneath.
+
+## 42. Today left alone, Food card trimmed, Plan top calmer (3 Dec, banked)
+- Today: Koach card back to its live size. Ask is a small round icon in its top corner. Tap it and it starts listening straight away; when you stop talking it sends the question and the answer comes up in the Ask sheet. No ask bar inside Koach's dropdown.
+- Food: "Today so far" title gone. Yellow Fasted pill top left, small "i" top right (how we work it out). What to eat a size between old and last proposal.
+- Plan: Team S&C is one slim line, tighter gaps, Koach note same style as Today (K avatar), max 3 lines, tap to see all. Shorter wording.
