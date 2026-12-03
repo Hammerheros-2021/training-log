@@ -8532,7 +8532,7 @@ render=(function(old){return function(){old.apply(this,arguments);try{
 // ================= 3 Dec: Ask Koach lives in Koach's card, not as its own bar on Today =================
 const KQASK='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 10.5h5M9.5 13.5h3"/></svg>';
 render=(function(old){return function(){old.apply(this,arguments);try{const k=document.querySelector('main .p3koach');if(!k||k.querySelector('.kqaskbtn'))return;
-  k.insertAdjacentHTML('afterbegin',`<button type="button" class="kqaskbtn" data-kqask aria-label="Ask Koach, starts listening">${KQASK}</button>`)}catch(e){}}})(render);
+  k.insertAdjacentHTML('afterbegin',`<button type="button" class="kqaskbtn" data-kqask aria-label="Ask Koach, starts listening">${KQSP}</button>`)}catch(e){}}})(render);
 // tap Ask: the ask sheet opens and starts listening straight away; when you stop talking it sends the question
 let P3AUTO=false,P3AUTOT=null;
 function kqAskListen(){P3AUTO=true;p3AskOpen('');setTimeout(()=>{const b=document.querySelector('#p3askHost [data-speak]');if(!b)return;
@@ -8543,6 +8543,11 @@ document.addEventListener('input',e=>{if(!P3AUTO||e.isTrusted||!e.target||e.targ
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='p3askT'){P3AUTO=false;clearTimeout(P3AUTOT)}},true);
 
 document.addEventListener('click',e=>{const n=e.target.closest&&e.target.closest('[data-kqnote]');if(n)n.classList.toggle('open')});
+// Koach always shows the AI sparkle: avatars, the Ask sheet header and its talk button
+render=(function(old){return function(){old.apply(this,arguments);try{document.querySelectorAll('.p1kav').forEach(a=>{if(!a.querySelector('svg'))a.innerHTML=KQSP})}catch(e){}}})(render);
+p3AskOpen=(function(old){return function(){const r=old.apply(this,arguments);try{const h=document.getElementById('p1Host');const h2=h&&h.querySelector('.kshead h2');if(h2&&!h2.querySelector('.p1kav'))h2.insertAdjacentHTML('afterbegin',`<span class="p1kav kqh" aria-hidden="true">${KQSP}</span>`);kqAskTag()}catch(e){}return r}})(p3AskOpen);
+p3AskDraw=(function(old){return function(){const r=old.apply(this,arguments);kqAskTag();return r}})(p3AskDraw);
+function kqAskTag(){document.querySelectorAll('#p3askHost [data-speak]').forEach(b=>b.classList.add('kqtalk'));const g=document.getElementById('p3askGo');if(g&&!g.querySelector('svg'))g.insertAdjacentHTML('afterbegin',KQSP+' ')}
 // ================= 3 Dec: Plan. Coloured Week and Month, Routes gone, Koach's note on the day, session folded, cleaner month =================
 planNav=function(cur){return p1Nav('data-pnav',cur==='today'?'':cur,[['plan','calendar','Week','','var(--k-sky)'],['month','calendar-days','Month','','var(--k-violet)']])};
 // "Add a second session" on a day with nothing on reads "Add a session"
@@ -8568,7 +8573,7 @@ render=(function(old){return function(){old.apply(this,arguments);try{if((locati
   const k=(typeof P3WK!=='undefined'&&P3WK.sel)||iso(sel||todayDate());
   // Koach's note replaces "Rest day / Log anything you did below"
   const note=p3PlanNote(iso(sel||todayDate()));const st=m.querySelector(':scope > .stline');
-  if(note&&!m.querySelector('.kqnote')&&!m.querySelector('.p3month')){const html=`<div class="kqnote" data-kqnote><span class="kqni">K</span><div><small>Koach</small><p>${esc(note)}</p></div></div>`;if(st&&st.classList.contains('rest'))st.outerHTML=html;else if(st)st.insertAdjacentHTML('afterend',html);else{const nav=m.querySelector('.p1nav');if(nav)nav.insertAdjacentHTML('afterend',html)}}
+  if(note&&!m.querySelector('.kqnote')&&!m.querySelector('.p3month')){const html=`<div class="kqnote" data-kqnote><span class="kqni">${KQSP}</span><div><small>Koach</small><p>${esc(note)}</p></div></div>`;if(st&&st.classList.contains('rest'))st.outerHTML=html;else if(st)st.insertAdjacentHTML('afterend',html);else{const nav=m.querySelector('.p1nav');if(nav)nav.insertAdjacentHTML('afterend',html)}}
   // the session itself folds away behind "See the session"
   const art=st?null:null;m.querySelectorAll(':scope > article.card').forEach(a=>{const sb=a.querySelector(':scope > .sbody');if(!sb||a.querySelector('.kqsess'))return;const n=sb.querySelectorAll('li,.exrow,.ex,[data-ex]').length||sb.children.length;const id=a.querySelector('.shead')?a.querySelector('.shead').textContent.trim().slice(0,40):'s';
     const det=document.createElement('details');det.className='kqsess';if(P3SOF[id])det.open=true;det.innerHTML=`<summary><span>See the session</span><small>${n} exercise${n===1?'':'s'}</small></summary>`;sb.parentNode.insertBefore(det,sb);det.appendChild(sb);det.addEventListener('toggle',()=>{P3SOF[id]=det.open})});

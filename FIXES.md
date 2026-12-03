@@ -57,3 +57,4 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Food: "Today so far" title gone. Yellow Fasted pill top left, small "i" top right (how we work it out). What to eat a size between old and last proposal.
 - Plan: Team S&C is one slim line, tighter gaps, Koach note same style as Today (K avatar), max 3 lines, tap to see all. Shorter wording.
 - (42b) Fasted pill quieter: just "Fasted 11.9 h", no times, thin amber outline. Plan top: even 12px gaps between Team S&C, Week/Month, Koach and the session. Ask sheet: listening button in Keel gradient with a pulse, "Clear these" a plain link.
+- (42c) Koach always shows the AI sparkle (Today card, Plan note, Ask icon, Ask sheet header and Ask button). Talking to Koach uses the Keel gradient: Speak has a gradient outline, and goes full gradient while listening.
