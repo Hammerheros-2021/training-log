@@ -66,4 +66,5 @@ Check every change against this list before showing a preview. Add a dated line 
 - 2026-12-03: Today locked. Koach size fixed to live. AI sparkle for Koach. Gradient for Koach dictation. No redundant titles. "i" for explanations. Quiet Fasted pill. Even 12px spacing on Plan. Ask and arrow spaced apart.
 - 2026-12-03 evening: check-in rules above (Yesterday on top, no Say it, no Anything off, niggle/unwell tiles, phone bar capped at bedtime, effort per kind of work).
 - 2026-12-03 17:30: both check-ins identical layout, simpler night questions, heart rate row and beating-heart sheet, short labels, discreet effort line. Effort sets: Farm Light/Steady/Hard, Desk Easy/Stressful, Driving none, Family Relaxed/Active, Trade Light/Heavy.
+- 2026-12-03 17:50: heart rate visuals are a thin Keel-gradient outline heart, never a big filled pink cartoon heart.
 - 2026-12-03 17:45: one check-in (no sliders version). Heart rate: proper gradient heart, 30-second count doubled, screen kept awake, beep and buzz at the end, simple In bed / Lying down / Sitting switch, no pictures. Training added as a kind of day (Pitch, Gym, Run, Class).
