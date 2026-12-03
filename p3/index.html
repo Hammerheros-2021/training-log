@@ -2375,6 +2375,25 @@ a.rprog,a.rprog *,main a.card,main a.card *{text-decoration:none!important}
 .p3rsctx{flex:none!important;text-align:center;font-size:13px;color:var(--text);margin:2px 0 4px;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent);align-self:center;width:fit-content;margin-left:auto;margin-right:auto}
 .p3range.grad.cold::-webkit-slider-runnable-track{background:linear-gradient(90deg,#3B5BDB,#3FB6D9 55%,#34E3A0)}
 .p3range.grad.hot::-webkit-slider-runnable-track{background:linear-gradient(90deg,#F2B94B,#FF8A5B 55%,#FF6B7A)}
+
+/* 3 Dec: Food, Today so far */
+.kqinfo{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:8px;vertical-align:3px;border-radius:50%;border:1px solid rgba(91,108,255,.45);background:rgba(91,108,255,.12);color:#8E9BFF;font:600 12px/1 Inter,sans-serif;font-style:italic;padding:0;cursor:pointer}
+.kqfast{display:block;margin-top:4px;padding:0;border:0;background:none;color:var(--text-muted,var(--muted));font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.p1ftot .p3nwi{justify-content:center;align-items:center}.p1ftot .p3nwb.lo{flex:none;padding:7px 12px!important}
+.p1ftot .p3nwb.rot{padding:12px 22px!important;font-size:15px!important;font-weight:500;gap:8px!important;flex:1;max-width:260px;justify-content:center}
+.p1ftot .p3nwb.rot span{color:var(--text)!important}.p1ftot .p3nwb.rot .ki{width:18px;height:18px}
+/* Meal plan button: a dot when it needs doing */
+[data-fview="plan"][aria-pressed].kqdue{position:relative}
+[data-fview="plan"][aria-pressed].kqdue .p1ni{position:relative}[data-fview="plan"][aria-pressed].kqdue .p1ni::after{content:"";position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:#F2B94B;box-shadow:0 0 0 3px var(--bg,#000)}
+[data-fview="plan"][aria-pressed].kqdue small{color:#F2B94B!important}
+
+/* 3 Dec: Ask Koach folded into Koach's card */
+main > .p3askbar{display:none!important}
+.p3koach{position:relative}
+.kqaskbtn{position:absolute;top:12px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 10px;border-radius:999px;border:1px solid rgba(91,108,255,.4);background:rgba(91,108,255,.14);color:var(--text);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.kqaskbtn svg{color:#9AA6FF}
+.p3koach .p1read>summary,.p3koach .p1readc{padding-right:92px!important}
+.kqaskin{flex:none!important;margin:0 0 12px!important;width:100%}
 </style>
 </head>
 <body class="kloading">
@@ -2400,6 +2419,6 @@ a.rprog,a.rprog *,main a.card,main a.card *{text-decoration:none!important}
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p7c"></script>
+<script src="/p3/app.js?v=p7e"></script>
 </body>
 </html>

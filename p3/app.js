@@ -8515,6 +8515,26 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
 
 render=(function(old){return function(){old.apply(this,arguments);try{document.querySelectorAll('[data-rpick="Hot bath"] > span:first-child').forEach(sp=>{if(!sp.querySelector('svg'))sp.innerHTML=ico('bath')})}catch(e){}}})(render);
 
+// ================= 3 Dec: Food "Today so far" cleaned up; meal plan nudge becomes a dot on Meal plan =================
+render=(function(old){return function(){old.apply(this,arguments);try{
+  const card=document.querySelector('main .p1ftot');if(card&&!card.dataset.kqc){card.dataset.kqc='1';const h2=card.querySelector('.chead h2');const tr=card.querySelector('.p3totr');
+    const how=tr&&tr.querySelector('[data-howcalc]');const fast=tr&&tr.querySelector('[data-p3fast]');
+    if(h2&&how){h2.insertAdjacentHTML('beforeend',`<button type="button" class="kqinfo" data-howcalc aria-label="How we work it out">i</button>`);how.remove()}
+    if(h2&&fast){const t=fast.cloneNode(true);const sm=t.querySelector('small');const sub=sm?sm.textContent:'';if(sm)sm.remove();h2.parentElement.insertAdjacentHTML('beforeend',`<button type="button" class="kqfast" data-p3fast>${esc(t.textContent.trim())}${sub?` · ${esc(sub)}`:''}</button>`);fast.remove()}
+    if(tr&&!tr.children.length)tr.remove()}
+  // the meal plan nudge cards go; a dot on the Meal plan button says it instead
+  const due=typeof planDue==='function'?planDue():null;
+  document.querySelectorAll('main .rpill[data-fview="plan"]').forEach(b=>b.remove());
+  const mp=document.querySelector('main [data-fview="plan"][aria-pressed]');if(mp){mp.classList.toggle('kqdue',!!due);const sm=mp.querySelector('small');if(sm&&due)sm.textContent=due==='none'?'Make one':'Ends today'}
+}catch(e){}}})(render);
+
+// ================= 3 Dec: Ask Koach lives in Koach's card, not as its own bar on Today =================
+const KQASK='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 10.5h5M9.5 13.5h3"/></svg>';
+render=(function(old){return function(){old.apply(this,arguments);try{const k=document.querySelector('main .p3koach');if(!k||k.querySelector('.kqaskbtn'))return;
+  k.insertAdjacentHTML('afterbegin',`<button type="button" class="kqaskbtn" data-p3ask aria-label="Ask Koach anything">${KQASK}<span>Ask</span></button>`)}catch(e){}try{document.querySelectorAll('main .p3koach .kcbody').forEach(b=>{if(!b.querySelector('.kqaskin'))b.insertAdjacentHTML('afterbegin',`<button type="button" class="p3askbar kqaskin" data-p3ask><span class="ki" aria-hidden="true">${KQASK}</span><span>Ask Koach anything</span></button>`)})}catch(e){}}})(render);
+// inside Koach's pull-up panel, the ask box sits at the top
+p3KoachSheet=(function(old){return function(){const r=old.apply(this,arguments);try{const host=document.getElementById('p1Host');if(host&&!host.querySelector('.kqaskin')){const a=host.querySelector('.kshead');if(a)a.insertAdjacentHTML('afterend',`<button type="button" class="p3askbar kqaskin" data-p3ask><span class="ki" aria-hidden="true">${KQASK}</span><span>Ask Koach anything</span></button>`)}}catch(e){}return r}})(p3KoachSheet);
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}
