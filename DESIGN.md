@@ -42,6 +42,13 @@ Check every change against this list before showing a preview. Add a dated line 
 - Use the body map in the same style everywhere.
 - Use Keel colours and gradients. Tabs and nav get a little colour, tinted the way Food's nav is.
 
+## Sessions (step by step)
+- Assume the person is wrecked mid-session. One clear instruction per screen, big text, nothing to work out.
+- Always say where you are and what's next: "Round 2 of 3 · B1 · 8 each leg", "Now B2 · no rest", "Rest 90 s".
+- Supersets alternate round by round. Rest comes after the round, not between the pair. Exercises on their own rest after every set.
+- Paired exercises have matching rounds, or the screen says plainly what to do with the extra.
+- You can always go back and fix a logged set.
+
 ## Input
 - Make it easy with thumbs: tap and paint, not fiddly dragging.
 - Log after the fact and keep it simple (e.g. recovery: type, duration, approximate temperature).
@@ -68,3 +75,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 2026-12-03 17:30: both check-ins identical layout, simpler night questions, heart rate row and beating-heart sheet, short labels, discreet effort line. Effort sets: Farm Light/Steady/Hard, Desk Easy/Stressful, Driving none, Family Relaxed/Active, Trade Light/Heavy.
 - 2026-12-03 17:50: heart rate visuals are a thin Keel-gradient outline heart, never a big filled pink cartoon heart.
 - 2026-12-03 17:45: one check-in (no sliders version). Heart rate: proper gradient heart, 30-second count doubled, screen kept awake, beep and buzz at the end, simple In bed / Lying down / Sitting switch, no pictures. Training added as a kind of day (Pitch, Gym, Run, Class).
+- 2026-12-04: session step-by-step rules (tired-proof, supersets alternate, rest after rounds, go back to fix).
