@@ -77,3 +77,5 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## 45. Supersets in the step-by-step session (4 Dec, noted, not built)
 - Strength sessions with supersets (A1/A2 etc.): the step-by-step runs all sets of A1, then all sets of A2, so you go back and forward.
 - Should flow round by round: A1 then A2, set complete; A1 then A2, set complete; and so on until the superset's sets are done, then move to B.
+- Step-by-step doesn't show what's grouped: you can't tell if B is on its own or part of B1/B2 done together. Show the group up front (e.g. "Superset B: B1 + B2, 3 rounds") and where you are in it.
+- You can't go back: a wrong tap on Log or Next (e.g. logs 0) can't be edited. Need a Back step and the ability to tap any logged set to fix it.
