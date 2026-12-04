@@ -48,6 +48,7 @@ Check every change against this list before showing a preview. Add a dated line 
 - Supersets alternate round by round. Rest comes after the round, not between the pair. Exercises on their own rest after every set.
 - Paired exercises have matching rounds, or the screen says plainly what to do with the extra.
 - You can always go back and fix a logged set.
+- Timed holds done each side run both sides: "Left side 20 s", then "Switch", then "Right side 20 s", then rest.
 
 ## Input
 - Make it easy with thumbs: tap and paint, not fiddly dragging.
