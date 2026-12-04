@@ -19,6 +19,10 @@ Check every change against this list before showing a preview. Add a dated line 
 - Koach gives a short note and an action (e.g. "if the calf is still sore tonight, swap Friday's threshold for an easy run"). He doesn't write essays.
 - An "Ask" is a small icon that starts listening straight away. Don't use a text box on the main screens.
 
+## Proposals and previews
+- Every proposal shows every screen of the change, in both light and dark, before anything is pushed. Nothing should be a surprise.
+- The builder checks each screen in both looks itself first: colours, contrast and the button style must match across both.
+
 ## Buttons
 - Every main action (Start session, Done, Save, Start follow-along) uses one style: white with the Keel gradient edge and a soft glow (option B, chosen 4 Dec).
 
@@ -46,6 +50,7 @@ Check every change against this list before showing a preview. Add a dated line 
 - Use Keel colours and gradients. Tabs and nav get a little colour, tinted the way Food's nav is.
 
 ## Sessions (step by step)
+- Timer and rest rings use the Keel gradient, never a solid colour, so they match in light and dark.
 - Assume the person is wrecked mid-session. One clear instruction per screen, big text, nothing to work out.
 - Always say where you are and what's next: "Round 2 of 3 · B1 · 8 each leg", "Now B2 · no rest", "Rest 90 s".
 - Supersets alternate round by round. Rest comes after the round, not between the pair. Exercises on their own rest after every set.
@@ -81,3 +86,5 @@ Check every change against this list before showing a preview. Add a dated line 
 - 2026-12-03 17:45: one check-in (no sliders version). Heart rate: proper gradient heart, 30-second count doubled, screen kept awake, beep and buzz at the end, simple In bed / Lying down / Sitting switch, no pictures. Training added as a kind of day (Pitch, Gym, Run, Class).
 - 2026-12-04: session step-by-step rules (tired-proof, supersets alternate, rest after rounds, go back to fix).
 - 2026-12-04: big button style B everywhere.
+
+- 4 Dec: every proposal shows every screen in light and dark; rings use the Keel gradient, not solid purple.
