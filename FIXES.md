@@ -88,11 +88,13 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Proposals sent 4 Dec (mockups): one tap from Plan to the exercises (drop "See the session"), grouped overview with rounds and rests, one instruction per step, superset flow, rest after rounds, each-side holds, how-to playing inside the app, resume after reload, big button style options A-D (recommend B: white with Keel gradient edge and glow, used for every main action).
 - Big button style chosen (4 Dec): B, white with the Keel gradient edge and soft glow, for every main action.
 
-## 46. More from 4 Dec (noted, not built)
+## 46. More from 4 Dec (banked, built 4 Dec, waiting for push)
+- BUILT: drink button (droplet) in the Food log row, one tap to drinks. Follow-along: first move waits for "I'm ready"; get-ready time 10/15/25 s (default 15); new moves get 10 s more and "New move: have a look, then get into position" with the cues and body shown; voice slower on new moves; "I'm ready, start now" to skip the wait; ring in the Keel gradient, bigger numbers, Pause in style B.
 - Food: logging lunch then a cup of tea means leaving Food for Today to get to drinks. Drinks should be reachable from inside Food (e.g. a drinks row or + on the meal).
 - Recovery/yoga follow-along: setup time before the first move is too short and the voice talks fast when the moves are new to you. Longer, adjustable get-ready (with "I'm ready" to start), slower first-time cues, and a preview of the move before the clock runs.
 
-## 47. Koach sees every part of the app (4 Dec, noted, not built)
+## 47. Koach sees every part of the app (4 Dec, banked, built 4 Dec, waiting for push)
+- BUILT: Ask Koach now gets every logged field for the last 7 days (sleep, check-in, heart rate, weight, niggles, unwell, painted hours, work hours, steps, habits, recovery, mobility, food totals, drinks, training logs with every set, Hyrox, team S&C) plus the next 7 days of plan. Told to answer any question from it and never say he can't see something that is logged; supplement steps only for supplement questions. Not covered yet: team messages, and the "More from Koach" card still uses its own shorter summary.
 - Asking Koach about an area sometimes fails because he can't see it. Koach must be able to read everything logged: training, sessions and sets, food, drinks, sleep, recovery, niggles, unwell, painted hours, habits, check-ins, heart rate, team S&C, messages. Audit what Koach's prompt is given and fill the gaps.
 
 ## Quality check (4 Dec)

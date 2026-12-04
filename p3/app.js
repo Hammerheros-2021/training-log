@@ -4214,7 +4214,9 @@ function p3AskDraw(){const h=$('#p3askHost');if(h)h.innerHTML=p3AskHTML()}
 async function p3AskGo(){const t=$('#p3askT');const q=(t&&t.value||'').trim();if(!q){toast('Type or say your question first');return}try{stopListen()}catch(e){}
   P3ASK={busy:true,q};p3AskDraw();const hist=p3AskHist().slice(-4).map(x=>`Q: ${x.q}\nA: ${x.a}`).join('\n\n');
   try{const out=await sample.json(`You are Koach, a friendly, plain-spoken coach in a training and food app. Answer ${userName()||'the user'}'s question using their own numbers below. Speak to them directly by first name now and then.
-How to answer, like a good coach who has looked at their numbers:
+You can see everything they log in the app: training and every set, team S&C, food, drinks, supplements, sleep, check-ins, heart rate, niggles, feeling unwell, painted hours of work and family, habits, recovery and the plan ahead. Answer any question about any of it from their numbers; never say you can't see something that is in the data below. If something really isn't logged, say plainly it isn't logged yet.
+If the question is about training, recovery, sleep, niggles or their day, answer it as a coach from the logged data in a few short lines, with one clear thing to do. If it is about vitamins, minerals or supplements, follow these steps.
+How to answer a supplement or nutrient question, like a good coach who has looked at their numbers:
 1. Start with a one-line verdict (e.g. "You're over on zinc and magnesium, and it's your supplements doing it.").
 2. Then a clear recommendation they can act on today, naming the actual supplement and amounts: drop it, take it every other day, halve it, or keep it. Show the sum: "Vitals Plus gives you 15 mg zinc, food gives about 12 mg, so you're at 27 against a 25 mg safe limit. Drop to every second day and you average 19 mg."
 3. Say what changing it would leave them short on, using their food averages, and the 1-2 foods that would cover it.
@@ -8862,6 +8864,21 @@ window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closes
   if(c('[data-kqplgo]')){e.stopImmediatePropagation();pl.waiting=false;pl.paused=false;pl.left=0;nextPhase();return}
   if(c('[data-kqplnow]')){e.stopImmediatePropagation();pl.left=0;nextPhase();return}
   if(x=c('[data-kqgr]')){e.stopImmediatePropagation();try{localStorage.setItem('kqgr',x.dataset.kqgr)}catch(z){}pl.left=pl.tot=kqReadyFor(pl.i);drawPlayer();return}},true);
+
+// ================= blk21 (fix 47): Koach sees every part of the app =================
+function kqAllCtx(){const t0=todayDate();const out=[];const skip=['food','date','_late','_over','weather','route','spikes','suppMl','suppQty','suppTaken','suppMissed','foodDone','sfb'];
+  const trim=(v,n)=>{let s;try{s=JSON.stringify(v)}catch(e){s=String(v)}return s&&s.length>n?s.slice(0,n)+'…':s};
+  for(let i=0;i<7;i++){const k=iso(addD(t0,-i));const d=D()[k]||{};const lg=L()[k];const pl=planFor(addD(t0,-i));const o={};
+    Object.keys(d).forEach(f=>{if(skip.includes(f))return;const v=d[f];if(v==null||v===''||(Array.isArray(v)&&!v.length))return;o[f]=v});
+    try{const h=sleepHours(d);if(h!=null)o.sleepHours=h}catch(e){}try{const hr=p3HRv(k);if(hr!=null)o.heartRate=hr}catch(e){}
+    try{if((d.food||[]).length){const t=foodTotals(d);o.foodTotals={kcal:Math.round(t.kcal||0),protein:Math.round(t.protein||0),carbs:Math.round(t.carbs||0),fat:Math.round(t.fat||0),items:(d.food||[]).length}}}catch(e){}
+    try{const f=p3Fluid(d);if(f&&f.t)o.fluidL=f.t}catch(e){}
+    let tr='';if(lg){const l={...lg};delete l.date;if(l.hyrox)l.hyrox=(l.hyrox.summary||'')+': '+(l.hyrox.items||[]).map(x=>x.name+' '+(x.dose||'')).join(', ');if(Array.isArray(l.sets))l.sets=l.sets.map(r=>`${r.name}: ${(r.done||[]).map(s=>(+s.kg?s.kg+'kg×':'')+s.reps).join(', ')||'none'}`).join('; ');tr=' Training log: '+trim(l,700)}
+    out.push(`${fmtD(addD(t0,-i),{weekday:'short',day:'numeric',month:'short'})}${i===0?' (today)':''}: planned ${pl&&!pl.pre?TNAME[pl.type]:'nothing'}. Logged: ${trim(o,1100)||'nothing'}.${tr}`)}
+  let team='';try{(MYP.list||[]).forEach(a=>{const lg=(a.logs||[]).slice(-6).map(l=>`${l.day||'wk'+l.week}: ${l.done===false?'missed':'done'}${l.dur?' '+l.dur+' min':''}${l.rpe?' RPE '+l.rpe:''}`).join('; ');team+=`\n- ${a.team||'Team'} S&C programme "${a.programme&&a.programme.name||''}" at ${a.load||100}% load. Recent: ${lg||'none logged'}`})}catch(e){}
+  const ahead=[1,2,3,4,5,6,7].map(i=>{const p=planFor(addD(t0,i));return `${fmtD(addD(t0,i),{weekday:'short'})} ${p&&!p.pre?TNAME[p.type]:'-'}`}).join(', ');
+  return `\n\nEVERYTHING LOGGED IN THE LAST 7 DAYS (newest first; check-in scales are 1-5, painted hours are in blocks/phys, niggles have area, side and pain 0-10, sick means unwell):\n${out.join('\n')}${team?`\n\nTeam S&C:${team}`:''}\n\nPlan for the next 7 days: ${ahead}.`}
+p3AskCtx=(function(old){return function(){let base='';try{base=old()}catch(e){}let all='';try{all=kqAllCtx()}catch(e){all='\n\n(Some logged data could not be read.)'}return base+all}})(p3AskCtx);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
