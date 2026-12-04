@@ -90,3 +90,6 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## 46. More from 4 Dec (noted, not built)
 - Food: logging lunch then a cup of tea means leaving Food for Today to get to drinks. Drinks should be reachable from inside Food (e.g. a drinks row or + on the meal).
 - Recovery/yoga follow-along: setup time before the first move is too short and the voice talks fast when the moves are new to you. Longer, adjustable get-ready (with "I'm ready" to start), slower first-time cues, and a preview of the move before the clock runs.
+
+## 47. Koach sees every part of the app (4 Dec, noted, not built)
+- Asking Koach about an area sometimes fails because he can't see it. Koach must be able to read everything logged: training, sessions and sets, food, drinks, sleep, recovery, niggles, unwell, painted hours, habits, check-ins, heart rate, team S&C, messages. Audit what Koach's prompt is given and fill the gaps.
