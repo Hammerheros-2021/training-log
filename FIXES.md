@@ -79,3 +79,4 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Should flow round by round: A1 then A2, set complete; A1 then A2, set complete; and so on until the superset's sets are done, then move to B.
 - Step-by-step doesn't show what's grouped: you can't tell if B is on its own or part of B1/B2 done together. Show the group up front (e.g. "Superset B: B1 + B2, 3 rounds") and where you are in it.
 - You can't go back: a wrong tap on Log or Next (e.g. logs 0) can't be edited. Need a Back step and the ability to tap any logged set to fix it.
+- Rest timer is wrong way round: it ran between A1 and A2 (a superset, should go straight on) but doesn't run between sets where it should. Rule: superset = no rest between the paired exercises, rest timer after each full round; straight sets = rest timer after every set. Every step should say which it is: "Superset: straight to A2" or "Rest 90 s".
