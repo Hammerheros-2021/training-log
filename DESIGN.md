@@ -19,6 +19,9 @@ Check every change against this list before showing a preview. Add a dated line 
 - Koach gives a short note and an action (e.g. "if the calf is still sore tonight, swap Friday's threshold for an easy run"). He doesn't write essays.
 - An "Ask" is a small icon that starts listening straight away. Don't use a text box on the main screens.
 
+## Buttons
+- Every main action (Start session, Done, Save, Start follow-along) uses one style: white with the Keel gradient edge and a soft glow (option B, chosen 4 Dec).
+
 ## Clutter
 - Don't add titles that repeat what's already on screen (e.g. "Today so far" under "Today").
 - For explanations, use a small "i" button top right, not a text button like "How we work it out".
@@ -77,3 +80,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 2026-12-03 17:50: heart rate visuals are a thin Keel-gradient outline heart, never a big filled pink cartoon heart.
 - 2026-12-03 17:45: one check-in (no sliders version). Heart rate: proper gradient heart, 30-second count doubled, screen kept awake, beep and buzz at the end, simple In bed / Lying down / Sitting switch, no pictures. Training added as a kind of day (Pitch, Gym, Run, Class).
 - 2026-12-04: session step-by-step rules (tired-proof, supersets alternate, rest after rounds, go back to fix).
+- 2026-12-04: big button style B everywhere.
