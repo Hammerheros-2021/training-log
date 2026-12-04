@@ -8756,6 +8756,88 @@ document.addEventListener('input',e=>{if(!e.target||e.target.id!=='kqhn'||!P2R)r
   if(P2R.counted){P2R.beats=e.target.value;if(hid)hid.value=v?v*2:'';if(res)res.innerHTML=v?`That's <b>${v*2} bpm</b>`:'&nbsp;';if(st&&v)st.style.setProperty('--sp',(60/(v*2))+'s')}
   else{P2R.bpm=e.target.value;if(hid)hid.value=v||'';if(st&&v>=30)st.style.setProperty('--sp',(60/v)+'s')}});
 
+// ================= blk19: sessions step by step (fix 45): supersets round by round, rest in the right place, go back and fix, both sides on holds, bodyweight said plainly =================
+p3PlanWorkout=(function(old){return function(k){const a=old(k);if(!a)return a;const pl=planFor(parse(k));const tags=STRENGTH.filter(e=>Array.isArray(e.nm)?e.nm[pl.p]:e.nm).map(e=>e.tag);
+  a.programme.plan.weeks[0].days[0].items.forEach((it,i)=>{it.tag=tags[i]||''});return a}})(p3PlanWorkout);
+const KQT={end:0,total:0,t:null,kind:'',side:0};
+function kqSide(it){return /(\/|each)\s*(side|leg|arm)/i.test(String(it.reps||''))}
+function kqKind(i){const it=P3W.items[i];const k=p3WKind(it,(P3W.a.exercises||[]).find(z=>z.id===it.ex));if(k==='time'&&/holding|DB|dumbbell|KB/i.test(String(it.load||'')+' '+String(it.note||''))&&!/\d\s*(s|sec|secs|seconds|min)\b/i.test(String(it.reps||'')))return 'weight';if(k==='weight'&&/nordic|push.?up|pull.?up|chin.?up|dip\b/i.test(kqName(i))&&!/kg|DB|dumbbell|KB|bar/i.test(String(it.load||'')))return 'tick';return k}
+function kqGroups(){const its=P3W.items,G=[];its.forEach((it,i)=>{const m=String(it.tag||it.group||'').match(/^([A-Z])(\d)$/);const L=m?m[1]:null;const g=G[G.length-1];
+  if(L&&g&&g.L===L)g.idx.push(i);else G.push({L,idx:[i]})});
+  return G.map(g=>({...g,pair:g.idx.length>1,rounds:Math.max(...g.idx.map(i=>P3W.sets[i].length)),rest:g.idx.map(i=>P3W.items[i].rest).filter(Boolean).pop()||''}))}
+function kqSteps(){const out=[];kqGroups().forEach((g,gi)=>{for(let r=0;r<g.rounds;r++){const here=g.idx.filter(i=>r<P3W.sets[i].length);here.forEach((i,n)=>out.push({i,j:r,gi,g,r,last:n===here.length-1,solo:here.length===1}))}});return out}
+function kqTag(i){const t=P3W.items[i].tag;return t&&t!=='0'&&!/^\d$/.test(t)?t:''}
+function kqName(i){const it=P3W.items[i];return ((P3W.a.exercises||[]).find(e=>e.id===it.ex)||{name:'Exercise'}).name}
+function kqRestSecs(st){const g=st.g;const r=g.rest||P3W.items[st.i].rest;return r?p3WRestSecs(r):(g.idx.some(i=>kqKind(i)==='weight')?90:60)}
+function kqFirstOpen(S){const n=S.findIndex(s=>!P3W.sets[s.i][s.j].done);return n<0?S.length:n}
+function kqSaveSi(){try{localStorage.setItem(p3WKey(P3W.aid,P3W.k)+':si',JSON.stringify({si:P3W.si,ov:!!P3W.ov}))}catch(e){}}
+function kqWhere(st){const g=st.g;const tag=kqTag(st.i);if(g.pair)return `Superset ${g.L} · Round ${st.r+1} of ${g.rounds}`;return `${tag?tag+' · ':''}Set ${st.j+1} of ${P3W.sets[st.i].length}`}
+function kqStepLine(st){return `${kqTag(st.i)?kqTag(st.i)+' ':''}${kqName(st.i)}`}
+function kqTimer(){clearInterval(KQT.t);KQT.t=setInterval(()=>{const left=Math.max(0,Math.ceil((KQT.end-Date.now())/1000));const el=document.getElementById('kqtT'),ring=document.getElementById('kqtR');
+  if(el)el.textContent=left>=60?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:String(left);if(ring){const c=2*Math.PI*44;ring.setAttribute('stroke-dasharray',`${(c*left/Math.max(1,KQT.total)).toFixed(1)} ${c.toFixed(1)}`)}
+  if(left<=0){clearInterval(KQT.t);KQT.end=0;kqTimerDone()}},250)}
+function kqStartT(secs,kind,side){KQT.end=Date.now()+secs*1000;KQT.total=secs;KQT.kind=kind;KQT.side=side||0;try{P3AC=P3AC||new (window.AudioContext||window.webkitAudioContext)();P3AC.resume&&P3AC.resume()}catch(e){}kqTimer();p3WDraw()}
+function kqTimerDone(){if(!P3W.on)return;const S=kqSteps();const st=S[P3W.si];
+  if(KQT.kind==='hold'&&st){if(kqSide(P3W.items[st.i])&&KQT.side===1){p3Beep(1);KQT.kind='switch';KQT.end=Date.now()+4000;KQT.total=4;kqTimer();p3WDraw();return}
+    p3Beep(3);kqDone(st);return}
+  if(KQT.kind==='switch'){p3Beep(1);const secs=p3WSecs(P3W.items[st.i]);kqStartT(secs,'hold',2);return}
+  if(KQT.kind==='rest'){p3Beep(3);KQT.kind='';P3W.si=kqFirstOpen(S);kqSaveSi();p3WDraw()}}
+function kqDone(st){const S=kqSteps();const s=P3W.sets[st.i][st.j];const was=s.done;s.done=true;if(kqKind(st.i)==='weight')p3WSetLast(P3W.items[st.i].ex,{kg:s.kg,reps:s.reps});p3WSave();
+  if(was&&P3W.edit){P3W.edit=false;P3W.si=kqFirstOpen(S);kqSaveSi();p3WDraw();return}
+  const n=kqFirstOpen(S);if(n>=S.length){P3W.si=n;P3W.fin=true;KQT.end=0;clearInterval(KQT.t);kqSaveSi();p3WSave();p3WDraw();return}
+  const nx=S[n];const same=nx.gi===st.gi&&nx.r===st.r;P3W.si=n;kqSaveSi();
+  if(same){P3W.flash=`Now ${kqTag(nx.i)||kqName(nx.i)} · no rest`;KQT.end=0;clearInterval(KQT.t);p3WDraw();return}
+  P3W.flash='';P3W.lastSt={i:st.i,j:st.j};kqStartT(kqRestSecs(st),'rest')}
+function kqRing(label,big,sub,skip){const left=Math.max(0,Math.ceil((KQT.end-Date.now())/1000));const c=2*Math.PI*44;
+  return `<div class="kqrr"><svg viewBox="0 0 100 100" width="190" height="190" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="kqtR" cx="50" cy="50" r="44" fill="none" style="stroke:var(--fade-blue)" stroke-width="5" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(c*left/Math.max(1,KQT.total)).toFixed(1)} ${c.toFixed(1)}"/></svg>
+    <div class="kqrrt"><small>${label}</small><b id="kqtT">${left>=60?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:left}</b></div></div>${sub?`<div class="kqnext">${sub}</div>`:''}${skip?`<button type="button" class="kqlink" data-kqskip>${skip}</button>`:''}`}
+function kqOverview(S){const G=kqGroups();const cur=S[P3W.si];
+  return `<section class="kqov">${G.map((g,gi)=>`<div class="kqovg${cur&&cur.gi===gi?' on':''}"><div class="kqovh"><b>${g.pair?`Superset ${g.L}`:`${kqTag(g.idx[0])?`<i class="kqovt">${kqTag(g.idx[0])}</i> `:''}${esc(kqName(g.idx[0]))}`}</b><small>${g.pair?`${g.rounds} rounds · ${g.idx.map(i=>kqTag(i)).join(' then ')}, no rest between · rest ${esc(g.rest||'90 s')} after each round`:`${P3W.sets[g.idx[0]].length} sets · rest ${esc(g.rest||'after each set')}`}</small></div>
+    ${g.idx.map(i=>{const it=P3W.items[i];const n=P3W.sets[i].length;const extra=g.pair&&n<g.rounds?` <em>· last ${g.rounds-n===1?'round':g.rounds-n+' rounds'}: ${g.idx.filter(x=>P3W.sets[x].length>n).map(kqTag).join(', ')} on its own</em>`:'';
+      return `<div class="kqovx">${g.pair?`<span class="kqovn">${kqTag(i)?`<i>${kqTag(i)}</i>`:''}${esc(kqName(i))}</span>`:''}<small>${n} × ${esc(it.reps||'')}${it.load&&kqKind(i)==='weight'?' · '+esc(it.load):''}${extra}</small>
+      <div class="kqovs">${P3W.sets[i].map((s,j)=>{const si=S.findIndex(z=>z.i===i&&z.j===j);return `<button type="button" class="kqovd${s.done?' on':''}${si===P3W.si?' cur':''}" data-kqgo="${si}" aria-label="${esc(kqName(i))} set ${j+1}${s.done?', done, tap to fix':''}">${s.done?(kqKind(i)==='weight'?`${+s.kg?s.kg+'×':''}${s.reps}`:kqKind(i)==='time'||/\d\s*m\b/.test(String(P3W.items[i].reps))?'✓':s.reps):j+1}</button>`}).join('')}</div></div>`}).join('')}</div>`).join('')}</section>`}
+function kqInput(st){const i=st.i,s=P3W.sets[i][st.j],it=P3W.items[i],kind=kqKind(i);const tr=p3WReps(it.reps);const opts=[...new Set([tr-2,tr-1,tr,tr+1,tr+2,+s.reps].filter(v=>v>0))].sort((x,y)=>x-y);
+  const reps=`<div class="kqreps">${opts.map(v=>`<button type="button" data-kqrep="${v}" aria-pressed="${+s.reps===v}">${v}</button>`).join('')}</div>`;
+  const kg=`<div class="kqkg"><button type="button" data-kqkg="-2.5" aria-label="2.5 kg less">−</button><div><b>${s.kg}</b><small>kg</small></div><button type="button" data-kqkg="2.5" aria-label="2.5 kg more">+</button></div>`;
+  if(kind==='time'){const secs=p3WSecs(it);const two=kqSide(it);
+    if(KQT.end&&(KQT.kind==='hold'||KQT.kind==='switch'))return kqRing(KQT.kind==='switch'?'Switch sides':two?(KQT.side===1?'Left side':'Right side'):'Hold',null,'',KQT.kind==='switch'?'':'Stop');
+    return `<button type="button" class="kqB kqgo" data-kqhold="${secs}">${ico('play')} Start ${two?`left side ${secs} s`:secs>=60?Math.round(secs/60*10)/10+' min':secs+' s'}</button><small class="kqhint">${two?'Runs left, beeps to switch, then right.':'It beeps when time’s up.'}</small>${s.done?`<button type="button" class="kqlink" data-kqok>Keep it as done</button>`:`<button type="button" class="kqlink" data-kqok>Already did it? Mark done</button>`}`}
+  if(kind!=='weight'&&(/\d\s*m\b|km|build|flying/i.test(String(it.reps))||!/\d/.test(String(it.reps))))return `<button type="button" class="kqB kqgo" data-kqok>${s.done&&P3W.edit?'Save the change':'Done'}</button>`;
+  const bw=kind!=='weight';
+  return `${bw?`<div class="kqbw"><span class="kqpill">Bodyweight</span>${P3W.addkg&&P3W.addkg[i]?'':`<button type="button" class="kqlink" data-kqaddkg>+ Add weight</button>`}</div>${P3W.addkg&&P3W.addkg[i]?kg:''}`:kg}
+    ${P3W.edit&&s.done?`<div class="kqhint">Logged: ${kind==='weight'&&+s.kg?s.kg+' kg × ':''}${s.reps} reps. Change it and save.</div>`:''}<span class="kqlbl">Reps${/(\/|each)\s*(side|leg|arm)/i.test(String(it.reps))?' each side':''}</span>${reps}
+    <button type="button" class="kqB kqgo" data-kqok>${s.done&&P3W.edit?'Save the change':'Done'}</button>${kind==='weight'&&+s.kg>20?p3PlateSVG(+s.kg):''}`}
+function kqDraw(){const S=kqSteps();if(P3W.si==null||P3W.si>S.length)P3W.si=kqFirstOpen(S);const done=S.filter(s=>P3W.sets[s.i][s.j].done).length;
+  let body;const st=S[P3W.si];
+  if(P3W.ov||!st)body=`<button type="button" class="kqB kqgo" data-kqstart>${ico('play')} ${done?'Carry on':'Start'}</button><small class="kqhint">${S.length-done} sets to go. Tap any set below to fix it.</small>${kqOverview(S)}`;
+  else if(KQT.end&&KQT.kind==='rest'){const nx=S[kqFirstOpen(S)];const ls=P3W.lastSt&&S.find(z=>z.i===P3W.lastSt.i&&z.j===P3W.lastSt.j)||st;body=`<div class="kqwhere">${esc(kqWhere(ls))} done</div>${kqRing('Rest',null,nx?`Next: ${nx.g.pair&&nx.gi===st.gi?`Round ${nx.r+1} · `:''}${esc(kqStepLine(nx))}`:'',`Skip rest`)}`}
+  else{const it=P3W.items[st.i];const e=(P3W.a.exercises||[]).find(z=>z.id===it.ex)||{};const after=S[P3W.si+1];
+    const tail=after?(after.gi===st.gi&&after.r===st.r?`Then ${kqTag(after.i)||'next'} straight away, no rest`:`Then rest ${kqRestSecs(st)>=120?Math.round(kqRestSecs(st)/60*10)/10+' min':kqRestSecs(st)+' s'}`):'Last one';
+    body=`${P3W.flash?`<div class="kqflash">${esc(P3W.flash)}</div>`:''}<div class="kqwhere">${esc(kqWhere(st))}</div>
+      <h3 class="kqex">${kqTag(st.i)?`<i>${kqTag(st.i)}</i>`:''}${esc(kqName(st.i))}</h3>
+      <div class="kqtgt">${esc(it.reps||'')}${it.load&&kqKind(st.i)==='weight'?' · '+esc(it.load):''}${it.note?' · '+esc(it.note):''}</div>
+      ${e.cues||e.cue?`<div class="kqcue">${esc(e.cues||e.cue)}</div>`:''}${e.video?`<button type="button" class="kqlink" data-mypvid="${esc(e.id)}" data-mypa="${esc(P3W.a.assignment)}">${ico('play')} How to do it</button>`:''}
+      ${kqInput(st)}<div class="kqthen">${esc(tail)}</div>`}
+  p1Sheet(`<div class="kshead"><div><h2>${esc(P3W.d.title||'Session')}</h2><small class="ds">${done} of ${S.length} done</small></div><button type="button" class="x" id="p3wClose" aria-label="Close">${ico('x')}</button></div>
+    <div class="p3wbar"><i style="width:${Math.round(done/Math.max(1,S.length)*100)}%"></i></div><div class="kqsess">${body}</div>
+    ${P3W.ov||!st?'':`<div class="kqnav"><button type="button" class="kqghost" data-kqback ${P3W.si===0?'disabled':''}>‹ Back</button><button type="button" class="kqghost" data-kqov>All sets</button></div>`}`);try{p3Wake(true)}catch(e){}}
+const KQOLDDRAW=p3WDraw;p3WDraw=function(){if(!P3W.on)return;if(P3W.fin)return KQOLDDRAW.apply(this,arguments);kqDraw()};
+p3WOpen=(function(old){return function(aid,k){let sv=null;try{sv=JSON.parse(localStorage.getItem(p3WKey(aid,k)+':si')||'null')}catch(e){}P3W.si=sv?sv.si:null;P3W.ov=sv?sv.ov:true;P3W.flash='';P3W.edit=false;P3W.addkg={};KQT.end=0;old(aid,k)}})(p3WOpen);
+p3PWOpen=(function(old){return function(k){let sv=null;try{sv=JSON.parse(localStorage.getItem(p3WKey('plan:'+k,k)+':si')||'null')}catch(e){}P3W.si=sv?sv.si:null;P3W.ov=sv?sv.ov:true;P3W.flash='';P3W.edit=false;P3W.addkg={};KQT.end=0;old(k)}})(p3PWOpen);
+window.addEventListener('click',e=>{if(!P3W.on||P3W.fin)return;const c=q=>e.target.closest&&e.target.closest(q);let x;const S=kqSteps();const st=S[P3W.si];const stop=()=>{e.stopImmediatePropagation();e.preventDefault()};
+  if(c('[data-kqstart]')){stop();P3W.ov=false;P3W.si=kqFirstOpen(S);if(P3W.si>=S.length){P3W.fin=true}kqSaveSi();p3WDraw();return}
+  if(c('[data-kqov]')){stop();P3W.ov=true;kqSaveSi();p3WDraw();return}
+  if(x=c('[data-kqgo]')){stop();P3W.si=+x.dataset.kqgo;P3W.ov=false;P3W.flash='';P3W.edit=P3W.sets[S[P3W.si].i][S[P3W.si].j].done;KQT.end=0;clearInterval(KQT.t);kqSaveSi();p3WDraw();return}
+  if(c('[data-kqback]')){stop();if(P3W.si>0){P3W.si--;P3W.flash='';P3W.edit=true;KQT.end=0;clearInterval(KQT.t);kqSaveSi();p3WDraw()}return}
+  if(c('[data-kqskip]')){stop();const k=KQT.kind;KQT.end=0;clearInterval(KQT.t);if(k==='rest'){P3W.si=kqFirstOpen(S);kqSaveSi();p3WDraw()}else if(st){kqDone(st)}return}
+  if(!st)return;
+  if(x=c('[data-kqrep]')){stop();P3W.sets[st.i][st.j].reps=+x.dataset.kqrep;p3WSave();p3WDraw();return}
+  if(x=c('[data-kqkg]')){stop();const s=P3W.sets[st.i][st.j];s.kg=Math.max(0,Math.round((+s.kg+ +x.dataset.kqkg)*100)/100);P3W.sets[st.i].forEach((o,ix)=>{if(ix>st.j&&!o.done)o.kg=s.kg});p3WSave();p3WDraw();return}
+  if(c('[data-kqaddkg]')){stop();P3W.addkg[st.i]=true;p3WDraw();return}
+  if(x=c('[data-kqhold]')){stop();kqStartT(+x.dataset.kqhold,'hold',kqSide(P3W.items[st.i])?1:0);return}
+  if(c('[data-kqok]')){stop();P3W.flash='';kqDone(st);return}
+  if(c('#p3wClose')){KQT.end=0;clearInterval(KQT.t);kqSaveSi()}},true);
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}

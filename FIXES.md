@@ -74,7 +74,8 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - (44c) One check-in: sliders version gone; editing a day uses the same screen with day tabs (feel filled from the old sliders). Training added to paint the hours (Pitch, Gym, Run, Class), marks the time only so a logged session isn't counted twice. Heart rate screen rebuilt: In bed / Lying down / Sitting switch, tap the heart to start a 30-second count (doubled), screen kept awake, beeps and buzzes at the end, then type the beats; or type a watch reading. Check-in heart icon now matches the others (tinted circle, pulse heart).
 - (44d) Heart rate screen: thin Keel-gradient outline heart (pink to blue), smaller, no pink fill; ECG line on the start screen; numbers in normal text colour; buttons centred.
 
-## 45. Supersets in the step-by-step session (4 Dec, noted, not built)
+## 45. Supersets in the step-by-step session (4 Dec, banked, built 4 Dec, waiting for push)
+- BUILT: overview first with Start at the top and every set tappable to fix; supersets run round by round (A1, A2, rest, A1, A2...); "Now A2 · no rest" between the pair, rest ring after the round, "Then ..." line on every step; extra round of an uneven pair done on its own and said so; Back and "All sets" on every step; each-side holds run left, switch, right; Bodyweight said plainly with "+ Add weight"; sprints just Done; weight with − / + buttons; style B buttons; resumes where you left off. Not built yet: one tap from Plan straight in, how-to playing inside the app.
 - Strength sessions with supersets (A1/A2 etc.): the step-by-step runs all sets of A1, then all sets of A2, so you go back and forward.
 - Should flow round by round: A1 then A2, set complete; A1 then A2, set complete; and so on until the superset's sets are done, then move to B.
 - Step-by-step doesn't show what's grouped: you can't tell if B is on its own or part of B1/B2 done together. Show the group up front (e.g. "Superset B: B1 + B2, 3 rounds") and where you are in it.
@@ -93,3 +94,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 
 ## 47. Koach sees every part of the app (4 Dec, noted, not built)
 - Asking Koach about an area sometimes fails because he can't see it. Koach must be able to read everything logged: training, sessions and sets, food, drinks, sleep, recovery, niggles, unwell, painted hours, habits, check-ins, heart rate, team S&C, messages. Audit what Koach's prompt is given and fill the gaps.
+
+## Quality check (4 Dec)
+- tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
+- tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).

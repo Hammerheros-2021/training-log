@@ -2512,6 +2512,35 @@ html[data-look="keellight"] .kqbig:not(.on) .p2hrin.kqin input,html[data-look="k
 .kqhin input::-webkit-outer-spin-button,.kqhin input::-webkit-inner-spin-button{-webkit-appearance:none}
 .kqhnote{text-align:center;font-size:14px;color:var(--text-muted,var(--muted));margin:6px 12px 14px;line-height:1.45}.kqhnote b{color:var(--text)}
 .kqhnote ~ .linkbtn,.kqhst ~ .linkbtn{justify-content:center!important;text-align:center!important}
+/* blk19: step-by-step sessions */
+.kqB{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 28px;border-radius:999px;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--fade) border-box;color:#111;font:600 17px/1 inherit;font-family:inherit;box-shadow:0 8px 24px -10px var(--fade-blue),0 0 0 4px rgba(91,108,255,.06);cursor:pointer}
+.kqB svg{width:18px;height:18px}
+.kqsess{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:6px 2px 10px}
+.kqsess .kqgo{margin-top:6px;min-width:62%}
+.kqwhere{font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--fade-blue)}
+.kqflash{font-size:15px;font-weight:700;padding:8px 16px;border-radius:999px;background:color-mix(in srgb,var(--fade-green) 22%,transparent);color:var(--text)}
+.kqex{margin:0;font-size:28px;line-height:1.15;font-weight:700;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.kqex i,.kqovn i{font-style:normal;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--fade-blue) 16%,transparent);color:var(--fade-blue)}
+.kqtgt{font-size:20px;font-weight:600}
+.kqcue{font-size:14px;color:var(--text-muted);max-width:30ch}
+.kqkg{display:flex;align-items:center;gap:18px;margin-top:4px}.kqkg>div{display:flex;align-items:baseline;gap:4px}.kqkg b{font-size:46px;font-weight:700}.kqkg small{font-size:16px;color:var(--text-muted)}
+.kqkg button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--surface,transparent);color:var(--text);font-size:26px;line-height:1;cursor:pointer}
+.kqlbl{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.kqreps{display:flex;gap:8px}.kqreps button{min-width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:18px;font-weight:600;cursor:pointer}
+.kqreps button[aria-pressed="true"]{background:color-mix(in srgb,var(--fade-blue) 18%,transparent);border-color:var(--fade-blue)}
+.kqbw{display:flex;align-items:center;gap:10px}.kqpill{font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.kqlink{background:none;border:0;color:var(--fade-blue);font:inherit;font-size:14px;padding:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.kqlink svg{width:14px;height:14px}
+.kqhint{font-size:13px;color:var(--text-muted)}
+.kqthen{font-size:14px;color:var(--text-muted);margin-top:4px}
+.kqrr{position:relative;width:190px;height:190px}.kqrrt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.kqrrt small{font-size:15px;font-weight:600;color:var(--text-muted);line-height:1.2;margin-bottom:4px}.kqrrt b{font-size:52px;font-weight:700;line-height:1}
+.kqnext{font-size:17px;font-weight:600}
+.kqnav{display:flex;justify-content:space-between;gap:10px;padding:8px 0 4px}.kqghost{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:15px;cursor:pointer}.kqghost[disabled]{opacity:.35}
+.kqov{width:100%;display:flex;flex-direction:column;gap:10px;text-align:left}
+.kqovg{border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.kqovg.on{border-color:var(--fade-blue)}
+.kqovh{display:flex;flex-direction:column;gap:2px}.kqovh b{font-size:16px;display:flex;align-items:center;gap:8px}.kqovt{font-style:normal;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--fade-blue) 16%,transparent);color:var(--fade-blue)}.kqovh small{font-size:12.5px;color:var(--text-muted)}
+.kqovx{display:flex;flex-direction:column;gap:4px}.kqovn{font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center}.kqovx>small{font-size:13px;color:var(--text-muted)}.kqovx em{font-style:normal;color:var(--text)}
+.kqovs{display:flex;gap:6px;flex-wrap:wrap}.kqovd{min-width:44px;height:36px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text-muted);font:inherit;font-size:13px;cursor:pointer}
+.kqovd.on{color:var(--text);background:color-mix(in srgb,var(--fade-green) 18%,transparent);border-color:transparent}.kqovd.cur{border-color:var(--fade-blue);color:var(--text)}
 </style>
 </head>
 <body class="kloading">
@@ -2537,6 +2566,6 @@ html[data-look="keellight"] .kqbig:not(.on) .p2hrin.kqin input,html[data-look="k
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p7t"></script>
+<script src="/p3/app.js?v=p7u"></script>
 </body>
 </html>
