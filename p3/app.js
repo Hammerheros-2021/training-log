@@ -8838,6 +8838,31 @@ window.addEventListener('click',e=>{if(!P3W.on||P3W.fin)return;const c=q=>e.targ
   if(c('[data-kqok]')){stop();P3W.flash='';kqDone(st);return}
   if(c('#p3wClose')){KQT.end=0;clearInterval(KQT.t);kqSaveSi()}},true);
 
+// ================= blk20 (fix 46): a drink from inside Food; follow-along gives you time to get ready =================
+p3FoodMode=(function(old){return function(){old.apply(this,arguments);try{if(tab()!=='food'||fView!=='today')return;const app=document.getElementById('app');if(!app||app.querySelector('.kqdrk'))return;const fav=app.querySelector('[data-fvlist]');if(!fav)return;
+  fav.insertAdjacentHTML('afterend',`<button type="button" class="fbtn kqdrk" data-p3ring="drinks" aria-label="Add a drink" title="Add a drink"><span aria-hidden="true">${ico('droplet')}</span></button>`);fav.parentElement.classList.add('kq5')}catch(e){}}})(p3FoodMode);
+const KQGR_OPTS=[10,15,25];function kqGR(){try{const v=+localStorage.getItem('kqgr');return KQGR_OPTS.includes(v)?v:15}catch(e){return 15}}
+function kqSeen(){try{return JSON.parse(localStorage.getItem('kqseen')||'[]')}catch(e){return []}}
+function kqIsNew(st){return st&&!kqSeen().includes(st.p.id||st.p.name)}
+function kqReadyFor(i){const st=pl.steps[i];if(i&&pl.steps[i-1].p===st.p)return 6;return kqGR()+(kqIsNew(st)?10:0)}
+startPlayer=(function(old){return function(src){old(src);if(!pl)return;pl.left=pl.tot=kqReadyFor(0);pl.waiting=true;pl.paused=true;drawPlayer()}})(startPlayer);
+nextPhase=(function(old){return function(){const was=pl&&pl.phase;old();if(!pl)return;
+  if(pl.phase==='hold'&&was==='ready'){const st=pl.steps[pl.i];try{const s=kqSeen();const id=st.p.id||st.p.name;if(!s.includes(id)){s.push(id);localStorage.setItem('kqseen',JSON.stringify(s.slice(-200)))}}catch(e){}}
+  if(pl.phase==='ready'){pl.left=pl.tot=kqReadyFor(pl.i);drawPlayer()}else pl.tot=pl.steps[pl.i].p.hold}})(nextPhase);
+drawPlayerTime=(function(old){return function(){old();if(!pl)return;const r=document.getElementById('plRing');if(r&&pl.tot)r.setAttribute('stroke-dasharray',`${(2*Math.PI*96*Math.max(0,pl.left)/pl.tot).toFixed(1)} 999`)}})(drawPlayerTime);
+drawPlayer=(function(old){return function(){old();if(!pl)return;const host=document.getElementById('player');if(!host)return;const st=pl.steps[pl.i];const nw=pl.phase==='ready'&&kqIsNew(st);
+  try{const a=voiceEl();a.playbackRate=nw?.85:1;a.defaultPlaybackRate=nw?.85:1}catch(e){}
+  const ring=host.querySelector('#plRing');if(ring){ring.style.stroke='url(#kqplG)';ring.insertAdjacentHTML('beforebegin','<defs><linearGradient id="kqplG" x1="0" y1="0" x2="220" y2="220" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--fade-magenta)"/><stop offset=".5" style="stop-color:var(--fade-blue)"/><stop offset="1" style="stop-color:var(--fade-green)"/></linearGradient></defs>')}
+  const dl=host.querySelector('.plmain .dl');if(dl&&pl.phase==='ready'){dl.style.color='';dl.classList.add('kqdl');if(nw&&!(pl.i&&pl.steps[pl.i-1].p===st.p))dl.textContent='New move: have a look, then get into position'}
+  const ctl=host.querySelector('.plctl');if(!ctl)return;const pz=host.querySelector('#plPause');if(pz){pz.classList.remove('primary');pz.classList.add('kqB')}
+  if(pl.waiting){const pause=host.querySelector('#plPause');if(pause)pause.outerHTML=`<button type="button" class="kqB" data-kqplgo>I'm ready</button>`;
+    ctl.insertAdjacentHTML('beforebegin',`<div class="kqgr"><span>Get-ready time</span>${KQGR_OPTS.map(v=>`<button type="button" data-kqgr="${v}" aria-pressed="${kqGR()===v}">${v} s</button>`).join('')}</div>`)}
+  else if(pl.phase==='ready'&&!pl.paused){ctl.insertAdjacentHTML('beforebegin',`<button type="button" class="kqlink kqplnow" data-kqplnow>I'm ready, start now</button>`)}}})(drawPlayer);
+window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;if(!pl)return;
+  if(c('[data-kqplgo]')){e.stopImmediatePropagation();pl.waiting=false;pl.paused=false;pl.left=0;nextPhase();return}
+  if(c('[data-kqplnow]')){e.stopImmediatePropagation();pl.left=0;nextPhase();return}
+  if(x=c('[data-kqgr]')){e.stopImmediatePropagation();try{localStorage.setItem('kqgr',x.dataset.kqgr)}catch(z){}pl.left=pl.tot=kqReadyFor(pl.i);drawPlayer();return}},true);
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}
