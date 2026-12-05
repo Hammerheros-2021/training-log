@@ -105,6 +105,18 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - After a jump from All sets, "Then ..." and Done follow the next open set; rest goes back to the right set.
 - Morning check-in starts with nothing ticked when the night isn't logged.
 
+## 49. Batch B from the app review: flow (5 Dec, built, waiting for push)
+- Weights start at the last weight lifted (from the session or your logs), then the planned weight.
+- Warm-up comes first: a "Warm-up first" row on top of the session, and first on the plan card.
+- Plan > See the session opens the session overview (strength) or the session card in a sheet (runs, classes). No old day page.
+- Plan Koach note follows the picked day; the week label follows the picked day and the week you swipe to.
+- Food Patterns opens inside Food; "Start here: what food can you get?" card gone.
+- Balance ring opens a Balance sheet.
+- Weather has a "Use my location" button.
+- "Me" button and "Your work days" gone.
+- Progress sub-tabs have short labels.
+- Not done yet: cutting Progress down to charts and one-line summaries (bigger job, next round).
+
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
 - tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).

@@ -5985,7 +5985,7 @@ function p3WeekSec(){const now=todayDate(),td=iso(now);if(!P3WK.sel)P3WK.sel=td;
   const strip=weeks.map(m=>{const p=planFor(m);const lab=p&&!p.pre?`Week ${p.wk}${PHN[p.p]?' · '+PHN[p.p]:''}`:'';
     return `<div class="p3wgrp" data-wkmon="${iso(m)}"><div class="p3wklb">${esc(lab)}<span>${fmtD(m,{day:'numeric',month:'short'})}</span></div><div class="p3wstrip">${[0,1,2,3,4,5,6].map(i=>{const f=p3DayBits(iso(addD(m,i)));const mark=f.st==='done'?'✓':f.st==='partial'?'½':f.st==='missed'||f.st==='none'?'·':'';
       return `<button type="button" class="p3wk1${f.k===td?' today':''}${f.k===P3WK.sel?' sel':''}${f.st==='done'?' done':''}${f.ty==='R'&&!f.own?' rest':''}" data-goto="${f.k}" aria-label="${fmtD(f.d,{weekday:'long'})}: ${f.own?'Your own session':f.ty==='R'?'Rest':esc(TNAME[f.ty])}">${team(f.k)?'<span class="p3wteam">S&amp;C</span>':''}<small>${fmtD(f.d,{weekday:'narrow'})}</small><b>${f.d.getDate()}</b><i style="--c:var(${f.own?'--o':TVAR[f.ty]||'--line'})"></i><em>${mark}</em></button>`}).join('')}</div></div>`}).join('');
-  return `<section class="card p3week2"><div class="p3wh"><h2>Your plan</h2><button type="button" class="linkbtn" data-p3ed="${P3ED.on?'off':'on'}">${P3ED.on?'Done':'Edit plan'}</button><small>${pl0&&!pl0.pre?`Week ${pl0.wk} of 16 · swipe for next week`:now<FIRST?`Plan starts ${fmtD(FIRST,{weekday:'short',day:'numeric',month:'short'})}`:''}</small></div>
+  return `<section class="card p3week2"><div class="p3wh"><h2>Your plan</h2><button type="button" class="linkbtn" data-p3ed="${P3ED.on?'off':'on'}">${P3ED.on?'Done':'Edit plan'}</button><small>${pl0&&!pl0.pre?`<span class="kqwkl">Week ${((planFor(parse(P3WK.sel))||{}).pre?pl0:(planFor(parse(P3WK.sel))||pl0)).wk} of 16</span> · swipe for next week`:now<FIRST?`Plan starts ${fmtD(FIRST,{weekday:'short',day:'numeric',month:'short'})}`:''}</small></div>
     <div class="p3wscroll${P3ED.on?' p3ra':''}">${strip}</div>${P3ED.on?'':p3DayPeek(P3WK.sel)}</section>`}
 function p3DayPeek(k){const f=p3DayBits(k);const td=iso(todayDate());const rel=k===td?'Today':k===iso(addD(todayDate(),1))?'Tomorrow':k===iso(addD(todayDate(),-1))?'Yesterday':'';
   const head=`<div class="p3pkh"><small>${rel?rel+' · ':''}${fmtD(f.d,{weekday:'long',day:'numeric',month:'short'})}</small></div>`;
@@ -8574,7 +8574,7 @@ let P3SOF={};
 render=(function(old){return function(){old.apply(this,arguments);try{if((location.hash||'').replace('#','')!=='training')return;const m=document.querySelector('main');if(!m)return;
   const k=(typeof P3WK!=='undefined'&&P3WK.sel)||iso(sel||todayDate());
   // Koach's note replaces "Rest day / Log anything you did below"
-  const note=p3PlanNote(iso(sel||todayDate()));const st=m.querySelector(':scope > .stline');
+  const note=p3PlanNote(k);const st=m.querySelector(':scope > .stline');
   if(note&&!m.querySelector('.kqnote')&&!m.querySelector('.p3month')){const html=`<div class="kqnote" data-kqnote><span class="kqni">${KQSP}</span><div><small>Koach</small><p>${esc(note)}</p></div></div>`;if(st&&st.classList.contains('rest'))st.outerHTML=html;else if(st)st.insertAdjacentHTML('afterend',html);else{const nav=m.querySelector('.p1nav');if(nav)nav.insertAdjacentHTML('afterend',html)}}
   // the session itself folds away behind "See the session"
   const art=st?null:null;m.querySelectorAll(':scope > article.card').forEach(a=>{const sb=a.querySelector(':scope > .sbody');if(!sb||a.querySelector('.kqsess'))return;const n=sb.querySelectorAll('li,.exrow,.ex,[data-ex]').length||sb.children.length;const id=a.querySelector('.shead')?a.querySelector('.shead').textContent.trim().slice(0,40):'s';
@@ -8907,6 +8907,41 @@ kqDraw=(function(old){return function(){const S=kqSteps();const st=S[P3W.si];if(
   if(real&&aft&&real.i===aft.i&&real.j===aft.j)return old();
   const html=old();const el=document.querySelector('.kqthen');if(el){el.textContent=!aft?'Last one':aft.gi===st.gi&&aft.r===st.r?`Then ${kqTag(aft.i)||'next'} straight away, no rest`:`Then rest, then ${kqTag(aft.i)?kqTag(aft.i)+' ':''}${kqName(aft.i)}`}return html}})(kqDraw);
 kqTimerDone=(function(old){return function(){const pin=KQT.kind==='rest';if(pin)P3W.kqPin=true;try{return old.apply(this,arguments)}finally{if(pin)P3W.kqPin=false}}})(kqTimerDone);
+
+// ================= 5 Dec (fix 49): batch B from the app review, flow =================
+// B1: weights start at the last weight you lifted (from your logs too), then the planned weight
+function kqLastKg(id){let best=null;try{Object.values(L()||{}).forEach(l=>{if(!l||!Array.isArray(l.sets))return;const sl=String(id).replace(/^p:/,'');const r=l.sets.find(x=>x.ex===id||(x.name&&p3Slug(x.name)===sl));if(!r||!r.done)return;const kg=Math.max(0,...r.done.map(s=>+s.kg||0));if(kg>0&&(!best||l.date>best.d))best={d:l.date,kg}})}catch(e){}return best?best.kg:null}
+p3WKg=(function(old){return function(load,id){const last=p3WLast(id);if(last&&+last.kg>0)return +last.kg;const lg=kqLastKg(id);if(lg)return lg;const m=String(load||'').match(/(\d+(?:\.\d+)?)\s*kg/i);return m?+m[1]:0}})(p3WKg);
+function kqFillKg(){if(!P3W.on||!P3W.items)return;P3W.items.forEach((it,i)=>{let k;try{k=kqKind(i)}catch(e){return}if(k!=='weight')return;const kg=p3WKg(it.load,it.ex);if(!kg)return;(P3W.sets[i]||[]).forEach(s=>{if(!s.done&&!(+s.kg))s.kg=kg})})}
+p3PWOpen=(function(old){return function(){const r=old.apply(this,arguments);kqFillKg();try{p3WDraw()}catch(e){}return r}})(p3PWOpen);
+p3WOpen=(function(old){return function(){const r=old.apply(this,arguments);kqFillKg();try{p3WDraw()}catch(e){}return r}})(p3WOpen);
+// B2: the warm-up comes first in the session, and first on the plan card
+kqOverview=(function(old){return function(S){const h=old(S);if(!P3W.a||!P3W.a.plan)return h;return `<details class="kqwu"><summary><b>Warm-up first</b><small>15 min · before set 1</small></summary><div class="kqwub">${listRows(WARMUP)}</div></details>`+h}})(kqOverview);
+p3WuMerge=(function(old){return function(){old();document.querySelectorAll('.sbody').forEach(sb=>{const wu=sb.querySelector(':scope > details.wu');if(wu&&sb.firstElementChild!==wu){wu.open=false;sb.insertBefore(wu,sb.firstElementChild)}})}})(p3WuMerge);
+// B3: Plan > See the session opens the session overview only (strength), or the session card in a sheet (everything else)
+p3DayPeek=(function(old){return function(k){return old(k).replace(/data-p3open="([^"]*)">See the session ›/,'data-kqsee="$1">See the session ›')}})(p3DayPeek);
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqsee]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.kqsee;const pl=planFor(parse(k));
+  if(pl&&pl.type==='S'&&!pl.pre&&p3PlanWorkout(k)){p3PWOpen(k);P3W.ov=true;P3W.fin=false;p3WDraw();return}
+  if(!pl||pl.pre)return;const sf=sessionForm;let h='';sessionForm=()=>'';try{h=sessionHTML(parse(k),pl)}finally{sessionForm=sf}
+  p1Sheet(`<div class="kshead"><div><h2>${esc(TNAME[pl.type]||'Session')}</h2><small class="ds">${fmtD(parse(k),{weekday:'long',day:'numeric',month:'short'})}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div><div class="kqseesh">${h}</div>`);
+  try{const sh=document.querySelector('#p1Host .kqseesh');sh.querySelectorAll('.sform,.logform,[data-dayform],.sesform').forEach(x=>x.remove());const art=sh.querySelector('article');if(art){const sb=art.querySelector('.sbody');[...art.children].forEach(c=>{if(c!==sb&&!c.classList.contains('shead'))c.remove()})}p3WuMerge()}catch(z){}},true);
+// B4: the week label follows the week you swipe to
+document.addEventListener('scroll',e=>{const sc=e.target;if(!sc.classList||!sc.classList.contains('p3wscroll'))return;const l=document.querySelector('.kqwkl');if(!l)return;const r=sc.getBoundingClientRect();
+  const g=[...sc.querySelectorAll('.p3wgrp')].find(x=>{const b=x.getBoundingClientRect();return b.left+b.width/2>=r.left&&b.left<r.right});if(!g)return;const p=planFor(parse(g.dataset.wkmon));if(p&&!p.pre)l.textContent=`Week ${p.wk} of 16`},true);
+// B5: Patterns opens inside Food
+function kqFoodPat(){const now=sampleMode?SAMPLE.now:todayDate();let body='';try{body=nutritionPanels(now)}catch(e){body='<p class="ds">Patterns show once you have a couple of weeks of food logged.</p>'}
+  p1Sheet(`<div class="kshead"><div><h2>Food patterns</h2><small class="ds">What your eating links to, from your own logs</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div><div class="kqfpat">${body}</div>`)}
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.p3ftiles [data-p3ft="pat"],.p3ftiles [data-ft="pat"],.p3ftiles [data-tile="pat"]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();kqFoodPat()},true);
+// B6: the Balance ring opens a Balance sheet
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3ring="balance"]');if(!b)return;const k=iso(todayDate());const d=D()[k]||{};const s=readiness(d);if(!s)return;e.preventDefault();e.stopImmediatePropagation();
+  let card='';try{card=p2BalCard()}catch(z){}
+  p1Sheet(`<div class="kshead"><div><h2>Balance ${Math.round(s)} / 100</h2><small class="ds">How ready your body is today</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>${typeof p1ReadHTML==='function'?p1ReadHTML(k):''}${card}`)},true);
+// B7: Weather has a "Use my location" button when it can't find you
+p1WxOpen=(function(old){return async function(){const r=await old.apply(this,arguments);const sh=document.querySelector('#p1Host .ksheet');const p=sh&&[...sh.querySelectorAll('p.ds')].find(x=>/needs your rough location/.test(x.textContent));
+  if(p){p.textContent='Keel needs your rough location for the forecast. It only keeps it to the nearest few kilometres.';p.insertAdjacentHTML('afterend','<button type="button" class="kqB kqgo" data-kqwxloc>'+ico('target')+' Use my location</button><small class="kqhint">If nothing happens, location is off for this site in your phone settings.</small>')}return r}})(p1WxOpen);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-kqwxloc]')){const b=e.target.closest('[data-kqwxloc]');b.disabled=true;b.lastChild.textContent=' Finding you…';p1WxOpen()}});
+// B8: no "Me" button in the header, and no "Your work days" on You (painting the hours replaced it)
+viewProfile=(function(old){return function(){return old.apply(this,arguments).replace(/<section class="panel"><h3>Your work days<\/h3>[\s\S]*?<\/section>/,'')}})(viewProfile);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
