@@ -97,7 +97,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - BUILT: Ask Koach now gets every logged field for the last 7 days (sleep, check-in, heart rate, weight, niggles, unwell, painted hours, work hours, steps, habits, recovery, mobility, food totals, drinks, training logs with every set, Hyrox, team S&C) plus the next 7 days of plan. Told to answer any question from it and never say he can't see something that is logged; supplement steps only for supplement questions. Not covered yet: team messages, and the "More from Koach" card still uses its own shorter summary.
 - Asking Koach about an area sometimes fails because he can't see it. Koach must be able to read everything logged: training, sessions and sets, food, drinks, sleep, recovery, niggles, unwell, painted hours, habits, check-ins, heart rate, team S&C, messages. Audit what Koach's prompt is given and fill the gaps.
 
-## 48. Batch A from the app review: things that were broken (5 Dec, built, waiting for push)
+## 48. Batch A from the app review: things that were broken (5 Dec, pushed)
 - Edit on the Checked in screen opens the new Edit check-in sheet, not the old long one.
 - Edit check-in keeps the logged bed and wake minutes (23:39 stays 23:39).
 - Heart rate row shows the logged bpm; Yesterday shows typed hours when nothing is painted.
@@ -105,7 +105,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - After a jump from All sets, "Then ..." and Done follow the next open set; rest goes back to the right set.
 - Morning check-in starts with nothing ticked when the night isn't logged.
 
-## 49. Batch B from the app review: flow (5 Dec, built, waiting for push)
+## 49. Batch B from the app review: flow (5 Dec, pushed)
 - Weights start at the last weight lifted (from the session or your logs), then the planned weight.
 - Warm-up comes first: a "Warm-up first" row on top of the session, and first on the plan card.
 - Plan > See the session opens the session overview (strength) or the session card in a sheet (runs, classes). No old day page.
@@ -117,7 +117,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Progress sub-tabs have short labels.
 - Not done yet: cutting Progress down to charts and one-line summaries (bigger job, next round).
 
-## 50. Batch C from the app review: design rules (5 Dec, built, waiting for push)
+## 50. Batch C from the app review: design rules (5 Dec, pushed)
 - Style B on every main button (Done, Save, Send feedback, Start follow-along, Suggest something, Get my overview, Pair, coach Create team and Download review slides).
 - Keel gradient on the check-in balance ring, Food macro rings and the coach player and squad rings.
 - Picks are blue with a tick: habit ticks, how-you-feel (now real faces).
@@ -129,7 +129,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Coach dashboard on a phone: four tabs and More, calendar controls on their own rows, restriction pills wrap.
 - Still to do: follow-along body figures, chart end labels sitting on the dot, Learn link as a pill, coach Appearance picks.
 
-## 51. Batch D from the app review: wording (5 Dec, built, waiting for push)
+## 51. Batch D from the app review: wording (5 Dec, pushed)
 - "1 minute"; "20 m at 90%"; RPE in plain words ("4 reps, hard (2 left in the tank)").
 - Superset cues drop the rest line (the timer handles rest).
 - Checked in: one header; Heart rate, Phone away, Farm Steady, Training load in words.
