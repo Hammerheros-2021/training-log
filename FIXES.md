@@ -74,7 +74,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - (44c) One check-in: sliders version gone; editing a day uses the same screen with day tabs (feel filled from the old sliders). Training added to paint the hours (Pitch, Gym, Run, Class), marks the time only so a logged session isn't counted twice. Heart rate screen rebuilt: In bed / Lying down / Sitting switch, tap the heart to start a 30-second count (doubled), screen kept awake, beeps and buzzes at the end, then type the beats; or type a watch reading. Check-in heart icon now matches the others (tinted circle, pulse heart).
 - (44d) Heart rate screen: thin Keel-gradient outline heart (pink to blue), smaller, no pink fill; ECG line on the start screen; numbers in normal text colour; buttons centred.
 
-## 45. Supersets in the step-by-step session (4 Dec, banked, built 4 Dec, waiting for push)
+## 45. Supersets in the step-by-step session (4 Dec, pushed)
 - BUILT: overview first with Start at the top and every set tappable to fix; supersets run round by round (A1, A2, rest, A1, A2...); "Now A2 · no rest" between the pair, rest ring after the round, "Then ..." line on every step; extra round of an uneven pair done on its own and said so; Back and "All sets" on every step; each-side holds run left, switch, right; Bodyweight said plainly with "+ Add weight"; sprints just Done; weight with − / + buttons; style B buttons; resumes where you left off. Not built yet: one tap from Plan straight in, how-to playing inside the app.
 - Strength sessions with supersets (A1/A2 etc.): the step-by-step runs all sets of A1, then all sets of A2, so you go back and forward.
 - Should flow round by round: A1 then A2, set complete; A1 then A2, set complete; and so on until the superset's sets are done, then move to B.
@@ -93,9 +93,17 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Food: logging lunch then a cup of tea means leaving Food for Today to get to drinks. Drinks should be reachable from inside Food (e.g. a drinks row or + on the meal).
 - Recovery/yoga follow-along: setup time before the first move is too short and the voice talks fast when the moves are new to you. Longer, adjustable get-ready (with "I'm ready" to start), slower first-time cues, and a preview of the move before the clock runs.
 
-## 47. Koach sees every part of the app (4 Dec, banked, built 4 Dec, waiting for push)
+## 47. Koach sees every part of the app (4 Dec, pushed)
 - BUILT: Ask Koach now gets every logged field for the last 7 days (sleep, check-in, heart rate, weight, niggles, unwell, painted hours, work hours, steps, habits, recovery, mobility, food totals, drinks, training logs with every set, Hyrox, team S&C) plus the next 7 days of plan. Told to answer any question from it and never say he can't see something that is logged; supplement steps only for supplement questions. Not covered yet: team messages, and the "More from Koach" card still uses its own shorter summary.
 - Asking Koach about an area sometimes fails because he can't see it. Koach must be able to read everything logged: training, sessions and sets, food, drinks, sleep, recovery, niggles, unwell, painted hours, habits, check-ins, heart rate, team S&C, messages. Audit what Koach's prompt is given and fill the gaps.
+
+## 48. Batch A from the app review: things that were broken (5 Dec, built, waiting for push)
+- Edit on the Checked in screen opens the new Edit check-in sheet, not the old long one.
+- Edit check-in keeps the logged bed and wake minutes (23:39 stays 23:39).
+- Heart rate row shows the logged bpm; Yesterday shows typed hours when nothing is painted.
+- What to eat counts to the same target as the rings.
+- After a jump from All sets, "Then ..." and Done follow the next open set; rest goes back to the right set.
+- Morning check-in starts with nothing ticked when the night isn't logged.
 
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.

@@ -8880,6 +8880,34 @@ function kqAllCtx(){const t0=todayDate();const out=[];const skip=['food','date',
   return `\n\nEVERYTHING LOGGED IN THE LAST 7 DAYS (newest first; check-in scales are 1-5, painted hours are in blocks/phys, niggles have area, side and pain 0-10, sick means unwell):\n${out.join('\n')}${team?`\n\nTeam S&C:${team}`:''}\n\nPlan for the next 7 days: ${ahead}.`}
 p3AskCtx=(function(old){return function(){let base='';try{base=old()}catch(e){}let all='';try{all=kqAllCtx()}catch(e){all='\n\n(Some logged data could not be read.)'}return base+all}})(p3AskCtx);
 
+// ================= 5 Dec (fix 48): batch A from the app review =================
+// A1: Edit on the Checked in screen opens the new Edit check-in sheet, not the old long one
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#dEditBtn,#dEditBtn2');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  try{P2CIK=iso(sel)}catch(z){P2CIK=null}p1CiOpen()},true);
+// A2 + A6: keep the logged bed and wake minutes (no rounding), and nothing pre-ticked when the night isn't logged yet
+p1CiOpen=(function(old){return function(){const r=old.apply(this,arguments);const c=P1.ci;if(!c)return r;const d=D()[c.k]||{};let re=false;
+  if(d.bed&&d.wake&&(c.bed!==d.bed||c.wake!==d.wake)){c.bed=d.bed;c.wake=d.wake;c.sleepSet=true;re=true}
+  if(d.latency==null&&c.latency!=null){c.latency=null;re=true}if(d.wakes==null&&c.wakes!=null){c.wakes=null;c.awakeMin=d.awakeMin??null;re=true}
+  if(re)p1CiDraw();return r}})(p1CiOpen);
+// A3: show what's logged. Heart rate from the check-in or the counter; Yesterday from painted blocks or typed hours
+p3HrRow=function(c){const d=D()[c.k]||{};const bpm=(d.hr&&d.hr.bpm)||(isNum(d.rhr)?+d.rhr:null);
+  return `<button type="button" class="kqyday kqhr${bpm?' on':''}" data-p2hropen="${c.k}"><span class="kqyi kqhri">${KQPULSE}</span><span class="kqyt"><b>${bpm?'Heart rate '+bpm+' bpm':'Heart rate'}</b><small>${bpm?'Logged this morning. Tap to change':'Count it now or later'}</small></span><span class="kqych">›</span></button>`};
+p3YdaySum=(function(old){return function(yk){const s=old(yk);if(s)return s;const y=D()[yk]||{};
+  const m=[['farmHrs','farm'],['deskHrs','desk'],['carHrs','drive'],['familyHrs','family']].map(([f,id])=>[id,+y[f]||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  return m.slice(0,3).map(([id,n])=>{const t=P3PTY.find(x=>x[0]===id);return `<span><i style="background:${t[3]}"></i>${t[1]} ${Math.round(n*2)/2} h</span>`}).join('')}})(p3YdaySum);
+// A4: What to eat counts to the same target as the rings
+rotGapLine=function(){const rows=rotGap();if(!rows.length)return '';const sh=rows.filter(r=>r.n.macro&&r.tg.t!=null&&(r.tg.lo!=null)&&r.now<r.tg.t);
+  if(!sh.length)return 'Macros on track so far';return sh.slice(0,2).map(r=>r.n.k==='kcal'?`${rotF(r.tg.t-r.now,'kcal')} kcal to go`:`${rotF(r.tg.t-r.now,r.n.u)} ${r.n.u} ${r.n.l.toLowerCase()} to go`).join(' · ')};
+// A5: after a jump from All sets, "Then …" and Done both go to the next open set after this one
+function kqNextOpen(S,from){for(let n=from+1;n<S.length;n++)if(!P3W.sets[S[n].i][S[n].j].done)return n;return kqFirstOpen(S)}
+kqFirstOpen=(function(old){return function(S){if(P3W&&(P3W.kqPin||KQT.kind==='rest')&&S[P3W.si]&&!P3W.sets[S[P3W.si].i][S[P3W.si].j].done)return P3W.si;if(P3W&&P3W.kqFrom!=null){const f=P3W.kqFrom;P3W.kqFrom=null;return kqNextOpen(S,f)}return old(S)}})(kqFirstOpen);
+kqDone=(function(old){return function(st){const S=kqSteps();const ix=S.findIndex(z=>z.i===st.i&&z.j===st.j);if(!(P3W.edit&&P3W.sets[st.i][st.j].done))P3W.kqFrom=ix;try{return old(st)}finally{P3W.kqFrom=null}}})(kqDone);
+kqDraw=(function(old){return function(){const S=kqSteps();const st=S[P3W.si];if(KQT.end&&KQT.kind==='rest'&&!P3W.ov){P3W.kqPin=true;try{return old()}finally{P3W.kqPin=false}}if(!st||P3W.ov)return old();
+  const n=kqNextOpen(S,P3W.si),aft=n<S.length&&n!==P3W.si?S[n]:null;const real=S[P3W.si+1];
+  if(real&&aft&&real.i===aft.i&&real.j===aft.j)return old();
+  const html=old();const el=document.querySelector('.kqthen');if(el){el.textContent=!aft?'Last one':aft.gi===st.gi&&aft.r===st.r?`Then ${kqTag(aft.i)||'next'} straight away, no rest`:`Then rest, then ${kqTag(aft.i)?kqTag(aft.i)+' ':''}${kqName(aft.i)}`}return html}})(kqDraw);
+kqTimerDone=(function(old){return function(){const pin=KQT.kind==='rest';if(pin)P3W.kqPin=true;try{return old.apply(this,arguments)}finally{if(pin)P3W.kqPin=false}}})(kqTimerDone);
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}
