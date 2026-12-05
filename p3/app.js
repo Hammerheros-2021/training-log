@@ -5284,7 +5284,7 @@ function viewMobility(){
   return `<section class="mobhero"><div class="mh1"><div style="min-width:0"><span class="dl">Made for today</span><h2>${routineMins(ids)} minute loosen-out</h2><div class="whychips">${f.why.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>${bodySVG(regs,150)}</div>
     <div class="field"><span class="label">Length</span><div class="seg small">${[10,15,20].map(m=>`<button type="button" data-mmins="${m}" aria-pressed="${mState.mins===m}">${m} min</button>`).join('')}</div></div>
     <button type="button" class="primary" data-mstart="today">Start follow-along</button>
-    <details class="wu"><summary>${ids.length} stretches in this session</summary>${ids.map(id=>poseRow(P(id))).join('')}</details>
+    <details class="wu"><summary>${ids.length} stretches in this session, some done on each side</summary>${ids.map(id=>poseRow(P(id))).join('')}</details>
     ${f.avoid.size?`<div class="alert amber">Anything at 5/10 pain or more is left out. Get it checked by a physio.</div>`:''}</section>
    <section class="panel"><div class="ph"><h3>This week</h3><span class="ds">${wmins} min</span></div><div class="mweek">${wk.map(x=>`<div><i style="height:${Math.min(44,x.mins*2)}px;${x.mins?'':'background:var(--line)'}"></i><span>${DOW[(x.d.getDay()+6)%7][0]}</span></div>`).join('')}</div></section>
    <div class="sect">Routines</div>
@@ -6844,7 +6844,7 @@ p1DrinksDraw=function(){const host0=document.querySelector('#p1Host .ksheet');co
 ICO['smartphone']='<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>';
 const P3L5FIX=['ci','water'];
 P3L5POOL.length=0;[['ci','Check in','smile'],['water','Water','droplet'],['food','2+ meals','utensils'],['move','Session','dumbbell'],['walk','Walk outside','footprints'],['mobility','Stretch or mobility','person-standing'],['recover','Recovery','waves'],
-  ['breath','Breathwork','wind'],['meditate','Meditation','brain'],['cold','Cold water','snowflake'],['daylight','Morning daylight','sun'],['bed','Bed on time','bed'],['phone','Phone away','smartphone'],['nocafpm','No coffee after 2','coffee'],
+  ['breath','Breathwork','wind'],['meditate','Meditation','brain'],['cold','Cold water','snowflake'],['daylight','Morning daylight','sun'],['bed','Bed on time','bed'],['phone','Phone away','smartphone'],['nocafpm','No coffee after 2pm','coffee'],
   ['protein','Protein','beef'],['plants','5 plants','leaf'],['veg','5 fruit and veg','carrot'],['supps','Supplements','pill'],['nodrink','No alcohol','glass-water'],['nosweets','No sweets','candy'],['read','Read','book-open'],['journal','Journal','pencil'],['grateful','Gratitude','hand-heart']].forEach(x=>P3L5POOL.push(x));
 p3L5Ids=()=>{const m=meta.log5&&Array.isArray(meta.log5.ids)?meta.log5.ids.filter(id=>!P3L5FIX.includes(id)&&P3L5POOL.some(p=>p[0]===id)):null;return P3L5FIX.concat((m&&m.length?m:['food','move','phone']).slice(0,3))};
 const p3RecText=d=>JSON.stringify([...(d.recovery||[]),...(d.extras||[]),...(d.hc||[])]).toLowerCase();
@@ -7732,7 +7732,7 @@ viewRecover=(function(old){return function(){let h=old.apply(this,arguments);
   h=h.replace(/<article class="card p2hc">[\s\S]*?<\/article>/,'');
   h=h.replace(/<p>Recovery is where your body adapts[\s\S]*?<\/p>/,'<i class="p3rhf" aria-hidden="true"></i>');h=h.replace('<section class="rhero"><div><h2>Recover</h2>','<section class="rhero"><div><h2 class="p3rhh">Recover your body<br>and your mind.</h2>');
   h=h.replace(/<div class="rstats">[\s\S]*?<\/div><\/section>/,m=>{const n=(m.match(/<b class="num">([^<]*)<\/b>/g)||[]).map(x=>x.replace(/<[^>]+>/g,''));
-    return `<div class="p3rhs"><span><b class="num">${n[0]||0}</b> sessions</span><span><b class="num">${n[1]||0}</b> min</span><span><b class="num">${n[2]||'–'}</b> feel after</span><small>this week</small></div></section>`});
+    return `<div class="p3rhs"><span><b class="num">${n[0]||0}</b> sessions</span><span><b class="num">${n[1]||0}</b> min</span>${n[2]?`<span><b class="num">${n[2]}</b> feel after</span>`:''}<small>this week</small></div></section>`});
   return h}})(viewRecover);
 
 // ================= P3: Me, laid out like the other pages =================
@@ -7743,7 +7743,7 @@ function p3MeLayout(){if(tab()!=='profile')return;const app=document.querySelect
   const plan=find(/^Your plan/);const team=kids.find(e=>e.id==='teamFold');const work=find(/^Your work days/);const look=kids.find(e=>e.id==='lookFold');const setup=kids.find(e=>e.classList.contains('p1setup'));
   const fb=find(/^Send feedback/);const testers=kids.find(e=>e.classList.contains('p2testers'));const acct=find(/^Account/);const wear=kids.find(e=>e.classList.contains('p3wear'));
   const wrap=document.createElement('div');wrap.className='p3me';
-  let name=top?(top.querySelector('b')||{}).textContent||'':'';if(!name||name==='Your profile'){try{const g=greet();const m2=g.match(/,\s*([^.!]+)/);if(m2)name=m2[1].trim()}catch(e){}}const mail=top?(top.querySelector('small')||{}).textContent||'':'';const sub=goals?(goals.querySelector('small,.sub,span:nth-child(2) small')||{}).textContent||'':'';
+  let name=top?(top.querySelector('b')||{}).textContent||'':'';if(!name||name==='Your profile'){try{const g=greet();const m2=g.match(/,\s*([^.!]+)/);if(m2)name=m2[1].trim()}catch(e){}}try{const u=typeof userName==='function'&&userName();if(u)name=u.split(/\s+/)[0]}catch(e){}if(name.includes(','))name=name.split(',').pop().trim();const mail=top?(top.querySelector('small')||{}).textContent||'':'';const sub=goals?(goals.querySelector('small,.sub,span:nth-child(2) small')||{}).textContent||'':'';
   wrap.insertAdjacentHTML('beforeend',`<section class="p3mehd"><span class="p3meav" aria-hidden="true">${esc((name||mail||'?').trim()[0]||'?').toUpperCase()}</span><div><h1>${esc(name&&name!=='Your profile'?name:'You')}</h1><small>${esc(mail)}</small></div></section>`);
   const grp=(label,els)=>{els=els.filter(Boolean);if(!els.length)return;const g=document.createElement('section');g.className='p3meg';g.innerHTML=`<h3 class="p3megl">${label}</h3>`;els.forEach(e=>g.appendChild(e));wrap.appendChild(g)};
   if(fb){const d=document.createElement('details');d.className='panel p3fold p3mefb';const sm=document.createElement('summary');sm.innerHTML='<b>Send feedback</b><span class="ds">What works, what doesn\'t</span>';d.appendChild(sm);[...fb.children].filter(x=>!/^H[23]$/.test(x.tagName)).forEach(x=>d.appendChild(x));fb.replaceWith(d);fb.remove&&0;kids[kids.indexOf(fb)]=d}
@@ -8577,7 +8577,7 @@ render=(function(old){return function(){old.apply(this,arguments);try{if((locati
   const note=p3PlanNote(k);const st=m.querySelector(':scope > .stline');
   if(note&&!m.querySelector('.kqnote')&&!m.querySelector('.p3month')){const html=`<div class="kqnote" data-kqnote><span class="kqni">${KQSP}</span><div><small>Koach</small><p>${esc(note)}</p></div></div>`;if(st&&st.classList.contains('rest'))st.outerHTML=html;else if(st)st.insertAdjacentHTML('afterend',html);else{const nav=m.querySelector('.p1nav');if(nav)nav.insertAdjacentHTML('afterend',html)}}
   // the session itself folds away behind "See the session"
-  const art=st?null:null;m.querySelectorAll(':scope > article.card').forEach(a=>{const sb=a.querySelector(':scope > .sbody');if(!sb||a.querySelector('.kqsess'))return;const n=sb.querySelectorAll('li,.exrow,.ex,[data-ex]').length||sb.children.length;const id=a.querySelector('.shead')?a.querySelector('.shead').textContent.trim().slice(0,40):'s';
+  const art=st?null:null;m.querySelectorAll(':scope > article.card').forEach(a=>{const sb=a.querySelector(':scope > .sbody');if(!sb||a.querySelector('.kqsess'))return;const n=new Set([...sb.querySelectorAll('.ex .nm')].map(x=>x.textContent.trim()).filter(t=>t&&!/^warm-?up$|^cool-?down$|^recovery jog$/i.test(t))).size||sb.querySelectorAll('.ex').length;const id=a.querySelector('.shead')?a.querySelector('.shead').textContent.trim().slice(0,40):'s';
     const det=document.createElement('details');det.className='kqsess';if(P3SOF[id])det.open=true;det.innerHTML=`<summary><span>See the session</span><small>${n} exercise${n===1?'':'s'}</small></summary>`;sb.parentNode.insertBefore(det,sb);det.appendChild(sb);det.addEventListener('toggle',()=>{P3SOF[id]=det.open})});
   m.querySelectorAll('[data-pnav="route"]').forEach(b=>b.remove());
 }catch(e){}}})(render);
@@ -8960,6 +8960,37 @@ p1Sheet=(function(old){return function(html){if(typeof html==='string')html=html
 function kqInfo(){document.querySelectorAll('[data-howcalc],[data-p3ghow]').forEach(b=>{if(b.dataset.kqi)return;b.dataset.kqi='1';b.setAttribute('aria-label',b.textContent.trim().replace(/\s*›$/,''));b.innerHTML='<span>i</span>';b.classList.add('kqinfo')})}
 render=(function(old){return function(){const r=old.apply(this,arguments);try{kqInfo();kqFaces()}catch(e){}return r}})(render);
 new MutationObserver(()=>{try{kqInfo()}catch(e){}}).observe(document.documentElement,{childList:true,subtree:true});
+
+// ================= 5 Dec (fix 51): batch D from the app review, wording =================
+const KQRPE=(a,b)=>{const hi=+(b||a),lo=+a;const w=hi>=9?'very hard':hi>=8?'hard':hi>=7?'fairly hard':'steady';const l1=10-hi,l2=10-lo;return `${w} (${l1===l2?l1:l1+'-'+l2} left in the tank)`};
+const KQWORDS=[[/\b1 minutes\b/g,'1 minute'],[/ · @ (\d+%)/g,' at $1'],[/^@ (\d+%)/,'at $1'],[/(\d+) 7h\+ nights against (\d+) without/g,'$1 nights of 7 h+ against $2 without'],
+  [/\bends (\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/g,(m,d,mo)=>`ends ${d} ${mo[0].toUpperCase()+mo.slice(1)}`],[/No coffee after 2(?!\s*pm|\d)/g,'No coffee after 2pm'],[/(\d+)% (over|under) your norm/g,'$1% $2 norm']];
+function kqWord(root){root=root||document.body;if(!root)return;
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;
+  while(n=tw.nextNode()){let t=n.nodeValue,o=t;if(!t||t.length<2)continue;KQWORDS.forEach(([re,s])=>{t=t.replace(re,s)});if(t!==o)n.nodeValue=t}
+  // strength doses: plain words instead of RPE
+  root.querySelectorAll('.kqtgt,.kqovx small,.sbody .dose,.p3wlast').forEach(el=>{if(el.dataset.kqr===el.textContent)return;let h=el.innerHTML;const o=h;
+    h=h.replace(/^(\d+) · RPE (\d+)(?:-(\d+))?/,(m,r,a,b)=>`${r} reps, ${KQRPE(a,b)}`).replace(/RPE (\d+)(?:-(\d+))?/g,(m,a,b)=>KQRPE(a,b));if(h!==o)el.innerHTML=h;el.dataset.kqr=el.textContent});
+  // superset steps: the rest is in the timer, not the cue
+  root.querySelectorAll('.kqcue').forEach(el=>{const t=el.textContent.replace(/\s*Rest [\d\-–]+\s*(min|s)\.?/i,'').trim();if(t!==el.textContent)el.textContent=t});
+  // Checked in: plain labels, one header
+  root.querySelectorAll('.chips span').forEach(s=>{const t=s.textContent;
+    if(/^Pulse\b/.test(t))s.innerHTML=s.innerHTML.replace(/^Pulse/,'Heart rate');
+    else if(/^Screens off/.test(t))s.innerHTML=s.innerHTML.replace(/^Screens off/,'Phone away');
+    else if(/^Manual labour/.test(t))s.innerHTML=s.innerHTML.replace(/^Manual labour/,'Farm').replace('<b>Moderate</b>','<b>Steady</b>').replace('<b>Heavy</b>','<b>Hard</b>').replace('<b>Very heavy</b>','<b>Very hard</b>');
+    else if(/^Strain\s+[\d.]+/.test(t)){const v=parseFloat(t.replace(/^Strain\s+/,''));const w=v>=16?'very hard':v>=12?'hard':v>=7?'moderate':'light';s.innerHTML=`Training load <b>${w}</b>`}});
+  try{if((location.hash||'').replace('#','')==='checkin'){const card=[...root.querySelectorAll('.card h2')].find(h=>/Check-in done/.test(h.textContent));const st=root.querySelector('.stline.done');if(card&&st)st.remove()}}catch(e){}
+  // "1 minutes" when the number and the word are in separate boxes; no dash for "feel after" with nothing logged
+  root.querySelectorAll('small,span,div').forEach(el=>{if(el.children.length)return;const t=el.textContent.trim();if(t==='minutes'){const p=el.previousElementSibling||el.parentElement.firstElementChild;if(p&&p!==el&&p.textContent.trim()==='1')el.textContent='minute'}});
+  root.querySelectorAll('span').forEach(s=>{if(/^[–-]\s*feel after$/.test(s.textContent.trim()))s.style.display='none'});
+  // Plan peek: "Rest" then "Rest day" says it twice
+  root.querySelectorAll('.p3peek').forEach(p=>{const t=p.querySelector('.p3pkt'),n=p.querySelector('.p3pkn');if(t&&n&&/^Rest/.test(t.textContent.trim())&&/^Rest day\.?$/.test(n.textContent.trim()))n.remove()});
+  // "See an example" once you have your own data
+  try{if(!sampleMode&&Object.keys(D()||{}).length>=14)root.querySelectorAll('button,a').forEach(b=>{if(b.textContent.trim()==='See an example')b.style.display='none'})}catch(e){}
+  // Export: "Or pick your own dates" sits above the date boxes
+  root.querySelectorAll('.label').forEach(l=>{if(l.dataset.kqm||l.textContent.trim()!=='Or pick your own dates')return;const box=l.parentElement&&l.parentElement.querySelector('input[type="date"]');const row=box&&(box.closest('.row2')||box.closest('.field')||box);if(row&&row.parentElement){row.parentElement.insertBefore(l,row);l.dataset.kqm='1'}})}
+render=(function(old){return function(){const r=old.apply(this,arguments);try{kqWord()}catch(e){}return r}})(render);
+(function(){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{kqWord()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true,characterData:false})})();
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}

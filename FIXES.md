@@ -129,6 +129,16 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Coach dashboard on a phone: four tabs and More, calendar controls on their own rows, restriction pills wrap.
 - Still to do: follow-along body figures, chart end labels sitting on the dot, Learn link as a pill, coach Appearance picks.
 
+## 51. Batch D from the app review: wording (5 Dec, built, waiting for push)
+- "1 minute"; "20 m at 90%"; RPE in plain words ("4 reps, hard (2 left in the tank)").
+- Superset cues drop the rest line (the timer handles rest).
+- Checked in: one header; Heart rate, Phone away, Farm Steady, Training load in words.
+- "16 exercises" counts exercises only; Plan doesn't say Rest twice.
+- "No coffee after 2pm" everywhere; "4% over norm" so the Koach line fits.
+- Darren's name on You (no more "night owl, Darren"), "17 Jan".
+- "See an example" hidden once you have your own data; Export date label above the boxes.
+- Recover hides "feel after" until logged; follow-along stretch count says some are done each side.
+
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
 - tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).
