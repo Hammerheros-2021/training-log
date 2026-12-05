@@ -3758,7 +3758,7 @@ function p3HRCard(){const now=todayDate();const vals=[];for(let i=13;i>=0;i--)va
   const last=[...vals].reverse().find(v=>v!=null);const usual=have.length>=4?have.slice(0,-1).sort((a,b)=>a-b)[Math.floor((have.length-1)/2)]:null;
   const W=150,H=40,mn=Math.min(...have,999)-2,mx=Math.max(...have,0)+2;const pts=vals.map((v,i)=>v==null?null:`${(i/13*W).toFixed(1)},${(H-(v-mn)/(mx-mn||1)*H).toFixed(1)}`).filter(Boolean).join(' ');
   const diff=last!=null&&usual!=null?last-usual:null;const word=diff==null?'Log it a few mornings to see your usual':diff<=-2?`${-diff} below your usual · well rested`:diff>=4?`${diff} above your usual · go easy`:diff>=2?`${diff} above your usual`:'Right on your usual';
-  return `<section class="card p3hr"><div class="p3hri" aria-hidden="true"><svg width="54" height="50" viewBox="0 0 24 22"><defs><linearGradient id="p3hg" x1="0" y1="0" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--fade-green)"/><stop offset="1" style="stop-color:var(--fade-blue)"/></linearGradient></defs><path d="M12 21s-8.5-5.3-10.4-10.6C.4 6.9 2.6 3 6.4 3c2.3 0 4 1.3 5.6 3.4C13.6 4.3 15.3 3 17.6 3c3.8 0 6 3.9 4.8 7.4C20.5 15.7 12 21 12 21z" fill="url(#p3hg)"/></svg></div>
+  return `<section class="card p3hr"><div class="p3hri" aria-hidden="true"><svg width="54" height="50" viewBox="0 0 24 22"><defs><linearGradient id="p3hg" x1="0" y1="0" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--fade-green)"/><stop offset="1" style="stop-color:var(--fade-blue)"/></linearGradient></defs><path d="M12 20.2s-8-5-9.8-10C1.1 7 3.1 3.8 6.5 3.8c2.1 0 3.7 1.2 5.5 3.2 1.8-2 3.4-3.2 5.5-3.2 3.4 0 5.4 3.2 4.3 6.4C20 15.2 12 20.2 12 20.2z" fill="none" stroke="url(#p3hg)" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 11.6h3.6l1.4-2.6 2.3 5.2 1.9-4 1 1.4h6.5" fill="none" stroke="url(#p3hg)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="p3hrt"><small>Resting heart rate</small><b>${last!=null?last:'–'}<span> bpm</span></b><small>${esc(word)}</small></div>
     ${have.length>=2?`<svg class="p3hrs" width="${W}" height="${H}" viewBox="-2 -2 ${W+4} ${H+4}" aria-hidden="true"><polyline points="${pts}" fill="none" style="stroke:var(--fade-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}</section>`}
 // Patterns: best days as a small comparison, not a sentence
@@ -4498,7 +4498,7 @@ function injuryAnalysis(){
   const pre=agg(onsets.map(o=>win(o.k))),all=agg(keys.slice(3).map(k=>win(k)));
   const f=(v,d)=>v==null?'-':v.toFixed(d);const flag=(a,b,hi)=>a!=null&&b!=null&&(hi?a>b*1.1:a<b*0.95)?' style="color:var(--warn);font-weight:700"':'';
   const row=(lab,a,b,d,hi)=>`<tr><td>${lab}</td><td class="r num"${flag(a,b,hi)}>${f(a,d)}</td><td class="r num">${f(b,d)}</td></tr>`;
-  const lead=onsets.length?`<div class="scroll"><table class="tbl"><thead><tr><th>3 days before</th><th class="r">A niggle</th><th class="r">Typical</th></tr></thead><tbody>
+  const lead=onsets.length?`<div class="scroll"><table class="tbl"><thead><tr><th>3 days before</th><th class="r">Before niggle</th><th class="r">Typical</th></tr></thead><tbody>
     ${row('Training load',pre.load,all.load,0,true)}${row('Sleep (h / night)',pre.sleep,all.sleep,1,false)}${row(`${WORK} workload (0-4)`,pre.farm,all.farm,1,true)}${row('Sitting, desk + car (h / day)',pre.sit,all.sit,1,true)}${row('Balance',pre.read,all.read,0,false)}</tbody></table></div>
     <div class="hint">Based on ${onsets.length} new niggle${onsets.length>1?'s':''}. Orange marks where the lead-up was clearly worse than usual.</div>
     <div class="flags">${onsets.slice(-5).reverse().map(o=>`<div><span class="pv num" style="color:${o.p>=5?'var(--bad)':o.p>=3?'var(--warn)':'var(--muted)'}">${o.p}/10</span><span><b>${short(parse(o.k))}</b> · ${esc(o.a)}${o.note?' · '+esc(o.note):''}</span></div>`).join('')}</div>`:'';
@@ -8942,6 +8942,24 @@ p1WxOpen=(function(old){return async function(){const r=await old.apply(this,arg
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-kqwxloc]')){const b=e.target.closest('[data-kqwxloc]');b.disabled=true;b.lastChild.textContent=' Finding you…';p1WxOpen()}});
 // B8: no "Me" button in the header, and no "Your work days" on You (painting the hours replaced it)
 viewProfile=(function(old){return function(){return old.apply(this,arguments).replace(/<section class="panel"><h3>Your work days<\/h3>[\s\S]*?<\/section>/,'')}})(viewProfile);
+
+// ================= 5 Dec (fix 50): batch C from the app review, design rules =================
+// one Keel gradient for every ring, defined once for the whole page
+(function(){const add=()=>{if(document.getElementById('kqGG'))return;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','0');s.setAttribute('height','0');s.setAttribute('aria-hidden','true');s.style.position='absolute';
+  s.innerHTML='<defs><linearGradient id="kqGG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--fade-magenta)"/><stop offset=".5" style="stop-color:var(--fade-blue)"/><stop offset="1" style="stop-color:var(--fade-green)"/></linearGradient></defs>';s.id='kqGGs';document.body.appendChild(s)};
+  if(document.body)add();else document.addEventListener('DOMContentLoaded',add)})();
+// how you feel: real faces, picked in blue with a tick
+const KQFACE=n=>{const m={1:'M8 16.5c2.2-2.2 5.8-2.2 8 0',2:'M8.5 16c2-1 5-1 7 0',3:'M8.5 15.5h7',4:'M8.5 14.5c2 1.6 5 1.6 7 0',5:'M8 14c2.2 2.8 5.8 2.8 8 0'}[n]||'M8.5 15.5h7';
+  return `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".9" fill="currentColor" stroke="none"/><path d="${m}"/></svg>`};
+function kqFaces(root){(root||document).querySelectorAll('.p3feel button[data-p3feel]').forEach(b=>{const i=b.querySelector('i.p3fd');if(i&&!i.dataset.kqf){const n=+b.dataset.p3feel;i.dataset.kqf='1';i.innerHTML=KQFACE(n)}
+  if(!b.querySelector('.kqpk'))b.insertAdjacentHTML('beforeend','<em class="kqpk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></em>')})}
+p1CiDraw=(function(old){return function(){const r=old.apply(this,arguments);try{kqFaces(document.getElementById('p1Host'))}catch(e){}return r}})(p1CiDraw);
+// Koach sheets carry the sparkle
+p1Sheet=(function(old){return function(html){if(typeof html==='string')html=html.replace(/<h2>(What to eat)<\/h2>/,(m,t)=>`<h2 class="kqsph"><span class="kqspi">${KQSP}</span>${t}</h2>`);return old.apply(this,[html].concat([].slice.call(arguments,1)))}})(p1Sheet);
+// explanations are a small "i", top right
+function kqInfo(){document.querySelectorAll('[data-howcalc],[data-p3ghow]').forEach(b=>{if(b.dataset.kqi)return;b.dataset.kqi='1';b.setAttribute('aria-label',b.textContent.trim().replace(/\s*›$/,''));b.innerHTML='<span>i</span>';b.classList.add('kqinfo')})}
+render=(function(old){return function(){const r=old.apply(this,arguments);try{kqInfo();kqFaces()}catch(e){}return r}})(render);
+new MutationObserver(()=>{try{kqInfo()}catch(e){}}).observe(document.documentElement,{childList:true,subtree:true});
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}

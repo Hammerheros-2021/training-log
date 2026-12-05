@@ -153,7 +153,7 @@ document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.cl
 document.addEventListener('scroll',()=>{const t=$('.tip');if(t)t.hidden=true},true);
 function ring(s,size,st){size=size||56;const r=size/2-5,c=2*Math.PI*r,col=ST[st||(s==null?'none':s>=75?'good':s>=55?'caution':'alert')][0];const f=s==null?0:Math.max(.02,s/100);
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Balance ${s??'none'}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/>
-  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/>
+  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${s==null?col:'url(#kqGG)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/>
   <text x="50%" y="50%" dy=".35em" text-anchor="middle" font-size="${size*.32}" fill="${s==null?'var(--faint)':'var(--text)'}">${s==null?'–':s}</text></svg>`}
 // line chart over dated points; bands = [[from,to,colour]] behind the line
 function lineChart(pts,o){o=o||{};const W=o.w||560,H=o.h||170,l=34,r=10,t=10,b=22;const vals=pts.filter(p=>p.y!=null);
@@ -529,7 +529,7 @@ function viewPlayer(id){const p=SQUAD.find(x=>x.id===id);if(!p)return `<div clas
   const b7=keys.slice(-7).map(kk=>dayInfo(p,kk).s).filter(v=>v!=null),sl7=keys.slice(-7).map(kk=>E.sleep(kk)).filter(v=>v!=null);
   const head=`<a class="back" href="javascript:history.back()">${ico('back','width:15px;height:15px')}Back</a>
    <div class="phead">${ring(i.s,92,i.st)}<div class="who" style="position:relative"><h1>${esc(p.name)}</h1><div class="muted">${esc([p.pos,age?age+' years':null].filter(Boolean).join(' · '))}</div>
-    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="color:${c}">${i.ci?esc(l):'No check-in '+(k===todayK()?'today':'that day')}</span><span class="chip ${i.av==='out'?'alert':i.av==='mod'?'caution':'good'}">${AV[i.av][1]}</span>${rs.map(n=>`<span class="chip caution">${ico('clock')}${esc(n.body.length>40?n.body.slice(0,40)+'…':n.body)}</span>`).join('')}${groupsOf(p.id).map(grpChip).join('')}</div></div><button class="btn ghost sm" data-msgplayer="${esc(p.id)}">${ico('msg','width:15px;height:15px')}Message</button></div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="color:${c}">${i.ci?esc(l):'No check-in '+(k===todayK()?'today':'that day')}</span><span class="chip ${i.av==='out'?'alert':i.av==='mod'?'caution':'good'}">${AV[i.av][1]}</span>${rs.map(n=>`<span class="chip caution">${ico('clock')}${esc(n.body)}</span>`).join('')}${groupsOf(p.id).map(grpChip).join('')}</div></div><button class="btn ghost sm" data-msgplayer="${esc(p.id)}">${ico('msg','width:15px;height:15px')}Message</button></div>
    ${kpiRow([kpi(b7.length?Math.round(avg(b7)):'–','Balance, 7-day average',E.usualBal(k)!=null?`Usual ${Math.round(E.usualBal(k))}`:''),kpi(sl7.length?r1(avg(sl7))+'<small>h</small>':'–','Sleep, 7-day average',E.debt(k)!=null?`${E.debt(k)} h short over the week`:''),kpi(Math.round(E.load7(k)),'Load, last 7 days',E.chronicWeek(k)!=null?`Usual ${Math.round(E.chronicWeek(k))}`:''),`<div class="kpi" style="flex-direction:column;align-items:flex-start;gap:6px"><div>${acwrChip(a)}</div><div class="l">This week against usual</div></div>`])}
    <div class="toolbar">${seg('ptab',[['overview','Overview'],['day','Day by day'],['sc','S&C'],['physio','Physio'],['nutrition','Nutrition'],['mindset','Mindset']])}</div>`;
   const bal=`<section class="card"><header><div><h2>Balance</h2><p>Last 4 weeks, from their own check-ins</p></div></header>${lineChart(keys.map(kk=>({k:kk,y:dayInfo(p,kk).s})),{min:0,max:100,ticks:[0,55,75,100],fmt:Math.round,bands:[[75,100,'var(--good)'],[55,75,'var(--caution)'],[0,55,'var(--alert)']],dotColor:v=>v>=75?'var(--good)':v>=55?'var(--caution)':'var(--alert)',color:'var(--text-body)',label:'Balance'})}</section>`;
@@ -2281,3 +2281,15 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{co
   await selectTeam(want);
 })();
 })();
+
+// 5 Dec (fix 50): one Keel gradient for every ring
+(function(){const add=()=>{if(document.getElementById('kqGG'))return;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','0');s.setAttribute('height','0');s.style.position='absolute';s.setAttribute('aria-hidden','true');
+  s.innerHTML='<defs><linearGradient id="kqGG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E24BA6"/><stop offset=".5" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient></defs>';document.body.appendChild(s)};if(document.body)add();else document.addEventListener('DOMContentLoaded',add)})();
+
+// phone: the bottom bar shows four tabs and More, nothing cut off
+(function(){const fix=()=>{const t=document.querySelector('nav.tabs');if(!t||t.dataset.kqm||innerWidth>640)return;const ls=[...t.querySelectorAll(':scope > a')];if(ls.length<=5)return;t.dataset.kqm='1';
+  const cur=ls.findIndex(a=>a.getAttribute('aria-current')==='page');const keep=ls.slice(0,4);if(cur>=4)keep[3]=ls[cur];const rest=ls.filter(a=>!keep.includes(a));
+  const more=document.createElement('button');more.type='button';more.className='kqmore';more.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span>More</span>';
+  const pop=document.createElement('div');pop.className='kqmorep';rest.forEach(a=>pop.appendChild(a));t.appendChild(more);t.appendChild(pop);
+  more.addEventListener('click',e=>{e.stopPropagation();pop.classList.toggle('open')});document.addEventListener('click',()=>pop.classList.remove('open'))};
+  new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});addEventListener('load',fix)})();

@@ -571,11 +571,30 @@ html[data-look] label.pick:has(input:checked),html[data-look] label.small:has(> 
 button .kqsp,a .kqsp{width:15px;height:15px;margin-right:6px;vertical-align:-3px;color:#B57BFF}
 .btn:not(.ghost) .kqsp{color:inherit}
 .ic.kqic{background:linear-gradient(135deg,#E23D9E,#5B6CFF 60%,#34E3A0)!important;color:#fff!important}.ic.kqic .kqsp{width:15px;height:15px;margin:0;color:#fff}
+
+/* fix 50: coach dashboard on a phone, Keel design rules */
+.btn:not(.ghost):not(.sm):not(.small){background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#E24BA6,#5B6CFF 50%,#34E3A0) border-box!important;border:2px solid transparent!important;color:#111!important;box-shadow:0 8px 24px -10px #5B6CFF}
+@media (max-width:640px){
+ nav.tabs{overflow:visible!important}
+ .tabs a,.tabs .kqmore{flex:1 1 0!important;white-space:nowrap}
+ .tabs .kqmore{display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:10.5px;color:var(--muted);background:none;border:0;padding:4px 0}
+ .kqmorep{display:none;position:absolute;right:8px;bottom:calc(100% + 8px);background:var(--card,var(--bg));border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 12px 32px -12px rgba(0,0,0,.35);min-width:180px}
+ .kqmorep.open{display:block}
+ .kqmorep a{flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;font-size:15px!important;padding:10px 12px!important;color:var(--text)!important}
+ .toolbar{flex-wrap:wrap;width:100%;gap:8px}
+ .toolbar .sel,.toolbar select{flex:1 1 100%;min-width:0;max-width:none}
+ .card header>div:first-child{flex:1 1 100%}
+ .pname,.pl-name,.prow b,.pcard b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+ .pill,.chip,.tag{white-space:normal!important;max-width:100%}
+ .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+ .seg::-webkit-scrollbar{display:none}
+ .seg>*{flex:none}
+}
 </style>
 </head>
 <body>
 <div id="root"><div class="spin"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/coach/coach.js?v=c9j"></script>
+<script src="/coach/coach.js?v=c9k"></script>
 </body>
 </html>
