@@ -2723,6 +2723,90 @@ html[data-look] #app .p3peek .p3pko,html[data-look] #app .p3peek [data-kqsee]{po
 html[data-look] #app .p3peek{display:flex;flex-direction:column;padding-bottom:14px!important}
 /* Plan: "See the session" fold clashed with the Today .kqsess layout (FIXES 53) */
 details.kqsess{display:block!important;text-align:left!important;padding:0!important;gap:0!important;align-items:stretch!important}
+/* ===== 6 Dec evening: tighter (Today fits one screen, less space up top) ===== */
+html[data-look] #app.view{gap:10px!important;padding-top:6px!important}
+html[data-look] .kbar{padding-top:6px!important;padding-bottom:2px!important;min-height:0!important}
+html[data-look] #app nav.p1nav.p3navc{margin-bottom:0!important}
+html[data-look] #app nav.p1nav.p3navc>button{min-height:32px!important;padding:4px 8px!important}
+.pmBackBar{margin:0!important}.pmBackBar button{width:32px;height:32px}.pmBackBar b{font-size:18px}
+.pmSub{padding:0 2px!important}
+/* Koach card: the headline only */
+html[data-look] #app .p3koach{margin-bottom:0!important}
+html[data-look] #app .p3koach .kqrepl{display:none!important}
+html[data-look] #app .p3koach details.p1read>summary{padding-top:10px!important;padding-bottom:10px!important}
+html[data-look] #app .p3koach .p1rht b{font-size:16px!important;line-height:1.25!important}
+/* Today: smaller hero, tighter cards */
+.pmRings{gap:8px!important;margin:0!important}.pmHeroWrap{gap:8px!important}
+.pmHero,.pmHero svg{width:150px!important;height:150px!important}
+.pmHv b{font-size:50px!important}.pmHv small{font-size:12px!important;margin-top:2px!important}
+.pmNorm{padding:5px 12px!important;font-size:12.5px!important}
+.pmMini{padding:9px 11px!important;gap:4px!important;border-radius:16px!important}.pmMini b{font-size:19px!important}
+html[data-look] #app section.p3tiles.pmRow{margin-bottom:0!important}
+html[data-look] #app section.p3tiles.pmRow>.p3tile{padding:9px 6px!important;gap:4px!important}
+html[data-look] #app section.pmRow .p1ti{width:34px!important;height:34px!important}
+html[data-look] #app section.p3l5{padding-top:10px!important;padding-bottom:10px!important}
+html[data-look] #app section.p3l5 button.p3wi{margin-top:8px!important;padding-top:8px!important}
+/* Food */
+html[data-look] #app .kuzday{margin:0!important}
+html[data-look] #app .p3ftiles{margin:0!important}.pmDay{margin:0!important;padding:12px 14px!important}
+/* Progress: no "Charts show" or "So far" labels, period chips sit straight under the switcher */
+html[data-look] #app .p3rg{margin:0!important}html[data-look] #app .p3rg>.label{display:none!important}html[data-look] #app .p3rg .bm2win{flex:1}
+html[data-look] #app .p3rg .bm2win button{flex:1;padding-top:6px!important;padding-bottom:6px!important}
+html[data-look] #app .view>div:has(> #sampleBtn[style*="none"]),html[data-look] #app>div:has(> #sampleBtn[style*="none"]){display:none!important}
+/* Body map: plain Keel card, flat colours, no blue scanner screen */
+html[data-look] .bm2hero{background:var(--pm-card)!important;border:1px solid var(--pm-edge)!important;box-shadow:var(--pm-shadow)!important;color:var(--text)!important;padding:10px 8px!important}
+html[data-look] .bm2hero::before,html[data-look] .bm2hero::after{display:none!important;animation:none!important}
+html[data-look] .bm2body{fill:var(--pm-tick)!important;stroke:var(--pm-edge)!important;stroke-width:.8!important;filter:none!important}
+html[data-look] .bm2m{fill-opacity:.9!important;stroke:var(--pm-card)!important;stroke-width:1!important;stroke-opacity:1!important;filter:none!important}
+html[data-look] .bm2m.on{fill-opacity:1!important;stroke:var(--text)!important;stroke-width:1.4!important;filter:none!important}
+html[data-look] .bm2m.dim{fill-opacity:.22!important;filter:none!important}
+html[data-look] .bm2fig svg{max-height:42vh!important}
+html[data-look] .bm2fig figcaption,html[data-look] .p3bp figcaption{color:var(--muted)!important}
+html[data-look] .bm2sum{color:var(--text)!important}html[data-look] .bm2tap,html[data-look] .bm2note{color:var(--muted)!important}
+html[data-look] .bm2hero .bm2card{background:var(--pm-card)!important;color:var(--text)!important;border-color:var(--pm-edge)!important}
+html[data-look] .bm2hero .bm2cs{color:var(--muted)!important}html[data-look] .bm2hero .bm2meter{background:var(--pm-tick)!important}
+html[data-look] .bm2hero .bm2ch .x{color:var(--text)!important;background:transparent!important;border-color:var(--pm-edge)!important}
+/* Koach's read: tighter */
+#p1Host.pmKoach .p3ks{padding-top:12px!important;padding-bottom:12px!important;margin-bottom:10px!important}
+#p1Host.pmKoach .p3krow{padding-top:8px!important;padding-bottom:8px!important}
+/* You: email readable over the photo */
+html[data-look] #app .p3mehd small{color:var(--text)!important;opacity:.8}
+html[data-look] #app .p3koach .p1rh>i{display:none!important}html[data-look] #app .p3koach .p1rh::after{display:none!important;content:none!important}
+html[data-look] #app nav.p1nav.p3navc>button{height:auto!important;max-height:none!important}
+html[data-look] #app .bm2lvl{background:var(--pm-card)!important;border:1px solid var(--pm-edge)!important;border-radius:999px!important;padding:3px!important}
+html[data-look] #app .bm2lvl>button{background:transparent!important;color:var(--muted)!important;border:0!important;border-radius:999px!important}
+html[data-look] #app .bm2lvl>button[aria-pressed="true"]{background:var(--pm-fill)!important;color:var(--pm-on)!important}
+/* ===== 6 Dec late: Food colours from the Keel gradient, one Koach symbol, a simpler Ask Koach ===== */
+html[data-pmtab="food"] #app{--s:#E23D9E;--e:#34E3A0;--x:#5B6CFF}
+html[data-look="keellight"][data-pmtab="food"] #app{--s:#C2287F;--e:#129A6A;--x:#4152D6}
+html[data-look] #app .mrings .mring svg circle:last-of-type{stroke:var(--mc)!important}
+html[data-look] #app .mrings .mring:nth-child(1){--mc:url(#pmKg)}html[data-look] #app .mrings .mring:nth-child(2){--mc:var(--s)}html[data-look] #app .mrings .mring:nth-child(3){--mc:var(--e)}html[data-look] #app .mrings .mring:nth-child(4){--mc:var(--x)}
+html[data-look] #app .mrings .mrv .num{font-size:16px!important}
+html[data-look] #app .p3ftile>.ki{color:var(--text)!important}
+html[data-look] #app .p3ftile.on{border-color:var(--text)!important}
+
+/* Koach card on Today: one symbol (the ask button), no avatar */
+html[data-look] #app .p3koach .p1kav{display:none!important}
+/* Ask Koach: one big talk button, a small type box, the answer */
+#p3askHost .pmAsk{display:flex;flex-direction:column;gap:14px}
+.pmAskTalk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 30px}
+.pmAskTalk [data-speak]{width:84px!important;height:84px!important;min-width:0!important;border-radius:50%!important;padding:0!important;border:0!important;display:grid!important;place-items:center;color:#fff!important;background:linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0)!important;box-shadow:0 6px 22px rgba(91,108,255,.4)!important;position:relative}
+.pmAskTalk [data-speak] svg{width:34px!important;height:34px!important}
+.pmAskTalk [data-speak]>span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:8px;white-space:nowrap;font:500 13px var(--font-body,inherit);color:var(--muted)!important}
+.pmAskTalk [data-speak].on::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid #5B6CFF;animation:pmPulse 1.2s ease-out infinite}
+#p1Host #p3askHost .pmAskTalk [data-speak]>span{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important;background:none!important;font-weight:500!important}
+@keyframes pmPulse{from{transform:scale(.92);opacity:.9}to{transform:scale(1.25);opacity:0}}
+.pmAskTalk small{margin-top:22px;color:var(--muted);font-size:13px}
+.pmAskType{display:flex;align-items:flex-end;gap:8px;padding:6px 6px 6px 14px;border-radius:22px;background:var(--pm-card);border:1px solid var(--pm-edge)}
+.pmAskType textarea{flex:1;border:0!important;background:transparent!important;resize:none;min-height:24px;max-height:120px;padding:6px 0!important;font:400 15px/1.4 var(--font-body,inherit);color:var(--text);outline:0;box-shadow:none!important}
+.pmAsk #p3askGo.pmAskGo{box-shadow:none!important;background:var(--pm-fill)!important;color:var(--pm-on)!important;width:36px!important;height:36px!important;min-height:0!important;padding:0!important;flex:none!important;display:grid!important;place-items:center!important}.pmAsk #p3askGo.pmAskGo svg{display:block!important;color:var(--pm-on)!important}
+.pmAskGo{width:36px!important;height:36px!important;min-width:0!important;border-radius:50%!important;padding:0!important;border:0!important;background:var(--pm-fill)!important;color:var(--pm-on)!important;display:grid!important;place-items:center;flex:none}
+.pmAskGo svg{width:18px;height:18px}.pmAskGo:disabled{opacity:.5}
+.pmAsk .p3qa{padding:12px 14px;border-radius:16px;background:var(--pm-card);border:1px solid var(--pm-edge)}
+.pmAsk .p3qa b{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:4px}.pmAsk .p3qa p{margin:0;font-size:15px;line-height:1.45}
+.pmAskWait{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;padding:4px 2px}
+.pmAskWait i{width:6px;height:6px;border-radius:50%;background:#5B6CFF;animation:pmDot 1s infinite}.pmAskWait i:nth-child(2){animation-delay:.15s}.pmAskWait i:nth-child(3){animation-delay:.3s}
+@keyframes pmDot{0%,100%{opacity:.25}50%{opacity:1}}
 </style>
 </head>
 <body class="kloading">
@@ -2749,6 +2833,6 @@ details.kqsess{display:block!important;text-align:left!important;padding:0!impor
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p82"></script>
+<script src="/p3/app.js?v=p84"></script>
 </body>
 </html>

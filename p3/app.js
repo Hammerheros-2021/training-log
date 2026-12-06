@@ -4224,10 +4224,10 @@ How to answer a supplement or nutrient question, like a good coach who has looke
 4b. When a supplement with lots of things in it is the cause (a multivitamin like Vitals Plus), go through what else it gives them. Using their food averages, name which nutrients would drop below target if they stopped it, by how much, and which would still be fine. Then make the call: drop it, every second day, or swap to a single-nutrient product for the one they actually need.
 5. Separate what matters (vitamin A as retinol, vitamin D, iron, zinc, selenium, iodine, magnesium and folic acid from supplements) from what doesn't (vitamin C, B12, potassium and most things from food).
 Be direct and specific. Do not tell them to "look at it" or "talk to your GP" as a way of not answering. Only mention a GP or pharmacist for real warning signs, a medicine they take, or a diagnosed condition, and still give your view. Never diagnose. If a supplement's contents are only estimated, say so in one short phrase and suggest snapping the label in Food > Supplements > What's in them.
-Plain words, no jargon; under 170 words unless they ask for more.
+Plain words, no jargon; keep it short, under 110 words, unless they ask for more.
 ${p3AskCtx()}
 ${hist?'Earlier in this chat:\n'+hist+'\n':''}Question: ${q}
-Reply as JSON: {"answer":"..."}`,{maxTokens:2500});
+Reply as JSON: {"answer":"..."}`,{maxTokens:900,fast:true});
     const a=String(out&&out.answer||'').trim()||'Sorry, I could not answer that. Try asking another way.';const h=p3AskHist();const n=new Date();h.push({q,a,at:fmtD(n,{day:'numeric',month:'short'})+' '+fmtT(n.getHours()*60+n.getMinutes())});p3AskSave(h);P3ASK={busy:false,q:''}}
   catch(e){P3ASK={busy:false,q};toast(foodErr(e),5000)}p3AskDraw()}
 document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
@@ -5011,7 +5011,7 @@ async function shrink(file){
 async function callClaude(prompt,opts){
   opts=opts||{};const imgs=[];if(opts.images){const list=opts.images instanceof Blob?[opts.images]:Array.from(opts.images);for(const f of list.slice(0,4))imgs.push(await shrink(f))}
   const {data:{session}}=await sb.auth.getSession();if(!session)throw {code:'session_expired',message:'Signed out'};
-  let r;try{r=await fetch('/api/claude',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({prompt:typeof prompt==='string'?prompt:prompt.map(m=>m.content).join('\n\n'),images:imgs,maxTokens:opts.maxTokens||8000})})}
+  let r;try{r=await fetch('/api/claude',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({prompt:typeof prompt==='string'?prompt:prompt.map(m=>m.content).join('\n\n'),images:imgs,maxTokens:opts.maxTokens||8000,fast:!!opts.fast})})}
   catch(e){throw {code:'upstream_error',message:'Network error'}}
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok)throw {code:r.status===429?'rate_limited':r.status===401?'session_expired':'upstream_error',message:j.error||('HTTP '+r.status)};
@@ -9050,7 +9050,7 @@ function pmFood(app){const nav=app.querySelector('nav.p1nav');if(!nav||!nav.quer
     else if(plan&&plan.getAttribute('aria-pressed')==='true'){const row=document.createElement('button');row.type='button';row.className='card pmMyFood';row.setAttribute('data-fview','kitchen');row.innerHTML='<span><b>My food</b><small>Your foods, recipes and staples</small></span><em>›</em>';app.appendChild(row)}}
   const tiles=app.querySelector('section.p3ftiles'),tot=app.querySelector('article.p1ftot');
   if(tiles&&tot&&tiles.nextElementSibling!==tot.nextElementSibling){tot.parentNode.insertBefore(tiles,tot.nextSibling)}
-  const snap=app.querySelector('.frow.p3icons .fbtn');if(snap){snap.classList.add('pmSnap');const b=snap.querySelector('b');if(b)b.textContent='Snap a meal'}
+  
   // day line
   try{const y=app.querySelector('.kuzday [data-goto]');let k=pmTodayK();if(y){const d=parse(y.dataset.goto);d.setDate(d.getDate()+1);k=iso(d)}
     const d=(typeof D==='function'?D():days)[k]||{};const food=(d.food||[]).filter(f=>f&&f.at);if(!food.length&&!d.wake)return;
@@ -9116,6 +9116,41 @@ window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closes
   if(c('[data-pmexport]')){e.preventDefault();location.hash='#reports';setTimeout(()=>pmFire('data-pview','export'),250);return}
 },true);
 pmStart();
+})();
+
+
+// ===== 6 Dec evening: tighter pages, a shorter Koach read, Ask Koach starts fresh =====
+(function(){
+// Ask Koach: no old chats. Each time it opens it's a clean page; follow-ups in the same sitting still have context
+let pmAskMem=[];
+try{Object.keys(localStorage).filter(k=>/^p3ask_/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+p3AskHist=function(){return pmAskMem.slice()};
+p3AskSave=function(h){pmAskMem=(h||[]).slice(-4)};
+p3AskOpen=(function(old){return function(){pmAskMem=[];return old.apply(this,arguments)}})(p3AskOpen);
+// Koach's read: two lines for tonight with no working-out, two notes, no extra links
+p3KoachSheet=(function(old){return function(){const r=old.apply(this,arguments);try{const h=document.getElementById('p1Host');if(!h)return r;
+  h.querySelectorAll('.p3krow.p3glock').forEach(x=>x.remove());
+  h.querySelectorAll('.p3ks .p3krow').forEach(x=>{x.querySelectorAll('span').forEach(s=>{s.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent=n.textContent.replace(/\s*\([^)]*\)/g,'')})})});
+  h.querySelectorAll('.p3ks .ovpts').forEach(b=>{[...b.children].slice(2).forEach(x=>x.remove())});
+  h.querySelectorAll('.p3kacts a,.p3kacts button').forEach(x=>{if(/patterns behind/i.test(x.textContent))x.remove()});
+  h.querySelectorAll('.p3kacts').forEach(s=>{if(!s.textContent.trim())s.remove()});
+  h.classList.add('pmKoach')}catch(e){}return r}})(p3KoachSheet);
+})();
+
+
+// ===== 6 Dec late: Ask Koach is talk first, type if you want; Food rings use the Keel gradient =====
+(function(){
+try{if(!document.getElementById('pmDefs')){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='pmDefs';s.setAttribute('width','0');s.setAttribute('height','0');s.style.position='absolute';s.innerHTML='<defs><linearGradient id="pmKg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E23D9E"/><stop offset=".5" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient></defs>';document.body.appendChild(s)}}catch(e){}
+p3AskHTML=function(){const h=p3AskHist();const busy=P3ASK.busy;
+  const talk=typeof speakBtn==='function'?speakBtn('p3askT'):'';
+  return `<div class="p3ask pmAsk"><div class="pmAskTalk">${talk}</div>
+  <div class="pmAskType"><textarea id="p3askT" rows="1" placeholder="Or type a question">${esc(P3ASK.q||'')}</textarea><button type="button" class="pmAskGo" id="p3askGo" aria-label="Ask" ${busy?'disabled':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  ${busy?`<div class="pmAskWait"><i></i><i></i><i></i><span>Koach is on it</span></div>`:''}
+  <div class="p3askl">${h.slice().reverse().map(x=>`<div class="p3qa"><b>${esc(x.q)}</b><p>${esc(x.a).replace(/\n/g,'<br>')}</p></div>`).join('')}</div></div>`};
+// the sheet opens listening straight away, so no need to focus the type box
+p3AskOpen=(function(old){return function(){const r=old.apply(this,arguments);try{const t=document.getElementById('p3askT');if(t&&document.activeElement===t&&P3AUTO)t.blur()}catch(e){}return r}})(p3AskOpen);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='p3askT'){const t=e.target;t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px'}});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='p3askT'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();p3AskGo()}});
 })();
 
 })();

@@ -88,6 +88,18 @@ Check every change against this list before showing a preview. Add a dated line 
 - Meal dots on the day line are white (dark) / black (light), never the same colour as a macro.
 - Don't crowd a ring: one number and a short unit, no "of 3,150".
 
+- Today must fit on one phone screen down to the daily five and weigh-in. No scrolling to reach Check in.
+- Keep gaps tight. No big space at the top of a page: switcher straight under the logo row, content straight under the switcher. No labels like "Charts show" or "So far" taking a row.
+- Koach on Today is the headline only. Koach's read when opened is short: tonight's two actions without the working-out in brackets, two notes, no extra links. Never pages of text.
+- Ask Koach starts clean every time. No old chats kept.
+- Every visual sits in the same plain Keel card with flat colours. No blue scanner or glow screens (the old body map).
+
+- Only the + uses the full Keel gradient as a fill. Nothing else on a page competes with it (no gradient camera button).
+- Koach on Today has one symbol: the ask button. No second avatar.
+- Ask Koach is talk first: one big mic, a small "or type" box with a send arrow, then the answer. Answers short and quick.
+- Food colours come from the Keel gradient: calories ring is the gradient, protein magenta, carbs green, fat blue, the same on the meal bars. Numbers in the rings small (16px). Tile icons plain.
+- Body map keeps red, amber, green for neglected, light, covered (may review later).
+
 ## Navigation (6 Dec)
 - Bottom bar: Today, Plan, a big + in the middle, Progress, You. The + is filled with the Keel gradient and glows; it opens "Log" (Just say it, Meal, Drink, Session, Niggle, Work day, Recovery, plus Check in, Weigh in, Feeling unwell).
 - Food and Recover are full pages with a back arrow, opened from Today.
@@ -108,3 +120,5 @@ Check every change against this list before showing a preview. Add a dated line 
 
 - 4 Dec: every proposal shows every screen in light and dark; rings use the Keel gradient, not solid purple.
 - 6 Dec: premium redesign agreed after comparing WHOOP, Oura, Ultrahuman, Hume. Today unlocked for it. Look and feel and Navigation rules above. Build all pages in one go.
+- 6 Dec (evening): after using it, Darren said the redesign was too tall and spaced out. Rules added for one-screen Today, tight gaps, a short Koach, Ask Koach starting clean, and the body map in plain Keel style.
+- 6 Dec (late): gradient camera button dropped (took from the +), one Koach symbol, Ask Koach talk-first and faster, Food colours taken from the Keel gradient.

@@ -153,6 +153,11 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## 54. Premium redesign, all pages (6 Dec)
 - Status: built and checked (journey walk and programme check: 0 fails; every + sheet button opens the right sheet). Pushed 6 Dec (4daf7f2). Open: email under your name on You is faint over the dark photo.
 
+## 55. Redesign too tall and spaced out (6 Dec)
+- Today cut off at Check in on the phone; too much space at the top of every page; Koach's read three pages long; Ask Koach kept old chats; body map's blue scanner look didn't fit.
+- Status: fixed and pushed 6 Dec. Also covers the faint email on You.
+- Added after review: Ask Koach clunky and slow (now talk first, quicker model, shorter answers); two Koach symbols on Today; gradient camera on Food; Food ring colours out of place and numbers too big.
+
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
 - tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).

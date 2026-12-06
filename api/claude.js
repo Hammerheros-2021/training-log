@@ -1,6 +1,8 @@
 // Sends a prompt (and optional photos) to Claude for a signed-in user.
 // The Anthropic key stays on the server; the browser never sees it.
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
+// Quick replies (Ask Koach) use the faster model
+const FAST_MODEL = process.env.ANTHROPIC_FAST_MODEL || 'claude-haiku-5-5';
 
 async function signedInUser(req) {
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -16,7 +18,7 @@ export default async function handler(req, res) {
   const user = await signedInUser(req);
   if (!user) return res.status(401).json({ error: 'Please sign in again' });
 
-  const { prompt, images = [], maxTokens = 8000 } = req.body || {};
+  const { prompt, images = [], maxTokens = 8000, fast = false } = req.body || {};
   if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 250000)
     return res.status(400).json({ error: 'Bad request' });
 
@@ -37,7 +39,7 @@ export default async function handler(req, res) {
         'content-type': 'application/json',
       },
       body: JSON.stringify({
-        model: MODEL,
+        model: fast ? FAST_MODEL : MODEL,
         max_tokens: Math.min(16000, Math.max(256, +maxTokens || 8000)),
         messages: [{ role: 'user', content }],
       }),
