@@ -1,0 +1,14 @@
+# Run every Keel check in one go and write a short summary to tools/qa/out/summary.txt.
+# Run: python3 tools/qa/run_all.py   (add --quick for a faster screen check). Exit 1 if any check fails.
+import os,sys,subprocess,time
+Q=os.path.dirname(os.path.abspath(__file__))
+CHECKS=[('Programme adds up','node',['programme_check.cjs']),('Strength session walk','python3',['journey_walk.py']),
+ ('Journeys and saving','python3',['journeys.py']),('Every screen looks right','python3',['screen_check.py']+(['--quick'] if '--quick' in sys.argv else [])),
+ ('Every button works','python3',['tap_walk.py']),('Awkward dates and times','python3',['dates.py'])]
+os.makedirs(Q+'/out',exist_ok=True);rows=[];bad=0
+for name,exe,args in CHECKS:
+    t=time.time();p=subprocess.run([exe]+[Q+'/'+args[0]]+args[1:],capture_output=True,text=True,cwd=os.path.dirname(os.path.dirname(Q)))
+    out=(p.stdout+p.stderr).strip().splitlines();last=[l for l in out if 'fail(s)' in l];n=last[-1].strip() if last else 'did not finish'
+    ok=p.returncode==0;bad+=not ok;rows.append(f"{'ok  ' if ok else 'FAIL'} {name}: {n} ({int(time.time()-t)} s)")
+    open(f"{Q}/out/{args[0].split('.')[0]}.log",'w').write('\n'.join(out))
+s='\n'.join(rows);open(Q+'/out/summary.txt','w').write(s+'\n');print(s);sys.exit(1 if bad else 0)

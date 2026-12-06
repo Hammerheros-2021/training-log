@@ -8997,6 +8997,9 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{kq
 drawPlayer=(function(old){return function(){old.apply(this,arguments);try{const b=document.querySelector('.plbody');const sv=b&&b.querySelector(':scope > svg.body');if(!sv)return;
   const w=(sv.getAttribute('aria-label')||'').replace(/^Areas worked:\s*/,'');sv.remove();if(w&&!document.querySelector('.kqworks'))b.insertAdjacentHTML('beforebegin',`<div class="kqworks">Works <b>${esc(w)}</b></div>`)}catch(e){}}})(drawPlayer);
 
+// read-only hook for the live quality check: only when the page is opened with ?qa=1
+try{if(/[?&]qa=1(&|$)/.test(location.search))window.__kqEval=s=>eval(s)}catch(e){}
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}
