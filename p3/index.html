@@ -2623,6 +2623,106 @@ th.r{white-space:nowrap}
 .kqworks b{color:var(--text);font-weight:600}
 .plbody{display:block!important}
 .learnlink{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;max-width:max-content;justify-self:start;align-self:flex-start;margin-left:0!important;white-space:nowrap;padding:9px 16px!important;border-radius:999px!important;border:0!important;background:color-mix(in srgb,var(--fade-blue) 12%,transparent)!important;color:color-mix(in srgb,var(--fade-blue) 80%,var(--text))!important;font-weight:600;font-size:14px}
+/* ===== Premium redesign (6 Dec) ===== */
+html[data-look]{--pm-card:rgba(24,24,29,.95);--pm-edge:rgba(255,255,255,.12);--pm-tick:#2A2A31;--pm-shadow:none;--pm-photo:1;--pm-w1:rgba(0,0,0,.12);--pm-w2:rgba(0,0,0,.34);--pm-fill:#F5F5F7;--pm-on:#0B0B10}
+html[data-look="keellight"]{--pm-card:#FFFFFF;--pm-edge:#E3E3EA;--pm-tick:#ECECF2;--pm-shadow:0 1px 2px rgba(11,11,16,.05),0 6px 18px rgba(11,11,16,.06);--pm-photo:.55;--pm-w1:rgba(247,247,250,.35);--pm-w2:rgba(247,247,250,.6);--pm-fill:#0B0B10;--pm-on:#FFFFFF}
+#appwrap{position:relative}
+#pmPhoto{position:absolute;left:50%;width:100vw;transform:translateX(-50%);top:calc(-1 * env(safe-area-inset-top,0px));height:430px;z-index:0;pointer-events:none;overflow:hidden}
+#pmPhoto img{width:100%;height:100%;object-fit:cover;display:block;opacity:var(--pm-photo);-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 96%);mask-image:linear-gradient(180deg,#000 45%,transparent 96%)}
+#pmPhoto i{position:absolute;inset:0;background:linear-gradient(180deg,var(--pm-w1) 0%,var(--pm-w2) 50%,var(--bg) 96%)}
+#appwrap>.wrap{position:relative;z-index:1}
+html[data-look] .kbar,html[data-look] .top{background:transparent!important}
+/* solid cards so text reads on a dimmed screen */
+html[data-look] #app .card,html[data-look] #app .p1read,html[data-look] #app .tile,html[data-look] #app details.ksec{background:var(--pm-card)!important;border-color:var(--pm-edge)!important;box-shadow:var(--pm-shadow)}
+/* one switcher style */
+html[data-look] #app nav.p1nav.p3navc,html[data-look] #app nav.p1nav.p3navc.p3even{display:flex!important;grid-template-columns:none!important;gap:2px!important;padding:3px!important;border-radius:999px!important;background:var(--pm-card)!important;border:1px solid var(--pm-edge)!important;box-shadow:var(--pm-shadow);margin-bottom:14px!important}
+html[data-look] #app nav.p1nav.p3navc>button{flex:1 1 0!important;width:auto!important;max-width:none!important;min-width:0!important;min-height:36px!important;padding:6px 8px!important;border-radius:999px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;display:flex!important;align-items:center;justify-content:center;flex-direction:row!important}
+html[data-look] #app nav.p1nav.p3navc>button .p1ni,html[data-look] #app nav.p1nav.p3navc>button small{display:none!important}
+html[data-look] #app nav.p1nav.p3navc>button b{font:600 14px/18px var(--font-body,inherit)!important;color:inherit!important}
+html[data-look] #app nav.p1nav.p3navc>button[aria-pressed="true"]{background:var(--pm-fill)!important;color:var(--pm-on)!important}
+html[data-look] #app nav.p1nav.p3navc>button.kqdue::after{display:none!important}
+html[data-look] #app .bm2win,html[data-look] #app .seg{background:var(--pm-card)!important;border:1px solid var(--pm-edge)!important}
+.pmSub{background:none;border:0;color:var(--muted);font:500 14px var(--font-body,inherit);padding:4px 2px 12px;cursor:pointer}
+/* bottom bar with the + in the middle */
+html[data-look] .tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:end}
+.tabs .pmPlus{justify-self:center;align-self:center;width:56px;height:56px;border-radius:50%;border:0;padding:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#E23D9E 0%,#5B6CFF 52%,#34E3A0 100%);box-shadow:0 6px 22px rgba(91,108,255,.45),0 2px 6px rgba(226,61,158,.35);display:grid;place-items:center;margin-top:-22px}
+.tabs .pmPlus svg{width:28px;height:28px}
+.tabs .pmPlus:active{transform:scale(.95)}
+/* Today hero */
+.pmRings{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px 0 16px}
+.pmHeroWrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pmHero{position:relative;width:196px;height:196px;border:0;background:none;padding:0;cursor:pointer;color:var(--text)}
+.pmHero svg{width:196px;height:196px;display:block}
+.pmTrack{fill:none;stroke:var(--pm-tick);stroke-width:12}
+.pmHv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pmHv b{font:600 64px/1 var(--font-display,inherit);letter-spacing:-.02em}
+.pmHv small{font:500 13px var(--font-body,inherit);color:var(--muted);margin-top:4px}
+.pmNorm{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--pm-card);border:1px solid var(--pm-edge);box-shadow:var(--pm-shadow);font:500 13px var(--font-body,inherit);color:var(--text)}
+.pmNorm i{width:8px;height:8px;border-radius:50%;background:var(--good,#34C88E)}.pmNorm i.w{background:var(--caution,#E5B454)}
+.pmMinis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.pmMini{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border-radius:18px;background:var(--pm-card);border:1px solid var(--pm-edge);box-shadow:var(--pm-shadow);color:var(--text);cursor:pointer;text-align:left}
+.pmMl{display:flex;align-items:center;gap:6px;font:500 12.5px var(--font-body,inherit);color:var(--muted)}
+.pmMl i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.pmMini b{font:600 22px/1.1 var(--font-display,inherit)}
+.pmBar{display:block;width:100%;height:5px;border-radius:3px;background:var(--pm-tick);overflow:hidden}.pmBar i{display:block;height:100%;border-radius:3px;background:var(--c)}
+/* Check in, Session, Recover: one row card */
+html[data-look] #app section.p3tiles.pmRow{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:0!important;background:var(--pm-card);border:1px solid var(--pm-edge);border-radius:18px;box-shadow:var(--pm-shadow);overflow:hidden;margin-bottom:16px!important}
+html[data-look] #app section.p3tiles.pmRow>.p3tile{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:0!important;padding:14px 6px!important}
+html[data-look] #app section.p3tiles.pmRow>.p3tile+.p3tile{border-left:1px solid var(--pm-edge)!important}
+html[data-look] #app .p3tile[data-p1tile="ci"]{--c:var(--k-amber)}html[data-look] #app .p3tile[data-p1tile="move"]{--c:var(--k-blue)}html[data-look] #app .p3tile[data-p1tile="rec"]{--c:var(--k-green)}
+html[data-look] #app section.pmRow .p1ti{background:color-mix(in srgb,var(--c) 16%,transparent)!important;color:var(--c)!important}
+html[data-look] #app section.pmRow .p1ti *{color:var(--c)!important}
+/* daily five: neutral ticks, weigh-in inside */
+html[data-look] #app .p3l5b.on .p3l5i{background:var(--pm-tick)!important;color:var(--text)!important}
+html[data-look] #app .p3l5b .p3l5i{background:transparent}
+html[data-look] #app section.p3l5 button.p3wi{margin:12px 0 0!important;width:100%;border:0!important;border-top:1px solid var(--pm-edge)!important;border-radius:0!important;background:transparent!important;padding:12px 2px 0!important}
+/* the log sheet */
+.pmSay{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:18px;margin:4px 0 14px;cursor:pointer;text-align:left;color:var(--text);background:linear-gradient(var(--pm-card),var(--pm-card)) padding-box,linear-gradient(135deg,#E23D9E,#5B6CFF,#34E3A0) border-box;border:1.5px solid transparent}
+.pmSay b{display:block;font:600 16px var(--font-body,inherit)}.pmSay small{color:var(--muted);font-size:13px}
+.pmSay .pmLi{background:linear-gradient(135deg,#E23D9E,#5B6CFF,#34E3A0);color:#fff}
+.pmLg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pmLt{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:18px;background:var(--pm-card);border:1px solid var(--pm-edge);color:var(--text);cursor:pointer}
+.pmLt b{font:500 13.5px var(--font-body,inherit)}
+.pmLi{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c,#888) 16%,transparent);color:var(--c,var(--text))}.pmLi svg{width:22px;height:22px}
+.pmLp{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.pmLp button{flex:1 1 auto;padding:10px 12px;border-radius:999px;background:transparent;border:1px solid var(--pm-edge);color:var(--text);font:500 13.5px var(--font-body,inherit);cursor:pointer}
+/* Food */
+html[data-look] #app .p3ftiles{margin:12px 0 14px!important}
+html[data-look] #app .p3ftile{background:var(--pm-card)!important;border:1px solid var(--pm-edge)!important;box-shadow:var(--pm-shadow)}
+html[data-look] #app .p3ftile[data-p3ft="tot"]{--c:var(--text)}html[data-look] #app .p3ftile[data-p3ft="vit"]{--c:var(--k-amber)}html[data-look] #app .p3ftile[data-p3ft="sup"]{--c:var(--k-sky)}html[data-look] #app .p3ftile[data-p3ft="pat"]{--c:var(--k-violet)}
+html[data-look] #app .p3ftile>.ki{color:var(--c)!important}
+html[data-look] #app .p3ftile.on{border-color:var(--c)!important;outline:0!important}
+html[data-look] #app .p3ftile[data-p3ft="tot"].on{border-color:var(--text)!important}
+html[data-look] #app .mrings .mring:nth-child(1){--mc:var(--k-sky)}html[data-look] #app .mrings .mring:nth-child(2){--mc:var(--k-pink)}html[data-look] #app .mrings .mring:nth-child(3){--mc:var(--k-green)}html[data-look] #app .mrings .mring:nth-child(4){--mc:var(--k-violet)}
+html[data-look] #app .mrings .mring svg circle:last-of-type{stroke:var(--mc)!important}
+html[data-look] #app .mrings .mrv .num{font-size:19px!important}
+html[data-look] #app .mrings .mring:nth-child(1) .mof{display:none!important}
+html[data-look] #app .frow.p3icons .fbtn.pmSnap{background:linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0)!important;color:#fff!important;border:0!important}
+html[data-look] #app .frow.p3icons .fbtn.pmSnap *{color:#fff!important}
+.pmDay{padding:14px 16px!important;margin-bottom:14px}
+.pmDt{position:relative;height:14px;border-radius:7px;background:var(--pm-tick)}
+.pmDs{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--k-violet)}
+.pmDf{position:absolute;top:6px;height:2px;background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 8px)}
+.pmDm{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--pm-fill);box-shadow:0 0 0 2px var(--pm-card)}
+.pmDa{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--muted)}
+.pmDk{display:flex;gap:14px;margin-top:8px;font-size:12px;color:var(--muted)}.pmDk i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.pmDk i.s{background:var(--k-violet)}.pmDk i.m{background:var(--pm-fill)}.pmDk i.f{width:12px;height:2px;border-radius:0;vertical-align:3px;background:repeating-linear-gradient(90deg,var(--muted) 0 3px,transparent 3px 6px)}
+.pmMyFood,.pmExport{display:flex!important;align-items:center;justify-content:space-between;width:100%;padding:16px!important;margin-top:14px;text-align:left;color:var(--text);cursor:pointer}
+.pmMyFood b,.pmExport b{display:block;font:600 15px var(--font-body,inherit)}.pmMyFood small,.pmExport small{color:var(--muted);font-size:13px}
+.pmMyFood em,.pmExport em{font-style:normal;color:var(--muted);font-size:22px}
+.pmExport{margin:0 0 14px!important}
+/* Food and Recover: a page with a back arrow */
+.pmBackBar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.pmBackBar button{width:36px;height:36px;border-radius:50%;border:1px solid var(--pm-edge);background:var(--pm-card);color:var(--text);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.pmBackBar b{font:600 20px var(--font-display,inherit)}
+/* Progress tiles in their own colours */
+html[data-look] #app .tile.pmTile .big{color:var(--c,var(--text))!important}
+.pmHide,html[data-look] #app .pmHide,html[data-look] #app nav.p1nav.p3navc>button.pmHide{display:none!important}
+/* Plan week: "See the session" sat on top of the session text (FIXES 53) */
+html[data-look] #app .p3peek .p3pko,html[data-look] #app .p3peek [data-kqsee]{position:static!important;display:inline-flex!important;margin:10px 0 0 auto!important}
+html[data-look] #app .p3peek{display:flex;flex-direction:column;padding-bottom:14px!important}
+/* Plan: "See the session" fold clashed with the Today .kqsess layout (FIXES 53) */
+details.kqsess{display:block!important;text-align:left!important;padding:0!important;gap:0!important;align-items:stretch!important}
 </style>
 </head>
 <body class="kloading">
@@ -2634,6 +2734,7 @@ th.r{white-space:nowrap}
     <nav class="tabs" aria-label="Sections">
       <a href="#dashboard" data-tab="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7 12h10"/></svg><span>Today</span></a>
       <a href="#training" data-tab="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Plan</span></a>
+      <button type="button" class="pmPlus" data-pmplus aria-label="Log something"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <a href="#reports" data-tab="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-8M3 20h18"/></svg><span>Progress</span></a>
       <a href="#profile" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>You</span></a>
     </nav>
@@ -2648,6 +2749,6 @@ th.r{white-space:nowrap}
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p81"></script>
+<script src="/p3/app.js?v=p82"></script>
 </body>
 </html>

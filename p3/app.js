@@ -9008,4 +9008,114 @@ drawPlayer=(function(old){return function(){old.apply(this,arguments);try{const 
   await startUser();
 })();
 
+
+// ===== Premium redesign (6 Dec): photo headers, Today hero, + log sheet, one switcher style =====
+(function(){
+const PMIMG='/p3/img/';
+const PMDARK=['campfire','window','spruce','lakerain','embers','waterfall','stream','moor'];
+const PMLIGHT=['window','spruce','lakerain','waterfall','stream','moor'];
+const PMPOS={campfire:'50% 60%',window:'50% 40%',spruce:'50% 35%',lakerain:'50% 50%',embers:'50% 55%',waterfall:'50% 30%',stream:'50% 45%',moor:'50% 55%'};
+const PMPAGE={food:'window',reports:'moor',recover:'stream',training:'spruce',profile:'lakerain'};
+function pmTab(){const h=(location.hash||'').replace('#','').split(/[?&/]/)[0];return h||'dashboard'}
+function pmLight(){return document.documentElement.dataset.look==='keellight'}
+function pmPick(){const t=pmTab();if(PMPAGE[t])return PMPAGE[t];const set=pmLight()?PMLIGHT:PMDARK;const n=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);return set[((n%set.length)+set.length)%set.length]}
+function pmPhoto(){const wrap=document.getElementById('appwrap');if(!wrap)return;let p=document.getElementById('pmPhoto');
+  if(!p){p=document.createElement('div');p.id='pmPhoto';p.setAttribute('aria-hidden','true');p.innerHTML='<img alt=""><i></i>';wrap.insertBefore(p,wrap.firstChild)}
+  const name=pmPick(),img=p.querySelector('img');if(img.dataset.n!==name){img.dataset.n=name;img.src=PMIMG+name+'.jpg';img.style.objectPosition=PMPOS[name]||'50% 50%'}}
+function pmFire(attr,val){const app=document.getElementById('app')||document.body;const b=document.createElement('button');b.type='button';b.setAttribute(attr,val==null?'':val);b.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';app.appendChild(b);b.click();b.remove()}
+function pmTodayK(){try{return iso(sampleMode&&SAMPLE?SAMPLE.now:todayDate())}catch(e){return iso(new Date())}}
+const PMC={balance:'--k-blue',sleep:'--k-violet',food:'--k-pink',drinks:'--k-sky'};
+
+// Today: one big Balance ring with the norm under it, then Sleep, Food and Drinks as cards
+function pmToday(app){const rs=app.querySelector('section.p3rings');if(!rs||rs.dataset.pm)return;rs.dataset.pm='1';
+  const get=w=>{const b=rs.querySelector(`[data-p3ring="${w}"]`);if(!b)return null;const v=(b.querySelector('.num')||{}).textContent||'';const arc=b.querySelectorAll('circle')[1];let f=0;if(arc){const d=(arc.getAttribute('stroke-dasharray')||'0 1').split(/[ ,]+/).map(Number);f=d[1]?Math.max(0,Math.min(1,d[0]/d[1])):0}return {v:v.trim(),f}};
+  const B=get('balance');let pill='';try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);pill=`<span class="pmNorm"><i class="${diff<-5?'w':'g'}"></i>${diff<0?Math.abs(diff)+'% under':diff>0?diff+'% over':'Right on'} your norm</span>`}}catch(e){}
+  const R=86,C=2*Math.PI*R;let hero='';
+  if(B){hero=`<button type="button" class="pmHero" data-p3ring="balance"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="pmHg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E23D9E"/><stop offset=".5" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient></defs><circle cx="100" cy="100" r="${R}" class="pmTrack"/><circle cx="100" cy="100" r="${R}" transform="rotate(-90 100 100)" fill="none" stroke="url(#pmHg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(B.f*C).toFixed(1)} ${C.toFixed(1)}"/></svg><span class="pmHv"><b class="num">${esc(B.v)}</b><small>Balance</small></span></button>${pill}`}
+  const L={sleep:'Sleep',food:'Food',drinks:'Drinks'};
+  const cards=['sleep','food','drinks'].map(w=>{const x=get(w);if(!x)return '';return `<button type="button" class="pmMini" data-p3ring="${w}" style="--c:var(${PMC[w]})"><span class="pmMl"><i></i>${L[w]}</span><b class="num">${esc(x.v)}</b><span class="pmBar"><i style="width:${Math.round(x.f*100)}%"></i></span></button>`}).join('');
+  const box=document.createElement('section');box.className='pmRings';box.setAttribute('aria-label','Your day');box.innerHTML=`<div class="pmHeroWrap">${hero}</div><div class="pmMinis">${cards}</div>`;
+  const row=rs.closest('.p3ringrow')||rs;row.parentNode.insertBefore(box,row);row.style.display='none';
+  // Check in, Session, Recover as one row card
+  const t=app.querySelector('section.p3tiles');if(t)t.classList.add('pmRow');
+  // weigh-in goes inside the daily-five card
+  const wi=app.querySelector('button.p3wi'),l5=app.querySelector('section.p3l5');if(wi&&l5&&!l5.contains(wi)){l5.appendChild(wi)}
+}
+
+// Food: Log and Meal plan only (My food lives inside Meal plan), tiles under the rings, a day line, Snap a meal first
+function pmFood(app){const nav=app.querySelector('nav.p1nav');if(!nav||!nav.querySelector('[data-fview]')||nav.dataset.pm)return;nav.dataset.pm='1';
+  const kit=nav.querySelector('[data-fview="kitchen"]'),plan=nav.querySelector('[data-fview="plan"]');
+  if(kit){const inKit=kit.getAttribute('aria-pressed')==='true';kit.classList.add('pmHide');if(inKit&&plan){plan.setAttribute('aria-pressed','true');
+      const back=document.createElement('button');back.type='button';back.className='pmSub';back.setAttribute('data-fview','plan');back.innerHTML='‹ Meal plan';nav.parentNode.insertBefore(back,nav.nextSibling)}
+    else if(plan&&plan.getAttribute('aria-pressed')==='true'){const row=document.createElement('button');row.type='button';row.className='card pmMyFood';row.setAttribute('data-fview','kitchen');row.innerHTML='<span><b>My food</b><small>Your foods, recipes and staples</small></span><em>›</em>';app.appendChild(row)}}
+  const tiles=app.querySelector('section.p3ftiles'),tot=app.querySelector('article.p1ftot');
+  if(tiles&&tot&&tiles.nextElementSibling!==tot.nextElementSibling){tot.parentNode.insertBefore(tiles,tot.nextSibling)}
+  const snap=app.querySelector('.frow.p3icons .fbtn');if(snap){snap.classList.add('pmSnap');const b=snap.querySelector('b');if(b)b.textContent='Snap a meal'}
+  // day line
+  try{const y=app.querySelector('.kuzday [data-goto]');let k=pmTodayK();if(y){const d=parse(y.dataset.goto);d.setDate(d.getDate()+1);k=iso(d)}
+    const d=(typeof D==='function'?D():days)[k]||{};const food=(d.food||[]).filter(f=>f&&f.at);if(!food.length&&!d.wake)return;
+    const mins=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?(+m[1])*60+(+m[2]):null};const pc=m=>(m/1440*100).toFixed(2)+'%';
+    const wake=mins(d.wake),bed=mins(d.bed);const times=[...new Set(food.map(f=>mins(f.at)).filter(x=>x!=null))].sort((a,b)=>a-b);
+    let h='';if(wake!=null)h+=`<i class="pmDs" style="left:0;width:${pc(wake)}"></i>`;
+    if(bed!=null&&bed>12*60)h+=`<i class="pmDs" style="left:${pc(bed)};width:${pc(1440-bed)}"></i>`;
+    if(wake!=null&&times.length&&times[0]>wake)h+=`<i class="pmDf" style="left:${pc(wake)};width:${pc(times[0]-wake)}"></i>`;
+    h+=times.map(t=>`<i class="pmDm" style="left:${pc(t)}"></i>`).join('');
+    const line=document.createElement('section');line.className='card pmDay';line.innerHTML=`<div class="pmDt">${h}</div><div class="pmDa"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div class="pmDk"><span><i class="s"></i>Sleep</span><span><i class="m"></i>Meals</span><span><i class="f"></i>Fasted</span></div>`;
+    const after=tiles&&tiles.parentNode?tiles:tot;if(after)after.parentNode.insertBefore(line,after.nextSibling)}catch(e){}
+}
+
+// Progress: Overview, Body map, Patterns. Learn sits under Recover, Export under You
+function pmProgress(app){const nav=app.querySelector('nav.p1nav');if(!nav||!nav.querySelector('[data-pview]')||nav.dataset.pm)return;nav.dataset.pm='1';
+  ['learn','export'].forEach(v=>{const b=nav.querySelector(`[data-pview="${v}"]`);if(b)b.classList.add('pmHide')});
+  const me=nav.querySelector('[data-pview="me"] b');if(me)me.textContent='Overview';
+  const body=nav.querySelector('[data-pview="body"]'),pat=nav.querySelector('[data-pview="patterns"]');if(body&&pat)nav.insertBefore(body,pat);
+  const on=nav.querySelector('[aria-pressed="true"]');if(on&&/learn|export/.test(on.dataset.pview)){const back=document.createElement('button');back.type='button';back.className='pmSub';back.setAttribute('data-pmgo',on.dataset.pview==='learn'?'recover':'profile');back.innerHTML='‹ Back';nav.parentNode.insertBefore(back,nav);nav.classList.add('pmHide')}
+  app.querySelectorAll('.tiles > .tile').forEach(t=>{const c=(t.querySelector('.cap')||{}).textContent||'';const col=/^Balance/.test(c)?'--k-blue':/^Plan/.test(c)?'--k-green':/^Sleep/.test(c)?'--k-violet':/^Activity/.test(c)?'--k-amber':'';if(col)t.style.setProperty('--c',`var(${col})`);t.classList.add('pmTile')})
+}
+function pmProfile(app){if(app.querySelector('.pmExport')||!app.querySelector('.p3meacct,.p3fold,.setup'))return;
+  const b=document.createElement('button');b.type='button';b.className='card pmExport';b.setAttribute('data-pmexport','');b.innerHTML='<span><b>Export</b><small>Your data as a PDF or Excel file</small></span><em>›</em>';
+  const acct=app.querySelector('.p3meacct');if(acct)acct.parentNode.insertBefore(b,acct);else app.appendChild(b)}
+function pmBack(app){const t=pmTab();if(!(t==='food'||t==='recover'))return;if(app.querySelector(':scope > .pmBackBar'))return;
+  const b=document.createElement('div');b.className='pmBackBar';b.innerHTML=`<button type="button" data-pmgo="dashboard" aria-label="Back to Today">‹</button><b>${t==='food'?'Food':'Recover'}</b>`;app.insertBefore(b,app.firstChild)}
+
+function pmPlan(app){const nav=app.querySelector('nav.p1nav');if(!nav||!nav.querySelector('[data-pnav]')||nav.dataset.pm)return;nav.dataset.pm='1';
+  if(!nav.querySelector('[data-pnav="today"]')){const b=document.createElement('button');b.type='button';b.setAttribute('data-pnav','today');b.setAttribute('aria-pressed',nav.querySelector('[aria-pressed="true"]')?'false':'true');b.innerHTML='<b>Day</b>';nav.insertBefore(b,nav.firstChild)}}
+let pmBusy=false;
+function pmPost(){if(pmBusy)return;pmBusy=true;try{const app=document.getElementById('app');if(!app)return;pmPhoto();const t=pmTab();
+  document.documentElement.dataset.pmtab=t;
+  if(t==='dashboard')pmToday(app);else if(t==='food')pmFood(app);else if(t==='reports')pmProgress(app);else if(t==='profile')pmProfile(app);else if(t==='training')pmPlan(app);
+  pmBack(app)}catch(e){console.warn('pm',e)}finally{pmBusy=false}}
+let pmQ=0;function pmSoon(){if(pmQ)return;pmQ=requestAnimationFrame(()=>{pmQ=0;pmPost()})}
+function pmStart(){const app=document.getElementById('app');if(!app){setTimeout(pmStart,200);return}
+  new MutationObserver(pmSoon).observe(app,{childList:true,subtree:true});
+  new MutationObserver(pmSoon).observe(document.documentElement,{attributes:true,attributeFilter:['data-look']});
+  window.addEventListener('hashchange',pmSoon);pmSoon()}
+
+// the + in the middle of the bar
+function pmLogSheet(){const T=(id,label,col,ico)=>`<button type="button" class="pmLt" data-pmlog="${id}" style="--c:var(${col})"><span class="pmLi">${ico}</span><b>${label}</b></button>`;
+  const I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  p1Sheet(`<div class="kshead"><h2>Log</h2><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  <button type="button" class="pmSay" data-pmlog="say"><span class="pmLi">${I('<path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>')}</span><span><b>Just say it</b><small>Tell Koach what you ate, did or feel</small></span></button>
+  <div class="pmLg">${T('meal','Meal','--k-pink',I('<path d="M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8M17 3c-2 2-3 5-3 8h3v10"/>'))}${T('drink','Drink','--k-sky',I('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>'))}${T('session','Session','--k-blue',I('<path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/>'))}${T('niggle','Niggle','--k-amber',I('<path d="M12 3v10M12 17v.5"/><circle cx="12" cy="12" r="9"/>'))}${T('work','Work day','--k-violet',I('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>'))}${T('rec','Recovery','--k-green',I('<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>'))}</div>
+  <div class="pmLp"><button type="button" data-pmlog="ci">Check in</button><button type="button" data-pmlog="wi">Weigh in</button><button type="button" data-pmlog="sick">Feeling unwell</button></div>`)}
+function pmDo(w){p1Sheet(null);const go=(fn)=>setTimeout(fn,60);
+  if(w==='say')return go(()=>pmFire('data-kqask'));
+  if(w==='meal')return go(()=>p1FoodSheet());
+  if(w==='drink')return go(()=>p1WaterOpen());
+  if(w==='session')return go(()=>pmFire('data-p1tile','move'));
+  if(w==='niggle')return go(()=>p3BodySheet());
+  if(w==='work')return go(()=>pmFire('data-p3paint',pmTodayK()));
+  if(w==='rec'){location.hash='#recover';return}
+  if(w==='ci')return go(()=>pmFire('data-p1tile','ci'));
+  if(w==='wi')return go(()=>wiSheet());
+  if(w==='sick')return go(()=>p3SickSheet())}
+window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(c('[data-pmplus]')){e.preventDefault();pmLogSheet();return}
+  if(x=c('[data-pmlog]')){e.preventDefault();e.stopImmediatePropagation();pmDo(x.dataset.pmlog);return}
+  if(x=c('[data-pmgo]')){e.preventDefault();location.hash='#'+x.dataset.pmgo;return}
+  if(c('[data-pmexport]')){e.preventDefault();location.hash='#reports';setTimeout(()=>pmFire('data-pview','export'),250);return}
+},true);
+pmStart();
+})();
+
 })();

@@ -8,8 +8,9 @@ Check every change against this list before showing a preview. Add a dated line 
 - Plain words. No jargon.
 
 ## Today screen
-- Today is locked in. Don't add anything to it or make anything bigger.
-- Koach's card stays the size it is on live. Nothing else is ever bigger than that.
+- Unlocked 6 Dec for the premium redesign: Balance is the one big number (Keel gradient ring), "x% under your norm" as a pill under the ring, Sleep / Food / Drinks as three cards, Check in / Session / Recover in one row, daily five and weigh-in in one calm card.
+- After the redesign, Today is locked again: don't add rows or big cards.
+- Koach's line stays at the top, never bigger than it is now.
 
 ## Koach
 - Koach is never bigger anywhere than his card on Today.
@@ -75,6 +76,24 @@ Check every change against this list before showing a preview. Add a dated line 
 - Option boxes are small and discreet, not big coloured panels.
 - Work is logged by kind and effort (e.g. farm: tractor is light, shearing is hard), picked with a tap. No typing about carrying buckets.
 
+## Look and feel (premium, 6 Dec)
+- Benchmark is WHOOP and Oura: one hero number per page, big crisp numerals with small grey units, calm cards, lots of air.
+- Every page has the same photo header: a moody Irish nature photo (rain, fire, forest, water) fading into the page. Same height and fade everywhere.
+- Today's photo changes every day from a set of 8 (same for everyone that day). Fire and embers photos are dark look only; light rotates the misty ones.
+- Later: our own photos (Glencar Waterfall, Lough Melvin, Dartry hills). No more stock than needed.
+- Cards are solid (not see-through) with a fine edge, so text never floats over a photo, even on a dimmed screen.
+- Each thing keeps its own Keel colour: Sleep violet, Food pink, Drinks sky, Check in amber, Session blue, Recover green, Niggle amber, Work day violet. Protein pink, carbs green, fat violet, calories sky.
+- Green only means "good"; amber dot means "watch it". Don't wash a screen in green.
+- Daily five ticks are neutral (grey circle, dark tick), not coloured.
+- Meal dots on the day line are white (dark) / black (light), never the same colour as a macro.
+- Don't crowd a ring: one number and a short unit, no "of 3,150".
+
+## Navigation (6 Dec)
+- Bottom bar: Today, Plan, a big + in the middle, Progress, You. The + is filled with the Keel gradient and glows; it opens "Log" (Just say it, Meal, Drink, Session, Niggle, Work day, Recovery, plus Check in, Weigh in, Feeling unwell).
+- Food and Recover are full pages with a back arrow, opened from Today.
+- One switcher style everywhere (segmented control), three views at most per page.
+- Food: Log and Meal plan (My food lives inside Meal plan). Progress: Overview, Body map, Patterns. Learn lives under Recover; Export lives in You.
+
 ## Reports
 - Use charts and short summaries, not walls of text. Use a sensible number of dates on the axes.
 
@@ -88,3 +107,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 2026-12-04: big button style B everywhere.
 
 - 4 Dec: every proposal shows every screen in light and dark; rings use the Keel gradient, not solid purple.
+- 6 Dec: premium redesign agreed after comparing WHOOP, Oura, Ultrahuman, Hume. Today unlocked for it. Look and feel and Navigation rules above. Build all pages in one go.

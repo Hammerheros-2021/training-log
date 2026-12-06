@@ -146,6 +146,13 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Coach dashboard: Appearance picks are blue with a tick.
 - Still open: Progress cut down to charts and one-line summaries (own batch).
 
+## 53. Plan: "See the session" button sits on top of the session text (6 Dec)
+- Cause: the Week view pinned the button to the card corner, and the Day view fold shared a class name with the Today layout.
+- Status: fixed in the redesign batch, waiting on Darren's OK to push.
+
+## 54. Premium redesign, all pages (6 Dec)
+- Status: built and checked (journey walk and programme check: 0 fails; every + sheet button opens the right sheet). Preview sent 6 Dec, waiting on Darren's OK to push.
+
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
 - tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).
