@@ -50,4 +50,4 @@ def main():
         b.close()
     for e in errs[:10]:fails+=1;res.append('FAIL page error: '+e[:200])
     print('\n'.join(res));print(f'\n{fails} fail(s)');sys.exit(1 if fails else 0)
-main()
+if __name__=="__main__":main()

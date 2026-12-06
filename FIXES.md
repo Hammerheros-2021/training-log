@@ -157,6 +157,11 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Today cut off at Check in on the phone; too much space at the top of every page; Koach's read three pages long; Ask Koach kept old chats; body map's blue scanner look didn't fit.
 - Status: fixed and pushed 6 Dec. Also covers the faint email on You.
 - Added after review: Ask Koach clunky and slow (now talk first, quicker model, shorter answers); two Koach symbols on Today; gradient camera on Food; Food ring colours out of place and numbers too big.
+## 56. Things sitting on top of each other (6 Dec, built, waiting for push)
+- Plan: "See the session" sat on top of the session line on narrower phones (Darren's screenshot). Now on its own line under it.
+- Recover > Routines: fix 50 made the routine cards 220px wide, so two cards ran off the screen. Fixed.
+- New check: tools/qa/overlap_check.py opens every screen and every plan day, both looks, at 360/390/412 px, and fails on any overlap.
+- Why it was missed: previews were at 390 px with sample text, and no check looked for overlaps. Previews now include 360 px.
 
 ## 56. Daily five "Change" button cut off on a 360 phone (7 Dec)
 - Status: fixed and pushed 7 Dec (stars drop on narrow phones, Change stays whole).
