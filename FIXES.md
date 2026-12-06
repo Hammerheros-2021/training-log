@@ -165,6 +165,15 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 
 ## 56. Daily five "Change" button cut off on a 360 phone (7 Dec)
 - Status: fixed and pushed 7 Dec (stars drop on narrow phones, Change stays whole).
+## Found by the new automatic checks (6 Dec, open)
+- New user: Checked in still shows the old long Morning check-in (Say it, Type it, 1 to 5 rows, bed and wake boxes) instead of the new sheet.
+- Picks not blue: check-in day tabs (Today/Yesterday/Other day), meal tabs (Breakfast/Lunch), Progress range (6 wks), Body map filters, follow-along length (15 min), fasting window, Outside/Treadmill, "Tick it off".
+- Weigh-in Save and "Drop it" are solid buttons, not style B.
+- Recover: the temperature (80°C sauna, 38°C hot tub, 39°C bath, 11°C sea) is amber/blue on white, too faint in light.
+- You: "Get fitter · Week 10 of 16 · ends 17 Jan" and "Join with a code from your coach" are cut off.
+- Today > Koach: "How is this worked out?" sits on top of "Tonight".
+- Mobility: a stretch's detail sheet has no close button.
+- Large text (phone text size turned up): Progress sub-tabs and range pills run off the screen; day picker "Today 6 Dec ▾" cut off; Balance sheet "17%" on top of its label; Plan "Tomorrow · Monday" on top of "07:00"; Plan Koach note cut off; Recover Learn pill off the edge.
 
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
