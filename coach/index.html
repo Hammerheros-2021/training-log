@@ -590,11 +590,15 @@ button .kqsp,a .kqsp{width:15px;height:15px;margin-right:6px;vertical-align:-3px
  .seg::-webkit-scrollbar{display:none}
  .seg>*{flex:none}
 }
+/* fix 52: Appearance picks are blue with a tick */
+.looks button{position:relative}
+.looks button[aria-pressed="true"]{border-color:#5B6CFF!important;background:color-mix(in srgb,#5B6CFF 12%,var(--surface))!important}
+.looks button[aria-pressed="true"]::after{content:'';position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#5B6CFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat}
 </style>
 </head>
 <body>
 <div id="root"><div class="spin"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/coach/coach.js?v=c9k"></script>
+<script src="/coach/coach.js?v=c9l"></script>
 </body>
 </html>

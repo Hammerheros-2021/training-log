@@ -1409,7 +1409,7 @@ function viewRecover(){const k=iso(todayDate());let n=0,mins=0,feel=[];for(let i
   ${typeof viewMobility==='function'?`<a class="rprog" href="#mobility" style="--rc:var(--k-green)"><span class="ric" aria-hidden="true">🧘</span><span class="rt"><b>Mobility follow-along</b><small>Made for today from your training and niggles</small></span><span class="rgo" aria-hidden="true">▶</span></a>`:''}
   ${cats.map(c=>`<div class="rcat" style="--rc:${RCC[c]||'var(--k-blue)'}"><h3>${c}</h3><div class="rprogs">${PROGS.filter(p=>p.cat===c).map(p=>`<button type="button" class="rprog" data-prog="${p.id}"><span class="ric" aria-hidden="true">${p.ic}</span><span class="rt"><b>${esc(p.name)}</b><small>${esc(p.lens[p.def||0][0])} · ${esc(p.mind)}</small></span><span class="rgo" aria-hidden="true">▶</span></button>`).join('')}</div></div>`).join('')}
   ${recoveryHTML(k).replace('<h2>Recovery</h2>','<h2>Already did something?</h2>')}
-  <button type="button" class="ghost learnlink" data-learn-cat="Recovery">📘 Learn: ice baths, sauna, breathing and more ›</button>`}
+  <button type="button" class="ghost learnlink" data-learn-cat="Recovery">Learn: ice baths, sauna and more ›</button>`}
 // ---- Learn ----
 const LEARN=[
  {id:'myplan',ic:'📋',cat:'Food',t:'Your food plan, explained',get s(){const R=DAYT.rest,T=DAYT.training;const ap=(typeof APPROACH!=='undefined'&&APPROACH)?APPROACH:'higher protein and lower carb, built on whole foods';const fh=(typeof targets==='function'&&targets().fastH)||14;return [
@@ -4419,7 +4419,7 @@ function lineChart(points,{h=150,fmtY=v=>v,invert=false,color='var(--hi)',yMin=n
   let g='';for(let i=0;i<=3;i++){const yv=y0+(y1-y0)*i/3;g+=`<line class="grid" x1="${l}" x2="${W-r}" y1="${Y(yv)}" y2="${Y(yv)}"/><text class="ax" x="${l-6}" y="${Y(yv)+3}" text-anchor="end">${fmtY(yv)}</text>`}
   const path=points.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join('');
   const base=invert?t:H-b;const area=path+`L${X(xs[xs.length-1]).toFixed(1)},${base}L${X(xs[0]).toFixed(1)},${base}Z`;const last=points[points.length-1];
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}${invert?'':`<path d="${area}" style="fill:${color};opacity:.12"/>`}<path d="${path}" style="fill:none;stroke:${color};stroke-width:2.5;stroke-linejoin:round"/>${points.length<40?points.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="2.6" style="fill:${color}"/>`).join(''):''}<circle cx="${X(last.x)}" cy="${Y(last.y)}" r="5.5" style="fill:var(--surface);stroke:${color};stroke-width:2.5"/><text class="ax" x="${Math.min(X(last.x),W-r-6)}" y="${Math.max(Y(last.y)-10,10)}" text-anchor="end" style="fill:var(--fg);font-weight:600;font-size:12px">${fmtY(last.y)}</text><text class="ax" x="${l}" y="${H-5}">${points[0].lab||''}</text><text class="ax" x="${W-r}" y="${H-5}" text-anchor="end">${last.lab||''}</text></svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}${invert?'':`<path d="${area}" style="fill:${color};opacity:.12"/>`}<path d="${path}" style="fill:none;stroke:${color};stroke-width:2.5;stroke-linejoin:round"/>${points.length<40?points.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="2.6" style="fill:${color}"/>`).join(''):''}<circle cx="${X(last.x)}" cy="${Y(last.y)}" r="5.5" style="fill:var(--surface);stroke:${color};stroke-width:2.5"/><text class="ax kqlast" x="${Math.min(X(last.x),W-r)}" y="${Y(last.y)-13<12?Y(last.y)+20:Y(last.y)-13}" text-anchor="end" style="fill:var(--fg);font-weight:600;font-size:12px;paint-order:stroke;stroke:var(--surface,var(--bg));stroke-width:4px;stroke-linejoin:round">${fmtY(last.y)}</text><text class="ax" x="${l}" y="${H-5}">${points[0].lab||''}</text><text class="ax" x="${W-r}" y="${H-5}" text-anchor="end">${last.lab||''}</text></svg>`;
 }
 function weeklyChart(wkNow){
   const LL=L(),DD=D();const W=380,H=210,l=36,r=36,t=14,b=26,bw=(W-l-r)/16;const data=[];let mx=0,mxF=0;
@@ -8991,6 +8991,11 @@ function kqWord(root){root=root||document.body;if(!root)return;
   root.querySelectorAll('.label').forEach(l=>{if(l.dataset.kqm||l.textContent.trim()!=='Or pick your own dates')return;const box=l.parentElement&&l.parentElement.querySelector('input[type="date"]');const row=box&&(box.closest('.row2')||box.closest('.field')||box);if(row&&row.parentElement){row.parentElement.insertBefore(l,row);l.dataset.kqm='1'}})}
 render=(function(old){return function(){const r=old.apply(this,arguments);try{kqWord()}catch(e){}return r}})(render);
 (function(){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{kqWord()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true,characterData:false})})();
+
+// ================= 6 Dec (fix 52): the small ones left from the review =================
+// follow-along: the tiny body figures go; a plain "Works" line says what the move is for
+drawPlayer=(function(old){return function(){old.apply(this,arguments);try{const b=document.querySelector('.plbody');const sv=b&&b.querySelector(':scope > svg.body');if(!sv)return;
+  const w=(sv.getAttribute('aria-label')||'').replace(/^Areas worked:\s*/,'');sv.remove();if(w&&!document.querySelector('.kqworks'))b.insertAdjacentHTML('beforebegin',`<div class="kqworks">Works <b>${esc(w)}</b></div>`)}catch(e){}}})(drawPlayer);
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
