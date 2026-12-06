@@ -139,7 +139,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - "See an example" hidden once you have your own data; Export date label above the boxes.
 - Recover hides "feel after" until logged; follow-along stretch count says some are done each side.
 
-## 52. The small ones left from the review (6 Dec, built, waiting for push)
+## 52. The small ones left from the review (6 Dec, pushed)
 - Follow-along: tiny body figures gone; a tinted "Works: lower back, upper back" line instead.
 - Charts: the last value sits above the end dot with a halo, not on top of it.
 - Recover: "Learn: ice baths, sauna and more ›" is a tinted pill on one line.
