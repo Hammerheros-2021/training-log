@@ -201,6 +201,18 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## 62. Keel Staff redesign: app look, sport photos, + Add, Just say it, Mark absent (7 Dec)
 - Status: built, every screen checked in dark and light on phone and laptop, pushed 7 Dec. Just say it uses Koach on real squads (not testable in the demo); absences are saved as a restriction starting "Absent".
 
+## 63. Batch from the 6 Dec app review (Darren agreed 7 Dec: option A)
+- Status: agreed, being built. NOT to be pushed until Darren has seen it in light and dark.
+1. Paint the hours opens blank on a day with typed or spoken hours, and Save wipes them.
+2. + > Just say it opens Ask Koach, so nothing gets logged. Goes with no. 1.
+3. Follow-along logs the full time when skipped through, and 1 minute when closed straight away.
+4. Morning check-in opens with the night before last set, so Done logs the same sleep twice.
+5. Niggle-free days only count pain of 3 or more.
+6. Pop-up messages sit behind open sheets.
+7. Balance sheet cut off after Body and won't scroll.
+8. Export: Excel button white on white in light.
+- After this: rerun the app review on the new design, then pick the looks and wording fixes from that.
+
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
 - tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).
