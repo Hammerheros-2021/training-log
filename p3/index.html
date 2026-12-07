@@ -2807,6 +2807,25 @@ html[data-look] #app .p3koach .p1kav{display:none!important}
 .pmAskWait{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;padding:4px 2px}
 .pmAskWait i{width:6px;height:6px;border-radius:50%;background:#5B6CFF;animation:pmDot 1s infinite}.pmAskWait i:nth-child(2){animation-delay:.15s}.pmAskWait i:nth-child(3){animation-delay:.3s}
 @keyframes pmDot{0%,100%{opacity:.25}50%{opacity:1}}
+/* ===== 7 Dec: Koach message on the photo (option B), smaller ring, daily five header fits at 360 ===== */
+.pmMsg{position:relative;padding:2px 52px 2px 2px;cursor:pointer}
+.pmMsgE{font:500 12px var(--font-body,inherit);color:var(--muted);letter-spacing:.02em;margin-bottom:4px}
+.pmMsgH{font:600 26px/1.15 var(--font-display,inherit);color:var(--text);letter-spacing:-.01em}
+.pmMsgB{font:400 16px/1.4 var(--font-body,inherit);color:var(--text);opacity:.95;margin-top:6px}
+html[data-look="keel"] .pmMsgH,html[data-look="keel"] .pmMsgB{text-shadow:0 1px 12px rgba(0,0,0,.55)}
+html[data-look="keel"] .pmMsgE{color:rgba(255,255,255,.75)}
+html[data-look="keellight"] .pmMsgH,html[data-look="keellight"] .pmMsgB{text-shadow:0 1px 10px rgba(247,247,250,.8)}
+.pmMsgAsk{position:absolute;right:0;top:2px;width:40px;height:40px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0);box-shadow:0 4px 14px rgba(91,108,255,.35);cursor:pointer}
+.pmMsgAsk svg{width:18px;height:18px}
+html[data-look] #app .p3koach.pmGone{display:none!important}
+.pmHero,.pmHero svg{width:128px!important;height:128px!important}
+.pmHv b{font-size:42px!important}.pmHv small{font-size:11.5px!important}
+.pmRings{gap:6px!important}.pmHeroWrap{gap:6px!important}
+html[data-look] #app .p3l5h{gap:6px!important;min-width:0}
+html[data-look] #app .p3l5h>b{min-width:0;flex:1 1 auto}
+html[data-look] #app .p3l5h .p3l5e{flex:none!important;margin-left:auto}
+html[data-look] #app .p3l5h .p3hrun{flex:none;white-space:nowrap}
+@media (max-width:380px){html[data-look] #app .p3l5h .p3l5s{display:none!important}}
 </style>
 </head>
 <body class="kloading">
@@ -2833,6 +2852,6 @@ html[data-look] #app .p3koach .p1kav{display:none!important}
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p84"></script>
+<script src="/p3/app.js?v=p85"></script>
 </body>
 </html>

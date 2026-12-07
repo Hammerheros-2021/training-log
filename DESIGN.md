@@ -100,8 +100,8 @@ Check every change against this list before showing a preview. Add a dated line 
 - Food colours come from the Keel gradient: calories ring is the gradient, protein magenta, carbs green, fat blue, the same on the meal bars. Numbers in the rings small (16px). Tile icons plain.
 - Body map keeps red, amber, green for neglected, light, covered (may review later).
 
-- Koach message on Today (chosen 7 Dec, not built yet): option B. "Morning Darren." big, one or two plain lines under it, written straight on the photo with no card, one mic button on the right. The Balance ring shrinks so Today still fits one screen at 360 wide, down to Weighed in.
-- Photos: local to Leitrim, Sligo and the North West where possible. First one in: Fowley's Falls (p3/img/fowleysfalls.jpg, AI-made for now, keep it). Swap the generic ones for local ones over time.
+- Koach message on Today (built 7 Dec): option B. "Morning Darren." big, one or two plain lines under it, written straight on the photo with no card, one mic button on the right. The Balance ring shrinks so Today still fits one screen at 360 wide, down to Weighed in.
+- Photos: local to Leitrim, Sligo and the North West where possible. First one in: Fowley's Falls (p3/img/fowleysfalls.jpg, AI-made for now, keep it), in the Today rotation in dark and light. Swap the generic ones for local ones over time.
 
 ## Navigation (6 Dec)
 - Bottom bar: Today, Plan, a big + in the middle, Progress, You. The + is filled with the Keel gradient and glows; it opens "Log" (Just say it, Meal, Drink, Session, Niggle, Work day, Recovery, plus Check in, Weigh in, Feeling unwell).
@@ -126,3 +126,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 6 Dec (evening): after using it, Darren said the redesign was too tall and spaced out. Rules added for one-screen Today, tight gaps, a short Koach, Ask Koach starting clean, and the body map in plain Keel style.
 - 6 Dec (late): gradient camera button dropped (took from the +), one Koach symbol, Ask Koach talk-first and faster, Food colours taken from the Keel gradient.
 - 7 Dec: Darren picked option B for the big Koach message (on the photo, no card). Photos to be local to Leitrim, Sligo, North West; Fowley's Falls added.
+- 7 Dec: option B built and pushed: greeting, sleep, today's session and balance in plain words on the photo; tap it for Koach's read, mic to ask. On a 360 phone the stars on the daily five drop so Change fits.

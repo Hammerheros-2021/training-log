@@ -158,6 +158,9 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Status: fixed and pushed 6 Dec. Also covers the faint email on You.
 - Added after review: Ask Koach clunky and slow (now talk first, quicker model, shorter answers); two Koach symbols on Today; gradient camera on Food; Food ring colours out of place and numbers too big.
 
+## 56. Daily five "Change" button cut off on a 360 phone (7 Dec)
+- Status: fixed and pushed 7 Dec (stars drop on narrow phones, Change stays whole).
+
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
 - tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).

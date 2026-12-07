@@ -9115,6 +9115,29 @@ window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closes
   if(x=c('[data-pmgo]')){e.preventDefault();location.hash='#'+x.dataset.pmgo;return}
   if(c('[data-pmexport]')){e.preventDefault();location.hash='#reports';setTimeout(()=>pmFire('data-pview','export'),250);return}
 },true);
+
+// ===== 7 Dec: Koach message written on the photo (option B) =====
+try{PMDARK.splice(1,0,'fowleysfalls');PMLIGHT.splice(1,0,'fowleysfalls');PMPOS.fowleysfalls='50% 62%'}catch(e){}
+function pmMsgText(){const now=new Date(),hr=now.getHours();const k=iso(todayDate());const d=(typeof D==='function'?D():days)[k]||{};
+  let name='';try{name=(userName()||'').split(/\s+/)[0]}catch(e){}
+  const greet=(hr<12?'Morning':hr<17?'Afternoon':'Evening')+(name?' '+name:'')+'.';
+  const bits=[];
+  try{const h=sleepHours(d);if(h!=null&&h>0){const r=Math.round(h*2)/2;bits.push(`${r%1?r:r.toFixed(0)} hours, ${h>=7.5?'a good night':h>=6.5?'a fair night':'a short night'}.`)}}catch(e){}
+  try{const app=document.getElementById('app');const t=app&&app.querySelector('.p3tile[data-p1tile="move"]');const done=t&&/Done/.test(t.textContent);
+    const p=planFor(todayDate());if(done)bits.push('Session done, well done.');
+    else if(p&&!p.pre){if(p.type==='R')bits.push('Rest day, take it easy.');else bits.push(`${TNAME[p.type]||'Training'} today, keep it steady.`)}}catch(e){}
+  try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);bits.push(diff<0?`You're ${Math.abs(diff)}% under.`:diff>0?`You're ${diff}% over.`:`You're right on your norm.`)}}catch(e){}
+  return {greet,body:bits.join(' '),time:pad(now.getHours())+':'+pad(now.getMinutes())}}
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>';
+function pmMsg(){if(pmTab()!=='dashboard')return;const app=document.getElementById('app');if(!app)return;const k=app.querySelector('.p3koach');if(!k||app.querySelector('.pmMsg'))return;
+  const t=pmMsgText();const m=document.createElement('section');m.className='pmMsg';m.setAttribute('aria-label','Koach');
+  m.innerHTML=`<div class="pmMsgE">Koach · ${t.time}</div><div class="pmMsgH">${esc(t.greet)}</div>${t.body?`<div class="pmMsgB">${esc(t.body)}</div>`:''}<button type="button" class="pmMsgAsk" data-kqask="" aria-label="Ask Koach">${MIC}</button>`;
+  k.parentNode.insertBefore(m,k);k.classList.add('pmGone')}
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('.pmMsg');if(!m||e.target.closest('[data-kqask]'))return;const s=document.querySelector('#app .p3koach details.p1read > summary');if(s)s.click()});
+const app0=()=>document.getElementById('app');
+function start(){const a=app0();if(!a){setTimeout(start,200);return}new MutationObserver(()=>requestAnimationFrame(pmMsg)).observe(a,{childList:true,subtree:true});window.addEventListener('hashchange',()=>requestAnimationFrame(pmMsg));pmMsg()}
+start();
+
 pmStart();
 })();
 
