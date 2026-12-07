@@ -166,14 +166,17 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## 56. Daily five "Change" button cut off on a 360 phone (7 Dec)
 - Status: fixed and pushed 7 Dec (stars drop on narrow phones, Change stays whole).
 ## 57. From Darren's session, 7 Dec (open)
+## 57. From Darren's session, 7 Dec (built, waiting for push)
 - Copenhagen plank: only 4 s to swap sides. Getting round to the other side takes 10 to 15 s. Check every exercise for enough time to swap sides, change position or move kit. No benefit rushing it.
 - Plate picture (which plates on each side of the bar): take it out. Takes space and time.
 - Set counter not noticeable enough when tired. Couldn't tell 1 of 3 from 1 of 2 (a set fewer than last week). Make it clearer, not in your face.
 - Had to leave the step screen to see if the block had 2 or 3 exercises. Show the block's exercises on the step screen.
 - Glitch: the warm-up got thrown into the middle of the session at some point. Find out why.
 - Koach must act like a real coach in sessions: calf niggle logged on 3 days (2 to 3 out of 10), yet pogo hops were left in. Should have swapped or eased the pogo hops and said keep an eye on calf raises. Same after a run: give advice.
+- Built: holds count you in (Copenhagen 10 s to get set, 15 s to swap; side plank 8/10; others 5/10), with "Start now" to go early. Follow-along floor stretches get 12 s to swap, standing ones 8. Plate picture gone. Big "Round 1 of 3" with bars, "One less than last time" when sets change, block's exercises as chips on the step screen. Warm-up only shows before the first set (it was showing at the top of All sets mid-session). Koach: a niggle on 2+ of the last 3 days (or 3+ today) swaps the exercises that load it and says why, with "Keep the session as planned"; run days get advice for the niggle; a logged run gets a one-line read. New check: tools/qa/session_rules.py.
 
 ## Found by the new automatic checks (6 Dec, open)
+- 7 Dec, after the redesign: on Today the Ask Koach button sits on top of the Koach line.
 - New user: Checked in still shows the old long Morning check-in (Say it, Type it, 1 to 5 rows, bed and wake boxes) instead of the new sheet.
 - Picks not blue: check-in day tabs (Today/Yesterday/Other day), meal tabs (Breakfast/Lunch), Progress range (6 wks), Body map filters, follow-along length (15 min), fasting window, Outside/Treadmill, "Tick it off".
 - Weigh-in Save and "Drop it" are solid buttons, not style B.

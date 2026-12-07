@@ -9000,6 +9000,94 @@ drawPlayer=(function(old){return function(){old.apply(this,arguments);try{const 
 // read-only hook for the live quality check: only when the page is opened with ?qa=1
 try{if(/[?&]qa=1(&|$)/.test(location.search))window.__kqEval=s=>eval(s)}catch(e){}
 
+// ================= 7 Dec (fix 57): from Darren's session. Time to swap sides, no plate picture, clear set count, the block on the step screen, warm-up only at the start, Koach coaches round niggles =================
+// time to get into position and to swap sides, per exercise (never rushed)
+function kqSetupSecs(it){const n=(kqNameOf(it)||'').toLowerCase();if(/copenhagen/.test(n))return {lead:10,swap:15};if(/side plank|side-plank/.test(n))return {lead:8,swap:10};if(/squeeze|bridge hold|wall sit|plank/.test(n))return {lead:6,swap:10};return {lead:5,swap:10}}
+function kqNameOf(it){try{return ((P3W.a.exercises||[]).find(e=>e.id===it.ex)||{}).name||''}catch(e){return ''}}
+const KQHOLD={pend:null};
+kqStartT=(function(old){return function(secs,kind,side){if(kind==='hold'&&(side||0)<=1&&!KQHOLD.go){const S=kqSteps();const st=S[P3W.si];if(st){const lead=kqSetupSecs(P3W.items[st.i]).lead;KQHOLD.pend={secs,side:side||0,si:P3W.si};return old(lead,'ready',0)}}
+  KQHOLD.go=false;return old(secs,kind,side)}})(kqStartT);
+function kqGoHold(){const p=KQHOLD.pend||{secs:30,side:0};KQHOLD.pend=null;KQHOLD.go=true;kqStartT(p.secs,'hold',p.side)}
+kqTimerDone=(function(old){return function(){if(!P3W.on)return;const S=kqSteps();const st=S[P3W.si];
+  if(KQT.kind==='ready'){try{p3Beep(1)}catch(e){}kqGoHold();return}
+  if(KQT.kind==='hold'&&st&&kqSide(P3W.items[st.i])&&KQT.side===1){try{p3Beep(1)}catch(e){}const sw=kqSetupSecs(P3W.items[st.i]).swap;KQHOLD.sw=P3W.si;KQT.kind='switch';KQT.end=Date.now()+sw*1000;KQT.total=sw;kqTimer();p3WDraw();return}
+  if(KQT.kind==='switch'&&st){KQHOLD.sw=null;try{p3Beep(1)}catch(e){}KQHOLD.go=true;kqStartT(p3WSecs(P3W.items[st.i]),'hold',2);return}
+  return old.apply(this,arguments)}})(kqTimerDone);
+kqDone=(function(old){return function(st){if(KQT.kind==='ready'&&KQHOLD.pend&&KQHOLD.pend.si===P3W.si){KQT.end=0;clearInterval(KQT.t);kqGoHold();return}if(KQT.kind==='switch'&&KQHOLD.sw===P3W.si){KQHOLD.sw=null;const s=st||kqSteps()[P3W.si];KQT.end=0;clearInterval(KQT.t);KQHOLD.go=true;kqStartT(p3WSecs(P3W.items[s.i]),'hold',2);return}return old.apply(this,arguments)}})(kqDone);
+kqInput=(function(old){return function(st){if(KQT.end&&KQT.kind==='ready'){const two=kqSide(P3W.items[st.i]);return kqRing('Get into position',null,two?'Left side first':'','Start now')}
+  if(KQT.end&&KQT.kind==='switch'){return kqRing('Swap sides',null,'Take your time getting round','Start right side now')}return old(st)}})(kqInput);
+// the plate picture goes: it took space and time
+p3PlateSVG=function(){return ''};
+// warm-up shows at the start only, not once you're into the sets
+kqOverview=(function(old){return function(S){const h=old(S);const any=S.some(s=>P3W.sets[s.i][s.j].done);return any?h.replace(/<details class="kqwu">[\s\S]*?<\/details>/,''):h}})(kqOverview);
+// set count you can read when you're tired, and the block's exercises on the step screen
+function kqPrevSets(ex,k){let best=null;try{Object.values(L()||{}).forEach(l=>{if(!l||!Array.isArray(l.sets)||!(l.date<k))return;const r=l.sets.find(x=>x.ex===ex);if(r&&r.done&&r.done.length&&(!best||l.date>best.d))best={d:l.date,n:r.done.length}})}catch(e){}return best}
+function kqPosHTML(st){const g=st.g;const n=g.pair?g.rounds:P3W.sets[st.i].length;const cur=g.pair?st.r:st.j;const word=g.pair?'Round':'Set';
+  const dots=Array.from({length:n},(_,x)=>`<i class="${x<cur?'d':x===cur?'c':''}"></i>`).join('');
+  const prev=kqPrevSets(P3W.items[st.i].ex,P3W.k);const diff=prev&&prev.n!==P3W.sets[st.i].length&&cur===0?`<small class="kqposd">${P3W.sets[st.i].length<prev.n?'One less':'One more'} than last time${Math.abs(P3W.sets[st.i].length-prev.n)>1?` (${prev.n} then)`:''}</small>`:'';
+  const blk=g.pair?`<div class="kqblk" aria-label="In this superset">${g.idx.map(i=>`<span class="${i===st.i?'on':''}${P3W.sets[i].length<=st.r?' off':''}"><i>${kqTag(i)||''}</i>${esc(kqName(i))}</span>`).join('')}</div>`:'';
+  return `<div class="kqpos">${g.pair?`<small class="kqposk">Superset ${g.L}</small>`:''}<div class="kqposl"><span>${word}</span> <b>${cur+1}</b> <span>of ${n}</span></div><div class="kqdots" aria-hidden="true">${dots}</div>${diff}</div>${blk}`}
+kqDraw=(function(old){return function(){const r=old.apply(this,arguments);try{const h=document.getElementById('p1Host');const w=h&&h.querySelector('.kqsess > .kqwhere');const S=kqSteps();const st=S[P3W.si];
+  if(w&&st&&!P3W.ov&&h.querySelector('.kqsess .kqex')){w.outerHTML=kqPosHTML(st);const it=P3W.items[st.i];const tg=h.querySelector('.kqsess .kqtgt');if(it.kqwhy&&tg)tg.insertAdjacentHTML('afterend',`<div class="kqkw"><span class="kqkni">${KQSP}</span>${esc(it.kqwhy)}</div>`)}
+  const ks=h&&h.querySelector('.kqsess');if(ks&&(P3W.ov||!st)&&P3W.a&&P3W.a.plan&&!ks.querySelector('.kqkn')){const nl=kqNigLine(P3W.k,'S');if(nl&&nl.t)ks.insertAdjacentHTML('afterbegin',kqKoachNote(nl.t,nl.undo,P3W.k))}}catch(e){}return r}})(kqDraw);
+
+// Koach coaches round niggles: change the session, say why in one line
+const KQNIGR={
+  'Calf / Achilles':[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, heels stay down. Power without loading the calf.','they load the calf hard',''],[/acceleration|sprint/i,'ease','','','','Keep them at 80%. Stop if the calf tightens.','','Accelerations at 80% max.'],[/calf raise/i,'watch','','','','Slow, both legs if it bites. Stop if it goes past 3.','','Calf raises slow, stop if it goes past 3.']],
+  'Ankle':[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, heels stay down.','they load the ankle hard'],[/calf raise/i,'watch','','','','Slow and controlled. Stop if it goes past 3.','','Calf raises slow, stop if it goes past 3.']],
+  'Foot':[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, feet flat.','they load the foot hard']],
+  'Hamstring':[[/nordic/i,'swap','Hamstring bridge hold','3 × 30 s','','Heels on a bench, hips up, hold still.','Nordics are too much on a sore hamstring'],[/acceleration|sprint/i,'ease','','','','Cap them at 70%, or skip if it’s tight.','','Accelerations at 70% max.'],[/deadlift/i,'watch','','','','Keep it at RPE 6. Stop if the hamstring pulls.','','Deadlifts at RPE 6.']],
+  'Groin / adductor':[[/copenhagen/i,'swap','Adductor squeeze hold','3 × 20 s','','Ball or rolled towel between the knees, squeeze at 7 out of 10.','Copenhagens load the groin hard'],[/lateral bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips.','side-to-side jumps load the groin']],
+  'Knee':[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, knees soft.','landings load the knee'],[/split squat/i,'watch','','','','Go lighter and only as deep as is comfortable.','','Split squats lighter, comfortable depth.']],
+  'Lower back':[[/deadlift/i,'ease','','','','Drop to RPE 6. Stop if the back complains.','','Deadlifts at RPE 6.']]};
+function kqNig(k){const out={};const t=parse(k);for(let i=0;i<3;i++){const d=D()[iso(addD(t,-i))];(d&&d.niggles||[]).forEach(n=>{const p=+n.pain||0;if(p<1||!n.area)return;const o=out[n.area]||(out[n.area]={area:n.area,side:n.side,days:0,max:0,today:0});o.days++;o.max=Math.max(o.max,p);if(i===0)o.today=p})}
+  return Object.values(out).map(o=>({...o,act:o.today>=3||(o.days>=2&&o.max>=2)}))}
+function kqNigOff(k){try{return localStorage.getItem('kqnigoff:'+k)==='1'}catch(e){return false}}
+function kqAreaWord(a){return {'Calf / Achilles':'calf','Groin / adductor':'groin','Lower back':'lower back','Hip / glute':'hip'}[a]||a.toLowerCase()}
+p3PlanWorkout=(function(old){return function(k){const a=old(k);if(!a)return a;if(kqNigOff(k))return a;const N=kqNig(k).filter(n=>n.act&&KQNIGR[n.area]);if(!N.length)return a;
+  const items=a.programme.plan.weeks[0].days[0].items;a.kqnig=[];
+  items.forEach(it=>{const e=a.exercises.find(x=>x.id===it.ex);if(!e)return;N.forEach(n=>KQNIGR[n.area].forEach(([re,act,to,dose,load,cue,why,line])=>{if(!re.test(e.name)||it.kqdone)return;
+    if(act==='swap'){const id='p:'+p3Slug(to);const d=p3ParseDose(dose);a.kqnig.push({act,from:e.name,to,why,area:n.area,cnt:/s$/.test(to)?to:to+'s'});if(!a.exercises.find(x=>x.id===id))a.exercises.push({id,name:to,cues:cue});
+      it.ex=id;it.sets=Math.min(+it.sets||d.sets,d.sets);it.reps=d.reps;it.load=load;it.kqwhy=`In for ${e.name.toLowerCase()}, easier on your ${kqAreaWord(n.area)}`;it.kqdone=1}
+    else{a.kqnig.push({act,from:e.name,cue,line,area:n.area});it.kqwhy=cue;it.kqdone=1}}))});
+  return a}})(p3PlanWorkout);
+function kqNigLine(k,type){const N=kqNig(k);if(!N.length)return '';const n=N.sort((x,y)=>y.max-x.max)[0];const w=kqAreaWord(n.area);const lvl=`${n.days>1?`niggling ${n.days} days`:'niggling today'} (up to ${n.max}/10)`;
+  if(type==='S'){const a=p3PlanWorkout(k);const L2=(a&&a.kqnig)||[];const sw=L2.filter(x=>x.act==='swap'),wt=L2.filter(x=>x.act!=='swap');
+    if(kqNigOff(k))return {t:`${w.charAt(0).toUpperCase()+w.slice(1)} ${lvl}. You chose to keep the session as planned. Stop anything that pushes it past 3.`,undo:'on'};
+    if(!sw.length&&!wt.length)return n.act?'':{t:`${w.charAt(0).toUpperCase()+w.slice(1)} ${lvl}. Keep an eye on it today. Stop anything that pushes it past 3.`};
+    return {t:`${w.charAt(0).toUpperCase()+w.slice(1)} ${lvl}.${sw.map(x=>` ${x.from} out, ${x.cnt.toLowerCase()} in: ${x.why}.`).join('')}${[...new Set(wt.map(x=>x.line))].map(l=>' '+l).join('')}`,undo:sw.length?'off':''}}
+  if(['E','T','X'].includes(type)){const low=/Calf|Ankle|Foot|Knee|Shin/i.test(n.area),ham=/Hamstring/i.test(n.area);
+    if(low)return {t:`${w.charAt(0).toUpperCase()+w.slice(1)} ${lvl}. Run on flat, soft ground if you can, keep it truly easy${type!=='E'?' and leave out the fast parts':''}, and cut it short if it goes past 3.`};
+    if(ham&&type!=='E')return {t:`Hamstring ${lvl}. Skip the sprints and fast reps today. Easy running only.`};}
+  return ''}
+// what Koach makes of the run you logged
+function kqRunRead(k){const l=L()[k];const d=D()[k]||{};const out=[];const rpe=l&&+l.rpe;const pl=planFor(parse(k));const type=l&&(l.type||l.slot)||(pl&&pl.type);
+  if(l&&l.status==='done'&&['E','T','X'].includes(type)&&rpe){if(type==='E'&&rpe>=6)out.push(`That easy run felt like a ${rpe}. Easy should be a 3 or 4, where you could talk in full sentences. Slow it right down next time, that's where the fitness comes from.`);
+    else if(type==='E')out.push(`Good easy run at a ${rpe}. That's the right effort.`);
+    else if(type==='T'&&rpe>=9)out.push(`Threshold at a ${rpe} is too hard. It should feel comfortably hard, a 7. Start the reps a bit slower next time.`);
+    else if(type==='T'&&rpe<=5)out.push(`Threshold at a ${rpe} sounds too easy. Push the reps a little next time, aim for a 7.`)}
+  const ex=(d.extras||[]).filter(x=>/run/i.test(x.kind||''));ex.forEach(x=>{const r=+x.rpe||0;const m=+x.dur||0;
+    out.push(`${m?m+' min ':''}run${r?` at a ${r}`:''}. ${r>=7?'That was a hard one on top of your plan. Keep tomorrow easy and get to bed early.':r&&r<=4?'Nice and easy, that adds fitness without costing recovery.':'Logged. Eat a proper meal with protein in the next hour or two.'}`)});
+  const N=kqNig(k).filter(n=>/Calf|Ankle|Foot|Knee|Hamstring/i.test(n.area));if(out.length&&N.length)out.push(`With your ${kqAreaWord(N[0].area)} niggling, keep the next run flat and easy, and stretch the calf after.`);
+  return out.join(' ')}
+function kqKoachNote(t,undo,k){return `<div class="kqkn"><span class="kqkni">${KQSP}</span><div><b>Koach</b><p>${esc(t)}</p>${undo==='off'?`<button type="button" class="kqlink" data-kqnig="off" data-k="${k}">Keep the session as planned</button>`:undo==='on'?`<button type="button" class="kqlink" data-kqnig="on" data-k="${k}">Use Koach's swaps</button>`:''}</div></div>`}
+sessionHTML=(function(old){return function(d,pl){let h=old(d,pl);try{const k=iso(d);const t=pl.type;let note='';const past=k<iso(todayDate());const nl=past?'':kqNigLine(k,t);const rr=kqRunRead(k);const txt=[nl&&nl.t,rr].filter(Boolean).join(' ');if(txt)note=kqKoachNote(txt,nl&&nl.undo,k);
+  if(t==='S'&&!kqNigOff(k)){const a=p3PlanWorkout(k);(a&&a.kqnig||[]).filter(x=>x.act==='swap').forEach(x=>{const re=new RegExp('>'+x.from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'<');h=h.replace(re,`>${esc(x.to)} <small class="kqswp">swapped, ${kqAreaWord(x.area)}</small><`)})}
+  if(note)h=h.replace(/<\/div>(\s*)<div class="sbody">/,m=>note+m)}catch(e){}return h}})(sessionHTML);
+// the session overview opens with Koach's line too
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqnig]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.k;
+  try{if(b.dataset.kqnig==='off')localStorage.setItem('kqnigoff:'+k,'1');else localStorage.removeItem('kqnigoff:'+k)}catch(z){}
+  if(P3W.on&&P3W.k===k&&P3W.a&&P3W.a.plan){const n=P3W.sets.map(s=>s.filter(x=>x.done).length);if(n.some(x=>x>0)){toast('Already started, so the session stays as it is');return}try{localStorage.removeItem(p3WKey(P3W.aid,k))}catch(z){}p3PWOpen(k);P3W.ov=true;p3WDraw();return}
+  render()},true);
+// follow-along: swapping sides on the floor takes longer than standing ones
+kqReadyFor=(function(old){return function(i){const st=pl.steps[i];if(i&&pl.steps[i-1].p===st.p){return /couch|pigeon|openbook|needle|fig4|hamstrap|adductor|hipflexor|twist|wgs/.test(st.p.id)?12:8}return old(i)}})(kqReadyFor);
+// one Koach note on the Plan page: Koach's niggle advice and the read of your run go in the top note, not a second box
+p3PlanNote=(function(old){return function(k){const o=old(k);try{const t=(p3DayBits(k)||{}).ty;const past=k<iso(todayDate());const nl=past?'':kqNigLine(k,t);const rr=kqRunRead(k);
+  const sev=/ is at \d+\/10\. Swap/.test(o);const mine=[sev?o:(nl&&nl.t),rr].filter(Boolean).join(' ');return mine||o}catch(e){return o}}})(p3PlanNote);
+render=(function(old){return function(){old.apply(this,arguments);try{if((location.hash||'').replace('#','')!=='training')return;const m=document.querySelector('main');const n=m&&m.querySelector('.kqnote');if(!n)return;
+  m.querySelectorAll('article.card .shead .kqkn').forEach(x=>x.remove());const k=(typeof P3WK!=='undefined'&&P3WK.sel)||iso(sel||todayDate());if(k<iso(todayDate()))return;const nl=kqNigLine(k,(p3DayBits(k)||{}).ty);if(nl&&nl.t)n.classList.add('open');
+  if(nl&&nl.undo&&!n.querySelector('[data-kqnig]'))n.querySelector('div').insertAdjacentHTML('beforeend',`<button type="button" class="kqlink" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`)}catch(e){}}})(render);
+
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}
   catch(e){showGate('<div class="gcard"><h1>Not set up yet</h1><p class="gsub">The app is missing its database settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in the hosting settings, then redeploy.</p></div>');return}

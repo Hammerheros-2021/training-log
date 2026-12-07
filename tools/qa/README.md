@@ -30,3 +30,5 @@ Results land in `tools/qa/out/` (summary.txt, plus one file per check).
 | live_check.js | Runs in Darren's own Chrome against the live site and his real data (read-only), nightly. Open the app with `?qa=1`. Rebuild it from live_tpl.js with `python3 tools/qa/make_live_check.py` after changing screen_checks.js. |
 
 Rule: nothing gets previewed or pushed until run_all passes, or the failures are listed for Darren.
+
+| session_rules.py | Every hold gives time to get into position (5 s+) and swap sides (10 s+, Copenhagen 15 s); follow-along floor swaps 10 s+; no plate picture; warm-up only before set 1; a calf niggle takes the jumps out and Koach says why. |

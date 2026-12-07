@@ -2,7 +2,7 @@
 # Run: python3 tools/qa/run_all.py   (add --quick for a faster screen check). Exit 1 if any check fails.
 import os,sys,subprocess,time
 Q=os.path.dirname(os.path.abspath(__file__))
-CHECKS=[('Programme adds up','node',['programme_check.cjs']),('Strength session walk','python3',['journey_walk.py']),
+CHECKS=[('Programme adds up','node',['programme_check.cjs']),('Strength session walk','python3',['journey_walk.py']),('Session rules (swap time, plates, warm-up, niggles)','python3',['session_rules.py']),
  ('Journeys and saving','python3',['journeys.py']),('Every screen looks right','python3',['screen_check.py']+(['--quick'] if '--quick' in sys.argv else [])),
  ('Every button works','python3',['tap_walk.py']),('Awkward dates and times','python3',['dates.py'])]
 os.makedirs(Q+'/out',exist_ok=True);rows=[];bad=0
