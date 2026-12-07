@@ -129,3 +129,5 @@ Check every change against this list before showing a preview. Add a dated line 
 - 7 Dec: option B built and pushed: greeting, sleep, today's session and balance in plain words on the photo; tap it for Koach's read, mic to ask. On a 360 phone the stars on the daily five drop so Change fits.
 
 - 6 Dec: nothing ever sits on top of anything else. Every preview is checked at a narrow phone (360 px) as well as 390, and the overlap check must pass before anything is shown or pushed.
+
+- (7 Dec) Darren likes a big, personal Koach message at the top of Today (his name, last night, today's session in plain words). Use it as the Today hero.
