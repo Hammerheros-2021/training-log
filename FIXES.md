@@ -202,7 +202,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Status: built, every screen checked in dark and light on phone and laptop, pushed 7 Dec. Just say it uses Koach on real squads (not testable in the demo); absences are saved as a restriction starting "Absent".
 
 ## 63. Batch from the 6 Dec app review (Darren agreed 7 Dec: option A)
-- Status: built 7 Dec, banked on branch fixes-63, previews sent. NOT to be pushed until Darren says push.
+- Status: PUSHED 7 Dec, Darren said push after seeing the previews.
 - New check: tools/qa/logged_safe.py (nothing logged gets wiped or made up). Full set: no new fails against live; the open ones are older looks and large-text items.
 1. Paint the hours opens blank on a day with typed or spoken hours, and Save wipes them.
 2. + > Just say it opens Ask Koach, so nothing gets logged. Goes with no. 1.
