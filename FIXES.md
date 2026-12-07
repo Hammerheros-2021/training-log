@@ -157,7 +157,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Today cut off at Check in on the phone; too much space at the top of every page; Koach's read three pages long; Ask Koach kept old chats; body map's blue scanner look didn't fit.
 - Status: fixed and pushed 6 Dec. Also covers the faint email on You.
 - Added after review: Ask Koach clunky and slow (now talk first, quicker model, shorter answers); two Koach symbols on Today; gradient camera on Food; Food ring colours out of place and numbers too big.
-## 59. Things sitting on top of each other (6 Dec, built, waiting for push)
+## 59. Things sitting on top of each other (6 Dec, pushed 7 Dec)
 - Plan: "See the session" sat on top of the session line on narrower phones (Darren's screenshot). Now on its own line under it.
 - Recover > Routines: fix 50 made the routine cards 220px wide, so two cards ran off the screen. Fixed.
 - New check: tools/qa/overlap_check.py opens every screen and every plan day, both looks, at 360/390/412 px, and fails on any overlap.
@@ -165,7 +165,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 
 ## 56. Daily five "Change" button cut off on a 360 phone (7 Dec)
 - Status: fixed and pushed 7 Dec (stars drop on narrow phones, Change stays whole).
-## 60. From Darren's session, 7 Dec (built, waiting for push)
+## 60. From Darren's session, 7 Dec (pushed 7 Dec)
 - Copenhagen plank: only 4 s to swap sides. Getting round to the other side takes 10 to 15 s. Check every exercise for enough time to swap sides, change position or move kit. No benefit rushing it.
 - Plate picture (which plates on each side of the bar): take it out. Takes space and time.
 - Set counter not noticeable enough when tired. Couldn't tell 1 of 3 from 1 of 2 (a set fewer than last week). Make it clearer, not in your face.
@@ -174,7 +174,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Koach must act like a real coach in sessions: calf niggle logged on 3 days (2 to 3 out of 10), yet pogo hops were left in. Should have swapped or eased the pogo hops and said keep an eye on calf raises. Same after a run: give advice.
 - Built: holds count you in (Copenhagen 10 s to get set, 15 s to swap; side plank 8/10; others 5/10), with "Start now" to go early. Follow-along floor stretches get 12 s to swap, standing ones 8. Plate picture gone. Big "Round 1 of 3" with bars, "One less than last time" when sets change, block's exercises as chips on the step screen. Warm-up only shows before the first set (it was showing at the top of All sets mid-session). Koach: a niggle on 2+ of the last 3 days (or 3+ today) swaps the exercises that load it and says why, with "Keep the session as planned"; run days get advice for the niggle; a logged run gets a one-line read. New check: tools/qa/session_rules.py.
 
-## 61. Page review, 7 Dec morning (picked: Plan A, Patterns A, Body map A, Food B with A's banner, Meal plan B)
+## 61. Page review, 7 Dec (pushed 7 Dec; picked: Plan A, Patterns A, Body map A, Food B with A's banner, Meal plan B)
 - Plan opens on Week; it should open on Day.
 - Plan Day: the session card itself should be the button (no "See the session" fold). Too much text on the card. Is the green "Done" tag the right tick? The session description needs to be better. Snap board and Photos: maybe in the wrong place.
 - "Big days" is wordy and forgotten at the bottom. Show the 16 weeks side by side, call it "Your plan" (personal), not described on the page: tap in to see it. Year plan, Edit plan and the 16-week swipe ("Week 4, Foundation") are fine but could look a lot better.
@@ -184,7 +184,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Patterns is weak: "4 days, no niggles" takes 4 lines. Hard-hitting bullet points, far less scrolling. "What links up for you" is what people want to see: lead with it. Patterns are what Koach should feed back to you.
 - Today, Food and Meal plan: "shocking". Lots of proposals wanted.
 
-- Built (waiting for push): Plan opens on Day. Day: Koach's message on the photo for the day (niggle swaps, done read, rest), the session card is a photo card and the button (Start / Open, Log it folds the log form, Done shows the gradient tick with minutes and how it felt, Edit/Board/Photos/Exercises as small pills), Postpone/Move/Skip small under it, "Your plan" with 16 weeks as bars in the Keel gradient (tap a week to open it), the next big day under it. Week: Koach suggests the better week itself (Show me / Use this week), "Your plan" bars replace Big days and All 16 weeks (Every day opens the full grid). Patterns: Koach leads, number-first one-liners, week vs last on one row, niggle-free and best days as two tiles. Body map: glow and gradient outline. Food: one ring and three bars, water and plants chips, planned meals in the list with Ate it, Snap/Say/Type/Favourites bar, timeline and drinks/plants rows folded away. Meal plan: Koach line, Tonight card (How to make it, Ate it, Swap), Next 3 days, Next shop / Recipes / My food tiles. Koach messages use Today's on-the-photo style.
+- Built and pushed: Plan opens on Day. Day: Koach's message on the photo for the day (niggle swaps, done read, rest), the session card is a photo card and the button (Start / Open, Log it folds the log form, Done shows the gradient tick with minutes and how it felt, Edit/Board/Photos/Exercises as small pills), Postpone/Move/Skip small under it, "Your plan" with 16 weeks as bars in the Keel gradient (tap a week to open it), the next big day under it. Week: Koach suggests the better week itself (Show me / Use this week), "Your plan" bars replace Big days and All 16 weeks (Every day opens the full grid). Patterns: Koach leads, number-first one-liners, week vs last on one row, niggle-free and best days as two tiles. Body map: glow and gradient outline. Food: one ring and three bars, water and plants chips, planned meals in the list with Ate it, Snap/Say/Type/Favourites bar, timeline and drinks/plants rows folded away. Meal plan: Koach line, Tonight card (How to make it, Ate it, Swap), Next 3 days, Next shop / Recipes / My food tiles. Koach messages use Today's on-the-photo style.
 - 7 Dec pm: every page's Koach comment now matches Today's exactly (eyebrow "Koach · time", same size and place) and is kept as short; the Meal plan card uses a Keel gradient band with the meal's protein, carbs and fat instead of a landscape photo.
 
 ## Found by the new automatic checks (6 Dec, open)
