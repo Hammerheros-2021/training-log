@@ -113,7 +113,7 @@ Check every change against this list before showing a preview. Add a dated line 
 - Same look as the app: photo header with the same fade, Koach's morning line written on the photo with one mic, one gradient ring (Squad balance), three small cards, one row card for S&C, Physio, Nutrition, Mindset, solid cards, one switcher style, gradient + in the middle of the phone bottom bar (Squad, Calendar, +, Messages, Backroom). The real Keel wordmark with STAFF beside it.
 - Photos are sport, not nature (option B), because it's a team setting: stadium (home and laptop), cones and balls (+ Add), gym (S&C), goalposts (player page). Files in coach/img.
 - Dark uses the stadium on the home screen; light uses the cones (the stadium washes out in light).
-- Not built yet.
+- Built and pushed 7 Dec, with Just say it and Mark absent in the + Add sheet.
 
 ## Reports
 - Use charts and short summaries, not walls of text. Use a sensible number of dates on the axes.
