@@ -109,6 +109,12 @@ Check every change against this list before showing a preview. Add a dated line 
 - One switcher style everywhere (segmented control), three views at most per page.
 - Food: Log and Meal plan (My food lives inside Meal plan). Progress: Overview, Body map, Patterns. Learn lives under Recover; Export lives in You.
 
+## Keel Staff (team dashboard) look (7 Dec)
+- Same look as the app: photo header with the same fade, Koach's morning line written on the photo with one mic, one gradient ring (Squad balance), three small cards, one row card for S&C, Physio, Nutrition, Mindset, solid cards, one switcher style, gradient + in the middle of the phone bottom bar (Squad, Calendar, +, Messages, Backroom). The real Keel wordmark with STAFF beside it.
+- Photos are sport, not nature (option B), because it's a team setting: stadium (home and laptop), cones and balls (+ Add), gym (S&C), goalposts (player page). Files in coach/img.
+- Dark uses the stadium on the home screen; light uses the cones (the stadium washes out in light).
+- Not built yet.
+
 ## Reports
 - Use charts and short summaries, not walls of text. Use a sensible number of dates on the axes.
 
@@ -141,3 +147,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 7 Dec: picked Plan A (photo session card is the button, Postpone/Move/Skip small, Your plan as 16 bars in the Keel gradient with the big day under it), Patterns A (number-first one-liners), Body map A (glow and gradient outline), Food B with A's ring and bars on top (plan and log in one list, Snap/Say/Type bar), Meal plan B (tonight first). Koach's page messages follow the Today style (option B, on the photo, no card).
 - 7 Dec: Koach's comments on every page look exactly like Today's (same eyebrow "Koach · time", same size, on the photo) and are as short as Today's: two or three plain sentences.
 - 7 Dec: two card looks, used consistently. Training cards: landscape photo with the magenta-blue Keel tint. Food cards: one food look (same photo and a calm green-dark tint) for every meal. Nothing loud or neon on food.
+- 7 Dec: Keel Staff redesign drafted. Darren picked sport photos (option B): stadium in dark, cones in light.
