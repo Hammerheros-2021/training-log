@@ -1,0 +1,92 @@
+/* ===== Keel Staff in the app's look (7 Dec): sport photo header, Koach line, one ring, solid cards, + Add ===== */
+html[data-look]{--st-card:rgba(24,24,29,.95);--st-edge:rgba(255,255,255,.12);--st-tick:#2A2A31;--st-fill:#F5F5F7;--st-on:#0B0B10;--st-photo:1;--st-w1:rgba(0,0,0,.15);--st-w2:rgba(0,0,0,.4);--st-shadow:none}
+html[data-look="keellight"]{--st-card:#FFFFFF;--st-edge:#E3E3EA;--st-tick:#ECECF2;--st-fill:#0B0B10;--st-on:#FFFFFF;--st-photo:.6;--st-w1:rgba(247,247,250,.3);--st-w2:rgba(247,247,250,.6);--st-shadow:0 1px 2px rgba(11,11,16,.05),0 6px 18px rgba(11,11,16,.06)}
+.main{position:relative}
+#stPhoto{position:absolute;left:0;right:0;top:0;height:420px;z-index:0;pointer-events:none;overflow:hidden}
+#stPhoto img{width:100%;height:100%;object-fit:cover;display:block;opacity:var(--st-photo);-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 96%);mask-image:linear-gradient(180deg,#000 45%,transparent 96%)}
+#stPhoto i{position:absolute;inset:0;background:linear-gradient(180deg,var(--st-w1) 0%,var(--st-w2) 50%,var(--bg) 96%)}
+.main>.top,.main>.page{position:relative;z-index:1}
+html[data-look] .main>.top{background:transparent!important;backdrop-filter:none!important;border-bottom:0!important}
+html[data-look] .main>.top h1{display:none}
+html[data-look] .card,html[data-look] .kpi{background:var(--st-card)!important;border-color:var(--st-edge)!important;box-shadow:var(--st-shadow)}
+html[data-look] .sel,html[data-look] .datenav,html[data-look] .top .btn{background:var(--st-card)!important;border:1px solid var(--st-edge)!important;border-radius:999px!important;box-shadow:var(--st-shadow)}
+/* one switcher style */
+html[data-look] .seg{background:var(--st-card)!important;border:1px solid var(--st-edge)!important;border-radius:999px!important;padding:3px!important;box-shadow:var(--st-shadow)!important}
+html[data-look] .seg button{border-radius:999px!important;color:var(--muted)!important;background:transparent!important}
+html[data-look] .seg button[aria-pressed="true"]{background:var(--st-fill)!important;color:var(--st-on)!important;box-shadow:none!important}
+/* the real wordmark */
+.stWm{height:30px;width:auto;color:var(--text);display:block}
+.side .logo.stLogo{align-items:center!important}
+.stTopLogo{display:none;align-items:center;gap:6px;margin-right:auto}
+.stTopLogo span{font:600 10px var(--f-body,system-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+@media (max-width:1000px){.stTopLogo{display:flex}}
+/* Koach line on the photo */
+.stMsg{position:relative;padding:4px 54px 2px 2px;max-width:640px}
+.stMsgE{font:500 12px var(--f-body,system-ui);color:var(--muted);margin-bottom:4px}
+.stMsgH{font:600 28px/1.15 var(--f-display,system-ui);letter-spacing:-.01em;color:var(--text)}
+.stMsgB{font:400 16px/1.4 var(--f-body,system-ui);color:var(--text);opacity:.95;margin-top:6px}
+html[data-look="keel"] .stMsgH,html[data-look="keel"] .stMsgB{text-shadow:0 1px 12px rgba(0,0,0,.6)}
+html[data-look="keel"] .stMsgE{color:rgba(255,255,255,.75)}
+html[data-look="keellight"] .stMsgH,html[data-look="keellight"] .stMsgB{text-shadow:0 1px 10px rgba(247,247,250,.85)}
+.stMic{position:absolute;right:0;top:4px;width:40px;height:40px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;color:#fff;cursor:pointer;background:linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0);box-shadow:0 4px 14px rgba(91,108,255,.35)}
+.stMic svg{width:18px;height:18px}
+.stHead{display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap}
+.stHead .stMsg{flex:1 1 360px}
+.stHero{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.stRing{position:relative;width:132px;height:132px;border:0;background:none;padding:0;color:var(--text)}
+.stRing svg{width:132px;height:132px;display:block}
+.stRing .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stRing .v b{font:600 44px/1 var(--f-display,system-ui);letter-spacing:-.02em}.stRing .v small{font:500 11.5px var(--f-body,system-ui);color:var(--muted);margin-top:2px}
+.stPill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--st-card);border:1px solid var(--st-edge);box-shadow:var(--st-shadow);font:500 12.5px var(--f-body,system-ui);color:var(--text)}
+.stDot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.stMinis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stMini{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:16px;background:var(--st-card);border:1px solid var(--st-edge);box-shadow:var(--st-shadow);text-align:left;color:var(--text);font:inherit}
+.stMini .l{display:flex;align-items:center;gap:6px;font:500 12.5px var(--f-body,system-ui);color:var(--muted)}
+.stMini b{font:600 20px/1.1 var(--f-display,system-ui)}.stMini b small{font:500 12px var(--f-body,system-ui);color:var(--muted);margin-left:2px}
+.stMini .s{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stBar{height:5px;border-radius:3px;background:var(--st-tick);overflow:hidden;display:flex}.stBar i{display:block;height:100%}
+.stHide{display:none!important}
+/* S&C, Physio, Nutrition, Mindset as one row card */
+html[data-look] .kpis.stRow{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:0!important;background:var(--st-card);border:1px solid var(--st-edge);border-radius:18px;box-shadow:var(--st-shadow);overflow:hidden}
+html[data-look] .kpis.stRow>.kpi{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;flex-direction:column!important;align-items:center!important;text-align:center!important;gap:6px!important;padding:12px 6px!important}
+html[data-look] .kpis.stRow>.kpi+.kpi{border-left:1px solid var(--st-edge)!important}
+html[data-look] .kpis.stRow .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,currentColor 16%,transparent)}
+html[data-look] .kpis.stRow .d{font-size:12px!important;line-height:1.3}
+@media (max-width:680px){html[data-look] .kpis.stRow .d{font-size:11px!important}}
+html[data-look] .kpis.stRow>.kpi:nth-child(1) .ic{color:var(--k-blue,#8C98FF)!important}html[data-look] .kpis.stRow>.kpi:nth-child(2) .ic{color:var(--k-amber,#F2B84B)!important}html[data-look] .kpis.stRow>.kpi:nth-child(3) .ic{color:var(--k-pink,#F07BC0)!important}html[data-look] .kpis.stRow>.kpi:nth-child(4) .ic{color:var(--k-violet,#B9A0FF)!important}
+html[data-look] .page>.demo-note{order:99}
+/* phone bar: Squad, Calendar, +, Messages, Backroom */
+.tabs .stPlus{flex:1;display:flex;justify-content:center;align-items:flex-start;border:0;background:none;padding:0;cursor:pointer}
+.tabs .stPlus span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;margin-top:-22px;background:linear-gradient(135deg,#E23D9E,#5B6CFF 52%,#34E3A0);box-shadow:0 6px 22px rgba(91,108,255,.45),0 2px 6px rgba(226,61,158,.35)}
+.tabs .stPlus svg{width:28px;height:28px}
+.tabs .kqmore.stOn{color:var(--text)}
+.stSideAdd{display:flex;align-items:center;gap:10px;width:100%;padding:10px;margin:0 0 12px;border-radius:16px;cursor:pointer;text-align:left;color:var(--text);background:linear-gradient(var(--st-card),var(--st-card)) padding-box,linear-gradient(135deg,#E23D9E,#5B6CFF,#34E3A0) border-box;border:1.5px solid transparent;font:inherit}
+.stSideAdd span:first-child{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0);flex:none}
+.stSideAdd b{display:block;font-size:14px}.stSideAdd small{color:var(--muted);font-size:12px}
+/* the Add sheet */
+#stScrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90}
+#stSheet{position:fixed;left:0;right:0;bottom:0;z-index:91;background:var(--bg);border-top:1px solid var(--st-edge);border-radius:24px 24px 0 0;padding:12px 16px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;max-height:86vh;overflow:auto}
+@media (min-width:700px){#stSheet{bottom:auto;top:50%;transform:translateY(-50%);border-radius:24px;border:1px solid var(--st-edge)}}
+#stSheet .grab{width:40px;height:5px;border-radius:3px;background:var(--st-tick);margin:0 auto 10px}
+#stSheet h2{font:600 20px var(--f-display,system-ui);margin:0 0 8px;color:var(--text)}
+.stAsk{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:18px;margin:2px 0 14px;cursor:pointer;text-align:left;color:var(--text);background:linear-gradient(var(--st-card),var(--st-card)) padding-box,linear-gradient(135deg,#E23D9E,#5B6CFF,#34E3A0) border-box;border:1.5px solid transparent;font:inherit}
+.stAsk b{display:block;font-size:16px}.stAsk small{color:var(--muted);font-size:13px}
+.stLi{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c,#888) 16%,transparent);color:var(--c,var(--text))}.stLi svg{width:22px;height:22px}
+.stAsk .stLi{background:linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0);color:#fff}
+.stGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stT{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:18px;background:var(--st-card);border:1px solid var(--st-edge);color:var(--text);cursor:pointer;font:500 13px var(--f-body,system-ui);text-align:center}
+.stPick{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto}
+.stPick button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--st-card);border:1px solid var(--st-edge);color:var(--text);font:500 14px var(--f-body,system-ui);text-align:left;cursor:pointer}
+.stPick small{color:var(--muted);margin-left:auto}
+.stBackLink{background:none;border:0;color:var(--muted);font:500 14px var(--f-body,system-ui);padding:0 0 10px;cursor:pointer}
+/* player page: headline on the photo */
+.stPHead{padding:2px 2px 4px}
+/* body map: plain Keel card, flat colours (same as the app) */
+html[data-look] .bm2hero{background:var(--st-card)!important;border:1px solid var(--st-edge)!important;box-shadow:var(--st-shadow)!important;color:var(--text)!important}
+html[data-look] .bm2hero::before,html[data-look] .bm2hero::after{display:none!important;animation:none!important}
+html[data-look] .bm2body{fill:var(--st-tick)!important;stroke:var(--st-edge)!important;stroke-width:.8!important;filter:none!important}
+html[data-look] .bm2m{fill-opacity:.9!important;stroke:var(--st-card)!important;stroke-width:1!important;stroke-opacity:1!important;filter:none!important}
+html[data-look] .bm2m.dim{fill-opacity:.22!important}
+html[data-look] .bm2sum{color:var(--text)!important}html[data-look] .bm2tap,html[data-look] .bm2note,html[data-look] .bm2fig figcaption{color:var(--muted)!important}
+html[data-look] .kqglow{filter:none!important}
+@media (max-width:1000px){html[data-look] .main>.top{gap:8px!important;padding-top:10px!important;padding-bottom:4px!important}html[data-look] .main>.top #reload{order:-1;margin-left:auto}html[data-look] .main>.top .stTopLogo{order:-2;margin-right:0}html[data-look] .main>.top .sp{display:none}}
