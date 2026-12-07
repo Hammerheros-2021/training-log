@@ -1553,6 +1553,7 @@ details.p3pday,details.p3shop,details.p3all{padding:0!important;overflow:hidden}
 .p3wdt{flex:1;display:flex;flex-direction:column}.p3wdt b{font:500 14px/18px var(--font-body)}.p3wdt small{font-size:12px;color:var(--text-muted)}
 .p3wd>span:last-child{color:var(--text-muted)}
 .p3all>.legend,.p3all>.pgrid,.p3all>.banner{margin:0 12px 12px}
+@media(max-width:480px){.p3all>.pgrid{grid-template-columns:38px repeat(7,minmax(0,1fr));gap:3px;margin:0 8px 12px}.p3all>.pgrid .h{font-size:10.5px;letter-spacing:0}.p3all>.pgrid .wkl{padding-left:2px;border-left-width:2px}.p3all>.pgrid .wkl b{font-size:12.5px!important;letter-spacing:-.02em}.p3all>.pgrid .wkl small{font-size:10.5px;letter-spacing:-.02em;white-space:nowrap}.p3all>.pgrid .pc,.p3all>.pgrid .pc *{font-size:10.5px!important;letter-spacing:0}.p3all>.pgrid .pc{padding-left:1px!important;padding-right:1px!important;min-width:0}}
 .p3cmps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 16px 16px}
 .p3cmp{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--text) 4%,transparent)}
 .p3cmp small{font-size:12px;color:var(--text-muted)}.p3cmp b{font:300 24px/28px var(--font-display)}.p3cmp span{font-size:12px;color:var(--text-muted)}
@@ -2876,6 +2877,7 @@ article.kqA>.shead{padding:0!important;margin:0!important}
 .kqApills>button,.kqApills>label{width:auto!important;min-height:0!important;margin:0!important;padding:7px 13px!important;border-radius:999px!important;font:600 13px var(--font-body,inherit)!important;border:1px solid var(--pm-edge,var(--line))!important;background:var(--pm-card,transparent)!important;color:var(--text)!important;display:inline-flex!important;align-items:center;gap:6px;flex:0 0 auto!important}
 article.kqA form#logForm{padding:0 16px 16px}
 .kqAhid{display:none}
+.kqAeff{padding:0 16px 12px;cursor:default}.kqAeff>div{display:flex;justify-content:space-between;align-items:baseline;font:500 14px var(--font-body,inherit);color:var(--text)}.kqAeff b{font-weight:500;color:var(--muted)}.kqAeff small{font-size:12px;color:var(--muted)}
 html[data-look] #app .movebar.kqAmini{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin:-4px 0 14px!important}
 html[data-look] #app .movebar.kqAmini button{min-height:0!important;padding:9px 0!important;border-radius:14px!important;font:600 13px var(--font-body,inherit)!important;color:var(--muted)!important;background:var(--pm-card)!important;border:1px solid var(--pm-edge)!important;box-shadow:none!important;width:auto!important}
 html[data-look] #app article.kqAx .sub{display:none}
@@ -3021,6 +3023,6 @@ button.primary.p1btn,button.primary.p1btn .ki{color:#111!important}
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p91"></script>
+<script src="/p3/app.js?v=p92"></script>
 </body>
 </html>

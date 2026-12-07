@@ -639,7 +639,7 @@ async function saveLog(pl){
   if(f.pace&&!toSec(f.pace)){toast('Type pace like 4.35 or 4:35');return}
   if(f.fivek&&!toSec(f.fivek)){toast('Type it like 21.30 or 21:30');return}
   const isH=pl.type==='H'||(pl.type==='T'&&f.swap);
-  const doc={...f,wk:pl.wk,slot:pl.type,type:pl.type==='T'&&f.swap?'H':pl.type,savedAt:new Date().toISOString()};
+  const doc={...f,wk:pl.wk,slot:pl.type,type:pl.type==='T'&&f.swap?'H':pl.type,...(kqEased(f.date)?{eased:true}:{}),savedAt:new Date().toISOString()};
   if(!isH)doc.hyrox=null;
   if(doc.hyrox)doc.hyrox.items=(doc.hyrox.items||[]).filter(i=>i.name&&i.name.trim());
   logs[doc.date]=doc;sDirty=false;
@@ -4407,7 +4407,7 @@ async function p3PlanSync(){const p=meta.plan;if(!p||!p.days||sampleMode||P3PSYN
   toast(`Meal plan updated for ${stale.map(x=>fmtD(parse(x.date),{weekday:'long'})).join(', ')} to match your training.`,4500);if(tab()==='food')render();try{p3Enrich()}catch(e){}}
 planHTML=(function(old){return function(){setTimeout(p3PlanSync,0);return old()}})(planHTML);
 // ================= analytics =================
-function sRPE(l){return l&&l.status!=='missed'&&l.dur&&l.rpe?l.dur*l.rpe:0}
+function sRPE(l){const r=l&&(l.rpe||l.planRpe);return l&&l.status!=='missed'&&l.dur&&r?l.dur*r:0} // done as planned with no rating: the planned effort counts
 function extrasLoad(d){return (d&&d.extras||[]).reduce((a,x)=>a+((+x.dur||0)*(+x.rpe||0)),0)}
 function dayLoad(dIso){return sRPE(L()[dIso])+extrasLoad(D()[dIso])}
 function lineChart(points,{h=150,fmtY=v=>v,invert=false,color='var(--hi)',yMin=null,yMax=null,pad=0}={}){
@@ -5968,7 +5968,7 @@ function p3EdWarn(k,type){if(!HARDC.includes(type))return '';const nb=[-1,1].map
 function p3EdBar(){if(!P3ED.on)return '';const dn=k=>fmtD(parse(k),{weekday:'short',day:'numeric'});
   if(P3ED.mode==='move')return `<div class="p3edbar"><div><b>Move ${esc(TNAME[planFor(parse(P3ED.k)).type])}</b><small>Tap the day to move it to. The two days swap.</small></div><button type="button" class="ghost" data-p3ed="back">Cancel</button></div>`;
   if(P3ED.mode==='copy')return `<div class="p3edbar"><div><b>Paste ${esc(TNAME[P3ED.clip])}</b><small>Tap each day to paste it on. Tap a pasted day again to undo it.</small></div><button type="button" class="primary" data-p3ed="back">Done</button></div>`;
-  if(!P3ED.k)return `<div class="p3edbar"><div><b>Edit your plan</b><small>Tap any day, this week or in All 16 weeks.</small></div><button type="button" class="primary" data-p3ed="off">Done</button></div>`;
+  if(!P3ED.k)return `<div class="p3edbar"><div><b>Edit your plan</b><small>Tap any day in the week, or open Every day.</small></div><button type="button" class="primary" data-p3ed="off">Done</button></div>`;
   const k=P3ED.k,p=planFor(parse(k)),ok=p3EdOK(k);
   if(!ok)return `<div class="p3edbar"><div><b>${dn(k)} · ${esc(TNAME[p?p.type:'R'])}</b><small>${k<iso(todayDate())?'That day has passed.':'Already logged, so it stays as it is.'}</small></div><button type="button" class="ghost" data-p3ed="open">Open day</button><button type="button" class="ghost" data-p3ed="pick0">×</button></div>`;
   const types=planCodes().filter(c=>c!==p.type);
@@ -6275,11 +6275,13 @@ viewFood=(function(old){return function(){const h=old.apply(this,arguments);if(f
   return t.innerHTML}})(viewFood);
 function p3FoodMode(){if(tab()!=='food'||fView!=='today')return;const app=document.getElementById('app');if(!app)return;const mode=P3FT.open||'tot';
   const tot=app.querySelector('article.p1ftot');const vit=app.querySelector('details.wu');const sup=app.querySelector('details[data-ms="p1supp"]');
-  const keep=new Set([app.querySelector('nav.p1nav'),app.querySelector('.kuzday'),app.querySelector('.p3ftiles'),app.querySelector('a.backlink')].filter(Boolean));
+  const keep=new Set([app.querySelector('nav.p1nav'),app.querySelector('.kuzday'),app.querySelector('.p3ftiles'),tot,app.querySelector('a.backlink')].filter(Boolean));
   if(mode==='tot'){if(vit)vit.classList.add('p3hide');if(sup)sup.classList.add('p3hide');return}
   [...app.children].forEach(c=>{if(!keep.has(c))c.classList.add('p3hide')});
+  if(vit&&mode!=='vit')vit.classList.add('p3hide');if(sup&&mode!=='sup')sup.classList.add('p3hide');
   if(mode==='vit'&&vit){const host=document.createElement('article');host.className='card p3ftpanel';vit.parentNode.removeChild(vit);vit.style.display='';vit.open=true;host.appendChild(vit);app.appendChild(host)}
   if(mode==='sup'&&sup){sup.parentNode.removeChild(sup);sup.style.display='';sup.open=true;app.appendChild(sup)}}
+window.addEventListener('hashchange',()=>{if(tab()!=='food')P3FT.open='tot'});
 render=(function(old){return function(){old.apply(this,arguments);try{p3FoodMode()}catch(e){}}})(render);
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-p3ft]');if(!x)return;const id=x.dataset.p3ft;
   if(id==='pat'){pView='me';location.hash='reports';p3OpenSec('NUTRITION');return}
@@ -6529,12 +6531,21 @@ p1CiSave=(function(old){return async function(){const c=P1.ci;if(c&&c.quick&&(!c
 // ---- session log: one tap "Done as planned", and one feedback question at a time ----
 function p3PlanMin(pl){if(!pl)return 45;const wi=pl.wk-1;const t=pl.type;if(t==='E')return (+EASY[wi]||30)+15;if(t==='S')return 60;if(t==='T')return 50;if(t==='X')return 70;if(t==='H')return 60;return 45}
 render=(function(old){return function(){old.apply(this,arguments);try{const f=document.getElementById('logForm');if(!f||f.querySelector('.p3dap'))return;const st=f.querySelector('[data-bind="s.status"],.seg');
-  const k=sOpenK||iso(sel);const pl=planFor(parse(k));if(!pl||pl.type==='R')return;const h3=f.querySelector('h3');if(!h3)return;
-  h3.parentElement.insertAdjacentHTML('afterend',`<button type="button" class="p3dap" data-p3dap="${p3PlanMin(pl)}">${ico('check')} Done as planned <small>${p3PlanMin(pl)} min · then just say how hard</small></button>`)}catch(e){}}})(render);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3dap]');if(!b)return;e.preventDefault();const f=document.getElementById('logForm');if(!f)return;
-  const done=f.querySelector('[data-k="status"][data-v="done"],[data-v="done"]');if(done)done.click();setTimeout(()=>{const inp=document.getElementById('f-dur');if(inp){inp.value=b.dataset.p3dap;inp.dispatchEvent(new Event('input',{bubbles:true}))}
-    const w=document.querySelector('[data-wh="in-f-dur"]');if(w&&P3WH['in-f-dur']){const st=P3WH['in-f-dur'];const j=st.vals.findIndex(v=>+v===+b.dataset.p3dap);if(j>=0){st.i=j;st.unset=false;w.classList.remove('unset');const s=w.querySelector('.kwhs');s.scrollTop=j*P3WH_H;s.querySelectorAll('.kwhi').forEach((x,ix)=>x.classList.toggle('on',ix===j))}}
-    const r=document.getElementById('f-rpe');if(r)r.scrollIntoView({block:'center',behavior:'smooth'});toast('Marked done. Now slide how hard it was.')},60)});
+  const k=sOpenK||iso(sel);const pl=planFor(parse(k));if(!pl||pl.type==='R'||k>iso(todayDate())||(L()[k]&&L()[k].status))return;const h3=f.querySelector('h3');if(!h3)return;
+  h3.parentElement.insertAdjacentHTML('afterend',`<button type="button" class="p3dap" data-p3dap="${(kqEased(k)||{}).min||p3PlanMin(pl)}">${ico('check')} Done as planned <small>${(kqEased(k)||{}).min||p3PlanMin(pl)} min · saves straight away</small></button>`)}catch(e){}}})(render);
+// one tap saves it. Planned minutes and effort stand in until you say otherwise; the slider after is optional
+let P3DAPB=false,KQRATED=null; // KQRATED: the day whose effort slider was really moved
+document.addEventListener('input',e=>{if(e.target&&e.target.id==="f-rpe")KQRATED=iso(sel)});
+async function p3LogPut(k,doc){const was=logs[k];logs[k]=doc;if(!logsCol)return true;try{await logsCol.doc(k).set(doc);return true}catch(e){if(was)logs[k]=was;else delete logs[k];toast(e&&e.code==='quota_exceeded'?'Storage is full. Not saved.':'Could not save. Try again.',4000);return false}}
+async function p3DoneAsPlanned(k,min){const pl=planFor(parse(k));if(P3DAPB||!pl||pl.type==='R'||k>iso(todayDate()))return;
+  const rated=KQRATED===k;readAll();const f=clone(sDraft||blankLog(k));if(!rated)f.rpe=null;
+  if(f.pace&&!toSec(f.pace)){toast('Type pace like 4.35 or 4:35');return}if(f.fivek&&!toSec(f.fivek)){toast('Type it like 21.30 or 21:30');return}
+  const type=pl.type==='T'&&f.swap?'H':pl.type;const doc={...f,date:k,status:'done',dur:+f.dur||min,planRpe:(kqEased(k)||{}).rpe||PA_RPE[type]||6,...(kqEased(k)?{eased:true}:{}),wk:pl.wk,slot:pl.type,type,savedAt:new Date().toISOString()};
+  if(type!=='H')doc.hyrox=null;else if(doc.hyrox)doc.hyrox.items=(doc.hyrox.items||[]).filter(i=>i.name&&i.name.trim());
+  P3DAPB=true;try{if(await p3LogPut(k,doc)){sDraft=null;sDirty=false;sOpenK=null;returnTo=null;P2V++;toast('Session saved')}}finally{P3DAPB=false}render()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3dap]');if(!b)return;e.preventDefault();p3DoneAsPlanned(iso(sel),+b.dataset.p3dap)});
+document.addEventListener('input',e=>{if(!e.target||!e.target.matches||!e.target.matches('[data-kqeff]'))return;const w=e.target.closest('.kqAeff').querySelector('b');w.textContent=+e.target.value?e.target.value+'/10':'Optional'});
+document.addEventListener('change',async e=>{if(!e.target||!e.target.matches||!e.target.matches('[data-kqeff]'))return;const k=e.target.dataset.kqeff,v=+e.target.value;const l=L()[k];if(!v||!l)return;if(await p3LogPut(k,{...l,rpe:v,savedAt:new Date().toISOString()})){sDraft=null;P2V++;toast('Saved')}render()});
 // feedback: overall plus one question, rotating, with the rest one tap away
 p2FbDraw=(function(old){return function(){old.apply(this,arguments);const f=P2FB&&P2FB.f;if(!f||f.all)return;const host=document.querySelector('#p1Host .ksheet');if(!host)return;
   const fs=[...host.querySelectorAll('.field')].filter(x=>x.querySelector('[data-p2fq]')&&!x.querySelector('[data-p2fq="feel"]'));if(fs.length<2)return;
@@ -6558,7 +6569,7 @@ window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.clo
   if(!(e.target.closest&&e.target.closest('#p3wSave'))||!P3W.on||!P3W.a||!P3W.a.plan)return;e.stopImmediatePropagation();
   const {a,k,items,sets}=P3W;const n=document.getElementById('p3wNote');const note=n?n.value.trim():'';const dur=Math.max(5,Math.min(240,Math.round((Date.now()-P3W.t0)/60000)));
   const rows=items.map((it,i)=>{const e2=(a.exercises||[]).find(z=>z.id===it.ex)||{};return {ex:it.ex,name:e2.name||'',target:{sets:it.sets,reps:it.reps,load:it.load},done:sets[i].filter(s=>s.done).map(s=>({kg:+s.kg,reps:+s.reps}))}});
-  const pl=planFor(parse(k));const doc={...(L()[k]||{}),date:k,status:'done',dur,rpe:P3W.rpe,notes:note||(L()[k]||{}).notes||'',sets:rows,wk:pl.wk,slot:'S',type:'S',savedAt:new Date().toISOString()};
+  const pl=planFor(parse(k));const doc={...(L()[k]||{}),date:k,status:'done',dur,rpe:P3W.rpe,notes:note||(L()[k]||{}).notes||'',sets:rows,wk:pl.wk,slot:'S',type:'S',...(kqEased(k)?{eased:true}:{}),savedAt:new Date().toISOString()};
   const tb=rows.find(r=>/deadlift|squat/i.test(r.name)&&r.done.length);if(tb)doc.tb=Math.max(...tb.done.map(s=>s.kg));
   logs[k]=doc;if(logsCol){try{await logsCol.doc(k).set(doc)}catch(z){toast('Could not save. Try again.');return}}
   try{localStorage.removeItem(p3WKey(a.assignment,k))}catch(z){}P3W.on=false;try{p3Wake(false)}catch(z){}p1Sheet(null);p3LastBuild();toast('Saved. Every set is in your log.',3500);render()},true);
@@ -7102,7 +7113,7 @@ function paMissed(){const t=todayDate();const st=paState();for(let i=1;i<=3;i++)
 function paTarget(from,p){const t=todayDate();const end=addD(t,6-((t.getDay()+6)%7));for(let d=t;d<=end;d=addD(d,1)){const k=iso(d),q=planFor(d);if(!q||L()[k]||!['R','E'].includes(q.type))continue;
   const nb=[-1,1].map(o=>{const dd=addD(d,o),qq=planFor(dd);return qq&&iso(dd)!==iso(from)&&HARDC.includes(qq.type)&&!(L()[iso(dd)]&&L()[iso(dd)].status==='missed')});if(nb.some(Boolean))continue;return {k,d,q}}return null}
 // step up: the last 2 or 3 of a session type all felt easy
-function paEasy(l){const sfb=(D()[l.date]||{}).sfb||{};const r=+l.rpe;const exp=PA_RPE[l.type]||6;return sfb.effort==='easier'||(r>0&&r<=exp-2)}
+function paEasy(l){if(l.eased)return false;const sfb=(D()[l.date]||{}).sfb||{};const r=+l.rpe;const exp=PA_RPE[l.type]||6;return sfb.effort==='easier'||(r>0&&r<=exp-2)}
 const PA_STEP={S:'Add 2.5-5 kg to your main lifts, or one more set of the first exercise.',T:'Add one threshold rep, or run the reps 5 s/km quicker.',X:'Add 5-10 minutes to the long run.',E:'Add 5-10 minutes to your easy runs.',H:'Pick the next harder scaling in your class.'};
 function paStep(){const st=paState();const today=iso(todayDate());for(const ty of ['S','T','X','E']){if((st.snooze[ty]||'')>today)continue;const s=st.step[ty];if(s&&s.at>=iso(addD(todayDate(),-21)))continue;
   const ls=Object.values(L()).filter(l=>l.type===ty&&l.status&&l.status!=='missed'&&l.date<=today).sort((a,b)=>a.date<b.date?1:-1).slice(0,3);if(ls.length<2)continue;
@@ -8004,9 +8015,9 @@ const KPDF_CSS=`.kqg{width:794px;height:1123px;box-sizing:border-box;padding:46p
 .kqul{list-style:none;margin:0;padding:0}.kqul li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #23252F;font-size:13px}.kqul li em{font-style:normal;color:#8B8FA3;text-align:right}
 .kqol{margin:0;padding:0;list-style:none;counter-reset:s}.kqol li{counter-increment:s;display:flex;gap:12px;padding:0 0 12px;font-size:13.5px;color:#DADCE5}
 .kqol li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(135deg,#E23D9E,#5B6CFF)}
-.kqbar{margin:0 0 10px}.kqbar div{display:flex;justify-content:space-between;font-size:12px;color:#B9BCCB;margin-bottom:4px}.kqbar div b{font-weight:500;color:#fff}
-.kqbar i{display:block;height:8px;border-radius:8px;background:#1E2029;position:relative;overflow:hidden}.kqbar i u{position:absolute;top:0;bottom:0;left:0;border-radius:8px}
-.kqbar i u.a{background:#4A4E60}.kqbar i u.b{background:linear-gradient(90deg,#5B6CFF,#34E3A0)}.kqbar i s{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;border-radius:2px}
+.kqpbar{margin:0 0 10px}.kqpbar div{display:flex;justify-content:space-between;font-size:12px;color:#B9BCCB;margin-bottom:4px}.kqpbar div b{font-weight:500;color:#fff}
+.kqpbar i{display:block;height:8px;border-radius:8px;background:#1E2029;position:relative;overflow:hidden}.kqpbar i u{position:absolute;top:0;bottom:0;left:0;border-radius:8px}
+.kqpbar i u.a{background:#4A4E60}.kqpbar i u.b{background:linear-gradient(90deg,#5B6CFF,#34E3A0)}.kqpbar i s{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;border-radius:2px}
 .kqok{color:#34E3A0}.kqsh{color:#F2B94B}.kqov{color:#FF6B7A}
 .kqch{border-radius:16px;padding:12px 16px 8px;background:#15161D;border:1px solid #23252F;margin-bottom:12px}.kqch .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.kqch .h b{font-weight:500;color:#fff}.kqch .h span{font-size:12px;color:#8B8FA3}
 .kqch .ax{display:flex;justify-content:space-between;font-size:10.5px;color:#666A7D;margin-top:2px}
@@ -8025,7 +8036,7 @@ function rotCardPages(d){const tot=(d.items||[]).reduce((a,x)=>{a.kcal+=+x.kcal|
   let rows=[];try{const keep=ROT.items;ROT.items=d.items;rows=rotRows();ROT.items=keep}catch(e){}
   const mac=rows.filter(r=>r.n.macro).slice(0,4);const vit=rows.filter(r=>!r.n.macro).sort((a,b)=>(b.end-b.now)/((b.tg.lo||b.tg.t||1))-(a.end-a.now)/((a.tg.lo||a.tg.t||1))).slice(0,4);
   const bar=r=>{const ref=Math.max(r.end,r.tg.hi||0,r.tg.lo||r.tg.t||0)*1.08||1;const tg=r.tg.lo||r.tg.t||r.tg.hi;const cl=r.cls==='ok'?'kqok':r.cls==='over'?'kqov':'kqsh';
-    return `<div class="kqfbar"><div><span>${esc(r.n.l)}</span><b class="${cl}">${esc(r.lab)}</b></div><i><u class="b" style="width:${Math.min(100,r.end/ref*100)}%"></u><u class="a" style="width:${Math.min(100,r.now/ref*100)}%"></u>${tg?`<s style="left:${Math.min(99,tg/ref*100)}%"></s>`:''}</i></div>`};
+    return `<div class="kqpbar"><div><span>${esc(r.n.l)}</span><b class="${cl}">${esc(r.lab)}</b></div><i><u class="b" style="width:${Math.min(100,r.end/ref*100)}%"></u><u class="a" style="width:${Math.min(100,r.now/ref*100)}%"></u>${tg?`<s style="left:${Math.min(99,tg/ref*100)}%"></s>`:''}</i></div>`};
   const name=userName();const when=fmtD(new Date(),{weekday:'long',day:'numeric',month:'long'});
   const body=`<p class="kqk">${esc(d.mine?'Your dish':'Koach suggests')} · ${esc((d.meal||'Dinner').toLowerCase())}</p><h1 class="kqt">${esc(d.name)}</h1>${d.why&&!d.mine?`<p class="kqw">${esc(d.why)}</p>`:'<div style="height:12px"></div>'}
    <div class="kqtiles"><div class="kqtile"><b>${Math.round(tot.kcal)}</b><span>kcal</span></div><div class="kqtile"><b>${Math.round(tot.protein)} g</b><span>protein</span></div><div class="kqtile"><b>${Math.round(tot.carbs)} g</b><span>carbs</span></div><div class="kqtile"><b>${Math.round(tot.fat)} g</b><span>fat</span></div></div>
@@ -8583,7 +8594,7 @@ render=(function(old){return function(){old.apply(this,arguments);try{if((locati
 }catch(e){}}})(render);
 // month: date, a colour bar per session, a tick when done; a legend underneath
 p3MonthHTML=(function(old){return function(){let h=old.apply(this,arguments);try{
-  h=h.replace(/<i class="p3tag" style="--c:var\(([^)]+)\)">([^<]*)<\/i>/g,(m,c,t)=>t==='Rest'?'<i class="kqbar rest"></i>':`<i class="kqfbar" style="--c:var(${c})" title="${t}"></i>`).replace(/<span class="p3mteam">S&amp;C<\/span>/g,'<span class="kqsc" title="Team S&amp;C"></span>').replace(/<em>✓<\/em>/g,'<em class="kqdone">✓</em>');
+  h=h.replace(/<i class="p3tag" style="--c:var\(([^)]+)\)">([^<]*)<\/i>/g,(m,c,t)=>t==='Rest'?'<i class="kqbar rest"></i>':`<i class="kqbar" style="--c:var(${c})" title="${t}"></i>`).replace(/<span class="p3mteam">S&amp;C<\/span>/g,'<span class="kqsc" title="Team S&amp;C"></span>').replace(/<em>✓<\/em>/g,'<em class="kqdone">✓</em>');
   const leg=`<div class="kqleg">${[['S','Strength'],['E','Easy'],['H','Class'],['T','Threshold'],['X','Long']].map(([k,l])=>`<span><i style="background:var(${TVAR[k]})"></i>${l}</span>`).join('')}<span><i class="sc"></i>Team S&amp;C</span></div>`;
   h=h.replace('</div>'+p3DayPeek(P3WK.sel),'</div>'+leg+p3DayPeek(P3WK.sel))}catch(e){}return h}})(p3MonthHTML);
 
@@ -8963,7 +8974,7 @@ new MutationObserver(()=>{try{kqInfo()}catch(e){}}).observe(document.documentEle
 
 // ================= 5 Dec (fix 51): batch D from the app review, wording =================
 const KQRPE=(a,b)=>{const hi=+(b||a),lo=+a;const w=hi>=9?'very hard':hi>=8?'hard':hi>=7?'fairly hard':'steady';const l1=10-hi,l2=10-lo;return `${w} (${l1===l2?l1:l1+'-'+l2} left in the tank)`};
-const KQWORDS=[[/\b1 minutes\b/g,'1 minute'],[/ · @ (\d+%)/g,' at $1'],[/^@ (\d+%)/,'at $1'],[/(\d+) 7h\+ nights against (\d+) without/g,'$1 nights of 7 h+ against $2 without'],
+const KQWORDS=[[/\b1 minutes\b/g,'1 minute'],[/\b1 sets · rest after each set/g,'1 set'],[/ · @ (\d+%)/g,' at $1'],[/^@ (\d+%)/,'at $1'],[/(\d+) 7h\+ nights against (\d+) without/g,'$1 nights of 7 h+ against $2 without'],
   [/\bends (\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/g,(m,d,mo)=>`ends ${d} ${mo[0].toUpperCase()+mo.slice(1)}`],[/No coffee after 2(?!\s*pm|\d)/g,'No coffee after 2pm'],[/(\d+)% (over|under) your norm/g,'$1% $2 norm']];
 function kqWord(root){root=root||document.body;if(!root)return;
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;
@@ -9029,40 +9040,69 @@ function kqPosHTML(st){const g=st.g;const n=g.pair?g.rounds:P3W.sets[st.i].lengt
   return `<div class="kqpos">${g.pair?`<small class="kqposk">Superset ${g.L}</small>`:''}<div class="kqposl"><span>${word}</span> <b>${cur+1}</b> <span>of ${n}</span></div><div class="kqdots" aria-hidden="true">${dots}</div>${diff}</div>${blk}`}
 kqDraw=(function(old){return function(){const r=old.apply(this,arguments);try{const h=document.getElementById('p1Host');const w=h&&h.querySelector('.kqsess > .kqwhere');const S=kqSteps();const st=S[P3W.si];
   if(w&&st&&!P3W.ov&&h.querySelector('.kqsess .kqex')){w.outerHTML=kqPosHTML(st);const it=P3W.items[st.i];const tg=h.querySelector('.kqsess .kqtgt');if(it.kqwhy&&tg)tg.insertAdjacentHTML('afterend',`<div class="kqkw"><span class="kqkni">${KQSP}</span>${esc(it.kqwhy)}</div>`)}
-  const ks=h&&h.querySelector('.kqsess');if(ks&&(P3W.ov||!st)&&P3W.a&&P3W.a.plan&&!ks.querySelector('.kqkn')){const nl=kqNigLine(P3W.k,'S');if(nl&&nl.t)ks.insertAdjacentHTML('afterbegin',kqKoachNote(nl.t,nl.undo,P3W.k))}}catch(e){}return r}})(kqDraw);
+  const ks=h&&h.querySelector('.kqsess');if(ks&&(P3W.ov||!st)&&P3W.a&&P3W.a.plan&&!ks.querySelector('.kqkn')){if(kqNigStop(P3W.k)&&!P3W.sets.flat().some(z=>z.done))ks.querySelectorAll(':scope > [data-kqstart],:scope > .kqhint').forEach(z=>z.remove());const nl=kqNigLine(P3W.k,'S');if(nl&&nl.t)ks.insertAdjacentHTML('afterbegin',kqKoachNote(nl.t,nl.undo,P3W.k))}}catch(e){}return r}})(kqDraw);
 
 // Koach coaches round niggles: change the session, say why in one line
 const KQNIGR={
-  'Calf / Achilles':[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, heels stay down. Power without loading the calf.','they load the calf hard',''],[/acceleration|sprint/i,'ease','','','','Keep them at 80%. Stop if the calf tightens.','','Accelerations at 80% max.'],[/calf raise/i,'watch','','','','Slow, both legs if it bites. Stop if it goes past 3.','','Calf raises slow, stop if it goes past 3.']],
+  'Calf / Achilles':[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, heels stay down. Power without loading the calf.','they load the calf hard',''],[/calf raise/i,'watch','','','','Slow, both legs if it bites. Stop if it goes past 3.','','Calf raises slow, stop if it goes past 3.']],
   'Ankle':[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, heels stay down.','they load the ankle hard'],[/calf raise/i,'watch','','','','Slow and controlled. Stop if it goes past 3.','','Calf raises slow, stop if it goes past 3.']],
   'Foot':[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, feet flat.','they load the foot hard']],
-  'Hamstring':[[/nordic/i,'swap','Hamstring bridge hold','3 × 30 s','','Heels on a bench, hips up, hold still.','Nordics are too much on a sore hamstring'],[/acceleration|sprint/i,'ease','','','','Cap them at 70%, or skip if it’s tight.','','Accelerations at 70% max.'],[/deadlift/i,'watch','','','','Keep it at RPE 6. Stop if the hamstring pulls.','','Deadlifts at RPE 6.']],
+  'Hamstring':[[/nordic/i,'swap','Hamstring bridge hold','3 × 30 s','','Heels on a bench, hips up, hold still.','Nordics are too much on a sore hamstring']],
   'Groin / adductor':[[/copenhagen/i,'swap','Adductor squeeze hold','3 × 20 s','','Ball or rolled towel between the knees, squeeze at 7 out of 10.','Copenhagens load the groin hard'],[/lateral bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips.','side-to-side jumps load the groin']],
-  'Knee':[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, knees soft.','landings load the knee'],[/split squat/i,'watch','','','','Go lighter and only as deep as is comfortable.','','Split squats lighter, comfortable depth.']],
-  'Lower back':[[/deadlift/i,'ease','','','','Drop to RPE 6. Stop if the back complains.','','Deadlifts at RPE 6.']]};
-function kqNig(k){const out={};const t=parse(k);for(let i=0;i<3;i++){const d=D()[iso(addD(t,-i))];(d&&d.niggles||[]).forEach(n=>{const p=+n.pain||0;if(p<1||!n.area)return;const o=out[n.area]||(out[n.area]={area:n.area,side:n.side,days:0,max:0,today:0});o.days++;o.max=Math.max(o.max,p);if(i===0)o.today=p})}
-  return Object.values(out).map(o=>({...o,act:o.today>=3||(o.days>=2&&o.max>=2)}))}
+  'Knee':[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, knees soft.','landings load the knee']]};
+// the careful answer wins (7 Dec): any active niggle from the lower back down means no sprints, lighter weights, easy running only, on every page
+const KQLEG=/hamstring|groin|quad|calf|achilles|knee|ankle|foot|hip|glute|lower back|shin/i;
+const KQLEGR=[[/^accelerations?$|^sprints?$/i,'swap','Easy bike or brisk walk','1 × 5 min','','Just to get warm. No fast running today.','no sprints on a niggle'],[/sprint|pogo|hurdle hop|bound/i,'swap','Glute bridge','3 × 10','','Squeeze at the top, slow on the way down.','no jumps on a niggle'],
+  [/deadlift/i,'light','RPE 6'],[/split squat/i,'light','light']];
+const kqNigR=a=>[...(KQNIGR[a]||[]),...(KQLEG.test(a)?KQLEGR:[])];
+function kqNig(k){const out={};const t=parse(k);const ci=readiness(D()[k]||{})!=null;for(let i=0;i<3;i++){const d=D()[iso(addD(t,-i))];(d&&d.niggles||[]).forEach(n=>{const p=+n.pain||0;if(p<1||!n.area)return;const o=out[n.area]||(out[n.area]={area:n.area,side:n.side,days:0,max:0,today:0,last:p});o.days++;o.max=Math.max(o.max,p);if(i===0)o.today=p})}
+  return Object.values(out).map(o=>{const now=o.today||(ci?0:o.last);return {...o,now,act:now>=3||(o.days>=2&&o.max>=2)}})}
+// the one that decides the day: worst now, active ones first
+function kqNigTop(k){return kqNig(k).sort((x,y)=>(y.act-x.act)||((y.now||y.max)-(x.now||x.max)))[0]||null}
+function kqNigStop(k){return kqNig(k).some(n=>n.now>=5)}
+function kqCareful(k){return !kqNigOff(k)&&kqNig(k).some(n=>n.act&&KQLEG.test(n.area))}
 function kqNigOff(k){try{return localStorage.getItem('kqnigoff:'+k)==='1'}catch(e){return false}}
 function kqAreaWord(a){return {'Calf / Achilles':'calf','Groin / adductor':'groin','Lower back':'lower back','Hip / glute':'hip'}[a]||a.toLowerCase()}
-p3PlanWorkout=(function(old){return function(k){const a=old(k);if(!a)return a;if(kqNigOff(k))return a;const N=kqNig(k).filter(n=>n.act&&KQNIGR[n.area]);if(!N.length)return a;
+p3PlanWorkout=(function(old){return function(k){const a=old(k);if(!a)return a;if(kqNigOff(k))return a;const N=kqNig(k).filter(n=>n.act&&kqNigR(n.area).length);if(!N.length)return a;
   const items=a.programme.plan.weeks[0].days[0].items;a.kqnig=[];
-  items.forEach(it=>{const e=a.exercises.find(x=>x.id===it.ex);if(!e)return;N.forEach(n=>KQNIGR[n.area].forEach(([re,act,to,dose,load,cue,why,line])=>{if(!re.test(e.name)||it.kqdone)return;
+  items.forEach(it=>{const e=a.exercises.find(x=>x.id===it.ex);if(!e)return;N.forEach(n=>kqNigR(n.area).forEach(([re,act,to,dose,load,cue,why,line])=>{if(!re.test(e.name)||it.kqdone)return;
     if(act==='swap'){const id='p:'+p3Slug(to);const d=p3ParseDose(dose);a.kqnig.push({act,from:e.name,to,why,area:n.area,cnt:/s$/.test(to)?to:to+'s'});if(!a.exercises.find(x=>x.id===id))a.exercises.push({id,name:to,cues:cue});
-      it.ex=id;it.sets=Math.min(+it.sets||d.sets,d.sets);it.reps=d.reps;it.load=load;it.kqwhy=`In for ${e.name.toLowerCase()}, easier on your ${kqAreaWord(n.area)}`;it.kqdone=1}
+      it.ex=id;it.sets=Math.min(+it.sets||d.sets,d.sets);it.reps=d.reps;it.load=load;it.note='';it.kqwhy=`In for ${e.name.toLowerCase()}, easier on your ${kqAreaWord(n.area)}`;it.kqdone=1}
+    else if(act==='light'){a.kqnig.push({act,from:e.name,area:n.area});it.load=to;it.kqlight=1;it.kqwhy=`Lighter than last time, for your ${kqAreaWord(n.area)}. Stop if it hurts.`;it.kqdone=1}
     else{a.kqnig.push({act,from:e.name,cue,line,area:n.area});it.kqwhy=cue;it.kqdone=1}}))});
   return a}})(p3PlanWorkout);
-function kqNigLine(k,type){const N=kqNig(k);if(!N.length)return '';const n=N.sort((x,y)=>y.max-x.max)[0];const w=kqAreaWord(n.area);const lvl=`${n.days>1?`niggling ${n.days} days`:'niggling today'} (up to ${n.max}/10)`;
-  if(type==='S'){const a=p3PlanWorkout(k);const L2=(a&&a.kqnig)||[];const sw=L2.filter(x=>x.act==='swap'),wt=L2.filter(x=>x.act!=='swap');
-    if(kqNigOff(k))return {t:`${w.charAt(0).toUpperCase()+w.slice(1)} ${lvl}. You chose to keep the session as planned. Stop anything that pushes it past 3.`,undo:'on'};
-    if(!sw.length&&!wt.length)return n.act?'':{t:`${w.charAt(0).toUpperCase()+w.slice(1)} ${lvl}. Keep an eye on it today. Stop anything that pushes it past 3.`};
-    return {t:`${w.charAt(0).toUpperCase()+w.slice(1)} ${lvl}.${sw.map(x=>` ${x.from} out, ${x.cnt.toLowerCase()} in: ${x.why}.`).join('')}${[...new Set(wt.map(x=>x.line))].map(l=>' '+l).join('')}`,undo:sw.length?'off':''}}
-  if(['E','T','X'].includes(type)){const low=/Calf|Ankle|Foot|Knee|Shin/i.test(n.area),ham=/Hamstring/i.test(n.area);
-    if(low)return {t:`${w.charAt(0).toUpperCase()+w.slice(1)} ${lvl}. Run on flat, soft ground if you can, keep it truly easy${type!=='E'?' and leave out the fast parts':''}, and cut it short if it goes past 3.`};
-    if(ham&&type!=='E')return {t:`Hamstring ${lvl}. Skip the sprints and fast reps today. Easy running only.`};}
-  return ''}
+function kqNigLine(k,type){const n=kqNigTop(k);if(!n||(L()[k]&&['done','partial'].includes(L()[k].status)))return '';const w=kqAreaWord(n.area);const at=`${kqCap(w)} at ${n.now||n.max}/10.`;const leg=KQLEG.test(n.area);
+  if(kqNigStop(k)){const x=kqNig(k).filter(z=>z.now>=5).sort((p,q)=>q.now-p.now)[0];return {t:`${kqCap(kqAreaWord(x.area))} at ${x.now}/10. Skip training and get it looked at.`}}
+  if(!['S','E','T','X','H'].includes(type))return '';
+  if(kqNigOff(k))return {t:`${at} You chose to keep the session as planned. Stop anything that pushes it past 3.`,undo:'on'};
+  if(!n.act)return {t:`${at} Keep an eye on it. Stop anything that pushes it past 3.`};
+  if(type==='S'){const a=p3PlanWorkout(k);const X=(a&&a.kqnig)||[];const sw=X.filter(x=>x.act==='swap'&&!/acceleration|sprint|pogo|hurdle hop|bound/i.test(x.from));const wt=[...new Set(X.filter(x=>x.act==='watch').map(x=>x.line).filter(Boolean))];
+    return {t:[at,leg?'No sprints or jumps, lighter weights.':'Go lighter and leave out anything that hurts it.',...sw.map(x=>`${x.from} swapped for ${x.to.toLowerCase()}.`),...wt].join(' '),undo:X.length?'off':''}}
+  if(!leg)return {t:`${at} Leave out anything that hurts it.`};
+  if(type==='H')return {t:`${at} No sprints or jumps in class, light weights only.`};
+  if(type==='E')return {t:`${at} Keep it easy, on flat, soft ground. Cut it short if it gets worse.`};
+  return {t:`${at} No ${type==='X'?'sprints or turns':'fast reps'}. Easy running only, and cut it short if it gets worse.`,undo:'off'}}
+// Today, Plan and the team's dashboard read the same answer
+rVerdict=(function(old){return function(s,d){try{const k=d&&d.date;{const l0=k&&L()[k],n0=l0&&['done','partial'].includes(l0.status)&&maxPain(d)>=3&&kqNigTop(k);if(n0&&maxPain(d)<5)return ['var(--warn)','Training done for today.',`Ease off the ${kqAreaWord(n0.area)} tonight and see how it is in the morning.`]}if(k&&!(L()[k]&&L()[k].status)&&!(d.sick&&d.sick.types&&d.sick.types.length)){const n=kqNigTop(k);
+  if(n&&kqNigStop(k))return ['var(--bad)','Stop and get it checked.',kqNigLine(k,'S').t];
+  if(n&&n.act){if(kqNigOff(k))return ['var(--warn)','Train with care.',kqNigLine(k,'S').t];
+    const at=`${kqCap(kqAreaWord(n.area))} at ${n.now||n.max}/10.`;return ['var(--warn)','Modify today.',KQLEG.test(n.area)?`${at} No sprints or jumps, lighter weights, easy running only.`:`${at} Go lighter and leave out anything that hurts it.`]}}}catch(e){}return old.apply(this,arguments)}})(rVerdict);
+// run days: the session itself changes to easy running. The build-up runs come out of the warm-up too
+const KQFAST=/build-up|skips|high knees|carioca/i;
+// what an eased day really is: minutes and effort for Done as planned, and no "too easy, step it up" after it
+function kqEased(k){const pl=planFor(parse(k));if(!pl||!kqCareful(k)||!['S','T','X','H'].includes(pl.type))return null;return {min:pl.type==='T'?30:pl.type==='X'?+LONG[pl.wk-1]||60:60,rpe:pl.type==='S'?6:pl.type==='H'?5:4}}
+const kqEasyRow=(min)=>exRow('R','Easy run','You can chat the whole way. Flat, soft ground if you can. No strides.',min+' min');
+function kqCarefulRun(h,pl){const t=document.createElement('template');t.innerHTML=h;const sb=t.content.querySelector('.sbody');if(!sb)return h;
+  sb.querySelectorAll('details.wu .ex').forEach(x=>{if(KQFAST.test((x.querySelector('.nm')||{}).textContent||''))x.remove()});const sub=t.content.querySelector('.shead .sub');
+  if(pl.type==='S'&&sub)sub.textContent='Eased for your niggle · about 60 min';
+  if(pl.type==='X'||pl.type==='T'){[...sb.children].forEach(x=>{if(x.matches('.ex,.note,details.wu'))x.remove()});const min=pl.type==='X'?LONG[pl.wk-1]:30;sb.insertAdjacentHTML('afterbegin',kqEasyRow(min));
+    if(sub)sub.textContent=`Eased for your niggle · ${min} min easy run`}
+  return t.innerHTML}
+kqOverview=(function(old){return function(S){const h=old(S);if(!P3W.a||!P3W.a.plan||!kqCareful(P3W.k))return h;const t=document.createElement('template');t.innerHTML=h;t.content.querySelectorAll('.kqwub .ex').forEach(x=>{if(KQFAST.test((x.querySelector('.nm')||{}).textContent||''))x.remove()});return t.innerHTML}})(kqOverview);
+p3NextKg=(function(old){return function(last,it){if(it&&it.kqlight)return null;return old(last,it)}})(p3NextKg);
 // what Koach makes of the run you logged
 function kqRunRead(k){const l=L()[k];const d=D()[k]||{};const out=[];const rpe=l&&+l.rpe;const pl=planFor(parse(k));const type=l&&(l.type||l.slot)||(pl&&pl.type);
-  if(l&&l.status==='done'&&['E','T','X'].includes(type)&&rpe){if(type==='E'&&rpe>=6)out.push(`That easy run felt like a ${rpe}. Easy should be a 3 or 4, where you could talk in full sentences. Slow it right down next time, that's where the fitness comes from.`);
+  if(l&&l.status==='done'&&!l.eased&&['E','T','X'].includes(type)&&rpe){if(type==='E'&&rpe>=6)out.push(`That easy run felt like a ${rpe}. Easy should be a 3 or 4, where you could talk in full sentences. Slow it right down next time, that's where the fitness comes from.`);
     else if(type==='E')out.push(`Good easy run at a ${rpe}. That's the right effort.`);
     else if(type==='T'&&rpe>=9)out.push(`Threshold at a ${rpe} is too hard. It should feel comfortably hard, a 7. Start the reps a bit slower next time.`);
     else if(type==='T'&&rpe<=5)out.push(`Threshold at a ${rpe} sounds too easy. Push the reps a little next time, aim for a 7.`)}
@@ -9073,6 +9113,7 @@ function kqRunRead(k){const l=L()[k];const d=D()[k]||{};const out=[];const rpe=l
 function kqKoachNote(t,undo,k){return `<div class="kqkn"><span class="kqkni">${KQSP}</span><div><b>Koach</b><p>${esc(t)}</p>${undo==='off'?`<button type="button" class="kqlink" data-kqnig="off" data-k="${k}">Keep the session as planned</button>`:undo==='on'?`<button type="button" class="kqlink" data-kqnig="on" data-k="${k}">Use Koach's swaps</button>`:''}</div></div>`}
 sessionHTML=(function(old){return function(d,pl){let h=old(d,pl);try{const k=iso(d);const t=pl.type;let note='';const past=k<iso(todayDate());const nl=past?'':kqNigLine(k,t);const rr=kqRunRead(k);const txt=[nl&&nl.t,rr].filter(Boolean).join(' ');if(txt)note=kqKoachNote(txt,nl&&nl.undo,k);
   if(t==='S'&&!kqNigOff(k)){const a=p3PlanWorkout(k);(a&&a.kqnig||[]).filter(x=>x.act==='swap').forEach(x=>{const re=new RegExp('>'+x.from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'<');h=h.replace(re,`>${esc(x.to)} <small class="kqswp">swapped, ${kqAreaWord(x.area)}</small><`)})}
+  if(!past&&!(L()[k]&&L()[k].status)&&kqCareful(k)&&t!=='R')h=kqCarefulRun(h,pl);
   if(note)h=h.replace(/<\/div>(\s*)<div class="sbody">/,m=>note+m)}catch(e){}return h}})(sessionHTML);
 // the session overview opens with Koach's line too
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqnig]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.k;
@@ -9083,7 +9124,7 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 kqReadyFor=(function(old){return function(i){const st=pl.steps[i];if(i&&pl.steps[i-1].p===st.p){return /couch|pigeon|openbook|needle|fig4|hamstrap|adductor|hipflexor|twist|wgs/.test(st.p.id)?12:8}return old(i)}})(kqReadyFor);
 // one Koach note on the Plan page: Koach's niggle advice and the read of your run go in the top note, not a second box
 p3PlanNote=(function(old){return function(k){const o=old(k);try{const t=(p3DayBits(k)||{}).ty;const past=k<iso(todayDate());const nl=past?'':kqNigLine(k,t);const rr=kqRunRead(k);
-  const sev=/ is at \d+\/10\. Swap/.test(o);const mine=[sev?o:(nl&&nl.t),rr].filter(Boolean).join(' ');return mine||o}catch(e){return o}}})(p3PlanNote);
+  const dn=L()[k]&&['done','partial'].includes(L()[k].status);if(dn)return rr;const mine=[nl&&nl.t,rr].filter(Boolean).join(' ');return mine||o}catch(e){return o}}})(p3PlanNote);
 render=(function(old){return function(){old.apply(this,arguments);try{if((location.hash||'').replace('#','')!=='training')return;const m=document.querySelector('main');const n=m&&m.querySelector('.kqnote');if(!n)return;
   m.querySelectorAll('article.card .shead .kqkn').forEach(x=>x.remove());const k=(typeof P3WK!=='undefined'&&P3WK.sel)||iso(sel||todayDate());if(k<iso(todayDate()))return;const nl=kqNigLine(k,(p3DayBits(k)||{}).ty);if(nl&&nl.t)n.classList.add('open');
   if(nl&&nl.undo&&!n.querySelector('[data-kqnig]'))n.querySelector('div').insertAdjacentHTML('beforeend',`<button type="button" class="kqlink" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`)}catch(e){}}})(render);
@@ -9102,18 +9143,19 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 function kqPlanWeeks(){const t=todayDate();const p=planFor(t);if(!p||p.pre)return null;const mon=addD(t,-((t.getDay()+6)%7)-(p.wk-1)*7);const W=[];
   for(let w=0;w<16;w++){let load=0,ph=null;for(let d=0;d<7;d++){const x=addD(mon,w*7+d);const q=planFor(x);if(!q||q.pre)continue;if(ph==null)ph=q.p;const wi=q.wk-1;load+=({S:60,E:EASY[wi]||40,T:50,X:(LONG[wi]||50)+20,H:50}[q.type]||0)}
     W.push({w:w+1,mon:iso(addD(mon,w*7)),load,ph:ph==null?Math.min(3,Math.floor(w/4)):ph})}return {now:p.wk,ph:p.p,W}}
+let KQALL=false; // is the 16-week grid open
 function kqPlanCard(view){const P=kqPlanWeeks();if(!P)return '';const mx=Math.max(...P.W.map(x=>x.load))||1,mn=Math.min(...P.W.map(x=>x.load));
   const bars=P.W.map((x,i)=>{const h=Math.round(16+42*(x.load-mn)/Math.max(1,mx-mn));return `<button type="button" class="${x.w===P.now?'now':x.w>P.now?'fut':''}" style="height:${h}px;background:${kqGrad(i,16)}" data-kqwk="${x.mon}" aria-label="Week ${x.w}, ${PHN[x.ph]||''}"></button>`}).join('');
   const sp=[];P.W.forEach(x=>{const l=sp[sp.length-1];if(l&&l.ph===x.ph)l.n++;else sp.push({ph:x.ph,n:1})});
   const t=iso(todayDate());const up=evList().filter(e=>e.date>=t);
   const ev=up.length?up.slice(0,3).map(e=>{const n=Math.round((parse(e.date)-todayDate())/DAY);return `<button type="button" class="kqyev" data-p1ev="${e.id}"><span>🏁 ${esc(e.name)} · ${fmtD(parse(e.date),{weekday:'short',day:'numeric',month:'short'})}</span><em>${n<14?n+' days':Math.round(n/7)+' weeks'}</em></button>`}).join(''):'';
-  return `<section class="card kqyp" data-kqyp><div class="kqyph"><h2>Your plan</h2>${view==='day'?'<span class="kqchev" aria-hidden="true">›</span>':`<button type="button" class="kqlink" data-kqall>Every day</button>`}</div>
+  return `<section class="card kqyp" data-kqyp><div class="kqyph"><h2>Your plan</h2>${view==='day'?'<span class="kqchev" aria-hidden="true">›</span>':`<button type="button" class="kqlink" data-kqall aria-expanded="${KQALL}">${KQALL?'Hide every day':'Every day'}</button>`}</div>
     <small class="kqyps">Week ${P.now} of 16 · ${esc(PHN[P.ph]||'')} · ${16-P.now?16-P.now+' to go':'last week'}</small>
     <div class="kqyb">${bars}</div><div class="kqyl" style="grid-template-columns:${sp.map(s=>s.n+'fr').join(' ')}">${sp.map(s=>`<span>${esc(PHN[s.ph]||'')}</span>`).join('')}</div>
     ${ev}${view==='day'&&up.length?'':`<button type="button" class="kqyev kqyadd" data-p1evnew><span>+ ${up.length?'Another big day':'Add a big day'}</span><em>race, Hyrox, match</em></button>`}</section>`}
 window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
   if(x=c('[data-kqwk]')){e.stopImmediatePropagation();const mon=x.dataset.kqwk;const t=iso(todayDate());tView='plan';P3WK.sel=mon<=t&&iso(addD(parse(mon),6))>=t?t:mon;render();setTimeout(()=>{const g=document.querySelector(`.p3wgrp[data-wkmon="${mon}"]`);if(g)g.scrollIntoView({inline:'start',block:'nearest'});window.scrollTo({top:0})},60);return}
-  if(c('[data-kqall]')){e.stopImmediatePropagation();const d=document.querySelector('main details.p3all');if(d){d.classList.toggle('kqshow');d.open=d.classList.contains('kqshow');if(d.open)d.scrollIntoView({block:'start',behavior:'smooth'})}return}
+  if(c('[data-kqall]')){e.stopImmediatePropagation();KQALL=!KQALL;const b=c('[data-kqall]');b.textContent=KQALL?'Hide every day':'Every day';b.setAttribute('aria-expanded',KQALL);kqAllShow();const d=document.querySelector('main details.p3all');if(d&&KQALL)d.scrollIntoView({block:'start',behavior:'smooth'});return}
   if((x=c('section.kqyp'))&&!c('button')&&tView==='today'){e.stopImmediatePropagation();tView='plan';P3WK.sel=iso(todayDate());render();window.scrollTo({top:0});return}},true);
 // ---------- Plan: Koach's message for the page ----------
 function kqWeekLeft(k){const d0=parse(k);const mon=addD(d0,-((d0.getDay()+6)%7));const t=iso(todayDate());const left=[];for(let i=0;i<7;i++){const x=addD(mon,i),xk=iso(x);if(xk<t)continue;const q=planFor(x);const l=L()[xk];if(!q||q.pre||q.type==='R'||(l&&l.status))continue;left.push({k:xk,ty:q.type,day:fmtD(x,{weekday:'long'})})}return left}
@@ -9126,8 +9168,7 @@ function kqPlanMsg(){const t=iso(todayDate());
     const lc=n=>/^Hyrox/.test(n)?n:n.toLowerCase();return kqMsg('this week',p&&!p.pre?`Week ${p.wk}, ${(PHN[p.p]||'').toLowerCase()}.`:'Your week.',(left.length?`${left.length} session${left.length>1?'s':''} left this week.${hard?` ${hard.day}'s ${lc(TNAME[hard.ty])} is the big one.`:''}`:'Week done. Rest up for the next one.')+(nl&&nl.undo==='off'?' Today’s session is eased for your niggle.':''),nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${t}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:'')}
   const k=iso(sel);const pl=planFor(sel);const l=L()[k];const dd=D()[k];const isT=k===t;const when=isT?'today':k<t?'':`on ${fmtD(sel,{weekday:'long'})}`;
   const done=l&&(l.status==='done'||l.status==='partial');let note=(typeof p3PlanNote==='function'?p3PlanNote(k):'')||'';
-  // short, like Today's: niggle in one line, then the changes
-  try{if(!done&&k>=t&&pl&&pl.type==='S'&&!kqNigOff(k)){const w=p3PlanWorkout(k);const N=kqNig(k).sort((x,y)=>y.max-x.max)[0];const S=(w&&w.kqnig)||[];if(N&&S.length){const sw=S.filter(x=>x.act==='swap').map(x=>`${x.from} swapped for ${x.to.toLowerCase()}.`);const ln=[...new Set(S.filter(x=>x.act!=='swap').map(x=>x.line).filter(Boolean))];note=[`${kqCap(kqAreaWord(N.area))} at ${N.max}/10.`,...sw,...ln].join(' ')+(kqRunRead(k)?' '+kqRunRead(k):'')}}}catch(e){}const nl=k>=t?kqNigLine(k,pl&&pl.type):'';
+  const nl=k>=t?kqNigLine(k,pl&&pl.type):'';
   let head,body=note;
   if(done){head=l.status==='partial'?'Part done.':'Session done.';if(!body&&dd&&readiness(dd)!=null){const v=rVerdict(readiness(dd),dd);body=v[2]||''}if(!body)body='Nice work. Eat well and get to bed on time.'}
   else if(!pl||pl.pre){head=isT?'Nothing planned today.':'Nothing planned.';}
@@ -9135,6 +9176,7 @@ function kqPlanMsg(){const t=iso(todayDate());
   else{head=`${TNAME[pl.type]} ${when}`.trim()+'.';if(!body&&dd&&readiness(dd)!=null){const v=rVerdict(readiness(dd),dd);body=[v[1],v[2]].filter(Boolean).join(' ')}}
   return kqMsg(isT?'today':fmtD(sel,{weekday:'short',day:'numeric',month:'short'}),head,body,nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:'')}
 const KQPH={S:'moor',E:'stream',T:'lakerain',X:'waterfall',H:'embers',R:'window',O:'spruce'};
+let KQLOGK=null; // the day whose log form is open
 function kqDayCard(m){const k=iso(sel);const pl=planFor(sel);const art=[...m.querySelectorAll(':scope > article.card')].find(a=>a.querySelector(':scope > .shead'));if(!art||art.classList.contains('kqA'))return art;
   art.classList.add('kqA');const sh=art.querySelector(':scope > .shead');const h2=sh.querySelector('h2');const sub=sh.querySelector('.sub');const chips=[...sh.querySelectorAll('.meta .chip')].map(c=>c.textContent).join(' · ');
   const ty=pl&&pl.type||'O';const fold=art.querySelector(':scope > details.kqsess');let n='';try{if(ty==='S'){const w=p3PlanWorkout(k);if(w)n=w.programme.plan.weeks[0].days[0].items.length+' exercises'}}catch(e){}
@@ -9142,19 +9184,22 @@ function kqDayCard(m){const k=iso(sel);const pl=planFor(sel);const art=[...m.que
   if(fold)fold.classList.add('kqhide');
   const logged=art.querySelector(':scope > .form.logged');const lf=art.querySelector(':scope > form#logForm');
   const st=document.createElement('div');st.className='kqAst';
-  if(logged){const row=logged.querySelector('.lgrow');const rt=row?row.textContent:'';const mi=rt.match(/(\d+)\s*min/);const ef=rt.match(/(\d+)\s*\/\s*10/);const txt=[mi?mi[1]+' min':'',ef?'felt '+ef[1]+'/10':''].filter(Boolean).join(' · ');const part=/partial/i.test(row?row.textContent:'');
+  if(logged){KQLOGK=null;const row=logged.querySelector('.lgrow');const rt=row?row.textContent:'';const mi=rt.match(/(\d+)\s*min/);const ef=rt.match(/(\d+)\s*\/\s*10/);const txt=[mi?mi[1]+' min':'',ef?'felt '+ef[1]+'/10':''].filter(Boolean).join(' · ');const part=/partial/i.test(row?row.textContent:'');
     st.innerHTML=`<span class="kqAtick${part?' part':''}" aria-hidden="true">✓</span><b>${part?'Part done':'Done'}${txt?' · '+esc(txt):''}</b>`;
     const pills=document.createElement('div');pills.className='kqApills';[...logged.querySelectorAll('.lgrow button, .p3dact button, .p3dact label, .p3satrow button')].forEach(b=>{const s=[...b.childNodes].find(n=>n.nodeType===3&&/Snap board/.test(n.textContent));if(s)s.textContent=s.textContent.replace('Snap board','Board');pills.appendChild(b)});
-    logged.classList.add('kqhide');logged.insertAdjacentElement('beforebegin',st);st.insertAdjacentElement('afterend',pills)}
+    logged.classList.add('kqhide');logged.insertAdjacentElement('beforebegin',st);st.insertAdjacentElement('afterend',pills);const lg=L()[k];if(lg&&lg.status==='done'&&lg.planRpe&&!lg.rpe)st.insertAdjacentHTML('afterend',`<div class="kqAeff p1sl"><div><span>How hard was it?</span><b>Optional</b></div><input type="range" min="0" max="10" step="1" value="0" data-kqeff="${k}" aria-label="How hard, 1 to 10, optional"><div><small>Easy</small><small>Flat out</small></div></div>`)}
   else if(pl&&!pl.pre&&pl.type!=='R'){const can=k<=iso(todayDate());
-    st.innerHTML=`<span class="kqAns">${can?'Not started':'Coming up'}</span>${lf?'<button type="button" class="kqlink" data-kqlog>Log it</button>':''}<button type="button" class="kqAgo" data-kqsee="${k}">${pl.type==='S'&&can?'Start':'Open'} ›</button>`;
-    (lf||fold||sh).insertAdjacentElement(lf?'beforebegin':'afterend',st);if(lf)lf.classList.add('kqhide')}
+    st.innerHTML=`<span class="kqAns">${can?'Not started':'Coming up'}</span>${lf&&can?`<button type="button" class="kqlink" data-kqlog>${KQLOGK===k?'Close':'Log it'}</button>`:''}<button type="button" class="kqAgo" data-kqsee="${k}">${pl.type==='S'&&can&&!kqNigStop(k)?'Start':'Open'} ›</button>`;
+    (lf||fold||sh).insertAdjacentElement(lf?'beforebegin':'afterend',st);if(lf)lf.classList.toggle('kqhide',!(can&&KQLOGK===k))}
   return art}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqlog]');if(!b)return;const f=document.querySelector('main article.kqA form#logForm');if(f){f.classList.toggle('kqhide');b.textContent=f.classList.contains('kqhide')?'Log it':'Close';if(!f.classList.contains('kqhide'))f.scrollIntoView({block:'start',behavior:'smooth'})}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqlog]');if(!b)return;const f=document.querySelector('main article.kqA form#logForm');if(f){f.classList.toggle('kqhide');KQLOGK=f.classList.contains('kqhide')?null:iso(sel);b.textContent=KQLOGK?'Close':'Log it';if(!f.classList.contains('kqhide'))f.scrollIntoView({block:'start',behavior:'smooth'})}});
 // the whole session card opens the session
-window.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('main article.kqA');if(!a||e.target.closest('button,a,input,select,textarea,label,form,.kqApills,details:not(.kqhide)'))return;const k=iso(sel);const pl=planFor(sel);if(!pl||pl.pre||pl.type==='R')return;
+window.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('main article.kqA');if(!a||e.target.closest('button,a,input,select,textarea,label,form,.kqApills,.kqAeff,details:not(.kqhide)'))return;const k=iso(sel);const pl=planFor(sel);if(!pl||pl.pre||pl.type==='R')return;
   let h=a.querySelector('.kqAhid');if(!h){h=document.createElement('button');h.type='button';h.className='kqAhid';h.hidden=true;h.dataset.kqsee=k;a.appendChild(h)}h.dataset.kqsee=k;h.click()},true);
 window.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('main .kqpeek');if(!p||e.target.closest('button'))return;const b=p.querySelector('[data-kqsee]');if(b)b.click()},true);
+function kqAllShow(){const d=document.querySelector('main > details.p3all');if(!d)return;if(d.classList.contains('kqhide2')===!KQALL&&d.open===KQALL)return;d.classList.toggle('kqhide2',!KQALL);d.classList.toggle('kqshow',KQALL);d.open=KQALL}
+// folding the grid from its own heading puts it away too
+window.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('main > details.p3all > summary');if(!x||!KQALL)return;e.preventDefault();KQALL=false;kqAllShow();const b=document.querySelector('[data-kqall]');if(b){b.textContent='Every day';b.setAttribute('aria-expanded','false');b.scrollIntoView({block:'center'})}},true);
 function kqPlanPage(){if(tab()!=='training'||!['today','plan'].includes(tView))return;const m=document.querySelector('main');if(!m)return;
   m.querySelectorAll(':scope > .kqnote, :scope > .stline, :scope > a.rpill').forEach(x=>x.remove());
   [...m.querySelectorAll(':scope > article.card')].forEach(a=>{const h=a.querySelector('h2');if(h&&/^Your week could fit/.test(h.textContent))a.remove()});
@@ -9164,7 +9209,7 @@ function kqPlanPage(){if(tab()!=='training'||!['today','plan'].includes(tView))r
   if(tView==='today'){const art=kqDayCard(m);const mv=m.querySelector(':scope > .movebar');if(mv){mv.classList.add('kqAmini');const sk=mv.querySelector('#mvSkip');if(sk&&/Skip today/.test(sk.textContent))sk.innerHTML=sk.innerHTML.replace('Skip today','Skip');if(art&&art.nextElementSibling!==mv)art.insertAdjacentElement('afterend',mv)}
     const x=[...m.querySelectorAll(':scope > article.card')].find(a=>a.querySelector('#xOpen'));if(x)x.classList.add('kqAx');
     if(!m.querySelector('.kqyp')){const html=kqPlanCard('day');if(html){if(x)x.insertAdjacentHTML('beforebegin',html);else m.insertAdjacentHTML('beforeend',html)}}}
-  else{m.querySelectorAll(':scope > article.p1ev').forEach(x=>x.classList.add('kqhide'));const all=m.querySelector(':scope > details.p3all');if(all&&!all.classList.contains('kqshow'))all.classList.add('kqhide2');
+  else{m.querySelectorAll(':scope > article.p1ev').forEach(x=>x.classList.add('kqhide'));kqAllShow();
     const wk=m.querySelector(':scope > section.p3week2');if(wk){const h=wk.querySelector('.p3wh h2');if(h)h.textContent='Week by week'}
     if(!m.querySelector('.kqyp')){const html=kqPlanCard('week');if(html){if(wk)wk.insertAdjacentHTML('afterend',html);else m.insertAdjacentHTML('beforeend',html)}}}}
 
@@ -9179,10 +9224,10 @@ function kqPatRows(){let P;try{P=p1Patterns()}catch(e){return []}return P.list.m
   else if(p.ic==='moon'){n=(/more/.test(t)?'+':'−')+num+' min';u='sleep';l='with your phone away an hour before bed'}
   else if(p.ic==='beef'){const m=p.s.match(/([\d.]+) vs ([\d.]+)/);n=m?((+m[1]<+m[2]?'−':'+')+Math.abs(+m[1]-+m[2]).toFixed(1)):'';u='soreness';l='next morning when you hit your protein'}
   return {n,u,l,s:p.s,ic:p.ic,t}})}
-function kqPatternsPage(){if(tab()!=='reports'||pView!=='patterns')return;const m=document.querySelector('main');if(!m||m.querySelector('.kqhits'))return;
+function kqPatternsPage(){if(tab()!=='reports'||pView!=='patterns')return;const m=document.querySelector('main');if(!m||m.querySelector(':scope > .kqpm[data-kqpat]'))return;
   const R=kqPatRows();const top=R[0];
   kqPut(m,top?kqMsg('what I see',KQPATHEAD[top.ic]||'Here’s what stands out.',`${top.n} ${top.u} ${top.l}.${R[1]?` Next biggest: ${R[1].l}.`:''}`):kqMsg('what I see','Nothing big stands out yet.','Keep checking in and logging. Links show once there are about two weeks to compare.'));
-  const msg=m.querySelector('.kqpm');let at=msg;
+  const msg=m.querySelector(':scope > .kqpm');msg.dataset.kqpat='1';let at=msg;
   const linkCard=[...m.querySelectorAll(':scope > article.card')].find(a=>a.querySelector('ul.p1pats'));
   if(R.length){const html=`<article class="card kqhits"><h2>What links up for you</h2>${R.map(r=>`<div class="kqhit"><div class="kqhn">${esc(r.n)}<small>${esc(r.u)}</small></div><p>${esc(r.l.charAt(0).toUpperCase()+r.l.slice(1))}<small>${esc(r.s)}</small></p></div>`).join('')}</article>`;at.insertAdjacentHTML('afterend',html);at=m.querySelector('.kqhits')}
   if(linkCard)linkCard.classList.add('kqhide');
@@ -9220,6 +9265,7 @@ function kqFoodPage(){if(tab()!=='food'||fView!=='today')return;const m=document
     const fb=mac.querySelector('.kqfb');if(fb&&(wl||pn))fb.insertAdjacentHTML('afterend',`<div class="kqchips">${wl?`<button type="button" class="kqchip" data-p3ring="drinks">💧 ${wl} L water</button>`:''}${pn?`<button type="button" class="kqchip" data-kqplants>🌱 ${pn} plants</button>`:''}</div>`)}
   const tiles=m.querySelector(':scope > section.p3ftiles');if(tiles&&mac){tiles.classList.add('kqftc');mac.appendChild(tiles)}
   m.querySelectorAll(':scope > section.pmDay, :scope > details.p3fdr').forEach(x=>x.classList.add('kqhide'));const plt=m.querySelector(':scope > details.p3fpl');if(plt&&!plt.dataset.kqopen)plt.classList.add('kqhide');
+  if((P3FT.open||'tot')!=='tot')return; // Vitamins and Supps: the top card and their own panel only
   const fa=m.querySelector(':scope > article.factions');const meals=m.querySelector(':scope > article.p1meals');
   const pd=planDay(k);let list=meals;if(!list&&pd&&!m.querySelector('.kqml')){list=document.createElement('article');list.className='card p1meals';(fa||mac||m.lastElementChild).insertAdjacentElement('afterend',list)}
   if(list&&!list.dataset.kqml){list.dataset.kqml='1';list.classList.add('kqml');[...list.querySelectorAll(':scope > details.p1meal')].forEach(dl=>{const tm=dl.querySelector('.p2tc span:last-child, .p2tc');dl.style.order=kqMin(tm&&tm.textContent)||0});

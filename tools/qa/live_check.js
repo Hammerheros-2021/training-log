@@ -34,6 +34,7 @@ vis.filter(e=>e.tagName==='BUTTON').forEach(e=>{const r=e.getBoundingClientRect(
  const L=.3*c[0]+.59*c[1]+.11*c[2],sat=Math.max(...c.slice(0,3))-Math.min(...c.slice(0,3));if(e.getAttribute('aria-pressed')==='true')return;
  if((look==='keellight'&&L<45)||(look==='keel'&&L>225)||sat>110)add('button not style B',short(e))});
 [...scope.querySelectorAll('svg circle')].forEach(c=>{const sv=c.closest('svg');if(!sv||hidden(sv))return;const r=sv.getBoundingClientRect();if(r.width<40)return;const da=c.getAttribute('stroke-dasharray')||getComputedStyle(c).strokeDasharray;if(!da||da==='none')return;
+ if(sv.closest('.mring'))return; // Darren, 7 Dec: protein, carbs and fat keep their own colours
  const st=getComputedStyle(c).stroke;if(st&&!/url\(/.test(st)&&st!=='none'){const rg=rgb(st);if(rg&&(Math.max(...rg.slice(0,3))-Math.min(...rg.slice(0,3)))>40)add('ring not gradient',short(sv.closest('button,section,article,div')||sv))}});
 vis.filter(e=>e.getAttribute&&e.getAttribute('aria-pressed')==='true'&&e.tagName==='BUTTON'&&!e.closest('nav,.p3navc,.subtabs,.p1nav,.seg2,[role=tablist]')).forEach(e=>{const c=rgb(getComputedStyle(e).backgroundColor);if(!c||(c.length>3&&c[3]<.6))return;const L=.3*c[0]+.59*c[1]+.11*c[2];
  if((look==='keellight'&&L<45)||(look==='keel'&&L>225))add('pick not blue',short(e))});

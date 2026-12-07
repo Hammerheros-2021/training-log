@@ -15,7 +15,7 @@ with browser() as b:
     f=a.ev("""(()=>{const out=[];const fl=new Set(['couch','pigeon','openbook','needle','fig4','hamstrap','adductor','hipflexor','twist','wgs']);
       POSES.filter(p=>p.sides).forEach(p=>{pl={steps:[{p,side:'Left'},{p,side:'Right'}],i:1};const s=kqReadyFor(1);if(s<(fl.has(p.id)?10:6))out.push('follow-along '+p.name+': only '+s+' s to swap sides')});pl=null;return out})()""")
     fails+=f
-    a.ev("(()=>{const t=todayDate();[0,1,2].forEach(i=>{const k=iso(addD(t,-i));days[k]=days[k]||{date:k};days[k].niggles=[{area:'Calf / Achilles',side:'Right',pain:3,kind:'Niggle'}]});return 1})()")
+    a.ev("(()=>{const t=todayDate();delete logs[iso(t)];[0,1,2].forEach(i=>{const k=iso(addD(t,-i));days[k]=days[k]||{date:k};days[k].niggles=[{area:'Calf / Achilles',side:'Right',pain:3,kind:'Niggle'}]});return 1})()")
     n=a.ev("""(()=>{const out=[];for(let i=0;i<120;i++){const x=addD(todayDate(),i);const p=planFor(x);if(!p||p.type!=='S'||p.pre)continue;
       const w=p3PlanWorkout(iso(x));const nm=w.exercises.filter(e=>w.programme.plan.weeks[0].days[0].items.some(it=>it.ex===e.id)).map(e=>e.name).join(',');if(/pogo|hurdle hop|bound/i.test(nm))out.push(iso(x)+': calf niggle but jumps still in ('+nm+')');if(!kqNigLine(iso(x),'S'))out.push(iso(x)+': no Koach line for the calf');break}return out})()""")
     fails+=n;fails+=a.errors;a.close()

@@ -148,3 +148,6 @@ Check every change against this list before showing a preview. Add a dated line 
 - 7 Dec: Koach's comments on every page look exactly like Today's (same eyebrow "Koach · time", same size, on the photo) and are as short as Today's: two or three plain sentences.
 - 7 Dec: two card looks, used consistently. Training cards: landscape photo with the magenta-blue Keel tint. Food cards: one food look (same photo and a calm green-dark tint) for every meal. Nothing loud or neon on food.
 - 7 Dec: Keel Staff redesign drafted. Darren picked sport photos (option B): stadium in dark, cones in light.
+- 7 Dec: logging a session is one tap. Done as planned saves straight away; anything after it is optional.
+- 7 Dec: on a niggle the careful advice wins, the session changes to match, and every page says the same thing.
+- 7 Dec: protein, carbs and fat rings keep their own colours; only the calories ring is the Keel gradient.

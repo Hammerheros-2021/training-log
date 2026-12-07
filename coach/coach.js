@@ -59,7 +59,7 @@ function sleepHours(d){if(!d)return null;const b=tmin(d.bed),w=tmin(d.wake);
   if(b!=null&&w!=null){let x=w-b;if(x<=0)x+=1440;return Math.round(x/6)/10}return isNum(d.sleepH)?+d.sleepH:null}
 const has=(d,t)=>!!(d&&((d.habits||[]).includes(t)||(d.flags||[]).includes(t)));
 const maxPain=d=>d&&d.niggles&&d.niggles.length?Math.max(...d.niggles.map(n=>+n.pain||0)):0;
-const sRPE=l=>l&&l.status!=='missed'&&l.dur&&l.rpe?l.dur*l.rpe:0;
+const sRPE=l=>l&&l.status!=='missed'&&l.dur&&(l.rpe||l.planRpe)?l.dur*(l.rpe||l.planRpe):0;
 const extrasLoad=d=>(d&&d.extras||[]).reduce((a,x)=>a+((+x.dur||0)*(+x.rpe||0)),0);
 const checkedIn=d=>!!(d&&(d.bed||d.wake||isNum(d.sleepH)||isNum(d.energy)||isNum(d.mood)||isNum(d.sleepQ)));
 function corr(a,b){const n=a.length;if(n<3)return null;const ma=avg(a),mb=avg(b);let sab=0,saa=0,sbb=0;for(let i=0;i<n;i++){sab+=(a[i]-ma)*(b[i]-mb);saa+=(a[i]-ma)**2;sbb+=(b[i]-mb)**2}return saa>1e-9&&sbb>1e-9?sab/Math.sqrt(saa*sbb):null}

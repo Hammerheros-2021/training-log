@@ -214,6 +214,17 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 8. Export: Excel button white on white in light.
 - After this: rerun the app review on the new design, then pick the looks and wording fixes from that.
 
+## 64. Broken things from the 7 Dec app review, and one careful answer for niggles (Darren agreed 7 Dec)
+- Status: BUILT, NOT PUSHED. Waiting on Darren to see the previews.
+1. Done as planned saves on the tap. How hard is an optional slider after. With no rating, the planned effort counts towards load (planRpe), in the app and on Keel Staff. A failed save is never shown as done. No Log it on future days. The log form no longer folds away when you pick Done, Partial or Missed. The How did it go? pop-up doesn't follow a one-tap save.
+2. Month has its colour bars back (the recipe card PDF bars had the same class mix-up).
+3. Every day opens the 16-week grid, it stays open, and all seven days fit at 360.
+4. Food: the top card stays on Vitamins and Supps; Food opens on Totals again after you leave it.
+5. Patterns draws its cards once (Niggle-free was repeating for new users).
+6. Niggles, lower back down, at 3+ today or 2+ on two of the last three days: no sprints or jumps, deadlift and split squat lighter, Threshold and Speed + long become an easy run. 5 or more: skip training, get it looked at, no Start button. Same words on Today, Plan, in the session and on Keel Staff. Eased sessions never trigger "too easy, step it up". Evan has been asked to look over the rule; answer not in yet.
+- New check: tools/qa/batch64.py. Protein, carbs and fat rings are no longer flagged for not being in the gradient.
+- Next: 65, the looks, flow and wording items from the same review. Check each against the latest code first.
+
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
 - tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).
