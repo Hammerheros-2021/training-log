@@ -825,7 +825,7 @@ async function runVoice(){
 }
 async function applyVoice(out){
   const k=iso(sel);const done=[];
-  const c=out.checkin;if(c&&typeof c==='object'){const yk=c.workDay==='today'?k:prevKey(k);const {d,y}=checkinFields(c,days[k]||{},days[yk]||{});
+  const c=out.checkin;if(c&&typeof c==='object'){const yk=c.workDay==='today'||(!c.workDay&&k===iso(todayDate())&&new Date().getHours()>=14)?k:prevKey(k);const {d,y}=checkinFields(c,days[k]||{},days[yk]||{});
     if(Object.keys(d).length)await persistDay(k,d);if(Object.keys(y).length)await persistDay(yk,y);if(Object.keys(d).length||Object.keys(y).length)done.push('check-in')}
   const s=out.session,pl=planFor(sel);
   if(s&&typeof s==='object'&&pl&&pl.type!=='R'){const cur=logs[k]?clone(logs[k]):{date:k,status:null,notes:''};
@@ -2437,7 +2437,7 @@ function p1Hard(k){const d=D()[k]||{},l=L()[k];const avgL=(()=>{let t=0,n=0;for(
   return (l&&+l.rpe>=7)||(ld>0&&avgL>0&&ld>=avgL*1.3)||(d.blocks||[]).filter(b=>b.phys==='hard').reduce((a,b)=>a+p1Hrs(b),0)>=3}
 function p1LateCaf(k){const c=p1CafToday(k);return c.last&&p1Min(c.last)>=840?c.last:null}
 function p1Fmt12(t){const m=p1Min(t);if(m==null)return t;const h=Math.floor(m/60),mm=m%60;return `${h%12||12}${mm?':'+String(mm).padStart(2,'0'):''} ${h<12?'am':'pm'}`}
-function p1Streak(k){let n=0;for(let i=0;i<120;i++){const d=D()[iso(addD(parse(k),-i))];if(d&&maxPain(d)>=3)break;n++}const any=Object.keys(D()).length;return Math.min(n,any)}
+function p1Streak(k){let n=0;for(let i=0;i<120;i++){const d=D()[iso(addD(parse(k),-i))];if(d&&maxPain(d)>=1)break;n++}const any=Object.keys(D()).length;return Math.min(n,any)}
 function p1ReadHTML(k){if(sampleMode)return '';const DD=D(),d=DD[k]||{};const name=(userName()||'').split(/\s+/)[0]||'';
   const r0=readiness(d);if(r0==null)return '';const prev=[];for(let i=1;i<=7;i++){const v=readiness(DD[iso(addD(parse(k),-i))]);if(v!=null)prev.push(v)}
   const r3=avg([r0,readiness(DD[iso(addD(parse(k),-1))]),readiness(DD[iso(addD(parse(k),-2))])].filter(v=>v!=null));const base=prev.length>=3?avg(prev):null;const tr=base!=null?r3-base:0;
@@ -2587,7 +2587,7 @@ function p1Patterns(){const rows=p1Series(56);const have=rows.filter(r=>r.bal!=n
   add(p1Cmp(rows,r=>r.screen==null?null:r.screen>=60,r=>r.sleep,3),c=>({ic:'moon',col:'var(--k-violet)',t:`When your phone is away an hour before bed you sleep ${Math.round(Math.abs(c.a-c.b)*60)} minutes ${c.a>c.b?'more':'less'}.`,s:`${c.na} nights compared with ${c.nb}.`}),.25);
   out.sort((a,b)=>b.w-a.w);return {have,list:out,rows}}
 function p1PatternsView(){const {have,list,rows}=p1Patterns();const k=iso(sampleMode?SAMPLE.now:todayDate());const st=p1Streak(k);
-  const injDays=rows.filter(r=>r.pain>=3).length;const last28=rows.slice(-28);const ld=avg(last28.map(r=>r.load).filter(v=>v>0))||0;
+  const injDays=rows.filter(r=>r.pain>=1).length;const last28=rows.slice(-28);const ld=avg(last28.map(r=>r.load).filter(v=>v>0))||0;
   const toggle=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${sampleMode?`<span class="sample">Example data, not yours</span>`:'<span class="label">From your last 8 weeks</span>'}<button type="button" class="ghost" id="sampleBtn" style="padding:8px 12px">${sampleMode?'Show my data':'See an example'}</button></div>`;
   return toggle+`<article class="card p1streak"><div class="p1stk">${ico('shield')}<div><b class="num">${st}</b><span>days with no niggles</span></div></div><p>${st>=21?'That\'s a strong run. Steady sleep, sensible load and fuelling well all play a part. Keep doing what you\'re doing.':st>=7?'Building nicely. Keep the hard days hard and the easy days easy.':'Every day without a niggle counts. Look after the basics: sleep, protein, and easy days after hard ones.'}${injDays?` You had ${injDays} sore or niggly day${injDays>1?'s':''} in the last 8 weeks.`:''}</p></article>
   ${have<14?`<article class="card"><div class="form"><b>Patterns need about two weeks of check-ins.</b><span class="ds">You have ${have} so far. Keep checking in, logging food and your day, and Keel will start linking sleep, work, training, coffee and drink to how you feel.</span></div></article>`:''}
@@ -2621,7 +2621,7 @@ async function p1ExportX(){const T=p1Tables();if(!Object.keys(T).length){toast('
 function p1Spark(vals,col,lo,hi){const v=vals.map(x=>x==null?null:+x);const W=640,H=90;const n=v.length;if(n<2)return '';const mn=lo!=null?lo:Math.min(...v.filter(x=>x!=null)),mx=hi!=null?hi:Math.max(...v.filter(x=>x!=null));const rg=(mx-mn)||1;
   let d='',pen=false;v.forEach((x,i)=>{if(x==null){pen=false;return}const X=(i/(n-1)*W).toFixed(1),Y=(H-6-(x-mn)/rg*(H-12)).toFixed(1);d+=(pen?'L':'M')+X+','+Y;pen=true});return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`}
 function p1ExportPDF(){const T=p1Tables();const rows=p1Rows();const name=userName()||'';const A=a=>{const v=a.filter(x=>x!=null&&!isNaN(x));return v.length?Math.round(avg(v)*10)/10:'–'};
-  const sum=[['Average sleep',A(rows.map(r=>sleepHours(r.d))),'h'],['Average balance',A(rows.map(r=>readiness(r.d))),''],['Sessions done',rows.filter(r=>r.l&&r.l.status==='done').length+rows.reduce((a,r)=>a+(r.d.extras||[]).length,0),''],['Average calories',A(rows.filter(r=>(r.d.food||[]).length).map(r=>r.ft.kcal)),''],['Average protein',A(rows.filter(r=>(r.d.food||[]).length).map(r=>r.ft.protein)),'g'],['Days with niggles',rows.filter(r=>maxPain(r.d)>=3).length,'']];
+  const sum=[['Average sleep',A(rows.map(r=>sleepHours(r.d))),'h'],['Average balance',A(rows.map(r=>readiness(r.d))),''],['Sessions done',rows.filter(r=>r.l&&r.l.status==='done').length+rows.reduce((a,r)=>a+(r.d.extras||[]).length,0),''],['Average calories',A(rows.filter(r=>(r.d.food||[]).length).map(r=>r.ft.kcal)),''],['Average protein',A(rows.filter(r=>(r.d.food||[]).length).map(r=>r.ft.protein)),'g'],['Days with niggles',rows.filter(r=>maxPain(r.d)>=1).length,'']];
   const pats=p1Patterns().list.slice(0,4);
   const html=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Keel report ${P1X.from} to ${P1X.to}</title><style>
     body{font:13px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;color:#15171E;margin:24px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:22px 0 6px;border-bottom:2px solid #5B6CFF;padding-bottom:3px}.sub{color:#666;margin:2px 0 14px}
@@ -5307,12 +5307,12 @@ function startPlayer(src){
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wakeLock=w).catch(()=>{})}catch(e){}
   primeAudio();keepAwake(true);if(TTS_ON&&AUD.voice){ttsGet('Hold, and breathe slowly.');steps.forEach((x,i)=>ttsGet(mobLine(i,'ready')))}
   $('#player').hidden=false;$('#fab').hidden=true;drawPlayer();setTimeout(()=>say(mobLine(0,'ready')),300);clearInterval(plTimer);let last=Date.now();
-  plTimer=setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(!pl||pl.paused)return;pl.left-=dt;if(pl.left<=3.05&&pl.left>2.95-dt&&pl.phase==='hold')beep(660,120);if(pl.left<=0)nextPhase();else drawPlayerTime()},200);
+  plTimer=setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(!pl||pl.paused)return;if(pl.phase==='hold'){const h=Math.min(dt,Math.max(0,pl.left));pl.done+=h;const st=pl.steps[pl.i];st.held=(st.held||0)+h}pl.left-=dt;if(pl.left<=3.05&&pl.left>2.95-dt&&pl.phase==='hold')beep(660,120);if(pl.left<=0)nextPhase();else drawPlayerTime()},200);
 }
 function mobLine(i,ph){const st=pl.steps[i];if(!st)return '';if(ph==='hold')return 'Hold, and breathe slowly.';const sw=i&&pl.steps[i-1].p===st.p;return sw?`Switch sides. ${st.side} side.`:`${st.p.name}${st.side?', '+st.side+' side':''}. ${st.p.cues[0]||''}`}
 function nextPhase(){
   if(pl.phase==='ready'){pl.phase='hold';pl.left=pl.steps[pl.i].p.hold;beep(880,200);say(mobLine(pl.i,'hold'))}
-  else{pl.done+=pl.steps[pl.i].p.hold;pl.i++;if(pl.i>=pl.steps.length){finishPlayer(true);return}const sw=pl.steps[pl.i].p===pl.steps[pl.i-1].p;pl.phase='ready';pl.left=sw?4:7;beep(520,180);say(mobLine(pl.i,'ready'))}
+  else{pl.i++;if(pl.i>=pl.steps.length){finishPlayer(true);return}const sw=pl.steps[pl.i].p===pl.steps[pl.i-1].p;pl.phase='ready';pl.left=sw?4:7;beep(520,180);say(mobLine(pl.i,'ready'))}
   drawPlayer();
 }
 function drawPlayerTime(){const t=$('#plTime');if(t)t.textContent=Math.ceil(pl.left);const r=$('#plRing');if(r){const s=pl.steps[pl.i];const tot=pl.phase==='ready'?7:s.p.hold;r.setAttribute('stroke-dasharray',`${(2*Math.PI*96*Math.max(0,pl.left)/tot).toFixed(1)} 999`)}}
@@ -5330,10 +5330,10 @@ function drawPlayer(){
 }
 async function finishPlayer(complete){
   clearInterval(plTimer);try{wakeLock&&wakeLock.release()}catch(e){}wakeLock=null;
-  const mins=Math.max(1,Math.round((complete?pl.steps.reduce((a,s)=>a+s.p.hold,0):pl.done)/60));const name=pl.name,regs=pl.regs;pl=null;
+  const mins=pl.done<59?0:Math.round(pl.done/60);const name=pl.name;const held=[...new Set(pl.steps.filter(x=>x.held>=5).flatMap(x=>x.p.regs))];const regs=held.length?held:pl.regs;pl=null;
   const k=iso(todayDate());const cur=(days[k]&&days[k].mobility)||[];
   if(mins>=1&&!sampleMode){const habits=[...new Set(((days[k]&&days[k].habits)||[]).concat(['Mobility / stretch']))];await persistDay(k,{mobility:cur.concat([{name,min:mins,regs,at:fmtT(new Date().getHours()*60+new Date().getMinutes())}]),habits})}
-  $('#player').innerHTML=`<div class="plwrap"><div class="plmain" style="justify-content:center"><span class="dl" style="color:var(--ok)">${complete?'Session complete':'Session ended'}</span><h2>${mins} minute${mins===1?'':'s'}: ${esc(name.toLowerCase())}</h2>${bodySVG(regs,200)}<p class="ds">Logged to today's check-in as mobility.</p><button type="button" class="primary" id="plDone" style="flex:none;min-width:200px">Done</button></div></div>`;
+  $('#player').innerHTML=`<div class="plwrap"><div class="plmain" style="justify-content:center"><span class="dl" style="color:var(--ok)">${complete&&mins?'Session complete':'Session ended'}</span><h2>${mins?`${mins} minute${mins===1?'':'s'}: ${esc(name.toLowerCase())}`:'Nothing logged'}</h2>${mins?bodySVG(regs,200):''}<p class="ds">${mins?"Logged to today's check-in as mobility.":'That was under a minute of stretching, so it doesn\'t count.'}</p><button type="button" class="primary" id="plDone" style="flex:none;min-width:200px">Done</button></div></div>`;
 }
 function closePlayer(){clearInterval(plTimer);sayStop();keepAwake(false);pl=null;$('#player').hidden=true;$('#player').innerHTML='';updateFab();render()}
 // ---------- how-to sheets ----------
@@ -8059,7 +8059,7 @@ function kpLine(vals,c1,c2,lo,hi){const v=vals.map(x=>x==null||isNaN(x)?null:+x)
 p1ExportPDF=async function(){P1X.busy=true;render();try{await kpdfLoad()}catch(e){P1X.busy=false;render();toast('Could not make the report. Try again.');return}const rows=p1Rows();const name=userName()||'';const A=a=>{const v=a.filter(x=>x!=null&&!isNaN(x));return v.length?Math.round(avg(v)*10)/10:'–'};
   const f=k=>fmtD(parse(k),{day:'numeric',month:'short'});const span=`${f(rows[0].k)} to ${f(rows[rows.length-1].k)} · ${rows.length} days`;
   const sum=[[A(rows.map(r=>sleepHours(r.d))),'h','Average sleep'],[A(rows.map(r=>readiness(r.d))),'','Average balance'],[rows.filter(r=>r.l&&r.l.status==='done').length+rows.reduce((a,r)=>a+(r.d.extras||[]).length,0),'','Sessions done'],
-    [(v=>v==='–'?v:Math.round(v).toLocaleString('en-IE'))(A(rows.filter(r=>(r.d.food||[]).length).map(r=>r.ft.kcal))),'','Average kcal'],[(v=>v==='–'?v:Math.round(v))(A(rows.filter(r=>(r.d.food||[]).length).map(r=>r.ft.protein))),'g','Average protein'],[rows.filter(r=>maxPain(r.d)>=3).length,'','Days with niggles']];
+    [(v=>v==='–'?v:Math.round(v).toLocaleString('en-IE'))(A(rows.filter(r=>(r.d.food||[]).length).map(r=>r.ft.kcal))),'','Average kcal'],[(v=>v==='–'?v:Math.round(v))(A(rows.filter(r=>(r.d.food||[]).length).map(r=>r.ft.protein))),'g','Average protein'],[rows.filter(r=>maxPain(r.d)>=1).length,'','Days with niggles']];
   let pats=[];try{pats=p1Patterns().list.slice(0,4)}catch(e){}
   const ch=(t,vals,c1,c2,u,lo,hi)=>{const ok=vals.filter(x=>x!=null&&!isNaN(x));return `<div class="kqch"><div class="h"><b>${t}</b><span>${ok.length&&u!=null?'Average '+(Math.round(avg(ok)*10)/10)+(u||''):''}</span></div>${kpLine(vals,c1,c2,lo,hi)}<div class="ax"><span>${f(rows[0].k)}</span><span>${f(rows[rows.length-1].k)}</span></div></div>`};
   const p1=`<p class="kqk">Your report${name?' · '+esc(name):''}</p><h1 class="kqt">${esc(span)}</h1><div style="height:10px"></div>
@@ -8414,8 +8414,8 @@ function p3SleepBar(id,c,cb){const lo=19*60;let a=p3TmbMin(c.bed,lo),b=p3TmbMin(
   return p3TBar(id,{min:lo,max:lo+17*60,step:10,a,b,icA:'moon',icB:'sun',labA:'Into bed',labB:'Woke for good',gap:60,grad:'linear-gradient(90deg,#5B6CFF,#9B7BFF 55%,#F2B94B)',ticks:[20,22,24,26,28,30,32,34].map(h=>h*60),onChange:(a,b,end)=>cb(p3TmbFmt(a),p3TmbFmt(b),end)})}
 // quick check-in: the bar replaces the two wheels and the "Same as last night" button
 p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.ci;if(!c)return;const host=document.getElementById('p1Host');if(!host)return;
-  if(c.quick){const bw=host.querySelector('.p3bw');if(bw&&!host.querySelector('[data-p3tmb="ci-sleep"]')){if(!c.sleepSet&&c.prevBW){c.bed=c.prevBW.bed;c.wake=c.prevBW.wake}c.sleepSet=true;
-      bw.outerHTML=p3SleepBar('ci-sleep',c,(bed,wake)=>{c.bed=bed;c.wake=wake;c.sleepSet=true;p3QciSleep()})+`<p class="ds p3tmbnote">Starts at last night's times. Drag the moon or the sun if it was different.</p>`;
+  if(c.quick){const bw=host.querySelector('.p3bw');if(bw&&!host.querySelector('[data-p3tmb="ci-sleep"]')){if(!c.sleepSet&&c.prevBW){c.bed=c.prevBW.bed;c.wake=c.prevBW.wake}
+      bw.outerHTML=p3SleepBar('ci-sleep',c,(bed,wake)=>{c.bed=bed;c.wake=wake;c.sleepSet=true;kqSleepOn(host);p3QciSleep()});if(!c.sleepSet)kqSleepOff(host);
       const sm=host.querySelector('[data-p3same]');if(sm)sm.remove();const hd=host.querySelector('.p3qh');if(hd)hd.querySelector('.p3qsl')&&(hd.querySelector('.p3qsl').style.display='none');p3QciSleep()}}
   else{const wb=host.querySelector('[data-wh="cif-bed"]'),ww=host.querySelector('[data-wh="cif-wake"]');const anchor=wb&&(wb.closest('.field')||wb.parentElement);
     if(anchor&&!host.querySelector('[data-p3tmb="cif-sleep"]')){const row=anchor.closest('.row2')||anchor;row.insertAdjacentHTML('beforebegin',p3SleepBar('cif-sleep',c,(bed,wake)=>{c.bed=bed;c.wake=wake;const ib=host.querySelector('#p1bed'),iw=host.querySelector('#p1wake');if(ib)ib.value=bed;if(iw)iw.value=wake;try{p3PhoneFit()}catch(e){}const h=p1SleepCalc(c);const bb=document.querySelector('.p1sleep b');if(bb)bb.textContent=(h!=null?h:'–')+' h';setTimeout(p1Queue,0)}));row.style.display='none'}}}})(p1CiDraw);
@@ -8461,7 +8461,7 @@ async function p3PaintSave(){const s=P3PNT;const T=id=>P3PTY.find(x=>x[0]===id);
   const bl=blocks.map(b=>{const t=T(b.id);const phys=/hard/.test(t[4])&&s.phys?s.phys:t[4];return {from:String(b.from).padStart(2,'0')+':00',to:String(b.to%24).padStart(2,'0')+':00',type:t[2],phys:['farm','trade','feet','house'].includes(b.id)?s.phys:t[4],mind:'easy'}});
   let desk=0,car=0,manual=0,fam=0,hard=0;bl.forEach(b=>{const h=p1Hrs(b);if(/Desk|Studying/.test(b.type))desk+=h;else if(/Driving/.test(b.type))car+=h;else if(/Childcare/.test(b.type))fam+=h;else if(/Farm|Construction|On your feet|Housework/.test(b.type))manual+=h;if(b.phys==='hard')hard+=h;else if(b.phys==='steady')hard+=h/2});
   const r=x=>Math.round(x*2)/2;const farm=hard<=0?0:hard<2?1:hard<4?2:hard<7?3:4;
-  const fields={blocks:bl,deskHrs:r(desk),carHrs:r(car),farmHrs:r(manual),familyHrs:r(fam),farm,mindHrs:s.mind,dayTags:s.tags};
+  const fields=kqPntKeep(s,{blocks:bl,deskHrs:r(desk),carHrs:r(car),farmHrs:r(manual),familyHrs:r(fam),farm,mindHrs:s.mind,dayTags:s.tags});
   days[s.k]={...(days[s.k]||{date:s.k}),...fields};await persistDay(s.k,fields);const back=s.back;P3PNT=null;toast('Day saved');
   if(back&&P1.ci)p1CiDraw();else{p1Sheet(null);render()}}
 window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;if(!P3PNT&&!c('[data-p3paint]'))return;
@@ -9361,7 +9361,7 @@ function pmLogSheet(){const T=(id,label,col,ico)=>`<button type="button" class="
   <div class="pmLg">${T('meal','Meal','--k-pink',I('<path d="M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8M17 3c-2 2-3 5-3 8h3v10"/>'))}${T('drink','Drink','--k-sky',I('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>'))}${T('session','Session','--k-blue',I('<path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/>'))}${T('niggle','Niggle','--k-amber',I('<path d="M12 3v10M12 17v.5"/><circle cx="12" cy="12" r="9"/>'))}${T('work','Work day','--k-violet',I('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>'))}${T('rec','Recovery','--k-green',I('<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>'))}</div>
   <div class="pmLp"><button type="button" data-pmlog="ci">Check in</button><button type="button" data-pmlog="wi">Weigh in</button><button type="button" data-pmlog="sick">Feeling unwell</button></div>`)}
 function pmDo(w){p1Sheet(null);const go=(fn)=>setTimeout(fn,60);
-  if(w==='say')return go(()=>pmFire('data-kqask'));
+  if(w==='say')return go(()=>kqSayOpen());
   if(w==='meal')return go(()=>p1FoodSheet());
   if(w==='drink')return go(()=>p1WaterOpen());
   if(w==='session')return go(()=>pmFire('data-p1tile','move'));
@@ -9438,4 +9438,24 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='p3askT'){const
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='p3askT'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();p3AskGo()}});
 })();
 
+
+// ================= 7 Dec (fix 63): the broken ones from the app review =================
+// 1: paint the hours starts from what's logged (said or typed), and Save never wipes hours you didn't touch
+const KQPNG=[['farmHrs',['farm','trade','feet','house'],'farm'],['deskHrs',['desk'],'desk'],['carHrs',['drive'],'drive'],['familyHrs',['family'],'family']];
+function kqPntN(s,ids){return Object.values(s.hrs).filter(x=>ids.includes(x)).length}
+function kqPntSig(s){return Object.entries(s.hrs).filter(([,id])=>KQPNG[0][1].includes(id)).map(([h,id])=>h+id+((s.eff||{})[h]||'')).join()}
+p3PaintOpen=(function(old){return function(k,back){old.apply(this,arguments);const s=P3PNT;if(!s)return;const d=D()[k]||{};let add=0;const free=P3PTH.filter(h=>h>=8).concat([7,6,5]).filter(h=>!s.hrs[h]);s.eff=s.eff||{};
+  KQPNG.forEach(([f,ids,id])=>{let n=Math.round((+d[f]||0)-kqPntN(s,ids));while(n-->0&&free.length){const h=free.shift();s.hrs[h]=id;add++;if(P3EFF[id])s.eff[h]=id==='farm'?(['easy','easy','steady','hard','hard'][+d.farm]||'steady'):id==='desk'?'easy':p3EffGet(id)}});
+  s.was={};KQPNG.forEach(([f,ids])=>{s.was[f]=[isNum(d[f])?+d[f]:null,kqPntN(s,ids)]});s.wasFarm=isNum(d.farm)?+d.farm:null;s.wasSig=kqPntSig(s);s.filled=add>0;if(add)p3PaintDraw()}})(p3PaintOpen);
+function kqPntKeep(s,f){if(!s.was)return f;KQPNG.forEach(([x,ids])=>{const w=s.was[x];if(w[0]!=null&&kqPntN(s,ids)===w[1])f[x]=w[0]});if(s.wasFarm!=null&&kqPntSig(s)===s.wasSig)f.farm=s.wasFarm;return f}
+p3PaintDraw=(function(old){return function(){old.apply(this,arguments);const s=P3PNT;const sum=document.querySelector('#p1Host .p3ptsum');if(s&&s.filled&&sum)sum.insertAdjacentHTML('afterend','<small class="ds kqfill">Filled from what you logged. Repaint any that are off.</small>')}})(p3PaintDraw);
+// 2: + > Just say it logs what you say (talk first, check the words, Log it)
+function kqSayOpen(){if(!sample){toast('Dictation is not available in this view');return}sel=todayDate();vForce=null;
+  p1Sheet(`<div class="kshead"><div><h2>Just say it</h2><small class="ds">What you ate, did or feel. Koach logs it.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  <div class="pmAsk kqSay"><div class="pmAskTalk">${speakBtn('v-text')}</div><div class="pmAskType"><textarea id="v-text" rows="3" placeholder="e.g. Eggs and toast at 8, farm for 6 hours today, left calf a bit sore"></textarea></div><button type="button" class="kqB" data-kqsaygo>Log it</button></div>`);
+  setTimeout(()=>{const b=document.querySelector('.kqSay [data-speak]');if(!b)return;if(canRecord()){rcStart('v-text',b);rc.released=true;rc.mode='tap'}else speakInto('v-text',b)},120)}
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-kqsaygo]')))return;e.preventDefault();const t=document.getElementById('v-text');if(!t||!t.value.trim()){toast('Say or type something first');return}try{if(gRec)gRec.stop()}catch(z){}runVoice();p1Sheet(null)});
+// 4: the sleep bar stays unset until you touch it
+function kqSleepOff(host){const el=host.querySelector('[data-p3tmb="ci-sleep"]');if(!el)return;el.classList.add('kqoff');const v=el.querySelector('.p3tmbv'),t=el.querySelector('.p3tmbr');if(v)v.textContent='–';if(t){const z=t.textContent;t.textContent=P1.ci&&P1.ci.prevBW?`Same as before, ${z}? Tap the moon. If not, drag.`:'Drag the moon and the sun'}}
+function kqSleepOn(host){const el=host.querySelector('[data-p3tmb="ci-sleep"].kqoff');if(!el)return;el.classList.remove('kqoff');p3TmbPaint(el);}
 })();

@@ -2988,6 +2988,13 @@ html[data-look] #app article.kqA>.shead{background:transparent!important;border:
 html[data-look] #app article.kmac .kqfb,html[data-look] #app article.kmac .kqchips{padding:0 16px;box-sizing:border-box}
 html[data-look] #app article.kmac section.p3ftiles.kqftc{padding:0 12px 4px!important;box-sizing:border-box}
 html[data-look] #app article.kmac .kqfb{width:100%}
+/* 7 Dec, fix 63: messages above sheets, sheet cards never squashed, readable Excel button, unset sleep bar, Just say it */
+.toast{z-index:1000!important;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}body.sheet-open .toast{bottom:auto;top:calc(16px + env(safe-area-inset-top,0px))}
+.p1sheet>.card{flex-shrink:0}
+button.primary.p1btn,button.primary.p1btn .ki{color:#111!important}
+.p3tmb.kqoff .p3tmbh{opacity:.55}.p3tmb.kqoff .p3tmbfill{opacity:.25}.p3tmb.kqoff .p3tmbv{color:var(--muted)}
+.kqfill{display:block;text-align:center;font-size:12.5px;margin-top:-4px}
+.kqSay{display:flex;flex-direction:column;gap:12px}.kqSay .kqB{align-self:center;min-width:180px;min-height:50px;font-size:16px;font-weight:600}.kqSay .pmAskType textarea{min-height:66px!important}
 </style>
 </head>
 <body class="kloading">
@@ -3014,6 +3021,6 @@ html[data-look] #app article.kmac .kqfb{width:100%}
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p90"></script>
+<script src="/p3/app.js?v=p91"></script>
 </body>
 </html>
