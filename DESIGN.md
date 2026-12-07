@@ -133,3 +133,8 @@ Check every change against this list before showing a preview. Add a dated line 
 - (7 Dec) Darren likes a big, personal Koach message at the top of Today (his name, last night, today's session in plain words). Use it as the Today hero.
 - 7 Dec: in a session, assume the user is tired. Set number and how many sets must be easy to see at a glance. Show what is in the block (2 or 3 exercises) on the step screen. Never rush a side swap or position change (allow 10 to 15 s). No decorative pictures that take space, like the plate diagram.
 - 7 Dec: Koach is a coach, not a commentator. If a niggle is logged, change the session (swap or ease the exercises that load it) and say why in one line.
+- 7 Dec: a card that opens something IS the button (no separate "See the session" link inside it). Less text on cards: a title, one line, a status.
+- 7 Dec: Koach's message is different on each page and about that page. Koach suggests changes itself ("I'd move X to Y, tap to do it"), it doesn't ask you to plan.
+- 7 Dec: personal names: "Your plan", not "Big days" or system words.
+- 7 Dec: insights are hard-hitting bullets (one line each, number first), never paragraphs. Lead with what links up for you.
+- 7 Dec: Plan opens on Day.

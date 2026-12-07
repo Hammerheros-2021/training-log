@@ -175,6 +175,16 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Koach must act like a real coach in sessions: calf niggle logged on 3 days (2 to 3 out of 10), yet pogo hops were left in. Should have swapped or eased the pogo hops and said keep an eye on calf raises. Same after a run: give advice.
 - Built: holds count you in (Copenhagen 10 s to get set, 15 s to swap; side plank 8/10; others 5/10), with "Start now" to go early. Follow-along floor stretches get 12 s to swap, standing ones 8. Plate picture gone. Big "Round 1 of 3" with bars, "One less than last time" when sets change, block's exercises as chips on the step screen. Warm-up only shows before the first set (it was showing at the top of All sets mid-session). Koach: a niggle on 2+ of the last 3 days (or 3+ today) swaps the exercises that load it and says why, with "Keep the session as planned"; run days get advice for the niggle; a logged run gets a one-line read. New check: tools/qa/session_rules.py.
 
+## 58. Page review, 7 Dec morning (proposals first, then build)
+- Plan opens on Week; it should open on Day.
+- Plan Day: the session card itself should be the button (no "See the session" fold). Too much text on the card. Is the green "Done" tag the right tick? The session description needs to be better. Snap board and Photos: maybe in the wrong place.
+- "Big days" is wordy and forgotten at the bottom. Show the 16 weeks side by side, call it "Your plan" (personal), not described on the page: tap in to see it. Year plan, Edit plan and the 16-week swipe ("Week 4, Foundation") are fine but could look a lot better.
+- "Your week could fit better": Koach should just suggest the change itself, at the top in the Koach message. "Training done for today" belongs up there too. Koach's message shouldn't be the same on every page.
+- Month is okay.
+- Progress is fine. Body map is fine but the figure is blocky: make it more AI, futuristic.
+- Patterns is weak: "4 days, no niggles" takes 4 lines. Hard-hitting bullet points, far less scrolling. "What links up for you" is what people want to see: lead with it. Patterns are what Koach should feed back to you.
+- Today, Food and Meal plan: "shocking". Lots of proposals wanted.
+
 ## Found by the new automatic checks (6 Dec, open)
 - 7 Dec, after the redesign: on Today the Ask Koach button sits on top of the Koach line.
 - New user: Checked in still shows the old long Morning check-in (Say it, Type it, 1 to 5 rows, bed and wake boxes) instead of the new sheet.
