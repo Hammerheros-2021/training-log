@@ -40,7 +40,7 @@ def main():
                     if ev("KQT.kind==='switch'"):ev("KQT.end=Date.now()+50");pg.wait_for_timeout(450);ev("KQT.end=Date.now()+50");pg.wait_for_timeout(450)
                     continue
                 if pg.locator('[data-kqok]').count():pg.click('[data-kqok]');taps+=1;pg.wait_for_timeout(150);continue
-                fails+=1;res.append('FAIL strength session: stuck on a screen with no way on');break
+                fails+=1;res.append('FAIL strength session: stuck on a screen with no way on: '+pg.evaluate("(document.querySelector('#p1Host')||{}).innerText||'no sheet'")[:200].replace('\n',' | '));break
             done=ev("P3W.sets.flat().filter(s=>s.done).length")
             if not ev("!!P3W.fin"):fails+=1;res.append(f'FAIL strength session: never reached the finish ({done}/{n} sets)')
             else:res.append(f'ok   strength session: all {n} sets done, finish screen reached')

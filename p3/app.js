@@ -8025,7 +8025,7 @@ function rotCardPages(d){const tot=(d.items||[]).reduce((a,x)=>{a.kcal+=+x.kcal|
   let rows=[];try{const keep=ROT.items;ROT.items=d.items;rows=rotRows();ROT.items=keep}catch(e){}
   const mac=rows.filter(r=>r.n.macro).slice(0,4);const vit=rows.filter(r=>!r.n.macro).sort((a,b)=>(b.end-b.now)/((b.tg.lo||b.tg.t||1))-(a.end-a.now)/((a.tg.lo||a.tg.t||1))).slice(0,4);
   const bar=r=>{const ref=Math.max(r.end,r.tg.hi||0,r.tg.lo||r.tg.t||0)*1.08||1;const tg=r.tg.lo||r.tg.t||r.tg.hi;const cl=r.cls==='ok'?'kqok':r.cls==='over'?'kqov':'kqsh';
-    return `<div class="kqbar"><div><span>${esc(r.n.l)}</span><b class="${cl}">${esc(r.lab)}</b></div><i><u class="b" style="width:${Math.min(100,r.end/ref*100)}%"></u><u class="a" style="width:${Math.min(100,r.now/ref*100)}%"></u>${tg?`<s style="left:${Math.min(99,tg/ref*100)}%"></s>`:''}</i></div>`};
+    return `<div class="kqfbar"><div><span>${esc(r.n.l)}</span><b class="${cl}">${esc(r.lab)}</b></div><i><u class="b" style="width:${Math.min(100,r.end/ref*100)}%"></u><u class="a" style="width:${Math.min(100,r.now/ref*100)}%"></u>${tg?`<s style="left:${Math.min(99,tg/ref*100)}%"></s>`:''}</i></div>`};
   const name=userName();const when=fmtD(new Date(),{weekday:'long',day:'numeric',month:'long'});
   const body=`<p class="kqk">${esc(d.mine?'Your dish':'Koach suggests')} · ${esc((d.meal||'Dinner').toLowerCase())}</p><h1 class="kqt">${esc(d.name)}</h1>${d.why&&!d.mine?`<p class="kqw">${esc(d.why)}</p>`:'<div style="height:12px"></div>'}
    <div class="kqtiles"><div class="kqtile"><b>${Math.round(tot.kcal)}</b><span>kcal</span></div><div class="kqtile"><b>${Math.round(tot.protein)} g</b><span>protein</span></div><div class="kqtile"><b>${Math.round(tot.carbs)} g</b><span>carbs</span></div><div class="kqtile"><b>${Math.round(tot.fat)} g</b><span>fat</span></div></div>
@@ -8583,7 +8583,7 @@ render=(function(old){return function(){old.apply(this,arguments);try{if((locati
 }catch(e){}}})(render);
 // month: date, a colour bar per session, a tick when done; a legend underneath
 p3MonthHTML=(function(old){return function(){let h=old.apply(this,arguments);try{
-  h=h.replace(/<i class="p3tag" style="--c:var\(([^)]+)\)">([^<]*)<\/i>/g,(m,c,t)=>t==='Rest'?'<i class="kqbar rest"></i>':`<i class="kqbar" style="--c:var(${c})" title="${t}"></i>`).replace(/<span class="p3mteam">S&amp;C<\/span>/g,'<span class="kqsc" title="Team S&amp;C"></span>').replace(/<em>✓<\/em>/g,'<em class="kqdone">✓</em>');
+  h=h.replace(/<i class="p3tag" style="--c:var\(([^)]+)\)">([^<]*)<\/i>/g,(m,c,t)=>t==='Rest'?'<i class="kqbar rest"></i>':`<i class="kqfbar" style="--c:var(${c})" title="${t}"></i>`).replace(/<span class="p3mteam">S&amp;C<\/span>/g,'<span class="kqsc" title="Team S&amp;C"></span>').replace(/<em>✓<\/em>/g,'<em class="kqdone">✓</em>');
   const leg=`<div class="kqleg">${[['S','Strength'],['E','Easy'],['H','Class'],['T','Threshold'],['X','Long']].map(([k,l])=>`<span><i style="background:var(${TVAR[k]})"></i>${l}</span>`).join('')}<span><i class="sc"></i>Team S&amp;C</span></div>`;
   h=h.replace('</div>'+p3DayPeek(P3WK.sel),'</div>'+leg+p3DayPeek(P3WK.sel))}catch(e){}return h}})(p3MonthHTML);
 
@@ -9087,6 +9087,174 @@ p3PlanNote=(function(old){return function(k){const o=old(k);try{const t=(p3DayBi
 render=(function(old){return function(){old.apply(this,arguments);try{if((location.hash||'').replace('#','')!=='training')return;const m=document.querySelector('main');const n=m&&m.querySelector('.kqnote');if(!n)return;
   m.querySelectorAll('article.card .shead .kqkn').forEach(x=>x.remove());const k=(typeof P3WK!=='undefined'&&P3WK.sel)||iso(sel||todayDate());if(k<iso(todayDate()))return;const nl=kqNigLine(k,(p3DayBits(k)||{}).ty);if(nl&&nl.t)n.classList.add('open');
   if(nl&&nl.undo&&!n.querySelector('[data-kqnig]'))n.querySelector('div').insertAdjacentHTML('beforeend',`<button type="button" class="kqlink" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`)}catch(e){}}})(render);
+
+// ================= 7 Dec (fix 61): Darren's picks. Plan A, Patterns A, Body map A, Food B with A's banner, Meal plan B. Koach's page messages follow Today's style (on the photo, no card) =================
+const KQMIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>';
+// one Koach message per page, in the same style as Today's (so a change there follows through here)
+function kqMsg(label,head,body,acts){return `<section class="pmMsg kqpm" aria-label="Koach"><div class="pmMsgE">Koach · ${esc(label)}</div><div class="pmMsgH">${esc(head)}</div>${body?`<div class="pmMsgB">${esc(body)}</div>`:''}${acts?`<div class="kqpmA">${acts}</div>`:''}<button type="button" class="pmMsgAsk" data-kqask="" aria-label="Ask Koach">${KQMIC}</button></section>`}
+function kqPut(m,html){if(m.querySelector(':scope > .kqpm'))return;const nav=m.querySelector(':scope > nav.p1nav');const old=m.querySelector(':scope > .kqpm');if(old)old.remove();if(nav)nav.insertAdjacentHTML('afterend',html);else m.insertAdjacentHTML('afterbegin',html)}
+function kqCap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
+function kqGrad(i,n){const A=[[226,61,158],[91,108,255],[52,227,160]];const t=i/Math.max(1,n-1)*2;const k=Math.min(1,Math.floor(t));const f=t-k;const a=A[k],b=A[k+1];return 'rgb('+[0,1,2].map(j=>Math.round(a[j]+(b[j]-a[j])*f)).join(',')+')'}
+
+// ---------- Plan: opens on Day ----------
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-tab="training"]');if(!a)return;tView='today';sel=todayDate();try{sDraft=null;dDraft=null}catch(z){}if(tab()==='training'){render();window.scrollTo({top:0})}});
+// ---------- Your plan: 16 weeks side by side ----------
+function kqPlanWeeks(){const t=todayDate();const p=planFor(t);if(!p||p.pre)return null;const mon=addD(t,-((t.getDay()+6)%7)-(p.wk-1)*7);const W=[];
+  for(let w=0;w<16;w++){let load=0,ph=null;for(let d=0;d<7;d++){const x=addD(mon,w*7+d);const q=planFor(x);if(!q||q.pre)continue;if(ph==null)ph=q.p;const wi=q.wk-1;load+=({S:60,E:EASY[wi]||40,T:50,X:(LONG[wi]||50)+20,H:50}[q.type]||0)}
+    W.push({w:w+1,mon:iso(addD(mon,w*7)),load,ph:ph==null?Math.min(3,Math.floor(w/4)):ph})}return {now:p.wk,ph:p.p,W}}
+function kqPlanCard(view){const P=kqPlanWeeks();if(!P)return '';const mx=Math.max(...P.W.map(x=>x.load))||1,mn=Math.min(...P.W.map(x=>x.load));
+  const bars=P.W.map((x,i)=>{const h=Math.round(16+42*(x.load-mn)/Math.max(1,mx-mn));return `<button type="button" class="${x.w===P.now?'now':x.w>P.now?'fut':''}" style="height:${h}px;background:${kqGrad(i,16)}" data-kqwk="${x.mon}" aria-label="Week ${x.w}, ${PHN[x.ph]||''}"></button>`}).join('');
+  const sp=[];P.W.forEach(x=>{const l=sp[sp.length-1];if(l&&l.ph===x.ph)l.n++;else sp.push({ph:x.ph,n:1})});
+  const t=iso(todayDate());const up=evList().filter(e=>e.date>=t);
+  const ev=up.length?up.slice(0,3).map(e=>{const n=Math.round((parse(e.date)-todayDate())/DAY);return `<button type="button" class="kqyev" data-p1ev="${e.id}"><span>🏁 ${esc(e.name)} · ${fmtD(parse(e.date),{weekday:'short',day:'numeric',month:'short'})}</span><em>${n<14?n+' days':Math.round(n/7)+' weeks'}</em></button>`}).join(''):'';
+  return `<section class="card kqyp" data-kqyp><div class="kqyph"><h2>Your plan</h2>${view==='day'?'<span class="kqchev" aria-hidden="true">›</span>':`<button type="button" class="kqlink" data-kqall>Every day</button>`}</div>
+    <small class="kqyps">Week ${P.now} of 16 · ${esc(PHN[P.ph]||'')} · ${16-P.now?16-P.now+' to go':'last week'}</small>
+    <div class="kqyb">${bars}</div><div class="kqyl" style="grid-template-columns:${sp.map(s=>s.n+'fr').join(' ')}">${sp.map(s=>`<span>${esc(PHN[s.ph]||'')}</span>`).join('')}</div>
+    ${ev}${view==='day'&&up.length?'':`<button type="button" class="kqyev kqyadd" data-p1evnew><span>+ ${up.length?'Another big day':'Add a big day'}</span><em>race, Hyrox, match</em></button>`}</section>`}
+window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-kqwk]')){e.stopImmediatePropagation();const mon=x.dataset.kqwk;const t=iso(todayDate());tView='plan';P3WK.sel=mon<=t&&iso(addD(parse(mon),6))>=t?t:mon;render();setTimeout(()=>{const g=document.querySelector(`.p3wgrp[data-wkmon="${mon}"]`);if(g)g.scrollIntoView({inline:'start',block:'nearest'});window.scrollTo({top:0})},60);return}
+  if(c('[data-kqall]')){e.stopImmediatePropagation();const d=document.querySelector('main details.p3all');if(d){d.classList.toggle('kqshow');d.open=d.classList.contains('kqshow');if(d.open)d.scrollIntoView({block:'start',behavior:'smooth'})}return}
+  if((x=c('section.kqyp'))&&!c('button')&&tView==='today'){e.stopImmediatePropagation();tView='plan';P3WK.sel=iso(todayDate());render();window.scrollTo({top:0});return}},true);
+// ---------- Plan: Koach's message for the page ----------
+function kqWeekLeft(k){const d0=parse(k);const mon=addD(d0,-((d0.getDay()+6)%7));const t=iso(todayDate());const left=[];for(let i=0;i<7;i++){const x=addD(mon,i),xk=iso(x);if(xk<t)continue;const q=planFor(x);const l=L()[xk];if(!q||q.pre||q.type==='R'||(l&&l.status))continue;left.push({k:xk,ty:q.type,day:fmtD(x,{weekday:'long'})})}return left}
+function kqPlanMsg(){const t=iso(todayDate());
+  if(tView==='plan'){const pf=(typeof patternFound==='function')?patternFound():null;const s=xState.sug;
+    if(pf){const acts=s?`<button type="button" class="pmPill pri" id="sgUse">Use this week</button><button type="button" class="pmPill" id="sgKeep">Keep mine</button>`:`<button type="button" class="pmPill pri" id="sgGo" ${xState.sBusy?'disabled':''}>${xState.sBusy?'Thinking…':'Show me'}</button><button type="button" class="pmPill" id="sgKeep">Not now</button>`;
+      const body=s?(s.changes&&s.changes.length?s.changes.join(' '):s.why||''):pf.text;return kqMsg('this week','Your week could fit better.',body+(xState.sMsg?' '+xState.sMsg:''),acts)}
+    const p=planFor(todayDate());const left=kqWeekLeft(t);const hard=left.find(x=>['T','X','H'].includes(x.ty));
+    const nl=kqNigLine(t,(planFor(todayDate())||{}).type);
+    const lc=n=>/^Hyrox/.test(n)?n:n.toLowerCase();return kqMsg('this week',p&&!p.pre?`Week ${p.wk}, ${(PHN[p.p]||'').toLowerCase()}.`:'Your week.',(left.length?`${left.length} session${left.length>1?'s':''} left this week.${hard?` ${hard.day}'s ${lc(TNAME[hard.ty])} is the big one.`:''}`:'Week done. Rest up for the next one.')+(nl&&nl.undo==='off'?' Today’s session is eased for your niggle.':''),nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${t}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:'')}
+  const k=iso(sel);const pl=planFor(sel);const l=L()[k];const dd=D()[k];const isT=k===t;const when=isT?'today':k<t?'':`on ${fmtD(sel,{weekday:'long'})}`;
+  const done=l&&(l.status==='done'||l.status==='partial');const note=(typeof p3PlanNote==='function'?p3PlanNote(k):'')||'';const nl=k>=t?kqNigLine(k,pl&&pl.type):'';
+  let head,body=note;
+  if(done){head=l.status==='partial'?'Part done.':'Session done.';if(!body&&dd&&readiness(dd)!=null){const v=rVerdict(readiness(dd),dd);body=v[2]||''}if(!body)body='Nice work. Eat well and get to bed on time.'}
+  else if(!pl||pl.pre){head=isT?'Nothing planned today.':'Nothing planned.';}
+  else if(pl.type==='R'){head=isT?'Rest day.':`Rest ${when}.`;if(!body)body='A walk or 10 minutes of mobility is plenty.'}
+  else{head=`${TNAME[pl.type]} ${when}`.trim()+'.';if(!body&&dd&&readiness(dd)!=null){const v=rVerdict(readiness(dd),dd);body=[v[1],v[2]].filter(Boolean).join(' ')}}
+  return kqMsg(isT?'today':fmtD(sel,{weekday:'short',day:'numeric',month:'short'}),head,body,nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:'')}
+const KQPH={S:'moor',E:'stream',T:'lakerain',X:'waterfall',H:'embers',R:'window',O:'spruce'};
+function kqDayCard(m){const k=iso(sel);const pl=planFor(sel);const art=[...m.querySelectorAll(':scope > article.card')].find(a=>a.querySelector(':scope > .shead'));if(!art||art.classList.contains('kqA'))return art;
+  art.classList.add('kqA');const sh=art.querySelector(':scope > .shead');const h2=sh.querySelector('h2');const sub=sh.querySelector('.sub');const chips=[...sh.querySelectorAll('.meta .chip')].map(c=>c.textContent).join(' · ');
+  const ty=pl&&pl.type||'O';const fold=art.querySelector(':scope > details.kqsess');let n='';try{if(ty==='S'){const w=p3PlanWorkout(k);if(w)n=w.programme.plan.weeks[0].days[0].items.length+' exercises'}}catch(e){}
+  sh.innerHTML=`<div class="kqAph" style="--img:url(/p3/img/${KQPH[ty]||'spruce'}.jpg)"><h2>${h2?h2.innerHTML:''}</h2>${chips?`<span>${esc(chips)}</span>`:''}</div><div class="kqAln">${sub?sub.innerHTML:''}${n&&/\d/.test(n)?' · '+esc(n.trim()):''}</div>`;
+  if(fold)fold.classList.add('kqhide');
+  const logged=art.querySelector(':scope > .form.logged');const lf=art.querySelector(':scope > form#logForm');
+  const st=document.createElement('div');st.className='kqAst';
+  if(logged){const row=logged.querySelector('.lgrow');const rt=row?row.textContent:'';const mi=rt.match(/(\d+)\s*min/);const ef=rt.match(/(\d+)\s*\/\s*10/);const txt=[mi?mi[1]+' min':'',ef?'felt '+ef[1]+'/10':''].filter(Boolean).join(' · ');const part=/partial/i.test(row?row.textContent:'');
+    st.innerHTML=`<span class="kqAtick${part?' part':''}" aria-hidden="true">✓</span><b>${part?'Part done':'Done'}${txt?' · '+esc(txt):''}</b>`;
+    const pills=document.createElement('div');pills.className='kqApills';[...logged.querySelectorAll('.lgrow button, .p3dact button, .p3dact label, .p3satrow button')].forEach(b=>{const s=[...b.childNodes].find(n=>n.nodeType===3&&/Snap board/.test(n.textContent));if(s)s.textContent=s.textContent.replace('Snap board','Board');pills.appendChild(b)});
+    logged.classList.add('kqhide');logged.insertAdjacentElement('beforebegin',st);st.insertAdjacentElement('afterend',pills)}
+  else if(pl&&!pl.pre&&pl.type!=='R'){const can=k<=iso(todayDate());
+    st.innerHTML=`<span class="kqAns">${can?'Not started':'Coming up'}</span>${lf?'<button type="button" class="kqlink" data-kqlog>Log it</button>':''}<button type="button" class="kqAgo" data-kqsee="${k}">${pl.type==='S'&&can?'Start':'Open'} ›</button>`;
+    (lf||fold||sh).insertAdjacentElement(lf?'beforebegin':'afterend',st);if(lf)lf.classList.add('kqhide')}
+  return art}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqlog]');if(!b)return;const f=document.querySelector('main article.kqA form#logForm');if(f){f.classList.toggle('kqhide');b.textContent=f.classList.contains('kqhide')?'Log it':'Close';if(!f.classList.contains('kqhide'))f.scrollIntoView({block:'start',behavior:'smooth'})}});
+// the whole session card opens the session
+window.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('main article.kqA');if(!a||e.target.closest('button,a,input,select,textarea,label,form,.kqApills,details:not(.kqhide)'))return;const k=iso(sel);const pl=planFor(sel);if(!pl||pl.pre||pl.type==='R')return;
+  let h=a.querySelector('.kqAhid');if(!h){h=document.createElement('button');h.type='button';h.className='kqAhid';h.hidden=true;h.dataset.kqsee=k;a.appendChild(h)}h.dataset.kqsee=k;h.click()},true);
+window.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('main .kqpeek');if(!p||e.target.closest('button'))return;const b=p.querySelector('[data-kqsee]');if(b)b.click()},true);
+function kqPlanPage(){if(tab()!=='training'||!['today','plan'].includes(tView))return;const m=document.querySelector('main');if(!m)return;
+  m.querySelectorAll(':scope > .kqnote, :scope > .stline, :scope > a.rpill').forEach(x=>x.remove());
+  [...m.querySelectorAll(':scope > article.card')].forEach(a=>{const h=a.querySelector('h2');if(h&&/^Your week could fit/.test(h.textContent))a.remove()});
+  m.querySelectorAll(':scope > .adjb').forEach(x=>{if(/Did today's session happen/.test(x.textContent))x.classList.add('kqhide')});
+  m.querySelectorAll('.p3peek').forEach(p=>p.classList.add('kqpeek'));
+  kqPut(m,kqPlanMsg());m.classList.add('kqplanpg');
+  if(tView==='today'){const art=kqDayCard(m);const mv=m.querySelector(':scope > .movebar');if(mv){mv.classList.add('kqAmini');const sk=mv.querySelector('#mvSkip');if(sk&&/Skip today/.test(sk.textContent))sk.innerHTML=sk.innerHTML.replace('Skip today','Skip');if(art&&art.nextElementSibling!==mv)art.insertAdjacentElement('afterend',mv)}
+    const x=[...m.querySelectorAll(':scope > article.card')].find(a=>a.querySelector('#xOpen'));if(x)x.classList.add('kqAx');
+    if(!m.querySelector('.kqyp')){const html=kqPlanCard('day');if(html){if(x)x.insertAdjacentHTML('beforebegin',html);else m.insertAdjacentHTML('beforeend',html)}}}
+  else{m.querySelectorAll(':scope > article.p1ev').forEach(x=>x.classList.add('kqhide'));const all=m.querySelector(':scope > details.p3all');if(all&&!all.classList.contains('kqshow'))all.classList.add('kqhide2');
+    const wk=m.querySelector(':scope > section.p3week2');if(wk){const h=wk.querySelector('.p3wh h2');if(h)h.textContent='Week by week'}
+    if(!m.querySelector('.kqyp')){const html=kqPlanCard('week');if(html){if(wk)wk.insertAdjacentHTML('afterend',html);else m.insertAdjacentHTML('beforeend',html)}}}}
+
+// ---------- Patterns: number first, one line each, Koach leads ----------
+const KQPATHEAD={moon:'Sleep is your lever.',flame:'Hard days cost you.',wine:'Drink costs you.',coffee:'Late coffee costs you sleep.',brain:'Heavy work days cost you sleep.',beef:'Protein helps you recover.'};
+function kqPatRows(){let P;try{P=p1Patterns()}catch(e){return []}return P.list.map(p=>{const t=p.t;let n='',u='',l='';const num=(t.match(/(\d+)\s*(points|minutes)/)||[])[1];
+  if(p.ic==='flame'){n=(/lower/.test(t)?'−':'+')+num;u='balance';l='the morning after a hard day'}
+  else if(p.ic==='coffee'){n=(/less/.test(t)?'−':'+')+num+' min';u='sleep';l='after coffee past 2 pm'}
+  else if(p.ic==='wine'){n=(/lower/.test(t)?'−':'+')+num;u='balance';l='the day after a few drinks'}
+  else if(p.ic==='brain'){n=(/less/.test(t)?'−':'+')+num+' min';u='sleep';l='after a mentally heavy work day'}
+  else if(p.ic==='moon'&&/7 hours/.test(t)){n=(/higher/.test(t)?'+':'−')+num;u='balance';l='after 7 hours or more of sleep'}
+  else if(p.ic==='moon'){n=(/more/.test(t)?'+':'−')+num+' min';u='sleep';l='with your phone away an hour before bed'}
+  else if(p.ic==='beef'){const m=p.s.match(/([\d.]+) vs ([\d.]+)/);n=m?((+m[1]<+m[2]?'−':'+')+Math.abs(+m[1]-+m[2]).toFixed(1)):'';u='soreness';l='next morning when you hit your protein'}
+  return {n,u,l,s:p.s,ic:p.ic,t}})}
+function kqPatternsPage(){if(tab()!=='reports'||pView!=='patterns')return;const m=document.querySelector('main');if(!m||m.querySelector('.kqhits'))return;
+  const R=kqPatRows();const top=R[0];
+  kqPut(m,top?kqMsg('what I see',KQPATHEAD[top.ic]||'Here’s what stands out.',`${top.n} ${top.u} ${top.l}.${R[1]?` Next biggest: ${R[1].l}.`:''}`):kqMsg('what I see','Nothing big stands out yet.','Keep checking in and logging. Links show once there are about two weeks to compare.'));
+  const msg=m.querySelector('.kqpm');let at=msg;
+  const linkCard=[...m.querySelectorAll(':scope > article.card')].find(a=>a.querySelector('ul.p1pats'));
+  if(R.length){const html=`<article class="card kqhits"><h2>What links up for you</h2>${R.map(r=>`<div class="kqhit"><div class="kqhn">${esc(r.n)}<small>${esc(r.u)}</small></div><p>${esc(r.l.charAt(0).toUpperCase()+r.l.slice(1))}<small>${esc(r.s)}</small></p></div>`).join('')}</article>`;at.insertAdjacentHTML('afterend',html);at=m.querySelector('.kqhits')}
+  if(linkCard)linkCard.classList.add('kqhide');
+  const wk=m.querySelector(':scope > article.p3wk');if(wk){wk.classList.add('kqwk4');at.insertAdjacentElement('afterend',wk);at=wk}
+  const stc=m.querySelector(':scope > article.p1streak');const best=m.querySelector(':scope > article.p3best');
+  if(stc||best){const k=iso(sampleMode?SAMPLE.now:todayDate());let st=0;try{st=p1Streak(k)}catch(e){}const inj=(stc&&(stc.querySelector('p')||{}).textContent||'').match(/You had (\d+)/);
+    const bRows=best?[...best.querySelectorAll('.p3bd')].slice(0,3).map(r=>{const c=[...r.children].map(x=>x.textContent.trim());return c.length>=2?`<span><em>${esc(c[0])}</em> ${esc(c[1])}</span>`:''}).join(''):'';
+    const html=`<div class="kqtiles"><article class="card kqtile"><small class="kqlbl">Niggle-free</small><b>${st}<em> day${st===1?'':'s'}</em></b><small>${inj?inj[1]+' sore day'+(inj[1]==='1'?'':'s')+' in 8 weeks':'none in 8 weeks'}</small></article>${best?`<button type="button" class="card kqtile" data-kqbest><small class="kqlbl">Your best days</small><span class="kqbl">${bRows}</span></button>`:''}</div>`;
+    at.insertAdjacentHTML('afterend',html);if(stc)stc.classList.add('kqhide');if(best){best.classList.add('kqhide');m.querySelector('.kqtiles').insertAdjacentElement('afterend',best)}}
+  const tg=[...m.querySelectorAll(':scope > div')].find(d=>d.querySelector('#sampleBtn'));if(tg&&m.lastElementChild!==tg)m.appendChild(tg)}
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-kqbest]')))return;const b=document.querySelector('main article.p3best');if(b){b.classList.toggle('kqhide');if(!b.classList.contains('kqhide'))b.scrollIntoView({block:'start',behavior:'smooth'})}});
+
+// ---------- Body map: glow and the Keel gradient outline ----------
+function kqBodyGlow(){if(tab()!=='reports'||pView!=='body')return;document.querySelectorAll('.bm2fig svg').forEach(s=>{if(s.querySelector('#kqBLine'))return;s.insertAdjacentHTML('afterbegin','<defs><linearGradient id="kqBLine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E23D9E"/><stop offset=".5" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient></defs>');s.classList.add('kqglow')})}
+
+// ---------- Food: one ring and three bars, plan and log in one list, Snap / Say / Type ----------
+function kqFoodK(){return iso(sel||todayDate())}
+function kqFoodMsg(k){const d=D()[k]||{};const ft=foodTotals(d);const dt=dayTypeFor(k);const pt=nutTarget('protein',dt).t||0;const kt=nutTarget('kcal',dt).t||0;const pd=planDay(k);const isT=k===iso(todayDate());
+  const nowM=(()=>{const n=new Date();return n.getHours()*60+n.getMinutes()})();
+  const gotS=[...document.querySelectorAll('main details.p1meal')].map(x=>String(x.dataset.ms||'').replace(/^meal/,'').toLowerCase());const next=pd?(pd.meals||[]).map((m,ix)=>({m,ix})).find(x=>!/fasted|drink/i.test(x.m.slot||'')&&!planLogged(k,x.ix)&&!gotS.some(g=>g&&String(x.m.slot||'').toLowerCase().includes(g))&&(!isT||!x.m.time||(+x.m.time.slice(0,2)*60+ +x.m.time.slice(3,5))>=nowM-90)):null;
+  const gap=Math.round(pt-ft.protein);const lbl=isT?'food':fmtD(parse(k),{weekday:'short',day:'numeric',month:'short'});
+  if(!ft.n)return kqMsg(lbl,isT?'Nothing logged yet.':'Nothing logged.',next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. Tap it when it’s eaten.`:'Snap your first plate, or say what you had.');
+  if(gap>15)return kqMsg(lbl,`${gap} g protein to go.`,next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. ${Math.round(+next.m.protein||0)>=gap*.7?'It closes the gap. ':''}Tap it when it’s eaten.`:'A chicken, fish or beef dinner gets you there.');
+  const over=kt&&ft.kcal>kt*1.12;return kqMsg(lbl,'Protein’s covered.',over?`You’re ${Math.round(ft.kcal-kt)} kcal over today. Keep the rest light.`:next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. Tap it when it’s eaten.`:'Good day of eating. Keep the water going.')}
+function kqFRing(v,t){const r=48,C=2*Math.PI*r,d=t?Math.min(1,v/t)*C:C*.75;return `<svg viewBox="0 0 120 120" width="116" height="116" aria-hidden="true"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--pm-tick,var(--line))" stroke-width="11"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#kqGG)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg>`}
+function kqFoodBanner(k){const d=D()[k]||{};const ft=foodTotals(d);const dt=dayTypeFor(k);const kt=nutTarget('kcal',dt).t||0;
+  const B=[['protein','Protein','var(--fade-magenta)'],['carbs','Net carbs','var(--fade-green)'],['fat','Fat','var(--fade-blue)']].map(([key,l,c])=>{const t=nutTarget(key,dt).t||0;const v=Math.round(ft[key]||0);return `<div class="kqfbar"><div><span>${l}</span><b>${v}<em>/${Math.round(t)} g</em></b></div><s><i style="width:${t?Math.min(100,v/t*100):0}%;background:${c}"></i></s></div>`}).join('');
+  return `<div class="kqfb"><div class="kqfr">${kqFRing(ft.kcal||0,kt)}<div class="kqfrv"><b>${Math.round(ft.kcal||0)}</b><small>of ${Math.round(kt)} kcal</small></div></div><div class="kqbars">${B}</div></div>`}
+function kqMin(s){const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null}
+function kqFoodPage(){if(tab()!=='food'||fView!=='today')return;const m=document.querySelector('main');if(!m)return;const k=kqFoodK();
+  kqPut(m,kqFoodMsg(k));
+  const mac=m.querySelector(':scope > article.kmac');if(mac&&!mac.querySelector('.kqfb')){const rings=mac.querySelector('.mrings');if(rings){rings.insertAdjacentHTML('beforebegin',kqFoodBanner(k));rings.classList.add('kqhide')}
+    const drk=m.querySelector(':scope > details.p3fdr summary');const pl=m.querySelector(':scope > details.p3fpl summary');
+    const wl=drk?(drk.textContent.match(/([\d.]+)\s*of/)||[])[1]:'';const pn=pl?(pl.textContent.match(/(\d+)\s*today/)||[])[1]:'';
+    const fb=mac.querySelector('.kqfb');if(fb&&(wl||pn))fb.insertAdjacentHTML('afterend',`<div class="kqchips">${wl?`<button type="button" class="kqchip" data-p3ring="drinks">💧 ${wl} L water</button>`:''}${pn?`<button type="button" class="kqchip" data-kqplants>🌱 ${pn} plants</button>`:''}</div>`)}
+  const tiles=m.querySelector(':scope > section.p3ftiles');if(tiles&&mac){tiles.classList.add('kqftc');mac.appendChild(tiles)}
+  m.querySelectorAll(':scope > section.pmDay, :scope > details.p3fdr').forEach(x=>x.classList.add('kqhide'));const plt=m.querySelector(':scope > details.p3fpl');if(plt&&!plt.dataset.kqopen)plt.classList.add('kqhide');
+  const fa=m.querySelector(':scope > article.factions');const meals=m.querySelector(':scope > article.p1meals');
+  const pd=planDay(k);let list=meals;if(!list&&pd&&!m.querySelector('.kqml')){list=document.createElement('article');list.className='card p1meals';(fa||mac||m.lastElementChild).insertAdjacentElement('afterend',list)}
+  if(list&&!list.dataset.kqml){list.dataset.kqml='1';list.classList.add('kqml');[...list.querySelectorAll(':scope > details.p1meal')].forEach(dl=>{const tm=dl.querySelector('.p2tc span:last-child, .p2tc');dl.style.order=kqMin(tm&&tm.textContent)||0});
+    const got=new Set([...list.querySelectorAll(':scope > details.p1meal')].map(x=>String(x.dataset.ms||'').replace(/^meal/,'').toLowerCase()));
+    if(pd)(pd.meals||[]).forEach((mm,ix)=>{if(/fasted|drink/i.test(mm.slot||'')||planLogged(k,ix))return;const sl=String(mm.slot||'').toLowerCase();if([...got].some(g=>g&&sl.includes(g)))return;const can=k<=iso(todayDate());
+      list.insertAdjacentHTML('beforeend',`<div class="kqpln" style="order:${kqMin(mm.time)||1200}"><span class="kqplt">${esc(mm.time||'')}</span><div class="kqpld"><b>${esc(mm.slot||'Meal')} · planned</b><small>${esc(mm.name)}</small></div><span class="kqplk">${kcalOf(mm)}<small>kcal</small></span>${can?`<button type="button" class="kqate" data-ate="${k}:${ix}">Ate it</button>`:''}</div>`)})}
+  if(fa){fa.classList.add('kqhide');if(!m.querySelector('.kqlogbar')){const bar=document.createElement('div');bar.className='kqlogbar';bar.innerHTML=`<button type="button" class="on" data-kqfl="snap">📷 Snap</button><button type="button" data-kqfl="say">🎙 Say</button><button type="button" data-kqfl="type">⌨ Type</button><button type="button" data-kqfl="fav" aria-label="Favourites">★</button>`;(list||mac||fa).insertAdjacentElement('afterend',bar)}}}
+document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-kqfl]')){const f=document.querySelector('main article.factions');if(!f)return;const v=x.dataset.kqfl;const t=v==='snap'?f.querySelector('.p3icons label.fbtn'):v==='say'?f.querySelector('#fSay'):v==='type'?f.querySelector('#fType'):f.querySelector('[data-fvlist]');if(t)t.click();return}
+  if(c('[data-kqplants]')){const p=document.querySelector('main details.p3fpl');if(p){p.classList.toggle('kqhide');p.dataset.kqopen=p.classList.contains('kqhide')?'':'1';p.open=!p.classList.contains('kqhide');if(p.open)p.scrollIntoView({block:'center',behavior:'smooth'})}}});
+
+// ---------- Meal plan: tonight first, then the next 3 days ----------
+function kqMealNext(){const p=plan();if(!p||!p.days)return null;const t=iso(todayDate());const nowM=(()=>{const n=new Date();return n.getHours()*60+n.getMinutes()})();
+  for(const d of p.days){if(d.date<t)continue;for(let ix=0;ix<(d.meals||[]).length;ix++){const mm=d.meals[ix];if(/fasted|drink/i.test(mm.slot||'')||planLogged(d.date,ix))continue;if(d.date===t&&mm.time&&kqMin(mm.time)<nowM-90)continue;return {k:d.date,ix,m:mm}}}return null}
+function kqMealPage(){if(tab()!=='food'||fView!=='plan')return;const m=document.querySelector('main');if(!m)return;if(m.querySelector('.kqtonight')){m.querySelectorAll(':scope > button.pmMyFood').forEach(x=>x.classList.add('kqhide'));return}const p=plan();const nx=kqMealNext();const t=iso(todayDate());
+  m.classList.add('kqmealpg');
+  if(!nx){kqPut(m,kqMsg('meal plan',p&&p.days&&p.days.length?'Your plan’s used up.':'No plan yet.','Tap Plan and I’ll plan the next 3 days around your training and what food you have.'));return}
+  const mm=nx.m;const isT=nx.k===t;const eve=kqMin(mm.time)>=17*60;const when=isT?(eve?'Tonight':(mm.slot||'Next')):(nx.k===iso(addD(todayDate(),1))?'Tomorrow':fmtD(parse(nx.k),{weekday:'long'}))+' · '+(mm.slot||'');
+  const d=D()[t]||{};const ft=foodTotals(d);const gap=Math.round((nutTarget('protein',dayTypeFor(t)).t||0)-ft.protein);
+  const pdN=(p.days||[]).find(x=>x.date>nx.k&&x.note);const closes=isT&&gap>10&&+mm.protein>=gap*.7;kqPut(m,kqMsg('meal plan',closes?`${isT&&eve?'Tonight':'This'} closes your protein gap.`:isT&&gap>10?`${gap} g protein still to go today.`:'Your plan’s on track.',`${closes?'':isT&&gap>10?'Add a yogurt or a shake to close it. ':''}Tap Ate it when it’s eaten, or Swap it if you don’t fancy it.${pdN?' '+pdN.note.charAt(0).toUpperCase()+pdN.note.slice(1).replace(/\.?$/,'.'):''}`));
+  const can=nx.k<=t;const canRecipe=typeof recipeSheet==='function'&&!(mm.where&&mm.where!=='Home'&&!(mm.method||[]).length);const ops=(mm.options||[]).length;
+  const card=`<section class="card kqtonight"><div class="kqtph" style="--img:url(/p3/img/${eve?'campfire':'window'}.jpg)"><small>${esc(when.toUpperCase())}</small><b>${esc(mm.name)}</b></div>
+    <div class="kqtbd"><div class="kqtln">${kcalOf(mm)} kcal · ${Math.round(+mm.protein||0)} g protein${mm.time?' · '+esc(mm.time):''}</div>
+    <div class="kqtbt">${canRecipe?`<button type="button" class="pmPill pri" data-recipe="${nx.k}:${nx.ix}">How to make it</button>`:''}${can?`<button type="button" class="pmPill" data-ate="${nx.k}:${nx.ix}">Ate it</button>`:''}${ops?`<button type="button" class="pmPill" data-kqswap="${nx.k}:${nx.ix}">Swap</button>`:''}</div></div></section>`;
+  const days=(p.days||[]).filter(x=>x.date>=t).slice(0,3);
+  const nxt=`<section class="card kqnext3"><h2>Next 3 days</h2>${days.map(x=>`<button type="button" class="kqn3" data-kqday="${x.date}"><span>${x.date===t?'Today':x.date===iso(addD(todayDate(),1))?'Tomorrow':fmtD(parse(x.date),{weekday:'short'})}</span><small>${esc((x.meals||[]).filter(z=>!/fasted|drink/i.test(z.slot||'')).map(z=>z.name).join(' · '))}</small><em>›</em></button>`).join('')}</section>`;
+  const tiles=`<div class="kqtiles3"><button type="button" class="card kqt3" data-p1idea="shop"><span>🛒</span><b>Next shop</b><small>What to pick up</small></button><button type="button" class="card kqt3" data-p1idea="bake"><span>📖</span><b>Recipes</b><small>New ideas</small></button><button type="button" class="card kqt3" data-fview="kitchen"><span>🧺</span><b>My food</b><small>What you have</small></button></div>`;
+  const msg=m.querySelector('.kqpm');msg.insertAdjacentHTML('afterend',card+nxt+tiles);
+  m.querySelectorAll(':scope > details.p3pday').forEach(dd=>{dd.classList.add('kqhide');dd.open=false});m.querySelectorAll(':scope > button.pmMyFood').forEach(x=>x.classList.add('kqhide'));const idea=m.querySelector(':scope > section.p3ideas');if(idea){if(P1I&&(P1I.busy||P1I.shop||P1I.bake)){const ih=idea.querySelector('.p3ih');if(ih)ih.classList.add('kqhide');const tl=m.querySelector('.kqtiles3');if(tl)tl.insertAdjacentElement('afterend',idea)}else idea.classList.add('kqhide')}
+  const ph=m.querySelector(':scope > section.p3ph');if(ph){ph.classList.add('kqphc');if(m.lastElementChild!==ph)m.appendChild(ph)}}
+document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-kqday]')){const dd=document.querySelector(`main details.p3pday .pmeals details.pm[data-ms^="p${x.dataset.kqday}:"]`);const day=dd&&dd.closest('details.p3pday');if(day){const was=!day.classList.contains('kqhide');document.querySelectorAll('main details.p3pday').forEach(z=>{z.classList.add('kqhide');z.open=false});if(!was){day.classList.remove('kqhide');day.open=true;day.scrollIntoView({block:'start',behavior:'smooth'})}}return}
+  if(x=c('[data-kqswap]')){const [k,ix]=x.dataset.kqswap.split(':');const dd=document.querySelector(`main details.pm[data-ms="p${k}:${ix}"]`);const day=dd&&dd.closest('details.p3pday');if(day){day.classList.remove('kqhide');day.open=true;dd.open=true;dd.scrollIntoView({block:'center',behavior:'smooth'})}}});
+
+function kqPages(){try{kqPlanPage()}catch(e){console.warn('kqPlanPage',e)}try{kqPatternsPage()}catch(e){console.warn('kqPat',e)}try{kqBodyGlow()}catch(e){}try{kqFoodPage()}catch(e){console.warn('kqFood',e)}try{kqMealPage()}catch(e){console.warn('kqMeal',e)}}
+render=(function(old){return function(){old.apply(this,arguments);kqPages()}})(render);
+(function(){let q=0;const go=()=>{const a=document.getElementById('app');if(!a){setTimeout(go,200);return}new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;kqPages()})}).observe(a,{childList:true,subtree:true})};go()})();
 
 (async()=>{
   try{const cfg=await fetch('/api/config').then(r=>r.json());if(!cfg.url||!cfg.anonKey)throw 0;window.P3CFG=cfg;VOICE_SERVER=!!cfg.voice;TTS_ON=!!(cfg.tts??cfg.voice);SERVER_PLAN=!!cfg.plan;window.__p1route=!!cfg.route;sb=window.supabase.createClient(cfg.url,cfg.anonKey)}

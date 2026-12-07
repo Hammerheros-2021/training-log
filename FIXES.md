@@ -184,6 +184,8 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Patterns is weak: "4 days, no niggles" takes 4 lines. Hard-hitting bullet points, far less scrolling. "What links up for you" is what people want to see: lead with it. Patterns are what Koach should feed back to you.
 - Today, Food and Meal plan: "shocking". Lots of proposals wanted.
 
+- Built (waiting for push): Plan opens on Day. Day: Koach's message on the photo for the day (niggle swaps, done read, rest), the session card is a photo card and the button (Start / Open, Log it folds the log form, Done shows the gradient tick with minutes and how it felt, Edit/Board/Photos/Exercises as small pills), Postpone/Move/Skip small under it, "Your plan" with 16 weeks as bars in the Keel gradient (tap a week to open it), the next big day under it. Week: Koach suggests the better week itself (Show me / Use this week), "Your plan" bars replace Big days and All 16 weeks (Every day opens the full grid). Patterns: Koach leads, number-first one-liners, week vs last on one row, niggle-free and best days as two tiles. Body map: glow and gradient outline. Food: one ring and three bars, water and plants chips, planned meals in the list with Ate it, Snap/Say/Type/Favourites bar, timeline and drinks/plants rows folded away. Meal plan: Koach line, Tonight card (How to make it, Ate it, Swap), Next 3 days, Next shop / Recipes / My food tiles. Koach messages use Today's on-the-photo style.
+
 ## Found by the new automatic checks (6 Dec, open)
 - 7 Dec, after the redesign: on Today the Ask Koach button sits on top of the Koach line.
 - New user: Checked in still shows the old long Morning check-in (Say it, Type it, 1 to 5 rows, bed and wake boxes) instead of the new sheet.
