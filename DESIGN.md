@@ -131,3 +131,5 @@ Check every change against this list before showing a preview. Add a dated line 
 - 6 Dec: nothing ever sits on top of anything else. Every preview is checked at a narrow phone (360 px) as well as 390, and the overlap check must pass before anything is shown or pushed.
 
 - (7 Dec) Darren likes a big, personal Koach message at the top of Today (his name, last night, today's session in plain words). Use it as the Today hero.
+- 7 Dec: in a session, assume the user is tired. Set number and how many sets must be easy to see at a glance. Show what is in the block (2 or 3 exercises) on the step screen. Never rush a side swap or position change (allow 10 to 15 s). No decorative pictures that take space, like the plate diagram.
+- 7 Dec: Koach is a coach, not a commentator. If a niggle is logged, change the session (swap or ease the exercises that load it) and say why in one line.
