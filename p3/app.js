@@ -9018,7 +9018,8 @@ const PMPOS={campfire:'50% 60%',window:'50% 40%',spruce:'50% 35%',lakerain:'50% 
 const PMPAGE={food:'window',reports:'moor',recover:'stream',training:'spruce',profile:'lakerain'};
 function pmTab(){const h=(location.hash||'').replace('#','').split(/[?&/]/)[0];return h||'dashboard'}
 function pmLight(){return document.documentElement.dataset.look==='keellight'}
-function pmPick(){const t=pmTab();if(PMPAGE[t])return PMPAGE[t];const set=pmLight()?PMLIGHT:PMDARK;const n=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);return set[((n%set.length)+set.length)%set.length]}
+const PMFORCE={'2026-12-07':'fowleysfalls'};
+function pmPick(){const t=pmTab();if(PMPAGE[t])return PMPAGE[t];try{const f=PMFORCE[iso(new Date())];if(f)return f}catch(e){}const set=pmLight()?PMLIGHT:PMDARK;const n=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);return set[((n%set.length)+set.length)%set.length]}
 function pmPhoto(){const wrap=document.getElementById('appwrap');if(!wrap)return;let p=document.getElementById('pmPhoto');
   if(!p){p=document.createElement('div');p.id='pmPhoto';p.setAttribute('aria-hidden','true');p.innerHTML='<img alt=""><i></i>';wrap.insertBefore(p,wrap.firstChild)}
   const name=pmPick(),img=p.querySelector('img');if(img.dataset.n!==name){img.dataset.n=name;img.src=PMIMG+name+'.jpg';img.style.objectPosition=PMPOS[name]||'50% 50%'}}
