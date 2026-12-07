@@ -2853,7 +2853,7 @@ html[data-look] #app .p3l5h .p3hrun{flex:none;white-space:nowrap}
 /* 7 Dec (fix 61): Darren's picks */
 .kqhide,.kqhide2{display:none!important}
 details.p3all.kqshow{display:block!important}
-.kqpm{margin:4px 0 14px}
+.kqpm{margin:0 0 14px}
 .kqpmA{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pmPill{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;font:600 14px var(--font-body,inherit);border:1px solid var(--pm-edge,var(--line));background:var(--pm-card,var(--surface));color:var(--text);cursor:pointer}
 .pmPill.pri{background:var(--pm-fill,#0B0B10);color:var(--pm-on,#fff);border-color:transparent}
@@ -2953,8 +2953,10 @@ html[data-look] #app article.kqml details.p1meal .p1mm span:not(:first-child){di
 .kqlogbar button.on{background:linear-gradient(90deg,#E23D9E,#5B6CFF);color:#fff}
 /* meal plan */
 .kqtonight{padding:0!important;overflow:hidden}
-.kqtph{height:132px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;color:#fff;background:linear-gradient(0deg,rgba(8,8,14,.72) 0%,rgba(8,8,14,.15) 65%,rgba(91,108,255,.15) 100%),var(--img) center/cover}
-.kqtph small{font:700 12px var(--font-body,inherit);letter-spacing:.08em;opacity:.92}
+.kqtph{position:relative;min-height:132px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;color:#fff;background:linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34C88E)}
+.kqtic{position:absolute;top:12px;right:14px;font-size:40px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.kqtm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.kqtm i{font:600 12px var(--font-body,inherit);font-style:normal;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.2)}
+.kqtph small{color:#fff!important;font:700 12px var(--font-body,inherit);letter-spacing:.08em;text-shadow:0 1px 4px rgba(0,0,0,.3)}
 .kqtph b{font:600 23px/1.15 var(--font-display,inherit);text-shadow:0 1px 8px rgba(0,0,0,.25)}
 .kqtbd{padding:12px 16px 16px}
 .kqtln{font:500 13.5px var(--font-body,inherit);color:var(--muted)}
@@ -3011,6 +3013,6 @@ html[data-look] #app article.kmac .kqfb{width:100%}
 <div id="player" class="player" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/p3/app.js?v=p88"></script>
+<script src="/p3/app.js?v=p89"></script>
 </body>
 </html>
