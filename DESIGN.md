@@ -138,3 +138,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 7 Dec: personal names: "Your plan", not "Big days" or system words.
 - 7 Dec: insights are hard-hitting bullets (one line each, number first), never paragraphs. Lead with what links up for you.
 - 7 Dec: Plan opens on Day.
+- 7 Dec: picked Plan A (photo session card is the button, Postpone/Move/Skip small, Your plan as 16 bars in the Keel gradient with the big day under it), Patterns A (number-first one-liners), Body map A (glow and gradient outline), Food B with A's ring and bars on top (plan and log in one list, Snap/Say/Type bar), Meal plan B (tonight first). Koach's page messages follow the Today style (option B, on the photo, no card).
