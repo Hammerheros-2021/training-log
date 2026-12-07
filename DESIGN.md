@@ -140,3 +140,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 7 Dec: Plan opens on Day.
 - 7 Dec: picked Plan A (photo session card is the button, Postpone/Move/Skip small, Your plan as 16 bars in the Keel gradient with the big day under it), Patterns A (number-first one-liners), Body map A (glow and gradient outline), Food B with A's ring and bars on top (plan and log in one list, Snap/Say/Type bar), Meal plan B (tonight first). Koach's page messages follow the Today style (option B, on the photo, no card).
 - 7 Dec: Koach's comments on every page look exactly like Today's (same eyebrow "Koach · time", same size, on the photo) and are as short as Today's: two or three plain sentences.
+- 7 Dec: two card looks, used consistently. Training cards: landscape photo with the magenta-blue Keel tint. Food cards: one food look (same photo and a calm green-dark tint) for every meal. Nothing loud or neon on food.
