@@ -2280,6 +2280,58 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{co
   const real=TEAMS.find(t=>t.team_id!==DEMO_ID&&t.staff);if(real)S.demoAs=real.staff;
   await selectTeam(want);
 })();
+
+// ===== 7 Dec: Mark absent and Just say it (used by prem.js's Add sheet) =====
+// Absent is stored as a restriction note starting "Absent:" so it needs no database change, and it makes the player Unavailable until the date given.
+dayInfo=(function(old){return function(p,k){const r=old(p,k);if(r&&!r._ab){r._ab=1;if((r.rs||[]).some(n=>/^Absent\b/i.test(n.body||''))){r.av='out';r.absent=true}}return r}})(dayInfo);
+async function stNote(pid,kind,body,until){const n={team_id:TEAM.team_id,player_id:pid,author_name:myName(),author_staff:myStaff()||'coach',kind,body:String(body).slice(0,1000),until_day:kind==='restriction'?(until||null):null};
+  if(isDemo())NOTES.unshift(Object.assign({id:uid(),author_id:(SESSION&&SESSION.user.id)||'demo',created_at:new Date().toISOString()},n));
+  else{const {data,error}=await sb.from('team_notes').insert(n).select().single();if(error){toast(error.message,4000);return false}NOTES.unshift(data)}
+  attachNotes();return true}
+async function stEvent(e){const row={team_id:TEAM.team_id,kind:e.kind||'training',title:String(e.title||'Training').slice(0,80),day:e.day,start_time:e.start||null,end_time:e.end||null,location:e.location||null,notes:e.notes||null,intensity:null,group_id:null};
+  if(isDemo()){HUB.events.push(Object.assign({id:uid()},row));return true}
+  const {data,error}=await sb.from('team_events').insert([row]).select();if(error){toast(error.message,4000);return false}HUB.events.push(...data);return true}
+async function stMsg(thread,body){const [ch,ex]=threadToChannel(thread);return postMsg(ch,body,ex)}
+const stFind=name=>{if(!name)return null;const n=String(name).toLowerCase().trim();const S2=allPlayers();return S2.find(p=>p.name.toLowerCase()===n)||S2.find(p=>p.name.toLowerCase().startsWith(n))||S2.find(p=>p.name.toLowerCase().split(' ')[0]===n.split(' ')[0])||null};
+const DOW=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+function stDay(w){const t=todayK();if(!w)return null;w=String(w).toLowerCase();if(/^\d{4}-\d{2}-\d{2}$/.test(w))return w;if(w==='today'||w==='tonight')return t;if(w==='tomorrow')return addK(t,1);const i=DOW.findIndex(d=>w.includes(d));if(i>=0){const now=parse(t).getDay();let d=(i-now+7)%7;if(d===0)d=7;return addK(t,d)}return null}
+// a plain fallback for the demo squad (no Koach there): names, "off/no contact", "till <day>", "tell the squad ...", "training at 8"
+function stParse(text){const acts=[];const low=text.toLowerCase();
+  const parts=text.split(/[,.;]|\band\b(?=\s+(?:tell|message|let|put|add|mark))/i).map(s=>s.trim()).filter(Boolean);
+  parts.forEach(s=>{const l=s.toLowerCase();const until=(l.match(/(?:till|until|to)\s+(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)/)||[])[1];
+    const who=allPlayers().find(p=>l.includes(p.name.toLowerCase().split(' ')[0].toLowerCase()));
+    if(/^(tell|message|let)\b.*\b(squad|lads|everyone|team)\b/.test(l)){acts.push({type:'message_squad',text:s.replace(/^(tell|message|let)\s+(the\s+)?(squad|lads|everyone|team)\s*(know\s*)?(that\s*)?/i,'').replace(/^./,c=>c.toUpperCase())});return}
+    if(who&&/\b(off|out|absent|away|not available|unavailable|missing)\b/.test(l)&&!/contact|running|sprint|kick/.test(l)){acts.push({type:'absent',player:who.name,until:stDay(until)||todayK(),reason:s});return}
+    if(who&&/\b(no|off)\s+(contact|running|sprint|sprinting|kicking)|restrict|limit/.test(l)){acts.push({type:'restriction',player:who.name,body:s.replace(new RegExp('^'+who.name.split(' ')[0]+'\\s*','i'),'').replace(/^./,c=>c.toUpperCase()),until:stDay(until)});return}
+    if(who){acts.push({type:'note',player:who.name,body:s});return}
+    const tm=l.match(/(training|session|gym)\b.*?\b(?:at\s*)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);if(tm&&/add|put|training at|session at/.test(l)){let h=+tm[2];if(!tm[4]&&h<12&&h>=5)h+=12;acts.push({type:'session',title:tm[1]==='gym'?'Gym':'Squad training',day:stDay((l.match(/today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday/)||[])[0])||todayK(),start:String(h).padStart(2,'0')+':'+(tm[3]||'00')})}});
+  return acts}
+async function stSay(text){if(!text||!text.trim())return {acts:[]};
+  if(!isDemo()){try{const roster=allPlayers().map(p=>p.name).join(', ');
+    const prompt=`You are Koach, helping a GAA backroom team. Today is ${todayK()} (${DOW[parse(todayK()).getDay()]}). Squad: ${roster}.
+A staff member said: "${text.replace(/"/g,"'")}"
+Turn it into actions. Only use these types:
+- restriction {player, body (short, plain), until (YYYY-MM-DD or null)}
+- note {player, body}
+- absent {player, until (YYYY-MM-DD), reason}
+- message_squad {text (what the players should read, plain, short)}
+- message_player {player, text}
+- session {title, day (YYYY-MM-DD), start (HH:MM 24h), location or null}
+Use exact squad names. If something is unclear, leave it out. Reply as JSON only: {"actions":[...]}`;
+    const r=await fetch('/api/claude',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+SESSION.access_token},body:JSON.stringify({prompt,maxTokens:900,fast:true})});const j=await r.json();const m=(j.text||'').match(/\{[\s\S]*\}/);if(m){const o=JSON.parse(m[0]);if(o&&Array.isArray(o.actions))return {acts:o.actions,by:'koach'}}}catch(e){}}
+  return {acts:stParse(text),by:'plain'}}
+async function stRun(acts){let ok=0;for(const a of acts){const p=a.player?stFind(a.player):null;
+    if((a.type==='restriction'||a.type==='note'||a.type==='absent'||a.type==='message_player')&&!p)continue;
+    if(a.type==='restriction')ok+=await stNote(p.id,'restriction',a.body,a.until)?1:0;
+    else if(a.type==='note')ok+=await stNote(p.id,'note',a.body)?1:0;
+    else if(a.type==='absent')ok+=await stNote(p.id,'restriction','Absent'+(a.reason?': '+a.reason:''),a.until||todayK())?1:0;
+    else if(a.type==='message_squad')ok+=await stMsg('squad',a.text)?1:0;
+    else if(a.type==='message_player')ok+=await stMsg('direct:'+p.id,a.text)?1:0;
+    else if(a.type==='session')ok+=await stEvent({title:a.title,day:a.day||todayK(),start:a.start,location:a.location})?1:0}
+  SQUAD.forEach(p=>p._di={});render();return ok}
+window.__stCoach={say:stSay,run:stRun,absent:async(pid,until,reason)=>{const r=await stNote(pid,'restriction','Absent'+(reason?': '+reason:''),until||todayK());SQUAD.forEach(p=>p._di={});render();return r},
+  roster:()=>allPlayers().map(p=>({id:p.id,name:p.name,pos:p.pos||''})).sort((a,b)=>a.name.localeCompare(b.name)),today:()=>todayK(),fmt:k=>fmtK(k,{weekday:'short',day:'numeric',month:'short'}),find:n=>{const p=stFind(n);return p?{id:p.id,name:p.name}:null}};
+
 })();
 
 // 5 Dec (fix 50): one Keel gradient for every ring

@@ -55,7 +55,7 @@ function roster(){const r=[...document.querySelectorAll('.board .pt[data-player]
 function player(){if(route()!=='player')return;const pg=document.querySelector('main.page');if(!pg||pg.querySelector('.stPHead'))return;
   const wk=[...pg.querySelectorAll('section.card')].find(s=>/Worth knowing/.test(txt(s,'h2')));if(!wk)return;const it=wk.querySelector('b');if(!it)return;
   const sub=it.parentElement&&it.parentElement.querySelector('span,small,p');const nm=[...pg.querySelectorAll('h1,h2')].map(h=>h.textContent.trim()).find(t=>t&&!/Player|review|Worth|Balance|Sleep|Training|How they|Staff notes|Keel week|Also from|Body map/i.test(t))||'';
-  const h=document.createElement('div');h.className='stPHead stMsg';h.innerHTML=`<div class="stMsgE">${esc(nm)}</div><div class="stMsgH">${esc(it.textContent.trim())}${sub&&/worse/i.test(sub.textContent)?', getting worse':''}.</div>`;
+  const h=document.createElement('div');h.className='stPHead stMsg';h.innerHTML=`<div class="stMsgE">${esc(nm)}</div><div class="stMsgH">${esc(it.textContent.trim().replace(/^Restriction:\s*/,'').replace(/^Absent:\s*(.+)$/,(m,r)=>'Absent ('+r.toLowerCase()+')').replace(/\.$/,''))}${sub&&/worse/i.test(sub.textContent)?', getting worse':''}.</div>`;
   const back=pg.querySelector(':scope>.btn, :scope>button');const at=back&&back.nextSibling?back.nextSibling:pg.firstChild;pg.insertBefore(h,at);
   const slides=[...pg.querySelectorAll(':scope>*')].find(e=>/Player review slides/.test(e.textContent)&&e.textContent.length<600);if(slides)pg.appendChild(slides)}
 // phone bar: Squad, Calendar, +, Messages, Backroom
@@ -70,10 +70,43 @@ function sideAdd(){const f=document.querySelector('.side .foot');if(f&&!f.queryS
 function close(){document.getElementById('stSheet')?.remove();document.getElementById('stScrim')?.remove()}
 function sheet(html){close();const s=document.createElement('div');s.id='stScrim';s.addEventListener('click',close);const d=document.createElement('div');d.id='stSheet';d.setAttribute('role','dialog');d.setAttribute('aria-label','Add');d.innerHTML='<div class="grab"></div>'+html;document.body.append(s,d)}
 function addSheet(){const T=(id,l,c,ico)=>`<button type="button" class="stT" data-stdo="${id}" style="--c:${c}"><span class="stLi">${ico}</span>${l}</button>`;
-  sheet(`<h2>Add</h2><button type="button" class="stAsk" data-stdo="ask"><span class="stLi">${MIC}</span><span><b>Ask Koach</b><small>About the squad: who's trending towards trouble, what to change</small></span></button>
-  <div class="stGrid">${T('msgsquad','Message squad','var(--k-sky,#7FD3FF)',I('<path d="M4 5h16v11H8l-4 4Z"/>'))}${T('session','Add session','var(--blue)',I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'))}${T('restriction','Restriction','var(--caution)',I('<path d="M5 21V4h11l-2 4 2 4H5"/>'))}${T('note','Note on a player','var(--k-violet,#B9A0FF)',I('<path d="M5 3h10l4 4v14H5Z"/><path d="M9 12h6M9 16h4"/>'))}${T('test','Test result','var(--good)',I('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>'))}${T('msgplayer','Message a player','var(--k-pink,#F07BC0)',I('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'))}</div>`)}
-function pickSheet(kind){if(!ROSTER.length){close();location.hash='#today';return}
-  sheet(`<button type="button" class="stBackLink" data-stadd>‹ Add</button><h2>${kind==='restriction'?'Restriction for':'Note on'} which player?</h2><div class="stPick">${ROSTER.map(p=>`<button type="button" data-stpl="${esc(p.id)}" data-stkind="${kind}">${esc(p.name)}<small>${esc(p.pos)}</small></button>`).join('')}</div>`)}
+  sheet(`<h2>Add</h2><button type="button" class="stAsk" data-stdo="say"><span class="stLi">${MIC}</span><span><b>Just say it</b><small>"Darragh off contact till Monday, tell the squad training's at 8"</small></span></button>
+  <div class="stGrid">${T('msgsquad','Message squad','var(--k-sky,#7FD3FF)',I('<path d="M4 5h16v11H8l-4 4Z"/>'))}${T('session','Add session','var(--blue)',I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'))}${T('restriction','Restriction','var(--caution)',I('<path d="M5 21V4h11l-2 4 2 4H5"/>'))}${T('note','Note on a player','var(--k-violet,#B9A0FF)',I('<path d="M5 3h10l4 4v14H5Z"/><path d="M9 12h6M9 16h4"/>'))}${T('test','Test result','var(--good)',I('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>'))}${T('absent','Mark absent','var(--k-pink,#F07BC0)',I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'))}</div>
+  <button type="button" class="stLink" data-stdo="ask">Ask Koach about the squad ›</button>`)}
+// Just say it: talk or type, Koach turns it into actions, nothing happens until you tap Do it
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function saySheet(text){sheet(`<button type="button" class="stBackLink" data-stadd>‹ Add</button><h2>Just say it</h2>
+  <div class="stSay"><textarea id="stSayT" rows="3" placeholder="e.g. Darragh off contact till Monday. Tell the squad training's at 8 tonight.">${esc(text||'')}</textarea>
+  <div class="stSayRow">${SR?`<button type="button" class="stMicBig" data-stlisten aria-label="Talk">${MIC}</button><small id="stSayHint">Tap to talk</small>`:'<small>Type it in</small>'}<span style="flex:1"></span><button type="button" class="btn" data-stsaygo>Next</button></div></div>
+  <p class="stFine">Koach reads it and shows you what it will do. Nothing is saved or sent until you tap Do it.</p>`);if(!SR)setTimeout(()=>document.getElementById('stSayT')?.focus(),200)}
+function listen(){const t=document.getElementById('stSayT'),b=document.querySelector('[data-stlisten]'),h=document.getElementById('stSayHint');if(!SR||!t)return;
+  if(rec){try{rec.stop()}catch(e){}rec=null;b&&b.classList.remove('on');return}
+  rec=new SR();rec.lang='en-IE';rec.interimResults=true;rec.continuous=false;const base=t.value?t.value.trim()+' ':'';
+  rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;t.value=base+s};
+  rec.onend=()=>{rec=null;b&&b.classList.remove('on');h&&(h.textContent='Tap to talk');if(t.value.trim())goSay()};
+  rec.onerror=()=>{h&&(h.textContent="Couldn't hear that, type it in")};
+  b&&b.classList.add('on');h&&(h.textContent='Listening… tap to stop');try{rec.start()}catch(e){}}
+const ACTL={restriction:['Restriction','var(--caution)'],note:['Note','var(--k-violet,#B9A0FF)'],absent:['Absent','var(--k-pink,#F07BC0)'],message_squad:['Message the squad','var(--k-sky,#7FD3FF)'],message_player:['Message','var(--k-pink,#F07BC0)'],session:['Calendar','var(--blue)']};
+let PEND=[];
+async function goSay(){const C=window.__stCoach;const t=document.getElementById('stSayT');if(!C||!t||!t.value.trim())return;const text=t.value.trim();
+  const box=document.querySelector('#stSheet .stSay');if(box)box.insertAdjacentHTML('afterend','<div class="stWait"><i></i><i></i><i></i><span>Koach is reading it</span></div>');
+  const r=await C.say(text);PEND=(r.acts||[]).map(a=>Object.assign({},a,{on:true}));
+  if(!PEND.length){sheet(`<button type="button" class="stBackLink" data-stdo="say">‹ Back</button><h2>Didn't catch that</h2><p class="stFine">Try naming the player and what to do, like "Niall no sprinting till Friday" or "tell the squad gym is at 7".</p>`);return}
+  const line=a=>{const [l,c]=ACTL[a.type]||['',''];const who=a.player?(C.find(a.player)||{}).name||a.player:'';
+    const what=a.type==='session'?`${esc(a.title||'Training')}, ${esc(C.fmt(a.day||C.today()))}${a.start?' at '+esc(a.start):''}`:a.type==='absent'?`${esc(who)} until ${esc(C.fmt(a.until||C.today()))}`:a.type==='restriction'?`${esc(who)}: ${esc(a.body)}${a.until?' (until '+esc(C.fmt(a.until))+')':''}`:a.type==='note'?`${esc(who)}: ${esc(a.body)}`:a.type==='message_player'?`${esc(who)}: "${esc(a.text)}"`:`"${esc(a.text)}"`;
+    return `<label class="stAct" style="--c:${c}"><input type="checkbox" data-stpend checked><span><b>${l}</b><span>${what}</span></span></label>`};
+  sheet(`<button type="button" class="stBackLink" data-stsayedit>‹ Change it</button><h2>Koach will do this</h2><div class="stActs">${PEND.map(line).join('')}</div>
+  <div class="stSayRow" style="margin-top:14px"><span style="flex:1"></span><button type="button" class="btn" data-stdoit>Do it</button></div>`);saySheet.last=text}
+async function doIt(){const C=window.__stCoach;const ticks=[...document.querySelectorAll('[data-stpend]')];const acts=PEND.filter((a,i)=>ticks[i]&&ticks[i].checked);close();if(!acts.length)return;const n=await C.run(acts);stToast(n===acts.length?'Done':`Done ${n} of ${acts.length}`)}
+function stToast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2600)}
+// Mark absent: pick a player, a day it runs to, a reason
+function absentSheet(id){const C=window.__stCoach;const p=C.roster().find(x=>x.id===id);if(!p)return;const t=C.today();
+  sheet(`<button type="button" class="stBackLink" data-stdo="absent">‹ Players</button><h2>${esc(p.name)} is absent</h2>
+  <div class="stField"><label>Until</label><input type="date" id="stAbU" value="${t}" min="${t}"></div>
+  <div class="stField"><label>Why</label><div class="seg" id="stAbR">${['Work','Sick','Family','Away','Other'].map((r,i)=>`<button type="button" data-stabr="${r}" aria-pressed="${i===0}">${r}</button>`).join('')}</div></div>
+  <p class="stFine">He shows as Unavailable until then, the same as an injury.</p><div class="stSayRow"><span style="flex:1"></span><button type="button" class="btn" data-stabgo="${esc(id)}">Mark absent</button></div>`)}
+function pickSheet(kind){try{if(window.__stCoach)ROSTER=window.__stCoach.roster()}catch(e){}if(!ROSTER.length){close();location.hash='#today';return}
+  sheet(`<button type="button" class="stBackLink" data-stadd>‹ Add</button><h2>${kind==='restriction'?'Restriction for which player?':kind==='absent'?'Who is absent?':'Note on which player?'}</h2><div class="stPick">${ROSTER.map(p=>`<button type="button" data-stpl="${esc(p.id)}" data-stkind="${kind}">${esc(p.name)}<small>${esc(p.pos)}</small></button>`).join('')}</div>`)}
 function when(test,fn,tries=30){const go=()=>{const x=test();if(x)return fn(x);if(--tries>0)setTimeout(go,120)};go()}
 function doAct(w){close();
   if(w==='ask'){location.hash='#gps';when(()=>[...document.querySelectorAll('section.card')].find(s=>/Ask Koach/.test(txt(s,'h2'))),c=>{c.scrollIntoView({behavior:'smooth',block:'start'});const i=c.querySelector('textarea,input');if(i)setTimeout(()=>i.focus(),400)});return}
@@ -81,13 +114,20 @@ function doAct(w){close();
   if(w==='msgplayer'){location.hash='#messages';return}
   if(w==='session'){location.hash='#calendar';when(()=>document.querySelector('[data-evnew]'),b=>b.click());return}
   if(w==='test'){location.hash='#tests';when(()=>document.getElementById('tNew'),b=>{b.click();when(()=>[...document.querySelectorAll('h2')].find(h=>/Record results/.test(h.textContent)),h=>h.scrollIntoView({behavior:'smooth',block:'start'}))});return}
-  if(w==='restriction'||w==='note'){pickSheet(w);return}}
+  if(w==='restriction'||w==='note'||w==='absent'){pickSheet(w);return}
+  if(w==='say'){saySheet(saySheet.last||'');return}}
 function toPlayer(id,kind){close();location.hash='#player/'+id;
   when(()=>document.querySelector(`[data-set="noteKind"][data-val="${kind}"]`),b=>{if(b.getAttribute('aria-pressed')!=='true')b.click();when(()=>{const f=document.querySelector('form textarea');return f},t=>{t.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>t.focus(),400)})})}
 document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
   if(c('[data-stadd]')){e.preventDefault();e.stopPropagation();addSheet();return}
   if(x=c('[data-stdo]')){e.preventDefault();doAct(x.dataset.stdo);return}
-  if(x=c('[data-stpl]')){e.preventDefault();toPlayer(x.dataset.stpl,x.dataset.stkind);return}
+  if(x=c('[data-stpl]')){e.preventDefault();if(x.dataset.stkind==='absent')absentSheet(x.dataset.stpl);else toPlayer(x.dataset.stpl,x.dataset.stkind);return}
+  if(c('[data-stlisten]')){e.preventDefault();listen();return}
+  if(c('[data-stsaygo]')){e.preventDefault();goSay();return}
+  if(c('[data-stsayedit]')){e.preventDefault();saySheet(saySheet.last||'');return}
+  if(c('[data-stdoit]')){e.preventDefault();doIt();return}
+  if(x=c('[data-stabr]')){e.preventDefault();x.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===x));return}
+  if(x=c('[data-stabgo]')){e.preventDefault();const u=document.getElementById('stAbU').value;const r=(document.querySelector('[data-stabr][aria-pressed="true"]')||{}).dataset;const why=r?r.stabr:'';close();window.__stCoach.absent(x.dataset.stabgo,u,why).then(ok=>ok&&stToast('Marked absent'));return}
   if(c('[data-stask]')){e.preventDefault();doAct('ask');return}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 let busy=false,q=0;
