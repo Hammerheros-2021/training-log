@@ -9,8 +9,8 @@ T='iso(todayDate())'
 with browser() as b:
     a=App(b,360,780,stub='sbstub_db.js',clock='2026-12-07T18:00:00').open();a.ev(SAMPLE)
     a.ev(f"(()=>{{delete logs[{T}];if(days[{T}])days[{T}].niggles=[];return 1}})()")
-    goto(a,'#training',"tView='today';sel=todayDate();sDraft=null;");a.pg.click('[data-kqlog]');a.pg.click('#logForm [data-v="partial"]');a.wait(300)
-    ok(a.ev("!document.querySelector('#logForm').classList.contains('kqhide')"),'log form stays open after picking Partial')
+    goto(a,'#training',"tView='today';sel=todayDate();sDraft=null;");a.pg.click('[data-kqlog]');a.pg.click('[data-kqlm="chg"]');a.wait(200);a.pg.click('[data-kqls="partial"]');a.wait(300)
+    ok(a.ev("!document.querySelector('#logForm').classList.contains('kqhide')"),'log form stays open after picking Part of it');a.pg.click('[data-kqlm="plan"]');a.wait(300)
     a.pg.click('[data-p3dap]');a.wait(1200)
     ok(a.ev("(localStorage.getItem('__kqdb')||'').includes('planRpe')"),'Done as planned is in the database')
     ok(a.ev(f"logs[{T}].status==='done'&&logs[{T}].rpe===null&&sRPE(logs[{T}])>0"),'no made-up effort rating, and the session still counts')

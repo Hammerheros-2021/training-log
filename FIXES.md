@@ -223,7 +223,16 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 5. Patterns draws its cards once (Niggle-free was repeating for new users).
 6. Niggles, lower back down, at 3+ today or 2+ on two of the last three days: no sprints or jumps, deadlift and split squat lighter, Threshold and Speed + long become an easy run. 5 or more: skip training, get it looked at, no Start button. Same words on Today, Plan, in the session and on Keel Staff. Eased sessions never trigger "too easy, step it up". Evan has been asked to look over the rule; answer not in yet.
 - New check: tools/qa/batch64.py. Protein, carbs and fat rings are no longer flagged for not being in the gradient.
-- Next: 65, the looks, flow and wording items from the same review. Check each against the latest code first.
+- Next: 66, the looks, flow and wording items from the same review. Check each against the latest code first.
+
+## 65. Check-in and Log it, from Darren's screenshots (8 Dec)
+- Status: BUILT, NOT PUSHED. Goes with 64 once Darren has seen the previews.
+1. Check-in: Today looks like is gone. The session question is gone; Koach gives a line instead (get it in, or well done if it's logged). Not training today is Skip on Plan, which also switches food targets to a rest day.
+2. Sleep bar: same look, 5 minute steps, no jump when you grab a handle, and − / + for the exact time (hold to keep going). Opening the check-in no longer rounds logged times.
+3. Phone away: hours follow the bedtime as you change it. Time and − / + beside the label, blue fill.
+4. Fell asleep is the same switch as Woke in the night: Straight away / Took a while.
+5. Log it: one switch (As planned, Changed, Missed) and one main button. Mint button, scroll wheels and the half-way slider are gone. Skipping how hard no longer saves a made-up 6. A failed save is not shown as done.
+- New check: tools/qa/batch65.py
 
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.

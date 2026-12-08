@@ -597,16 +597,39 @@ function sessionForm(d,pl){
   if(k==='T'&&!test)spec=`<label class="toggle"><input id="f-swap" type="checkbox" ${f.swap?'checked':''} data-bind="s.swap"> Did a ${esc(TNAME.H)} instead</label>`+(f.swap?'':`<div class="field"><label class="label" for="f-pace">Average rep pace</label><input id="f-pace" type="text" inputmode="numeric" placeholder="4:35" value="${esc(f.pace||'')}" data-bind="s.pace"></div>`);
   if(test)spec=`<div class="field"><label class="label" for="f-5k">5 km time (min:sec)</label><input id="f-5k" type="text" inputmode="numeric" placeholder="21:30" value="${esc(f.fivek||'')}" data-bind="s.fivek"></div>`;
   if(isH||f.isClass)spec+=hyroxScanHTML();
-  return `<form class="form" id="logForm" autocomplete="off" style="border-top:1px solid var(--line)">
-    <div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Log session</h3>${has?'<span class="label" style="color:var(--ok)">Saved</span>':future?'<span class="label">Upcoming</span>':''}</div>
-    <div class="field"><span class="label">How did it go?</span>${seg('s','status',['done','partial','missed'],f.status,['Done','Partial','Missed'],'status')}</div>
-    <div class="field"><span class="label">How long</span><div class="p3dur">${[20,30,45,60,75,90].map(m=>`<button type="button" data-p3dur="${m}" aria-pressed="${+f.dur===m}">${m}</button>`).join('')}<input id="f-dur" type="number" inputmode="numeric" aria-label="Minutes" value="${f.dur??''}" data-bind="s.dur" placeholder="min"></div></div>
-    <div class="field p3eff"><div class="p3effh"><span class="label" style="margin:0">How hard</span><b id="f-rpeW">${f.rpe?f.rpe+'/10':'–'}</b></div><input type="range" id="f-rpe" min="1" max="10" step="1" value="${f.rpe||6}" data-bind="s.rpe" aria-label="How hard, 1 to 10"><div class="p3rpel"><small>Easy</small><small>Flat out</small></div></div>
-    ${spec}
-    <div class="field"><label class="label" for="f-notes">Notes</label><textarea id="f-notes" placeholder="How it felt, what you changed" data-bind="s.notes">${esc(f.notes||'')}</textarea></div>
-    <div class="actions"><button class="primary" type="submit">${has?'Update log':'Save log'}</button>
-    ${has?(confirmDel?`<button type="button" class="ghost danger" id="delYes">Delete</button><button type="button" class="ghost" id="delNo">Keep</button>`:`<button type="button" class="ghost" id="delAsk">Delete</button>`):''}</div></form>`;
-}
+  return kqLogForm(d,pl,f,has,test,isH)}
+// 8 Dec: As planned, Changed or Missed
+let KQLM={k:null,m:null};
+const kqNudge=(id,v,start,step,unit,lab)=>`<div class="kqlr"><span>${lab}</span><div class="kqnud"><button type="button" data-kqnud="${id}" data-d="-${step}" aria-label="${lab}, less">−</button><b class="num" data-kqnv="${id}">${v===''||v==null?'–':esc(v)}</b><small>${unit}</small><button type="button" data-kqnud="${id}" data-d="${step}" aria-label="${lab}, more">+</button></div><input type="hidden" id="${id}" data-wh="1" data-start="${start}" value="${esc(v??'')}"></div>`;
+function kqLogForm(d,pl,f,has,test,isH){const k=iso(d),t=pl.type;if(KQLM.k!==k)KQLM={k,m:null};const m=KQLM.m||(f.status==='missed'?'miss':f.status||has?'chg':'plan');const min=(kqEased(k)||{}).min||p3PlanMin(pl);const lastOf=(x,y)=>{const q=Object.values(L()).filter(l=>l&&l[x]).sort((p,r)=>String(r.date).localeCompare(String(p.date)))[0];return q?q[x]:y};
+  const run=m!=='miss'?(test?kqNudge('f-5k',f.fivek||'','22:00',5,'','5 km time'):t==='T'&&!f.swap&&!kqEased(k)?kqNudge('f-pace',f.pace||'',lastOf('pace','4:45'),5,'/km','Rep pace'):''):'';
+  const note=ph=>`<textarea id="f-notes" rows="1" aria-label="Notes" placeholder="${ph}" data-bind="s.notes">${esc(f.notes||'')}</textarea>`;
+  const body=m==='plan'?run:m==='miss'?note('What got in the way? Optional'):`<div class="kqlr"><span>How much</span>${p3Switch('data-kqls',[['done','All of it'],['partial','Part of it']],f.status||'done')}</div>
+    ${kqNudge('f-dur',f.dur||min,min,5,'min','Time')}${t==='S'?kqNudge('f-tb',f.tb,lastOf('tb',60),2.5,'kg',esc(KEYLIFTS[0]||'Main lift'))+kqNudge('f-ss',f.ss,lastOf('ss',40),2.5,'kg',esc(KEYLIFTS[1]||'Second lift')):''}${run}
+    ${t==='T'&&!test?`<div class="kqlr"><span>Did</span>${p3Switch('data-kqlsw',[['0','Threshold'],['1','Class']],f.swap?'1':'0')}</div>`:''}
+    <div class="kqlh p1sl"><div><span>How hard</span><b id="f-rpeW">${f.rpe?f.rpe+'/10':'Optional'}</b></div><input type="range" id="f-rpe" min="0" max="10" step="1" value="${f.rpe||0}" style="--p:${(f.rpe||0)*10}%" data-bind="s.rpe" aria-label="How hard, 1 to 10"><div><small>Easy</small><small>Flat out</small></div></div>
+    ${isH||f.isClass?hyroxScanHTML():''}${note('Notes, optional')}`;
+  return `<form class="form kqlf" id="logForm" autocomplete="off">
+    ${p3Switch('data-kqlm',[...(has?[]:[['plan','As planned']]),['chg',has?'Did it':'Changed'],['miss','Missed']],m)}${body}
+    <div class="kqlb">${m==='plan'?`<button type="button" class="primary" data-p3dap="${min}">Done, ${min} min</button>`:`<button class="primary" type="submit">${m==='miss'?'Save as missed':'Save'}</button>`}
+    ${has?(confirmDel?`<button type="button" class="ghost danger" id="delYes">Delete</button><button type="button" class="ghost" id="delNo">Keep</button>`:`<button type="button" class="ghost" id="delAsk">Delete</button>`):''}</div></form>`}
+// hidden inputs carry the numbers; keep the draft in step so a redraw never loses them
+const KQLF={'f-dur':'dur','f-tb':'tb','f-ss':'ss','f-pace':'pace','f-5k':'fivek'};
+function kqNudgeBy(b){const id=b.dataset.kqnud,i=document.getElementById(id);if(!i||!sDraft)return;const st=+b.dataset.d;let v;
+  if(id==='f-pace'||id==='f-5k'){const c=i.value?toSec(i.value)+st:toSec(i.dataset.start);v=`${Math.floor(Math.max(60,c)/60)}:${String(Math.round(Math.max(60,c)%60)).padStart(2,'0')}`}
+  else v=i.value===''?+i.dataset.start:Math.max(id==='f-dur'?5:0,Math.min(300,+i.value+st));
+  i.value=v;sDraft[KQLF[id]]=v;sDirty=true;const w=document.querySelector(`[data-kqnv="${id}"]`);if(w)w.textContent=v}
+function kqTimeBy(b){const id=b.dataset.kqtn,o=P3TMB[id],el=document.querySelector(`[data-p3tmb="${id}"]`);if(!o||!el)return;const h=b.dataset.h==='p'?'a':b.dataset.h,d=+b.dataset.d,g=o.gap||30;const set=b.dataset.h!=='p'||!el.closest('.p3tmboff');
+  let v=!set?o.a:d>0?Math.floor(o[h]/5)*5+5:Math.ceil(o[h]/5)*5-5;v=Math.max(o.min,Math.min(o.max,v));if(o.b!=null)v=h==='a'?Math.min(v,o.b-g):Math.max(v,o.a+g);o[h]=v;p3TmbPaint(el);o.onChange&&o.onChange(o.a,o.b,true)}
+// press and hold to keep going
+(function(){let t=null,held=false,btn=null;const stop=()=>{clearTimeout(t);t=null};const go=b=>b.dataset.kqnud?kqNudgeBy(b):kqTimeBy(b);
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-kqnud],[data-kqtn]');if(!b)return;held=false;btn=b;stop();const rep=()=>{if(!btn||!btn.isConnected)return stop();held=true;go(btn);t=setTimeout(rep,110)};t=setTimeout(rep,450)});
+  ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,stop,true));
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-kqnud],[data-kqtn]'))e.preventDefault()});
+  window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqnud],[data-kqtn]');if(b){e.preventDefault();e.stopImmediatePropagation();stop();if(!held)go(b);held=false;return}
+    const x=e.target.closest&&e.target.closest('[data-kqlm],[data-kqls],[data-kqlsw]');if(!x||!sDraft)return;e.preventDefault();e.stopImmediatePropagation();readAll();sDirty=true;
+    if(x.dataset.kqlm){const m=x.dataset.kqlm;KQLM={k:iso(sel),m};sDraft.status=m==='plan'?null:m==='miss'?'missed':['done','partial'].includes(sDraft.status)?sDraft.status:'done'}
+    else if(x.dataset.kqls)sDraft.status=x.dataset.kqls;else sDraft.swap=x.dataset.kqlsw==='1';render()},true)})();
 
 // ================= hyrox scan =================
 async function scanBoard(file){
@@ -635,7 +658,7 @@ If the photo is not a workout, reply {"summary":"Not a workout board","runM":0,"
 // ================= saving =================
 async function saveLog(pl){
   readAll();const f=sDraft;
-  if(!f.status){toast('Pick Done, Partial or Missed');return}
+  if(!f.status){toast('Pick As planned, Changed or Missed');return}if(!f.rpe)f.rpe=null;if(f.status==='missed'){f.dur=null;f.rpe=null}else{if(!f.dur)f.dur=(kqEased(f.date)||{}).min||p3PlanMin(pl);if(!f.rpe)f.planRpe=(kqEased(f.date)||{}).rpe||PA_RPE[pl.type]||6}const was=logs[f.date];
   if(f.pace&&!toSec(f.pace)){toast('Type pace like 4.35 or 4:35');return}
   if(f.fivek&&!toSec(f.fivek)){toast('Type it like 21.30 or 21:30');return}
   const isH=pl.type==='H'||(pl.type==='T'&&f.swap);
@@ -643,7 +666,7 @@ async function saveLog(pl){
   if(!isH)doc.hyrox=null;
   if(doc.hyrox)doc.hyrox.items=(doc.hyrox.items||[]).filter(i=>i.name&&i.name.trim());
   logs[doc.date]=doc;sDirty=false;
-  if(logsCol){try{await logsCol.doc(doc.date).set(doc);toast('Session saved');sOpenK=null;stepDone()}catch(e){toast(e&&e.code==='quota_exceeded'?'Storage is full':'Could not save. Try again.')}}else toast('Saved on this screen only');
+  if(logsCol){try{await logsCol.doc(doc.date).set(doc);toast('Session saved');sOpenK=null;KQLM={k:null,m:null};stepDone()}catch(e){if(was)logs[doc.date]=was;else delete logs[doc.date];sDirty=true;toast(e&&e.code==='quota_exceeded'?'Storage is full':'Could not save. Try again.')}}else toast('Saved on this screen only');
   render();
 }
 async function saveDay(){
@@ -3993,7 +4016,7 @@ viewPlan=(function(old){return function(){let h=old();if(!(MYP.list||[]).length)
   for(let i=0;i<7;i++){const k=iso(addD(mon,i));const has=MYP.list.some(a=>{const t=mypAt(a,k);return t.started&&!t.finished&&t.days.length});if(has)h=h.replace(new RegExp(`(class="p3wk1[^"]*" data-goto="${k}"[^>]*>)`),'$1<span class="p3wteam">S&amp;C</span>')}
   return h}})(viewPlan);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3dur]');if(!b)return;const i=document.getElementById('f-dur');if(!i)return;i.value=b.dataset.p3dur;i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelectorAll('[data-p3dur]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-document.addEventListener('input',e=>{if(e.target.id==='f-rpe'){const w=document.getElementById('f-rpeW');if(w)w.textContent=e.target.value+'/10'}});
+document.addEventListener('input',e=>{if(e.target.id==='f-rpe'){const w=document.getElementById('f-rpeW');if(w)w.textContent=+e.target.value?e.target.value+'/10':'Optional'}});
 // Plan > Day: when the team has a session that day, your own plan's session folds away
 function p3DayFold(){if(tab()!=='training'||tView!=='today'||!(MYP.list||[]).length)return;const k=iso(sel);const has=MYP.list.some(a=>{const t=mypAt(a,k);return t.started&&!t.finished&&t.days.length});if(!has)return;
   const f=document.querySelector('#app #logForm');const card=f&&f.closest('article,section.card,.card');if(!card||card.closest('.p3own'))return;const d=document.createElement('details');d.className='card p3own';d.innerHTML='<summary><b>Your own plan for today</b><small>Your team session comes first</small></summary>';card.replaceWith(d);d.appendChild(card)}
@@ -6488,7 +6511,19 @@ const _p3CiOpen=p1CiOpen;
 p1CiOpen=function(){_p3CiOpen.apply(this,arguments);const c=P1.ci;if(!c)return;const d=D()[c.k]||{};c.had=new Set(['sleepQ','energy','mood','stress','sore'].filter(x=>d[x]!=null));c.touched=new Set();
   let qm=true;try{qm=localStorage.getItem('p3cifull')!=='1'}catch(e){}c.quick=qm;c.off=new Set(d.ciOff||[]);c.feel=d.feel||null;
   const prev=Object.values(D()).filter(x=>x&&x.bed&&x.wake&&x.date!==c.k).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];c.prevBW=prev?{bed:prev.bed,wake:prev.wake}:null;c.sleepSet=!!(d.bed&&d.wake);
-  c.bed=p3SnapT(c.bed,10);c.wake=p3SnapT(c.wake,10);p1CiDraw()};
+  p1CiDraw()};
+// a line from Koach about today's session, not a question. Skip lives on Plan
+function kqCiSession(k,p){const l=L()[k]||{},d=D()[k]||{};const nm=TNAME[p.type];const today=k===iso(todayDate());let t,x;const n=kqNigTop(k);const w=n&&kqAreaWord(n.area);const ill=d.sick&&d.sick.types&&d.sick.types.length&&!d.sick.better;
+  if(l.status==='done')[t,x]=[`${nm} done. Well done.`,n&&n.act?`Go easy on the ${w} for the rest of the day.`:today?'That one is in the bank.':''];
+  else if(l.status==='partial')[t,x]=[`${nm} partly done. Well done.`,'Some is always better than none.'];
+  else if((d.extras||[]).length)[t,x]=['Training done. Well done.',''];
+  else if(!today||l.status==='missed')return '';
+  else if(kqNigStop(k))[t,x]=['No training today.',kqNigLine(k,p.type).t];
+  else if(ill)[t,x]=['Rest up today.','The session will keep until you are better.'];
+  else if(d.trainIntent==='no')[t,x]=['Day off training.','Enjoy the rest. Back at it tomorrow.'];
+  else if(n&&n.act)[t,x]=[`${nm} today, eased for the ${w}.`,'Get it in, and stop if it gets sore.'];
+  else [t,x]=[`${nm} today.`,n?`Get it in, and mind the ${w}.`:'Get it in. You will feel better for it.'];
+  return `<section class="p1blk p3qci kqcis"><i>${ico('sparkles')}</i><div><b>${esc(t)}</b>${x?`<small>${esc(x)}</small>`:''}</div></section>`}
 function p3QuickCiHTML(c){const h=p1SleepCalc(c);const p=planFor(parse(c.k));const planned=!!(p&&p.type!=='R'&&!p.pre);const same=c.prevBW&&c.prevBW.bed===c.bed&&c.prevBW.wake===c.wake;const s=c.sick||{types:[]};
   const sickOn=c.off.has('unwell');
   return `<div class="kshead"><div><h2>Morning check-in</h2><small class="ds">${fmtD(parse(c.k),{weekday:'long',day:'numeric',month:'short'})}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
@@ -6499,7 +6534,7 @@ function p3QuickCiHTML(c){const h=p1SleepCalc(c);const p=planFor(parse(c.k));con
   <section class="p1blk p3qci"><h3>How do you feel?</h3><div class="p3feel">${P3FEEL.map(([v,l])=>`<button type="button" data-p3feel="${v}" aria-pressed="${+c.feel===v}"><i class="p3fd p3fd${v}"></i><span>${l}</span></button>`).join('')}</div></section>
   <section class="p1blk p3qci"><h3>Anything off? <small class="ds">Skip if not</small></h3><div class="p3off">${P3OFF.map(([v,l])=>`<button type="button" data-p3off="${v}" aria-pressed="${c.off.has(v)}">${l}</button>`).join('')}<a class="p3offn" href="#checkin" id="p1Hurt">${ico('heart-pulse')} Niggle or injury</a></div>
     ${sickOn?`<div class="p1cof p3sickq">${SICK.map(x=>`<button type="button" data-p1sick="${x}" aria-pressed="${(s.types||[]).includes(x)}">${x}</button>`).join('')}</div>`:''}</section>
-  ${planned?`<section class="p1blk p3qci"><h3>Today: ${esc(TNAME[p.type])}</h3>${p1Seg('trainIntent',[['yes','Yes, doing it'],['no','Not today']],c.trainIntent)}</section>`:''}
+  ${planned?kqCiSession(c.k,p):''}
   <button type="button" class="primary p1save" id="p1CiSave" ${c.busy||!c.feel||!c.sleepSet?'disabled':''}>${c.busy?'Saving…':!c.sleepSet?'Set your sleep times':!c.feel?'Pick how you feel':'Done'}</button>
   <button type="button" class="linkbtn p3full" data-p3cifull="1">Full check-in: sleep detail and sliders ›</button>`}
 function p3QciSleep(){const c=P1.ci;if(!c)return;const h=p1SleepCalc(c);const b=document.querySelector('.p3qsl');if(b)b.textContent=h!=null?h+' h':'–';const sm=document.querySelector('[data-p3same]');if(sm){const on=c.prevBW&&c.prevBW.bed===c.bed&&c.prevBW.wake===c.wake;sm.classList.toggle('on',!!on);sm.setAttribute('aria-pressed',!!on)}
@@ -6530,17 +6565,13 @@ p1CiSave=(function(old){return async function(){const c=P1.ci;if(c&&c.quick&&(!c
 
 // ---- session log: one tap "Done as planned", and one feedback question at a time ----
 function p3PlanMin(pl){if(!pl)return 45;const wi=pl.wk-1;const t=pl.type;if(t==='E')return (+EASY[wi]||30)+15;if(t==='S')return 60;if(t==='T')return 50;if(t==='X')return 70;if(t==='H')return 60;return 45}
-render=(function(old){return function(){old.apply(this,arguments);try{const f=document.getElementById('logForm');if(!f||f.querySelector('.p3dap'))return;const st=f.querySelector('[data-bind="s.status"],.seg');
-  const k=sOpenK||iso(sel);const pl=planFor(parse(k));if(!pl||pl.type==='R'||k>iso(todayDate())||(L()[k]&&L()[k].status))return;const h3=f.querySelector('h3');if(!h3)return;
-  h3.parentElement.insertAdjacentHTML('afterend',`<button type="button" class="p3dap" data-p3dap="${(kqEased(k)||{}).min||p3PlanMin(pl)}">${ico('check')} Done as planned <small>${(kqEased(k)||{}).min||p3PlanMin(pl)} min · saves straight away</small></button>`)}catch(e){}}})(render);
 // one tap saves it. Planned minutes and effort stand in until you say otherwise; the slider after is optional
-let P3DAPB=false,KQRATED=null; // KQRATED: the day whose effort slider was really moved
-document.addEventListener('input',e=>{if(e.target&&e.target.id==="f-rpe")KQRATED=iso(sel)});
+let P3DAPB=false;
 async function p3LogPut(k,doc){const was=logs[k];logs[k]=doc;if(!logsCol)return true;try{await logsCol.doc(k).set(doc);return true}catch(e){if(was)logs[k]=was;else delete logs[k];toast(e&&e.code==='quota_exceeded'?'Storage is full. Not saved.':'Could not save. Try again.',4000);return false}}
 async function p3DoneAsPlanned(k,min){const pl=planFor(parse(k));if(P3DAPB||!pl||pl.type==='R'||k>iso(todayDate()))return;
-  const rated=KQRATED===k;readAll();const f=clone(sDraft||blankLog(k));if(!rated)f.rpe=null;
+  readAll();const f=clone(sDraft||blankLog(k));f.rpe=null;
   if(f.pace&&!toSec(f.pace)){toast('Type pace like 4.35 or 4:35');return}if(f.fivek&&!toSec(f.fivek)){toast('Type it like 21.30 or 21:30');return}
-  const type=pl.type==='T'&&f.swap?'H':pl.type;const doc={...f,date:k,status:'done',dur:+f.dur||min,planRpe:(kqEased(k)||{}).rpe||PA_RPE[type]||6,...(kqEased(k)?{eased:true}:{}),wk:pl.wk,slot:pl.type,type,savedAt:new Date().toISOString()};
+  const type=pl.type==='T'&&f.swap?'H':pl.type;const doc={...f,date:k,status:'done',dur:min,planRpe:(kqEased(k)||{}).rpe||PA_RPE[type]||6,...(kqEased(k)?{eased:true}:{}),wk:pl.wk,slot:pl.type,type,savedAt:new Date().toISOString()};
   if(type!=='H')doc.hyrox=null;else if(doc.hyrox)doc.hyrox.items=(doc.hyrox.items||[]).filter(i=>i.name&&i.name.trim());
   P3DAPB=true;try{if(await p3LogPut(k,doc)){sDraft=null;sDirty=false;sOpenK=null;returnTo=null;P2V++;toast('Session saved')}}finally{P3DAPB=false}render()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3dap]');if(!b)return;e.preventDefault();p3DoneAsPlanned(iso(sel),+b.dataset.p3dap)});
@@ -7515,8 +7546,7 @@ function p3JbCiHTML(c){const L=p3JbList();const yk=iso(addD(parse(c.k),-1));cons
     ${(c.wkAdd||[]).length?`<div class="p3wadd">${c.wkAdd.map((t,i)=>`<span>+ ${esc(t.n)} <small>${t.min} min</small><button type="button" data-p3w="ciaddx" data-i="${i}" aria-label="Remove">${ico('x')}</button></span>`).join('')}</div>`:''}
     ${c.wkSay?`<div class="p3wsay"><textarea id="p3wci" rows="2" placeholder="e.g. Normal day plus two hours fencing">${esc(c.wkText||'')}</textarea><div class="p3wsb">${speakBtn('p3wci')}<button type="button" class="primary" data-p3w="ciparse" ${c.wkBusy?'disabled':''}>${c.wkBusy?'Working it out…':'Add'}</button></div></div>`:''}
     ${L.length?`<button type="button" class="linkbtn p3wedl" data-p3w="open">Edit work days ›</button>`:''}</section>`;
-  const tod=L.length?`<section class="p1blk p3qci"><h3>Today looks like <small class="ds">Optional</small></h3><div class="p3off">${L.map(t=>chip(t.id,t.name,c.wkPlan,'plan')).join('')}${chip('off','Desk / off',c.wkPlan,'plan')}</div></section>`:'';
-  return yes+tod}
+  return yes}
 const _p3qci=p3QuickCiHTML;
 p3QuickCiHTML=function(c){const h=_p3qci(c);const i=h.indexOf('<button type="button" class="primary p1save"');return i<0?h:h.slice(0,i)+p3JbCiHTML(c)+h.slice(i)};
 const _p3ciOpenW=p1CiOpen;
@@ -8401,32 +8431,34 @@ function p3TmbFmt(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor
 function p3TmbMin(t,lo){if(!t)return null;const [h,mm]=String(t).split(':').map(Number);let v=h*60+(mm||0);while(v<lo)v+=1440;return v}
 const P3TMB_IC={moon:'<svg viewBox="0 0 24 24" width="17" height="17" fill="#5B6CFF"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',sun:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F2B94B" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="#F2B94B"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',dot:'<i style="width:10px;height:10px;border-radius:50%;background:#5B6CFF;display:block"></i>',play:'<svg viewBox="0 0 24 24" width="14" height="14" fill="#5B6CFF"><path d="M7 5v14l12-7z"/></svg>',stop:'<svg viewBox="0 0 24 24" width="12" height="12" fill="#F2B94B"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'};
 // o: {min,max,step,a,b(optional),icA,icB,ticks:[...],grad,onChange(a,b),big:true}
+const kqTN=(id,h,v,lab)=>`<div class="kqnud"><button type="button" data-kqtn="${id}" data-h="${h}" data-d="-5" aria-label="${lab}, 5 minutes earlier">−</button><b class="num" data-kqtv="${h}">${v}</b><button type="button" data-kqtn="${id}" data-h="${h}" data-d="5" aria-label="${lab}, 5 minutes later">+</button></div>`;
 function p3TBar(id,o){P3TMB[id]=Object.assign({step:10},o);const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';const two=o.b!=null;
   const ticks=(o.ticks||[]).map(t=>`<span style="left:${X(t)}">${p3TmbFmt(t).slice(0,2)}</span>`).join('');
-  return `<div class="p3tmb" data-p3tmb="${id}">${o.big!==false?`<div class="p3tmbbig"><b class="num p3tmbv">${two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a)}</b><span class="p3tmbr">${two?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}</span></div>`:''}
-   <div class="p3tmbt"><div class="p3tmbtr"></div>${two?`<div class="p3tmbfill" style="left:${X(o.a)};width:calc(${X(o.b)} - ${X(o.a)});${o.grad?`background:${o.grad}`:''}"></div>`:''}
+  return `<div class="p3tmb" data-p3tmb="${id}">${o.big!==false?`<div class="p3tmbbig"><b class="num p3tmbv">${two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a)}</b><span class="p3tmbr">${two&&!o.nud?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}</span></div>`:''}
+   <div class="p3tmbt"><div class="p3tmbtr"></div>${o.fill?`<div class="p3tmbfill kqpf" style="left:-20px;width:calc(${X(o.a)} + 20px)"></div>`:''}${two?`<div class="p3tmbfill" style="left:${X(o.a)};width:calc(${X(o.b)} - ${X(o.a)});${o.grad?`background:${o.grad}`:''}"></div>`:''}
     <button type="button" class="p3tmbh" data-h="a" style="left:${X(o.a)}" aria-label="${o.labA||'Time'}">${P3TMB_IC[o.icA||'dot']}</button>${two?`<button type="button" class="p3tmbh" data-h="b" style="left:${X(o.b)}" aria-label="${o.labB||'End'}">${P3TMB_IC[o.icB||'dot']}</button>`:''}
-    <div class="p3tmbk">${ticks}</div></div></div>`}
+    <div class="p3tmbk">${ticks}</div></div>${o.nud?`<div class="kqslt"><div><small>In bed</small>${kqTN(id,'a',p3TmbFmt(o.a),'In bed')}</div><div><small>Woke</small>${kqTN(id,'b',p3TmbFmt(o.b),'Woke')}</div></div>`:''}</div>`}
 function p3TmbDur(a,b){const m=Math.max(0,b-a);const h=Math.floor(m/60),mm=m%60;return `${h}<small> h</small>${mm?` ${mm}<small> m</small>`:''}`}
 function p3TmbPaint(el){const o=P3TMB[el.dataset.p3tmb];if(!o)return;const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';const two=o.b!=null;
   el.querySelector('[data-h="a"]').style.left=X(o.a);if(two){el.querySelector('[data-h="b"]').style.left=X(o.b);const f=el.querySelector('.p3tmbfill');f.style.left=X(o.a);f.style.width=`calc(${X(o.b)} - ${X(o.a)})`}
-  const bg=el.querySelector('.p3tmbbig');if(bg){bg.querySelector('.p3tmbv').innerHTML=two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a);const s=bg.querySelector('.p3tmbr');if(s)s.textContent=two?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}}
+  const bg=el.querySelector('.p3tmbbig');if(bg){bg.querySelector('.p3tmbv').innerHTML=two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a);const s=bg.querySelector('.p3tmbr');if(s)s.textContent=two&&!o.nud?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}
+  const pf=el.querySelector('.kqpf');if(pf)pf.style.width=`calc(${X(o.a)} + 20px)`;el.querySelectorAll('[data-kqtv]').forEach(b=>{b.textContent=p3TmbFmt(o[b.dataset.kqtv])})}
 (function(){let drag=null;
   const at=(el,x)=>{const o=P3TMB[el.dataset.p3tmb];const r=el.querySelector('.p3tmbt').getBoundingClientRect();let m=o.min+(x-r.left)/r.width*(o.max-o.min);m=Math.round(m/o.step)*o.step;return Math.max(o.min,Math.min(o.max,m))};
   const move=(el,h,x)=>{const o=P3TMB[el.dataset.p3tmb];let m=at(el,x);if(o.b!=null){if(h==='a')m=Math.min(m,o.b-(o.gap||30));else m=Math.max(m,o.a+(o.gap||30))}if(o[h]===m)return;o[h]=m;p3TmbPaint(el);try{navigator.vibrate&&m%60===0&&navigator.vibrate(4)}catch(e){}o.onChange&&o.onChange(o.a,o.b,false)};
   document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.p3tmbt');if(!t)return;const el=t.closest('.p3tmb');const o=P3TMB[el.dataset.p3tmb];if(!o)return;e.preventDefault();
     let h=e.target.closest('.p3tmbh');h=h?h.dataset.h:(o.b!=null?(Math.abs(at(el,e.clientX)-o.a)<Math.abs(at(el,e.clientX)-o.b)?'a':'b'):'a');
-    drag={el,h};el.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(z){}move(el,h,e.clientX)},{passive:false});
-  document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();move(drag.el,drag.h,e.clientX)},{passive:false});
+    const hb=e.target.closest('.p3tmbh');const hr=hb&&hb.getBoundingClientRect();const off=hr?e.clientX-(hr.left+hr.width/2):0;drag={el,h,off,x0:e.clientX,on:!hb};el.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(z){}if(!hb)move(el,h,e.clientX)},{passive:false});
+  document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();if(!drag.on&&Math.abs(e.clientX-drag.x0)<3)return;drag.on=true;move(drag.el,drag.h,e.clientX-drag.off)},{passive:false});
   const up=()=>{if(!drag)return;const o=P3TMB[drag.el.dataset.p3tmb];drag.el.classList.remove('drag');drag=null;o&&o.onChange&&o.onChange(o.a,o.b,true)};
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
 // sleep: one bar from 7 pm to midday, the moon is bed, the sun is waking
 function p3SleepBar(id,c,cb){const lo=19*60;let a=p3TmbMin(c.bed,lo),b=p3TmbMin(c.wake,lo+60);if(a==null)a=22*60+30;if(b==null||b<=a)b=a+8*60;a=Math.max(lo,Math.min(a,lo+17*60));b=Math.min(lo+17*60,b);
-  return p3TBar(id,{min:lo,max:lo+17*60,step:10,a,b,icA:'moon',icB:'sun',labA:'Into bed',labB:'Woke for good',gap:60,grad:'linear-gradient(90deg,#5B6CFF,#9B7BFF 55%,#F2B94B)',ticks:[20,22,24,26,28,30,32,34].map(h=>h*60),onChange:(a,b,end)=>cb(p3TmbFmt(a),p3TmbFmt(b),end)})}
+  return p3TBar(id,{min:lo,max:lo+17*60,step:5,nud:true,a,b,icA:'moon',icB:'sun',labA:'Into bed',labB:'Woke for good',gap:60,grad:'linear-gradient(90deg,#5B6CFF,#9B7BFF 55%,#F2B94B)',ticks:[20,22,24,26,28,30,32,34].map(h=>h*60),onChange:(a,b,end)=>cb(p3TmbFmt(a),p3TmbFmt(b),end)})}
 // quick check-in: the bar replaces the two wheels and the "Same as last night" button
 p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.ci;if(!c)return;const host=document.getElementById('p1Host');if(!host)return;
   if(c.quick){const bw=host.querySelector('.p3bw');if(bw&&!host.querySelector('[data-p3tmb="ci-sleep"]')){if(!c.sleepSet&&c.prevBW){c.bed=c.prevBW.bed;c.wake=c.prevBW.wake}
-      bw.outerHTML=p3SleepBar('ci-sleep',c,(bed,wake)=>{c.bed=bed;c.wake=wake;c.sleepSet=true;kqSleepOn(host);p3QciSleep()});if(!c.sleepSet)kqSleepOff(host);
+      bw.outerHTML=p3SleepBar('ci-sleep',c,(bed,wake)=>{c.bed=bed;c.wake=wake;c.sleepSet=true;kqSleepOn(host);try{p3PhoneFit()}catch(e){}p3QciSleep()});if(!c.sleepSet)kqSleepOff(host);
       const sm=host.querySelector('[data-p3same]');if(sm)sm.remove();const hd=host.querySelector('.p3qh');if(hd)hd.querySelector('.p3qsl')&&(hd.querySelector('.p3qsl').style.display='none');p3QciSleep()}}
   else{const wb=host.querySelector('[data-wh="cif-bed"]'),ww=host.querySelector('[data-wh="cif-wake"]');const anchor=wb&&(wb.closest('.field')||wb.parentElement);
     if(anchor&&!host.querySelector('[data-p3tmb="cif-sleep"]')){const row=anchor.closest('.row2')||anchor;row.insertAdjacentHTML('beforebegin',p3SleepBar('cif-sleep',c,(bed,wake)=>{c.bed=bed;c.wake=wake;const ib=host.querySelector('#p1bed'),iw=host.querySelector('#p1wake');if(ib)ib.value=bed;if(iw)iw.value=wake;try{p3PhoneFit()}catch(e){}const h=p1SleepCalc(c);const bb=document.querySelector('.p1sleep b');if(bb)bb.textContent=(h!=null?h:'–')+' h';setTimeout(p1Queue,0)}));row.style.display='none'}}}})(p1CiDraw);
@@ -8666,10 +8698,10 @@ p3PaintSave=(function(old){return async function(){const back=!!P1.ci;const r=aw
 
 // --- phone away: the bar ends at your bedtime and moves with it ---
 function p3PhoneFit(){const c=P1.ci;const host=document.getElementById('p1Host');if(!c||c.quick||!host)return;const old=host.querySelector('.p3tmbph');if(!old)return;
-  const lo=17*60;let bed=p3TmbMin(c.bed,lo);if(bed==null)bed=23*60;const max=bed,min=Math.floor((bed-5*60)/60)*60;
-  let a=p3TmbMin(c.screenOff,lo);const set=a!=null;if(set&&a>max){a=max;c.screenOff=p3TmbFmt(a)}if(!set)a=Math.max(min,max-60);a=Math.max(min,a);
+  const lo=17*60;let bed=p3TmbMin(c.bed,lo);if(bed==null)bed=23*60;const max=bed;let min=Math.floor((bed-5*60)/60)*60;
+  if(c.scrWant==null)c.scrWant=c.screenOff||'';let a=p3TmbMin(c.scrWant,lo);const set=a!=null;if(set){a=Math.min(a,max);c.screenOff=p3TmbFmt(a);min=Math.min(min,Math.floor(a/60)*60)}else a=Math.max(min,max-60);
   const ticks=[];for(let m=Math.ceil(min/60)*60;m<=max;m+=60)ticks.push(m);
-  old.outerHTML=`<div class="p3tmbph${set?'':' p3tmboff'}">${p3TBar('cif-phone',{min,max,step:5,a,icA:'phone',labA:'Phone away at',ticks,big:false,onChange:(v,_,end)=>{c.screenOff=p3TmbFmt(v);const box=host.querySelector('.p3tmbph');if(box){box.classList.remove('p3tmboff');box.querySelector('.p3tmbpv').textContent=p3TmbFmt(v)}if(end)setTimeout(p1Queue,0)}})}<div class="p3tmbpl"><span class="p3tmbpv">${set?p3TmbFmt(a):'Not set'}</span>${set?'':'<small>Drag to set, up to bedtime</small>'}</div></div>`}
+  old.outerHTML=`<div class="p3tmbph${set?'':' p3tmboff'}"><div class="kqphh"><span>Phone away <small>Optional</small></span>${kqTN('cif-phone','p',set?p3TmbFmt(a):'–','Phone away').replace('class="num"','class="num p3tmbpv"')}</div>${p3TBar('cif-phone',{min,max,step:5,a,fill:true,icA:'phone',labA:'Phone away at',ticks,big:false,onChange:(v,_,end)=>{c.screenOff=c.scrWant=p3TmbFmt(v);const box=host.querySelector('.p3tmbph');if(box){box.classList.remove('p3tmboff');box.querySelector('.p3tmbpv').textContent=p3TmbFmt(v)}if(end)setTimeout(p1Queue,0)}})}</div>`}
 p1CiDraw=(function(old){return function(){old.apply(this,arguments);try{p3PhoneFit()}catch(e){}}})(p1CiDraw);
 
 // ================= 3 Dec (later): one check-in layout for both, simpler night questions, heart rate row, discreet effort =================
@@ -8687,15 +8719,15 @@ p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.c
   ['latency','wakes','awakeMin'].forEach(n=>{const b=sec.querySelector(`[data-p1="${n}"]`);const f=b&&b.closest('.field');if(f)f.remove()});
   let ph=sec.querySelector('.p3tmbph');
   if(!ph){const wrapEl=sec.querySelector('[data-p3tmb="ci-sleep"]');const anchor=wrapEl.closest('.p3tmb')||wrapEl;anchor.insertAdjacentHTML('afterend','<div class="p3tmbph"></div>');ph=sec.querySelector('.p3tmbph')}
-  if(!sec.querySelector('.kqphl')){ph.insertAdjacentHTML('beforebegin','<span class="label kqphl">Phone away at <small>optional</small></span>');const oldL=[...sec.querySelectorAll('.label')].find(l=>/Phone away at \(optional\)/i.test(l.textContent));if(oldL)oldL.remove()}
+  if(!sec.querySelector('.kqphl')){ph.insertAdjacentHTML('beforebegin','<span class="kqphl"></span>');const oldL=[...sec.querySelectorAll('.label')].find(l=>/Phone away at \(optional\)/i.test(l.textContent));if(oldL)oldL.remove()}
   const lat=c.latency==null||c.latency===''?null:+c.latency;const wk=c.wakes==null||c.wakes===''?null:Math.min(2,+c.wakes);
-  ph.insertAdjacentHTML('afterend',`<div class="kqslq"><button type="button" class="kqtick" data-kqlat aria-pressed="${lat===0}"><i>${ico('check')}</i>Fell asleep straight away</button>
+  ph.insertAdjacentHTML('afterend',`<div class="kqslq"><div class="kqwk kqwk2"><span>Fell asleep</span>${p3Switch('data-kqlat',[['0','Straight away'],['30','Took a while']],lat==null?'':lat<15?'0':'30')}</div>
     <div class="kqwk"><span>Woke in the night</span>${p3Switch('data-kqwk',[['0','No'],['1','Once'],['2','More']],wk==null?'':String(wk))}</div></div>`);
   try{p3PhoneFit()}catch(e){}}})(p1CiDraw);
 // the phone bar now lives in both check-ins
 p3PhoneFit=(function(old){return function(){const c=P1.ci;if(c&&c.quick){c.quick=false;try{old()}finally{c.quick=true}return}return old()}})(p3PhoneFit);
 document.addEventListener('click',e=>{const t=e.target;const c=P1.ci;if(!c)return;let x;
-  if(t.closest&&t.closest('[data-kqlat]')){e.stopImmediatePropagation();c.latency=+c.latency===0&&c.latency!==''&&c.latency!=null?30:0;p3CiRe();return}
+  if(t.closest&&(x=t.closest('[data-kqlat]'))){e.stopImmediatePropagation();c.latency=+x.dataset.kqlat;p3CiRe();return}
   if(t.closest&&(x=t.closest('[data-kqwk]'))){e.stopImmediatePropagation();c.wakes=+x.dataset.kqwk;c.awakeMin=c.wakes?(c.wakes>1?45:15):0;p3CiRe();return}},true);
 function p3CiRe(){const h=document.getElementById('p1Host');const sc=h?h.scrollTop:0;if(!P1.ci.quick)try{p1Queue()}catch(e){}p1CiDraw();const h2=document.getElementById('p1Host');if(h2)h2.scrollTop=sc}
 // the quick check-in only saves on Done
@@ -9075,7 +9107,7 @@ function kqNigLine(k,type){const n=kqNigTop(k);if(!n||(L()[k]&&['done','partial'
   if(kqNigStop(k)){const x=kqNig(k).filter(z=>z.now>=5).sort((p,q)=>q.now-p.now)[0];return {t:`${kqCap(kqAreaWord(x.area))} at ${x.now}/10. Skip training and get it looked at.`}}
   if(!['S','E','T','X','H'].includes(type))return '';
   if(kqNigOff(k))return {t:`${at} You chose to keep the session as planned. Stop anything that pushes it past 3.`,undo:'on'};
-  if(!n.act)return {t:`${at} Keep an eye on it. Stop anything that pushes it past 3.`};
+  if(!n.act)return {t:`${at} Keep an eye on it and stop if it gets sore.`};
   if(type==='S'){const a=p3PlanWorkout(k);const X=(a&&a.kqnig)||[];const sw=X.filter(x=>x.act==='swap'&&!/acceleration|sprint|pogo|hurdle hop|bound/i.test(x.from));const wt=[...new Set(X.filter(x=>x.act==='watch').map(x=>x.line).filter(Boolean))];
     return {t:[at,leg?'No sprints or jumps, lighter weights.':'Go lighter and leave out anything that hurts it.',...sw.map(x=>`${x.from} swapped for ${x.to.toLowerCase()}.`),...wt].join(' '),undo:X.length?'off':''}}
   if(!leg)return {t:`${at} Leave out anything that hurts it.`};
@@ -9502,6 +9534,6 @@ function kqSayOpen(){if(!sample){toast('Dictation is not available in this view'
   setTimeout(()=>{const b=document.querySelector('.kqSay [data-speak]');if(!b)return;if(canRecord()){rcStart('v-text',b);rc.released=true;rc.mode='tap'}else speakInto('v-text',b)},120)}
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-kqsaygo]')))return;e.preventDefault();const t=document.getElementById('v-text');if(!t||!t.value.trim()){toast('Say or type something first');return}try{if(gRec)gRec.stop()}catch(z){}runVoice();p1Sheet(null)});
 // 4: the sleep bar stays unset until you touch it
-function kqSleepOff(host){const el=host.querySelector('[data-p3tmb="ci-sleep"]');if(!el)return;el.classList.add('kqoff');const v=el.querySelector('.p3tmbv'),t=el.querySelector('.p3tmbr');if(v)v.textContent='–';if(t){const z=t.textContent;t.textContent=P1.ci&&P1.ci.prevBW?`Same as before, ${z}? Tap the moon. If not, drag.`:'Drag the moon and the sun'}}
+function kqSleepOff(host){const el=host.querySelector('[data-p3tmb="ci-sleep"]');if(!el)return;el.classList.add('kqoff');const v=el.querySelector('.p3tmbv'),t=el.querySelector('.p3tmbr');if(v)v.textContent='–';if(t){t.textContent=P1.ci&&P1.ci.prevBW?'Same as before? Tap the moon. If not, drag.':'Drag the moon and the sun'}}
 function kqSleepOn(host){const el=host.querySelector('[data-p3tmb="ci-sleep"].kqoff');if(!el)return;el.classList.remove('kqoff');p3TmbPaint(el);}
 })();

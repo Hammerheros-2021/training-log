@@ -69,7 +69,7 @@ Check every change against this list before showing a preview. Add a dated line 
 - "Yesterday" (paint your hours) sits at the top of the check-in.
 - Niggle first, feeling unwell second, as two matching tiles side by side.
 - Time bars respect each other: phone away can't be after bedtime, and its scale follows the bedtime set above.
-- Morning check-in and edit check-in have the same layout and the same questions, in the same order: Yesterday, Heart rate, Last night (sleep bar, phone away, fell asleep straight away tick, woke in the night No/Once/More), how you feel, Injury and Unwell tiles.
+- Morning check-in and edit check-in have the same layout and the same questions, in the same order: Yesterday, Heart rate, Last night (sleep bar, phone away, fell asleep Straight away/Took a while, woke in the night No/Once/More), how you feel, Injury and Unwell tiles.
 - One check-in only, no full/detailed version: how you feel is the five faces everywhere. Editing a day uses the same screen with Today / Yesterday / Other day tabs.
 - Heart rate is one row with a beating heart, the same in both check-ins. The heart rate sheet is a big heart that beats at your number.
 - Short labels: "Yesterday / Paint your hours", "Injury", "Unwell".
@@ -151,3 +151,6 @@ Check every change against this list before showing a preview. Add a dated line 
 - 7 Dec: logging a session is one tap. Done as planned saves straight away; anything after it is optional.
 - 7 Dec: on a niggle the careful advice wins, the session changes to match, and every page says the same thing.
 - 7 Dec: protein, carbs and fat rings keep their own colours; only the calories ring is the Keel gradient.
+- 8 Dec: never ask what Keel already knows. If the session is logged, say well done; if not, encourage. No Today looks like in the check-in.
+- 8 Dec: every time bar has − / + beside it for the exact time.
+- 8 Dec: forms show only what the choice needs, with one main button. No tinted button that looks like it's already picked.
