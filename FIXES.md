@@ -243,7 +243,19 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 4. Today, check-in, Progress, Recover, You: one bedtime everywhere, amber when under norm, + Niggle goes straight to a neutral body map, Mobility shows a small body map, Learn and Export go back to where you came from.
 5. Keel Staff: one rule for Squad, S&C and the player page. 75 or more Ready, 55 to 74 Cap the effort, Modify for under 55, a niggle, unwell, restriction, rehab or a load spike over 150%, then Unavailable. Limited on Squad now equals Hold back on S&C (a load spike counts as Modify, it didn't before). Mindset count matches its page.
 6. Keel Staff on a phone: ring centred, logo readable, tables fit (lifts drop Trend; food shows days, calories, protein), names wrap, filters fit, chart numbers bigger, body map like the app, Player review slides title readable in light.
-- New check: tools/qa/batch66.py. Still open: Evan's answer on the niggle rule (64, no. 6).
+- New check: tools/qa/batch66.py. Niggle rule (64, no. 6): answered 8 Dec, see 67.
+
+## 67. Niggle rule settled, and how to mend it (8 Dec)
+- Status: built, NOT pushed. Waiting on Darren to see the previews. Evan to read the mend advice (KQCARE in p3/app.js).
+- Answers (Darren, 8 Dec, to the five questions drafted for Evan): ease at 3 and stop at 5 right; a 2 on two days is enough; hamstring, calf and groin stricter; 5 or more is not a full stop; swaps right, override allowed up to 4.
+1. Hamstring, calf and groin ease from 2 on the first day, and stay eased until two clear days (how strict is George's pick).
+2. 5 or more: rest that part, train the rest. Leg: upper body. Lower back: light supported upper body. Shoulder or neck: light legs. 30 minutes, no running. Get it looked at.
+3. 8 or more, "Other", or sore top and bottom: no session until it's seen (George's pick).
+4. Mend sheet per area: do, don't (no hard stretching), ready for more, get it seen. Opens after logging a niggle of 2+, from Plan and from Recover.
+5. Mobility leaves out stretches on a sore part (it used to add them), in ready-made routines too. Koach no longer says to stretch a sore calf.
+6. Today says what the day really is (it was saying "Easy run today, keep it steady" with a calf at 6). "4 of 5 logged" stays on one line.
+7. Sets already logged don't change if a niggle is logged after. Keel Staff eases hamstring, calf and groin from 2 and says "train around it" at 5 to 7.
+- New check: tools/qa/batch67.py.
 
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.

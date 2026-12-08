@@ -104,12 +104,15 @@ function engine(D,L){
 
 // ================= a player's day =================
 function latest(p,k,within,test){for(let i=0;i<=within;i++){const kk=addK(k,-i),d=p.D[kk];if(d&&test(d))return {k:kk,d}}return null}
+// hamstring, calf and groin ease from 2, same as the app
+const strainN=d=>d&&(d.niggles||[]).filter(n=>/hamstring|groin|calf/i.test(n.area||'')&&+n.pain>=2).sort((a,b)=>b.pain-a.pain)[0];
+const worstN=d=>(d&&d.niggles||[]).slice().sort((a,b)=>b.pain-a.pain)[0];
 function dayInfo(p,k){
   return p._di[k]||(p._di[k]=(()=>{
   const d=p.D[k];const ci=checkedIn(d);const s=ci?p.E.bal(k):null;
   const nig=latest(p,k,3,x=>x.niggles&&x.niggles.length);const sick=latest(p,k,2,x=>(x.sick&&x.sick.on)||has(x,'Sick / run down'));
   const pain=nig?maxPain(nig.d):0;const sev=sick?(sick.d.sick&&sick.d.sick.sev)||'mild':null;
-  const rs=activeRestr(p,k);const rh=typeof rehabOf==='function'?rehabOf(p.id):null;let av='avail';if(pain>=5||sev==='bad'||(rh&&rh.stage<Math.max(1,rh.stages.length-2)))av='out';else if(pain>=3||sick||rs.length||rh||(s!=null&&s<55)||(p.E&&p.E.acwr(k)>1.5))av='mod';
+  const rs=activeRestr(p,k);const rh=typeof rehabOf==='function'?rehabOf(p.id):null;let av='avail';if(pain>=5||sev==='bad'||(rh&&rh.stage<Math.max(1,rh.stages.length-2)))av='out';else if(pain>=3||(nig&&strainN(nig.d))||sick||rs.length||rh||(s!=null&&s<55)||(p.E&&p.E.acwr(k)>1.5))av='mod';
   const st=s==null?'none':s>=75?'good':s>=55?'caution':'alert';
   return {d,ci,s,st,pain,nig,sick:sick?{k:sick.k,sev}:null,av,rs,rh,sleep:ci?sleepHours(d):null}})());
 }
@@ -311,7 +314,7 @@ function viewToday(){const k=S.k,ps=sharing();if(!ps.length)return needTeam();
   const ord={alert:0,caution:1,good:2,none:3},aord={out:0,mod:1,avail:2};
   list.sort((a,b)=>S.sort==='name'?a.p.name.localeCompare(b.p.name):S.sort==='pos'?(a.p.pos||'zz').localeCompare(b.p.pos||'zz')||a.p.name.localeCompare(b.p.name):(aord[a.i.av]-aord[b.i.av])||(ord[a.i.st]-ord[b.i.st])||((a.i.s??999)-(b.i.s??999)));
   const tile=({p,i})=>{const [c,l]=dayLabel(p,k);const chips=[];
-    if(i.av!=='avail'&&(i.pain>=3||i.sick))chips.push(`<span class="chip ${i.av==='out'?'alert':'caution'}">${ico(i.sick?'sick':'niggle')}${i.sick?'Unwell':esc(i.nig.d.niggles[0].area.split(' ')[0])+' '+i.pain}</span>`);
+    if(i.av!=='avail'&&(i.pain>=3||i.sick||(i.nig&&strainN(i.nig.d))))chips.push(`<span class="chip ${i.av==='out'?'alert':'caution'}">${ico(i.sick?'sick':'niggle')}${i.sick?'Unwell':esc(worstN(i.nig.d).area.split(' ')[0])+' '+i.pain}</span>`);
     if(i.rs&&i.rs.length&&!(i.pain>=3||i.sick))chips.push(`<span class="chip caution">${ico('clock')}Restricted</span>`);
     if(i.rh&&!(i.pain>=3||i.sick)&&!(i.rs&&i.rs.length))chips.push(`<span class="chip caution">${ico('clock')}Rehab</span>`);
     if(i.sleep!=null)chips.push(`<span class="chip">${ico('moon')}${i.sleep} h</span>`);
@@ -380,7 +383,7 @@ function viewWellness(){const ps=sharing();if(!ps.length)return needTeam();const
    <section class="card"><header><div><h2>Check-ins each day</h2><p>How many players filled in the morning check-in. The dashboard is only as good as this number.</p></div></header>${barChart(keys.map(kk=>({k:kk,y:ps.filter(p=>checkedIn(p.D[kk])).length})),{max:ps.length,w:1100,h:190,ref:ps.length,refLabel:`Squad of ${ps.length}`,tip:p=>`${p.y} of ${ps.length} checked in`,label:'Check-ins'})}</section>`}
 
 function viewAvail(){const ps=sharing();if(!ps.length)return needTeam();const k=S.k;const inf=ps.map(p=>({p,i:dayInfo(p,k)}));
-  const why=(i,p)=>i.rh?`Rehab: ${i.rh.area}, stage ${i.rh.stage+1} of ${i.rh.stages.length}`:i.rs&&i.rs.length&&i.av!=='out'?'Restriction: '+i.rs[0].body:i.sick?`Unwell${i.sick.sev?' · '+i.sick.sev:''}`:i.pain>=3?`${i.nig.d.niggles[0].area} ${i.pain}/10`:i.s!=null&&i.s<55?`Balance ${i.s}`:i.av==='mod'&&p.E.acwr(k)>1.5?`Load ${Math.round(p.E.acwr(k)*100)}% of usual`:i.ci?`Balance ${i.s??'–'}`:'No check-in';
+  const why=(i,p)=>i.rh?`Rehab: ${i.rh.area}, stage ${i.rh.stage+1} of ${i.rh.stages.length}`:i.rs&&i.rs.length&&i.av!=='out'?'Restriction: '+i.rs[0].body:i.sick?`Unwell${i.sick.sev?' · '+i.sick.sev:''}`:i.pain>=3||(i.nig&&strainN(i.nig.d))?`${worstN(i.nig.d).area} ${i.pain}/10`:i.s!=null&&i.s<55?`Balance ${i.s}`:i.av==='mod'&&p.E.acwr(k)>1.5?`Load ${Math.round(p.E.acwr(k)*100)}% of usual`:i.ci?`Balance ${i.s??'–'}`:'No check-in';
   const col=key=>{const [c,l,ic]=AV[key];const xs=inf.filter(x=>x.i.av===key).sort((a,b)=>a.p.name.localeCompare(b.p.name));
     return `<div class="avcol" style="border-top:3px solid ${c}"><h3><span style="color:${c};display:flex">${ico(ic,'width:17px;height:17px')}</span>${l}<span class="num">${xs.length}</span></h3>${xs.length?xs.map(({p,i})=>`<button class="avp" data-player="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(why(i,p))}</small></button>`).join(''):'<div class="small muted">Nobody</div>'}</div>`};
   const areas={};ps.forEach(p=>{for(let i=0;i<28;i++){const kk=addK(k,-i),d=p.D[kk];(d&&d.niggles||[]).forEach(n=>{if(!n.area)return;const a=areas[n.area]||(areas[n.area]={who:{},days:0,max:0});a.days++;a.max=Math.max(a.max,+n.pain||0);const w=a.who[p.id]||(a.who[p.id]={p,max:0,last:kk});w.max=Math.max(w.max,+n.pain||0)})}});
@@ -414,9 +417,10 @@ const DAYL={push:['var(--good)','Ready'],normal:['var(--good)','Ready'],cap:['va
 const dayLabel=(p,k)=>{const i=dayInfo(p,k);return i.av==='out'?['var(--alert)','Unavailable']:i.av==='mod'?['var(--caution)','Modify']:DAYL[sessionCall(p,k)[0]]||DAYL.none};
 function sessionCall(p,k){const i=dayInfo(p,k),a=p.E.acwr(k),rs=activeRestr(p,k);
   if(i.rh)return ['hold',`Rehab: stage ${i.rh.stage+1} of ${i.rh.stages.length}`];
-  if(i.av==='out')return ['hold','Unavailable'];
+  if(i.av==='out')return ['hold',i.pain>=8?`${worstN(i.nig.d).area} ${i.pain}/10 · get it seen first`:i.pain>=5?`${worstN(i.nig.d).area} ${i.pain}/10 · train around it`:'Unavailable'];
   if(rs.length)return ['hold','Restriction: '+rs[0].body];
-  if(i.pain>=3)return ['hold',`${i.nig.d.niggles[0].area} ${i.pain}/10`];
+  if(i.pain>=3)return ['hold',`${worstN(i.nig.d).area} ${i.pain}/10`];
+  if(i.nig&&strainN(i.nig.d))return ['hold',`${strainN(i.nig.d).area} ${strainN(i.nig.d).pain}/10`];
   if(i.sick)return ['hold','Unwell'];
   if(a!=null&&a>1.5)return ['hold',`Load spike ${Math.round(a*100)}%`];
   if(i.ci&&i.s<55)return ['hold',`Balance ${i.s}`];

@@ -659,7 +659,7 @@ async function saveLog(pl){
   if(f.pace&&!toSec(f.pace)){toast('Type pace like 4.35 or 4:35');return}
   if(f.fivek&&!toSec(f.fivek)){toast('Type it like 21.30 or 21:30');return}
   const isH=pl.type==='H'||(pl.type==='T'&&f.swap);
-  const doc={...f,wk:pl.wk,slot:pl.type,type:pl.type==='T'&&f.swap?'H':pl.type,...(kqEased(f.date)?{eased:true}:{}),savedAt:new Date().toISOString()};
+  const doc={...f,wk:pl.wk,slot:pl.type,type:pl.type==='T'&&f.swap?'H':pl.type,...kqEasedTag(f.date),savedAt:new Date().toISOString()};
   if(!isH)doc.hyrox=null;
   if(doc.hyrox)doc.hyrox.items=(doc.hyrox.items||[]).filter(i=>i.name&&i.name.trim());
   logs[doc.date]=doc;sDirty=false;
@@ -4235,6 +4235,7 @@ async function p3AskGo(){const t=$('#p3askT');const q=(t&&t.value||'').trim();if
   P3ASK={busy:true,q};p3AskDraw();const hist=p3AskHist().slice(-4).map(x=>`Q: ${x.q}\nA: ${x.a}`).join('\n\n');
   try{const out=await sample.json(`You are Koach, a friendly, plain-spoken coach in a training and food app. Answer ${userName()||'the user'}'s question using their own numbers below. Speak to them directly by first name now and then.
 You can see everything they log in the app: training and every set, team S&C, food, drinks, supplements, sleep, check-ins, heart rate, niggles, feeling unwell, painted hours of work and family, habits, recovery and the plan ahead. Answer any question about any of it from their numbers; never say you can't see something that is in the data below. If something really isn't logged, say plainly it isn't logged yet.
+If it is about a niggle or injury: pain 5 or more out of 10 means rest that part and train the rest of the body, and get it looked at; 8 or more means no training until it is seen. Never tell them to stretch a sore or strained muscle hard. Say what to do (gentle pain-free holds, easy movement, mobility elsewhere, breathing, sleep) and what not to do.
 If the question is about training, recovery, sleep, niggles or their day, answer it as a coach from the logged data in a few short lines, with one clear thing to do. If it is about vitamins, minerals or supplements, follow these steps.
 How to answer a supplement or nutrient question, like a good coach who has looked at their numbers:
 1. Start with a one-line verdict (e.g. "You're over on zinc and magnesium, and it's your supplements doing it.").
@@ -4769,7 +4770,7 @@ const BM_LIB=[
  [/swing/i,{glutes:1,hams:.8,lowback:.5,grip:.5,abs:.3},['hinge']],
  [/nordic|ham(string)? curl/i,{hams:1},['hinge']],
  [/bridge|hip thrust/i,{glutes:1,hams:.4},['hinge']],
- [/copenhagen/i,{adductors:1,obliques:.6},['lateral']],
+ [/copenhagen|adductor squeeze/i,{adductors:1,obliques:.6},['lateral']],
  [/lateral bound|skater|side lunge|lateral lunge|cossack/i,{gmed:1,adductors:.6,glutes:.6,quads:.5,calves:.4},['lateral','single','jump']],
  [/bound/i,{glutes:.8,hams:.8,calves:.6,hipflex:.5,quads:.5},['sprint','jump','single']],
  [/split squat|lunge|step.?up|bulgarian|pistol/i,{quads:1,glutes:.9,adductors:.4,gmed:.4,hipflex:.3},['squat','single']],
@@ -4789,7 +4790,7 @@ const BM_LIB=[
  [/face pull|pull.?apart|external rotation|ytw|y-t-w|band dislocate/i,{cuff:1,upback:.6,delts:.3},['pull']],
  [/pull.?up|chin.?up|lat pull/i,{lats:1,arms:.6,grip:.5,upback:.4},['pull']],
  [/row/i,{upback:1,lats:.8,arms:.5,grip:.3},['pull']],
- [/push.?up|press.?up|bench|dip/i,{chest:1,delts:.6,arms:.6,abs:.3},['push']],
+ [/push.?up|press.?up|bench|floor press|dip/i,{chest:1,delts:.6,arms:.6,abs:.3},['push']],
  [/overhead|shoulder press|military|push press|landmine press/i,{delts:1,arms:.6,upback:.3,abs:.3},['push']],
  [/curl/i,{arms:1,grip:.3},['pull']],
  [/bike|assault|echo|cycle/i,{quads:1,glutes:.4,calves:.3},[]],
@@ -4809,6 +4810,7 @@ function bmTag(name,regions){for(const [re,m,p] of BM_LIB)if(re.test(name))retur
   return null}
 function bmItems(l){const out=[];const p=Math.max(0,Math.min(3,Math.floor(((l.wk||1)-1)/4)));const t=l.type;
   const add=(nm,regions,mult,src)=>out.push({nm,regions,mult:mult||1,src:src||nm});
+  if(l.around){(KQAR[l.around]||[]).forEach(e=>add(e[1]));return out}
   if(t==='S')STRENGTH.forEach(e=>add(Array.isArray(e.nm)?e.nm[p]:e.nm));
   else if(t==='E'){out.push({run:1,src:'Easy runs'});CORE.forEach(e=>add(e[0]))}
   else if(t==='T')out.push({run:1,src:'Threshold runs'});
@@ -5277,10 +5279,12 @@ const TYPE_REGS={S:['glutes','hamstrings','hipflexors','upperback'],E:['calves',
 const stepSecs=p=>p.hold*(p.sides?2:1)+8;
 function routineMins(ids){return Math.round(ids.map(P).reduce((a,p)=>a+stepSecs(p),0)/60)}
 let mState={mins:15,area:null};
+const KQAVP={'Groin / adductor':['ninety','pigeon','wgs','couch','hipflexor'],'Knee':['pigeon','ninety','child','couch','hipflexor','rockback','butterfly','frog','adductor','squat','catcow','needle'],'Calf / Achilles':['wgs'],'Ankle':['wgs','child'],'Foot':['wgs','child'],'Hamstring':['pigeon','fig4'],'Quad':['child'],'Shoulder':['dog','wgs','sphinx','bridge'],'Neck / upper back':['dog','sphinx','bridge','wgs']};
+const kqSafeIds=ids=>{const a=todayFocus().avoid;return ids.filter(id=>!P(id).regs.some(r=>a.has(r))&&!a.has('#'+id))};
 function todayFocus(){
   const k=iso(todayDate()),d=D()[k]||{},y=D()[iso(addD(todayDate(),-1))]||{};const w={};const why=[];const avoid=new Set();
   const add=(rs,n)=>rs.forEach(r=>w[r]=(w[r]||0)+n);
-  (d.niggles||[]).forEach(n=>{const rs=AREA_REGS[n.area]||[];if(+n.pain>=5){rs.forEach(r=>avoid.add(r));why.push(`${n.side&&n.side!=='Both'?n.side+' ':''}${n.area.toLowerCase()} ${n.pain}/10: kept off it`)}else{add(rs,3);why.push(`${n.side&&n.side!=='Both'?n.side+' ':''}${n.area.toLowerCase()} ${n.pain}/10`)}});
+  kqNig(k).forEach(n=>{const rs=AREA_REGS[n.area]||[];const nm=`${n.side&&n.side!=='Both'?n.side+' ':''}${kqAreaWord(n.area)}`;if(n.act||n.now>=3){rs.forEach(r=>avoid.add(r));(KQAVP[n.area]||[]).forEach(p=>avoid.add('#'+p));why.push(nm+': kept off it')}else if(n.now){add(rs,1);why.push(nm+': go gently')}});if(avoid.size)add(Object.keys(REG_LABEL).filter(r=>!avoid.has(r)),.5);
   const yp=planFor(addD(todayDate(),-1)),tp=planFor(todayDate());const ylg=L()[iso(addD(todayDate(),-1))];
   if(ylg&&ylg.status!=='missed'&&yp){add(TYPE_REGS[ylg.type]||[],2);why.push(`${TNAME[ylg.type]} yesterday`)}
   if(tp&&tp.type!=='R'&&!tp.pre){add(TYPE_REGS[tp.type]||[],1);why.push(`${TNAME[tp.type]} today`)}
@@ -5290,7 +5294,7 @@ function todayFocus(){
   return {w,why,avoid};
 }
 function buildRoutine(w,avoid,mins){
-  const scored=POSES.filter(p=>p.id!=='breath'&&!p.regs.some(r=>avoid.has(r))).map(p=>({p,s:p.regs.reduce((a,r)=>a+(w[r]||0),0)+Math.random()*.3})).filter(x=>x.s>0.3).sort((a,b)=>b.s-a.s);
+  const scored=POSES.filter(p=>p.id!=='breath'&&!p.regs.some(r=>avoid.has(r))&&!avoid.has('#'+p.id)).map(p=>({p,s:p.regs.reduce((a,r)=>a+(w[r]||0),0)+Math.random()*.3})).filter(x=>x.s>0.3).sort((a,b)=>b.s-a.s);
   const out=[],cover={};let t=0;const cap=mins*60;
   for(const {p} of scored){if(t+stepSecs(p)>cap+20)continue;if(p.regs.every(r=>(cover[r]||0)>=2))continue;out.push(p.id);p.regs.forEach(r=>cover[r]=(cover[r]||0)+1);t+=stepSecs(p)}
   const order=['catcow','child','chintuck','needle','openbook','dog','wgs','squat','ninety','pigeon','fig4','frog','adductor','butterfly','couch','hipflexor','quad','hamstrap','fold','calf','soleus','kneewall','shin','doorway','crossbody','neckside','rockback','bridge','sphinx','twist'];
@@ -5309,7 +5313,7 @@ function viewMobility(){
     <div class="field"><span class="label">Length</span><div class="seg small">${[10,15,20].map(m=>`<button type="button" data-mmins="${m}" aria-pressed="${mState.mins===m}">${m} min</button>`).join('')}</div></div>
     <button type="button" class="primary" data-mstart="today">Start follow-along</button>
     <details class="wu"><summary>${ids.length} stretches in this session, some done on each side</summary>${ids.map(id=>poseRow(P(id))).join('')}</details>
-    ${f.avoid.size?`<div class="alert amber">Anything at 5/10 pain or more is left out. Get it checked by a physio.</div>`:''}</section>
+    ${f.avoid.size?`<div class="alert amber">Your sore spot is left out. Stretching it hard can make it worse.</div>`:''}</section>
    <section class="panel"><div class="ph"><h3>This week</h3><span class="ds">${wmins} min</span></div><div class="mweek">${wk.map(x=>`<div><i style="height:${Math.min(44,x.mins*2)}px;${x.mins?'':'background:var(--line)'}"></i><span>${DOW[(x.d.getDay()+6)%7][0]}</span></div>`).join('')}</div></section>
    <div class="sect">Routines</div>
    <div class="rgrid">${ROUTINES.map(r=>{const rg=[...new Set(r.poses.flatMap(id=>P(id).regs))];return `<button type="button" class="rcard" data-mstart="${r.id}"><span class="rm num">${routineMins(r.poses)}<small>min</small></span><b>${esc(r.name)}</b><span>${esc(r.desc)}</span><em>${rg.slice(0,4).map(x=>REG_LABEL[x]).join(' · ')}</em></button>`}).join('')}</div>
@@ -5323,7 +5327,7 @@ function buildRoutineCached(f,mins){const key=iso(todayDate())+JSON.stringify(f.
 let pl=null,plTimer=null,audioCtx=null,wakeLock=null;
 function beep(f,ms){try{if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+ms/1000)}catch(e){}}
 function startPlayer(src){
-  const ids=src==='today'?mState.today:(ROUTINES.find(r=>r.id===src)||{}).poses;if(!ids||!ids.length)return;
+  const all=src==='today'?mState.today:(ROUTINES.find(r=>r.id===src)||{}).poses;if(!all||!all.length)return;const ids=kqSafeIds(all);if(!ids.length){toast('All of these pull on your sore spot. Use the one made for today.');return}if(ids.length<all.length)toast('Left out the ones that pull on your sore spot');
   const name=src==='today'?'Made for today':ROUTINES.find(r=>r.id===src).name;
   const steps=[];ids.forEach(id=>{const p=P(id);if(p.sides){steps.push({p,side:'Left'});steps.push({p,side:'Right'})}else steps.push({p,side:''})});
   pl={name,steps,i:0,phase:'ready',left:5,paused:false,startedAt:Date.now(),done:0,regs:[...new Set(ids.flatMap(id=>P(id).regs))]};
@@ -6519,7 +6523,7 @@ function kqCiSession(k,p){const l=L()[k]||{},d=D()[k]||{};const nm=TNAME[p.type]
   else if(l.status==='partial')[t,x]=[`${nm} partly done. Well done.`,'Some is always better than none.'];
   else if((d.extras||[]).length)[t,x]=['Training done. Well done.',''];
   else if(!today||l.status==='missed')return '';
-  else if(kqNigStop(k))[t,x]=['No training today.',kqNigLine(k,p.type).t];
+  else if(kqBig(k))[t,x]=[kqNigStop(k)?'No training today.':`Train around the ${kqAreaWord(kqBig(k).area)} today.`,kqNigLine(k,p.type).t];
   else if(ill)[t,x]=['Rest up today.','The session will keep until you are better.'];
   else if(d.trainIntent==='no')[t,x]=['Day off training.','Enjoy the rest. Back at it tomorrow.'];
   else if(n&&n.act)[t,x]=[`${nm} today, eased for the ${w}.`,'Get it in, and stop if it gets sore.'];
@@ -6572,7 +6576,7 @@ async function p3LogPut(k,doc){const was=logs[k];logs[k]=doc;if(!logsCol)return 
 async function p3DoneAsPlanned(k,min){const pl=planFor(parse(k));if(P3DAPB||!pl||pl.type==='R'||k>iso(todayDate()))return;
   readAll();const f=clone(sDraft||blankLog(k));f.rpe=null;
   if(f.pace&&!toSec(f.pace)){toast('Type pace like 4.35 or 4:35');return}if(f.fivek&&!toSec(f.fivek)){toast('Type it like 21.30 or 21:30');return}
-  const type=pl.type==='T'&&f.swap?'H':pl.type;const doc={...f,date:k,status:'done',dur:min,planRpe:(kqEased(k)||{}).rpe||PA_RPE[type]||6,...(kqEased(k)?{eased:true}:{}),wk:pl.wk,slot:pl.type,type,savedAt:new Date().toISOString()};
+  const type=pl.type==='T'&&f.swap?'H':pl.type;const doc={...f,date:k,status:'done',dur:min,planRpe:(kqEased(k)||{}).rpe||PA_RPE[type]||6,...kqEasedTag(k),wk:pl.wk,slot:pl.type,type,savedAt:new Date().toISOString()};
   if(type!=='H')doc.hyrox=null;else if(doc.hyrox)doc.hyrox.items=(doc.hyrox.items||[]).filter(i=>i.name&&i.name.trim());
   P3DAPB=true;try{if(await p3LogPut(k,doc)){sDraft=null;sDirty=false;sOpenK=null;returnTo=null;P2V++;toast('Session saved')}}finally{P3DAPB=false}render()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3dap]');if(!b)return;e.preventDefault();p3DoneAsPlanned(iso(sel),+b.dataset.p3dap)});
@@ -6601,7 +6605,7 @@ window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.clo
   if(!(e.target.closest&&e.target.closest('#p3wSave'))||!P3W.on||!P3W.a||!P3W.a.plan)return;e.stopImmediatePropagation();
   const {a,k,items,sets}=P3W;const n=document.getElementById('p3wNote');const note=n?n.value.trim():'';const dur=Math.max(5,Math.min(240,Math.round((Date.now()-P3W.t0)/60000)));
   const rows=items.map((it,i)=>{const e2=(a.exercises||[]).find(z=>z.id===it.ex)||{};return {ex:it.ex,name:e2.name||'',target:{sets:it.sets,reps:it.reps,load:it.load},done:sets[i].filter(s=>s.done).map(s=>({kg:+s.kg,reps:+s.reps}))}});
-  const pl=planFor(parse(k));const doc={...(L()[k]||{}),date:k,status:'done',dur,rpe:P3W.rpe,notes:note||(L()[k]||{}).notes||'',sets:rows,wk:pl.wk,slot:'S',type:'S',...(kqEased(k)?{eased:true}:{}),savedAt:new Date().toISOString()};
+  const pl=planFor(parse(k));const doc={...(L()[k]||{}),date:k,status:'done',dur,rpe:P3W.rpe,notes:note||(L()[k]||{}).notes||'',sets:rows,wk:pl.wk,slot:'S',type:'S',...kqEasedTag(k),savedAt:new Date().toISOString()};
   const tb=rows.find(r=>/deadlift|squat/i.test(r.name)&&r.done.length);if(tb)doc.tb=Math.max(...tb.done.map(s=>s.kg));
   logs[k]=doc;if(logsCol){try{await logsCol.doc(k).set(doc)}catch(z){toast('Could not save. Try again.');return}}
   try{localStorage.removeItem(p3WKey(a.assignment,k))}catch(z){}P3W.on=false;try{p3Wake(false)}catch(z){}p1Sheet(null);p3LastBuild();toast('Saved. Every set is in your log.',3500);render()},true);
@@ -8312,8 +8316,8 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
   if(x=c('[data-p3ngp]')){e.stopImmediatePropagation();P3NG.pain=+x.dataset.p3ngp;try{navigator.vibrate&&navigator.vibrate(8)}catch(z){}re();return}
   if(x=c('[data-p3ngedit]')){e.stopImmediatePropagation();const n=p3NgToday()[+x.dataset.p3ngedit];if(n){P3NG={area:n.area,side:n.side||'Both',pain:+n.pain,note:n.note||'',m:n.m||Object.keys(P3BP_AREA).find(k=>P3BP_AREA[k]===n.area)};re();const h=document.getElementById('p1Host');const a=h&&h.querySelector('.p3nga');if(a)a.scrollIntoView({block:'start'})}return}
   if(x=c('[data-p3ngy]')){e.stopImmediatePropagation();const n=p3NgYest()[+x.dataset.p3ngy];if(n){P3NG={area:n.area,side:n.side||'Both',pain:+n.pain,note:n.note||'',m:n.m||Object.keys(P3BP_AREA).find(k=>P3BP_AREA[k]===n.area)};re();const h=document.getElementById('p1Host');const a=h&&h.querySelector('.p3ngp');if(a)a.scrollIntoView({block:'center'})}return}
-  if(c('[data-p3ngsave]')){e.stopImmediatePropagation();const s=P3NG;if(!s.area)return;const side=P3NG_SIDE(s.area)?s.side:'Both';await p3NgSave({area:s.area,side,pain:s.pain,note:(s.note||'').trim().slice(0,160)});
-    toast(`${p3NgLab({area:s.area,side})} logged, ${s.pain}/10`);P3NG={area:null,side:'Left',pain:3,note:''};p1Sheet(null);render();return}},true);
+  if(c('[data-p3ngsave]')){e.stopImmediatePropagation();const s=P3NG,bk=P3NGBACK;if(!s.area)return;const side=P3NG_SIDE(s.area)?s.side:'Both';await p3NgSave({area:s.area,side,pain:s.pain,note:(s.note||'').trim().slice(0,160)});
+    toast(`${p3NgLab({area:s.area,side})} logged, ${s.pain}/10`);P3NG={area:null,side:'Left',pain:3,note:''};p1Sheet(null);render();if(s.pain>=2&&!bk)kqCareSheet(s.area);return}},true);
 
 // ---- the PDF is made first, then a small bar offers Share / Save and Open. The tap on the bar is what lets the phone open its share sheet ----
 let KPR=null;
@@ -8973,7 +8977,7 @@ p3DayPeek=(function(old){return function(k){return old(k).replace(/data-p3open="
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqsee]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.kqsee;const pl=planFor(parse(k));
   if(pl&&pl.type==='S'&&!pl.pre&&p3PlanWorkout(k)){p3PWOpen(k);P3W.ov=true;P3W.fin=false;p3WDraw();return}
   if(!pl||pl.pre)return;const sf=sessionForm;let h='';sessionForm=()=>'';try{h=sessionHTML(parse(k),pl)}finally{sessionForm=sf}
-  p1Sheet(`<div class="kshead"><div><h2>${esc(TNAME[pl.type]||'Session')}</h2><small class="ds">${fmtD(parse(k),{weekday:'long',day:'numeric',month:'short'})}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div><div class="kqseesh">${h}</div>`);
+  p1Sheet(`<div class="kshead"><div><h2>${esc((!(L()[k]||{}).status&&pl.type!=='R'&&kqArName(k))||TNAME[pl.type]||'Session')}</h2><small class="ds">${fmtD(parse(k),{weekday:'long',day:'numeric',month:'short'})}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div><div class="kqseesh">${h}</div>`);
   try{const sh=document.querySelector('#p1Host .kqseesh');sh.querySelectorAll('.sform,.logform,[data-dayform],.sesform').forEach(x=>x.remove());const art=sh.querySelector('article');if(art){const sb=art.querySelector('.sbody');[...art.children].forEach(c=>{if(c!==sb&&!c.classList.contains('shead'))c.remove()})}p3WuMerge()}catch(z){}},true);
 // B4: the week label follows the week you swipe to
 document.addEventListener('scroll',e=>{const sc=e.target;if(!sc.classList||!sc.classList.contains('p3wscroll'))return;const l=document.querySelector('.kqwkl');if(!l)return;const r=sc.getBoundingClientRect();
@@ -9094,15 +9098,30 @@ const KQLEG=/hamstring|groin|quad|calf|achilles|knee|ankle|foot|hip|glute|lower 
 const KQLEGR=[[/^accelerations?$|^sprints?$/i,'swap','Easy bike or brisk walk','1 × 5 min','','Just to get warm. No fast running today.','no sprints on a niggle'],[/sprint|pogo|hurdle hop|bound/i,'swap','Glute bridge','3 × 10','','Squeeze at the top, slow on the way down.','no jumps on a niggle'],
   [/deadlift/i,'light','RPE 6'],[/split squat/i,'light','light']];
 const kqNigR=a=>[...(KQNIGR[a]||[]),...(KQLEG.test(a)?KQLEGR:[])];
-function kqNig(k){const out={};const t=parse(k);const ci=readiness(D()[k]||{})!=null;for(let i=0;i<3;i++){const d=D()[iso(addD(t,-i))];(d&&d.niggles||[]).forEach(n=>{const p=+n.pain||0;if(p<1||!n.area)return;const o=out[n.area]||(out[n.area]={area:n.area,side:n.side,days:0,max:0,today:0,last:p});o.days++;o.max=Math.max(o.max,p);if(i===0)o.today=p})}
-  return Object.values(out).map(o=>{const now=o.today||(ci?0:o.last);return {...o,now,act:now>=3||(o.days>=2&&o.max>=2)}})}
+// 8 Dec: hamstring, calf and groin ease from 2, and stay eased until two clear days. 5 or more is not a full stop: rest that part, train the rest of you. 8 or more, or sore top and bottom: seen first
+const KQSTR=/hamstring|groin|calf/i;
+const KQAR={legs:[['A1','Dumbbell floor press','3 × 10','light','On your back, knees bent. Slow down, press up.'],['A2','Chest-supported row','3 × 10','light','Lie face down on an incline bench. Pull the elbows back.'],['B1','Seated shoulder press','3 × 10','light','Sit tall, press up, no leaning back.'],['B2','Band pull-apart','3 × 15','band','Sit down, arms straight, squeeze the shoulder blades.'],['C','Seated Pallof press','3 × 10','band','Sit side-on to the band. Press out, don\'t let it turn you.']],
+ back:[['A1','Chest-supported row','3 × 10','light','Lie face down on an incline bench. Stop if the back feels it.'],['A2','Dumbbell floor press','3 × 10','light','Knees bent, back relaxed on the floor. Get someone to pass you the weights.'],['B','Band pull-apart','3 × 15','band','Sit tall, arms straight, squeeze the shoulder blades.']],
+ top:[['A1','Glute bridge','3 × 12','','Arms relaxed by your sides. Squeeze at the top.'],['A2','Bodyweight split squat','3 × 8','','No weights in your hands. Slow down, drive up.'],['B1','Hamstring bridge hold','3 × 30 s','','Heels on a bench, hips up, hold still.'],['B2','Adductor squeeze hold','3 × 20 s','','Ball or rolled towel between the knees.'],['C','Single-leg calf raise','3 × 12','','Fingertips on a wall with your good arm.']],rest:[]};
+const kqHalf=a=>/shoulder|neck/i.test(a)?'top':/lower back/i.test(a)?'back':KQLEG.test(a)?'legs':'?';
+function kqBig(k){return kqNig(k).filter(n=>n.now>=5).sort((x,y)=>y.now-x.now)[0]||null}
+function kqAround(k){const b=kqBig(k);if(!b)return null;const h=new Set(kqNig(k).filter(n=>n.act).map(n=>kqHalf(n.area)));if(b.now>=8||h.has('?')||(h.has('top')&&h.size>1))return 'rest';return h.has('back')?'back':h.has('top')?'top':'legs'}
+const kqAt=n=>`${kqCap(kqAreaWord(n.area))} ${n.now?'at '+n.now:'was at '+n.last}/10.`;
+const kqArName=k=>({legs:'Upper body',back:'Light upper body',top:'Light legs',rest:'Rest'})[kqAround(k)]||'';
+const kqArHead=k=>kqNigStop(k)?`Get the ${kqAreaWord(kqBig(k).area)} looked at.`:`Train around the ${kqAreaWord(kqBig(k).area)}.`;
+const kqEasedTag=k=>{const e=kqEased(k);return e?{eased:true,...(e.around?{around:e.around}:{})}:{}};
+function kqNig(k){const out={};const t=parse(k);const ci=readiness(D()[k]||{})!=null;for(let i=0;i<3;i++){const d=D()[iso(addD(t,-i))];(d&&d.niggles||[]).forEach(n=>{const p=+n.pain||0;if(p<1||!n.area)return;const o=out[n.area]||(out[n.area]={area:n.area,side:n.side,days:0,max:0,today:0,last:p});o.days++;o.max=Math.max(o.max,p);if(i===0)o.today=p;if(i===1)o.yest=p})}
+  return Object.values(out).map(o=>{const now=o.today||(ci?0:o.last);return {...o,now,act:now>=3||(o.days>=2&&o.max>=2)||(KQSTR.test(o.area)&&(now>=2||o.yest>=2))}})}
 // the one that decides the day: worst now, active ones first
 function kqNigTop(k){return kqNig(k).sort((x,y)=>(y.act-x.act)||((y.now||y.max)-(x.now||x.max)))[0]||null}
-function kqNigStop(k){return kqNig(k).some(n=>n.now>=5)}
-function kqCareful(k){return !kqNigOff(k)&&kqNig(k).some(n=>n.act&&KQLEG.test(n.area))}
-function kqNigOff(k){try{return localStorage.getItem('kqnigoff:'+k)==='1'}catch(e){return false}}
+function kqNigStop(k){return kqAround(k)==='rest'}
+function kqCareful(k){return !!kqBig(k)||!kqNigOff(k)&&kqNig(k).some(n=>n.act&&KQLEG.test(n.area))}
+function kqNigOff(k){if(kqBig(k))return false;try{return localStorage.getItem('kqnigoff:'+k)==='1'}catch(e){return false}}
 function kqAreaWord(a){return {'Calf / Achilles':'calf','Groin / adductor':'groin','Lower back':'lower back','Hip / glute':'hip'}[a]||a.toLowerCase()}
-p3PlanWorkout=(function(old){return function(k){const a=old(k);if(!a)return a;if(kqNigOff(k))return a;const N=kqNig(k).filter(n=>n.act&&kqNigR(n.area).length);if(!N.length)return a;
+p3PlanWorkout=(function(old){return function(k){const a=old(k);if(!a)return a;const lg=L()[k];const dn=lg&&['done','partial'].includes(lg.status);if(dn&&!lg.eased&&lg.sets)return a; // sets already logged stay as they were
+  const ar=dn?lg.around:kqAround(k);if(ar&&KQAR[ar].length){let on=false;try{const z=JSON.parse(localStorage.getItem(p3WKey(a.assignment,k))||'null');on=!dn&&z&&z.sets&&z.kqar!==ar&&z.sets.flat().some(x=>x.done)&&z.sets.length!==KQAR[ar].length;if(z&&z.sets&&!on&&z.sets.length!==KQAR[ar].length)localStorage.removeItem(p3WKey(a.assignment,k))}catch(e){}
+    if(!on){a.kqar=ar;a.exercises=[];const D0=a.programme.plan.weeks[0].days[0];D0.min=30;D0.rpe=4;D0.items=KQAR[ar].map(([tag,nm,dose,load,cue])=>{const id='p:'+p3Slug(nm),d=p3ParseDose(dose);a.exercises.push({id,name:nm,cues:cue});return {ex:id,sets:d.sets,reps:d.reps,load,note:'',rest:'',tag,kqlight:1}});return a}}
+  if(kqNigOff(k)||kqBig(k))return a;const N=kqNig(k).filter(n=>n.act&&kqNigR(n.area).length);if(!N.length)return a;
   const items=a.programme.plan.weeks[0].days[0].items;a.kqnig=[];
   items.forEach(it=>{const e=a.exercises.find(x=>x.id===it.ex);if(!e)return;N.forEach(n=>kqNigR(n.area).forEach(([re,act,to,dose,load,cue,why,line])=>{if(!re.test(e.name)||it.kqdone)return;
     if(act==='swap'){const id='p:'+p3Slug(to);const d=p3ParseDose(dose);a.kqnig.push({act,from:e.name,to,why,area:n.area,cnt:/s$/.test(to)?to:to+'s'});if(!a.exercises.find(x=>x.id===id))a.exercises.push({id,name:to,cues:cue});
@@ -9110,8 +9129,8 @@ p3PlanWorkout=(function(old){return function(k){const a=old(k);if(!a)return a;if
     else if(act==='light'){a.kqnig.push({act,from:e.name,area:n.area});it.load=to;it.kqlight=1;it.kqwhy=`Lighter than last time, for your ${kqAreaWord(n.area)}. Stop if it hurts.`;it.kqdone=1}
     else{a.kqnig.push({act,from:e.name,cue,line,area:n.area});it.kqwhy=cue;it.kqdone=1}}))});
   return a}})(p3PlanWorkout);
-function kqNigLine(k,type){const n=kqNigTop(k);if(!n||(L()[k]&&['done','partial'].includes(L()[k].status)))return '';const w=kqAreaWord(n.area);const at=`${kqCap(w)} at ${n.now||n.max}/10.`;const leg=KQLEG.test(n.area);
-  if(kqNigStop(k)){const x=kqNig(k).filter(z=>z.now>=5).sort((p,q)=>q.now-p.now)[0];return {t:`${kqCap(kqAreaWord(x.area))} at ${x.now}/10. Skip training and get it looked at.`}}
+function kqNigLine(k,type){const n=kqNigTop(k);if(!n||(L()[k]&&['done','partial'].includes(L()[k].status)))return '';const at=kqAt(n);const leg=KQLEG.test(n.area);
+  const big=kqBig(k);if(big){const ar=kqAround(k);const tr=['S','E','T','X','H'].includes(type);return {t:kqAt(big)+(ar==='rest'?' No training until it\'s looked at. Breathing is fine, and gentle mobility away from it.':!tr?' Rest it and get it looked at.':ar==='legs'?' No running or leg work. Upper body instead, and get it looked at.':ar==='back'?' No running or heavy lifting. Light upper body if it\'s pain-free, and get it looked at.':' Nothing that loads it. Light leg work instead, and get it looked at.')}}
   if(!['S','E','T','X','H'].includes(type))return '';
   if(kqNigOff(k))return {t:`${at} You chose to keep the session as planned. Stop anything that pushes it past 3.`,undo:'on'};
   if(!n.act)return {t:`${at} Keep an eye on it and stop if it gets sore.`};
@@ -9123,21 +9142,23 @@ function kqNigLine(k,type){const n=kqNigTop(k);if(!n||(L()[k]&&['done','partial'
   return {t:`${at} No ${type==='X'?'sprints or turns':'fast reps'}. Easy running only, and cut it short if it gets worse.`,undo:'off'}}
 // Today, Plan and the team's dashboard read the same answer
 rVerdict=(function(old){return function(s,d){try{const k=d&&d.date;{const l0=k&&L()[k],n0=l0&&['done','partial'].includes(l0.status)&&maxPain(d)>=3&&kqNigTop(k);if(n0&&maxPain(d)<5)return ['var(--warn)','Training done for today.',`Ease off the ${kqAreaWord(n0.area)} tonight and see how it is in the morning.`]}if(k&&!(L()[k]&&L()[k].status)&&!(d.sick&&d.sick.types&&d.sick.types.length)){const n=kqNigTop(k);
-  if(n&&kqNigStop(k))return ['var(--bad)','Stop and get it checked.',kqNigLine(k,'S').t];
+  if(n&&kqBig(k))return ['var(--bad)',kqNigStop(k)?'Stop and get it checked.':`Rest the ${kqAreaWord(kqBig(k).area)}, train the rest.`,kqNigLine(k,(planFor(parse(k))||{}).type).t];
   if(n&&n.act){if(kqNigOff(k))return ['var(--warn)','Train with care.',kqNigLine(k,'S').t];
-    const at=`${kqCap(kqAreaWord(n.area))} at ${n.now||n.max}/10.`;return ['var(--warn)','Modify today.',KQLEG.test(n.area)?`${at} No sprints or jumps, lighter weights, easy running only.`:`${at} Go lighter and leave out anything that hurts it.`]}}}catch(e){}return old.apply(this,arguments)}})(rVerdict);
+    const at=kqAt(n);return ['var(--warn)','Modify today.',KQLEG.test(n.area)?`${at} No sprints or jumps, lighter weights, easy running only.`:`${at} Go lighter and leave out anything that hurts it.`]}}}catch(e){}return old.apply(this,arguments)}})(rVerdict);
 // run days: the session itself changes to easy running. The build-up runs come out of the warm-up too
 const KQFAST=/build-up|skips|high knees|carioca/i;
 // what an eased day really is: minutes and effort for Done as planned, and no "too easy, step it up" after it
-function kqEased(k){const pl=planFor(parse(k));if(!pl||!kqCareful(k)||!['S','T','X','H'].includes(pl.type))return null;return {min:pl.type==='T'?30:pl.type==='X'?+LONG[pl.wk-1]||60:60,rpe:pl.type==='S'?6:pl.type==='H'?5:4}}
+function kqEased(k){const pl=planFor(parse(k));const ar=kqAround(k);if(pl&&ar&&['S','E','T','X','H'].includes(pl.type))return {min:ar==='rest'?10:30,rpe:ar==='rest'?1:4,around:ar};if(!pl||!kqCareful(k)||!['S','T','X','H'].includes(pl.type))return null;return {min:pl.type==='T'?30:pl.type==='X'?+LONG[pl.wk-1]||60:60,rpe:pl.type==='S'?6:pl.type==='H'?5:4}}
 const kqEasyRow=(min)=>exRow('R','Easy run','You can chat the whole way. Flat, soft ground if you can. No strides.',min+' min');
-function kqCarefulRun(h,pl){const t=document.createElement('template');t.innerHTML=h;const sb=t.content.querySelector('.sbody');if(!sb)return h;
+function kqCarefulRun(h,pl,k){const t=document.createElement('template');t.innerHTML=h;const sb=t.content.querySelector('.sbody');if(!sb)return h;
+  const ar=k&&kqAround(k);if(ar){const w=kqAreaWord(kqBig(k).area);const s0=t.content.querySelector('.shead .sub');[...sb.children].forEach(x=>{if(!x.matches('form,.form'))x.remove()});
+    sb.insertAdjacentHTML('afterbegin',ar==='rest'?exRow('1','Box breathing','Lie or sit comfortably. Get it looked at before you train.','5 min').replace(/<button[^>]*data-howto[^>]*>(.*?) <i>How to<\/i><\/button>/,'<span class="nm">$1</span>'):KQAR[ar].map(([g,n,d,l,c])=>exRow(g,n,c,d)).join(''));const h2=t.content.querySelector('.shead h2');if(h2)h2.textContent=kqArName(k);if(s0)s0.textContent=ar==='rest'?`Rest for your ${w}`:`Around your ${w} · 30 min`;return t.innerHTML}
   sb.querySelectorAll('details.wu .ex').forEach(x=>{if(KQFAST.test((x.querySelector('.nm')||{}).textContent||''))x.remove()});const sub=t.content.querySelector('.shead .sub');
   if(pl.type==='S'&&sub)sub.textContent='Eased for your niggle · about 60 min';
   if(pl.type==='X'||pl.type==='T'){[...sb.children].forEach(x=>{if(x.matches('.ex,.note,details.wu'))x.remove()});const min=pl.type==='X'?LONG[pl.wk-1]:30;sb.insertAdjacentHTML('afterbegin',kqEasyRow(min));
     if(sub)sub.textContent=`Eased for your niggle · ${min} min easy run`}
   return t.innerHTML}
-kqOverview=(function(old){return function(S){const h=old(S);if(!P3W.a||!P3W.a.plan||!kqCareful(P3W.k))return h;const t=document.createElement('template');t.innerHTML=h;t.content.querySelectorAll('.kqwub .ex').forEach(x=>{if(KQFAST.test((x.querySelector('.nm')||{}).textContent||''))x.remove()});return t.innerHTML}})(kqOverview);
+kqOverview=(function(old){return function(S){const h=old(S);if(!P3W.a||!P3W.a.plan||!kqCareful(P3W.k))return h;const t=document.createElement('template');t.innerHTML=h;if(P3W.a.kqar){const b=t.content.querySelector('.kqwub'),s=t.content.querySelector('.kqwu summary small');if(b)b.innerHTML=P3W.a.kqar==='top'?exRow('1','Easy walk or bike','Nice and gentle.','5 min'):exRow('1','Arm circles','Sitting is fine.','10 each way')+exRow('2','Band pull-apart','Light band, slow.','15');if(s)s.textContent='5 min · before set 1'}t.content.querySelectorAll('.kqwub .ex').forEach(x=>{if(KQFAST.test((x.querySelector('.nm')||{}).textContent||''))x.remove()});return t.innerHTML}})(kqOverview);
 p3NextKg=(function(old){return function(last,it){if(it&&it.kqlight)return null;return old(last,it)}})(p3NextKg);
 // what Koach makes of the run you logged
 function kqRunRead(k){const l=L()[k];const d=D()[k]||{};const out=[];const rpe=l&&+l.rpe;const pl=planFor(parse(k));const type=l&&(l.type||l.slot)||(pl&&pl.type);
@@ -9147,12 +9168,13 @@ function kqRunRead(k){const l=L()[k];const d=D()[k]||{};const out=[];const rpe=l
     else if(type==='T'&&rpe<=5)out.push(`Threshold at a ${rpe} sounds too easy. Push the reps a little next time, aim for a 7.`)}
   const ex=(d.extras||[]).filter(x=>/run/i.test(x.kind||''));ex.forEach(x=>{const r=+x.rpe||0;const m=+x.dur||0;
     out.push(`${m?m+' min ':''}run${r?` at a ${r}`:''}. ${r>=7?'That was a hard one on top of your plan. Keep tomorrow easy and get to bed early.':r&&r<=4?'Nice and easy, that adds fitness without costing recovery.':'Logged. Eat a proper meal with protein in the next hour or two.'}`)});
-  const N=kqNig(k).filter(n=>/Calf|Ankle|Foot|Knee|Hamstring/i.test(n.area));if(out.length&&N.length)out.push(`With your ${kqAreaWord(N[0].area)} niggling, keep the next run flat and easy, and stretch the calf after.`);
+  const N=kqNig(k).filter(n=>/Calf|Ankle|Foot|Knee|Hamstring/i.test(n.area));if(out.length&&N.length)out.push(`With your ${kqAreaWord(N[0].area)} niggling, keep the next run flat and easy, and don't stretch it hard after.`);
   return out.join(' ')}
-function kqKoachNote(t,undo,k){return `<div class="kqkn"><span class="kqkni">${KQSP}</span><div><b>Koach</b><p>${esc(t)}</p>${undo==='off'?`<button type="button" class="kqlink" data-kqnig="off" data-k="${k}">Keep the session as planned</button>`:undo==='on'?`<button type="button" class="kqlink" data-kqnig="on" data-k="${k}">Use Koach's swaps</button>`:''}</div></div>`}
+const kqCareBtn=k=>{const n=k===iso(todayDate())&&(kqBig(k)||kqNigTop(k));return n?`<button type="button" class="kqlink kqcarel" data-kqcare="${esc(n.area)}">How to mend it ›</button>`:''};
+function kqKoachNote(t,undo,k){return `<div class="kqkn"><span class="kqkni">${KQSP}</span><div><b>Koach</b><p>${esc(t)}</p>${kqCareBtn(k)}${undo==='off'?`<button type="button" class="kqlink" data-kqnig="off" data-k="${k}">Keep the session as planned</button>`:undo==='on'?`<button type="button" class="kqlink" data-kqnig="on" data-k="${k}">Use Koach's swaps</button>`:''}</div></div>`}
 sessionHTML=(function(old){return function(d,pl){let h=old(d,pl);try{const k=iso(d);const t=pl.type;let note='';const past=k<iso(todayDate());const nl=past?'':kqNigLine(k,t);const rr=kqRunRead(k);const txt=[nl&&nl.t,rr].filter(Boolean).join(' ');if(txt)note=kqKoachNote(txt,nl&&nl.undo,k);
   if(t==='S'&&!kqNigOff(k)){const a=p3PlanWorkout(k);(a&&a.kqnig||[]).filter(x=>x.act==='swap').forEach(x=>{const re=new RegExp('>'+x.from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'<');h=h.replace(re,`>${esc(x.to)} <small class="kqswp">swapped, ${kqAreaWord(x.area)}</small><`)})}
-  if(!past&&!(L()[k]&&L()[k].status)&&kqCareful(k)&&t!=='R')h=kqCarefulRun(h,pl);
+  if(!past&&!(L()[k]&&L()[k].status)&&kqCareful(k)&&t!=='R')h=kqCarefulRun(h,pl,k);
   if(note)h=h.replace(/<\/div>(\s*)<div class="sbody">/,m=>note+m)}catch(e){}return h}})(sessionHTML);
 // the session overview opens with Koach's line too
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqnig]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.k;
@@ -9165,8 +9187,42 @@ kqReadyFor=(function(old){return function(i){const st=pl.steps[i];if(i&&pl.steps
 p3PlanNote=(function(old){return function(k){const o=old(k);try{const t=(p3DayBits(k)||{}).ty;const past=k<iso(todayDate());const nl=past?'':kqNigLine(k,t);const rr=kqRunRead(k);
   const dn=L()[k]&&['done','partial'].includes(L()[k].status);if(dn)return rr;const mine=[nl&&nl.t,rr].filter(Boolean).join(' ');return mine||o}catch(e){return o}}})(p3PlanNote);
 render=(function(old){return function(){old.apply(this,arguments);try{if((location.hash||'').replace('#','')!=='training')return;const m=document.querySelector('main');const n=m&&m.querySelector('.kqnote');if(!n)return;
-  m.querySelectorAll('article.card .shead .kqkn').forEach(x=>x.remove());const k=(typeof P3WK!=='undefined'&&P3WK.sel)||iso(sel||todayDate());if(k<iso(todayDate()))return;const nl=kqNigLine(k,(p3DayBits(k)||{}).ty);if(nl&&nl.t)n.classList.add('open');
+  m.querySelectorAll('article.card .shead .kqkn').forEach(x=>x.remove());const k=(typeof P3WK!=='undefined'&&P3WK.sel)||iso(sel||todayDate());if(k<iso(todayDate()))return;const nl=kqNigLine(k,(p3DayBits(k)||{}).ty);if(nl&&nl.t)n.classList.add('open');if(nl&&nl.t&&!n.querySelector('[data-kqcare]'))n.querySelector('div').insertAdjacentHTML('beforeend',kqCareBtn(k));
   if(nl&&nl.undo&&!n.querySelector('[data-kqnig]'))n.querySelector('div').insertAdjacentHTML('beforeend',`<button type="button" class="kqlink" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`)}catch(e){}}})(render);
+
+// ================= 8 Dec (67): how to mend a niggle. What to do, what not to do, when to push on, when to get it seen =================
+// s: settle it (5 or more), b: build it back (under 5), n: don't, r: ready for more. Based on HSE and NHS strain advice and published hamstring rehab guides. Evan to check
+const KQCARE={
+ 'Hamstring':{s:['Short, easy walks, as long as you\'re not limping.','Lie down, knees bent, press your heels gently into the floor. 5 × 20 s, no pain.'],b:['Bridge holds, both feet down. 5 × 30 s, once a day.','Easy walking or a light bike.'],n:['Don\'t stretch it. It feels tight because it\'s hurt, and pulling on it can tear it more.','No sprinting, kicking or long strides.'],r:'Jog when bridges and brisk walking don\'t hurt. Build the speed over a few runs before you sprint.'},
+ 'Groin / adductor':{s:['Short, easy walks, small steps.','Lie down, knees bent, squeeze a pillow gently between them. 5 × 20 s, no pain.'],b:['Squeeze a ball between the knees, firm but comfortable. 5 × 30 s, once a day.','Easy walking or a light bike.'],n:['No butterfly, frog or wide-leg stretches.','No kicking, turning sharp or side-to-side work.'],r:'Jog straight when a hard squeeze doesn\'t hurt. Turns next, kicking last.'},
+ 'Calf / Achilles':{s:['Keep the foot up when you\'re sitting.','Move the ankle up and down, slow and easy. 10 at a time, a few times a day.'],b:['Hold a two-leg calf raise halfway up. 5 × 30 s, once a day.','Walk on the flat, in shoes with a bit of a heel.'],n:['Don\'t hang your heel off a step or lean into wall stretches.','No hills, jumps or fast running.'],r:'Jog when you can do 15 slow single-leg calf raises with no pain.'},
+ 'Quad':{s:['Short, easy walks.','Leg straight, tighten the thigh and hold. 5 × 20 s, no pain.'],b:['Wall sit, not too deep. 5 × 20 s, once a day.','Easy walking or a light bike.'],n:['Don\'t pull your heel to your backside to stretch it.','No sprinting or kicking. If it was a knock, don\'t rub it.'],r:'Jog when bodyweight squats don\'t hurt. Kicking comes last.'},
+ 'Knee':{s:['Bend and straighten it as far as is comfortable, 10 at a time.','Leg straight, tighten the thigh and hold. 5 × 20 s.'],b:['Wall sit, not too deep. 5 × 20 s, once a day.','Light bike, saddle up high.'],n:['Don\'t force it to bend all the way, and no kneeling on it.','No jumping, deep squats or steep downhill.'],r:'Jog when stairs and squats don\'t hurt and there\'s no swelling.'},
+ 'Ankle':{s:['Keep it up, with a snug bandage or sock on it.','Move it gently up and down, 10 at a time, a few times a day.'],b:['Stand on one leg. 5 × 30 s, once a day.','Slow calf raises on both feet, 3 × 10.'],n:['Don\'t stretch it by rolling it in or out.','No rough ground, jumping or turning sharp.'],r:'Jog straight when you can hop 10 times with no pain. Turns after that.'},
+ 'Foot':{s:['Stay off it when you can, good shoes when you can\'t.','Move the toes and ankle gently, 10 at a time.'],b:['Scrunch a towel with your toes, 3 × 10, once a day.','Slow calf raises on both feet, 3 × 10.'],n:['Don\'t go barefoot on hard floors or pull hard on the toes.','No jumping or long runs.'],r:'Jog when a brisk 30 minute walk doesn\'t hurt, that day or the next morning.'},
+ 'Hip / glute':{s:['Short, easy walks, small steps.','Lie on your back and squeeze your backside. 5 × 20 s, no pain.'],b:['Glute bridges, slow. 3 × 10, once a day.','Easy walking on the flat.'],n:['No deep hip stretches like pigeon, and don\'t sit with your legs crossed.','No sprinting or hills.'],r:'Jog when you can stand on that leg for 30 seconds with no pain.'},
+ 'Lower back':{s:['Keep moving. Short walks every hour beat lying in bed.','Lie on your back with your calves up on a chair for 5 minutes.'],b:['Walk 10 to 20 minutes, twice a day.','Dead bugs, slow. 3 × 6 each side, once a day.'],n:['Don\'t force toe-touches or twist it to make it crack.','No lifting off the floor, and break up the driving.'],r:'Jog when a 30 minute walk doesn\'t hurt. Start lifting again light.'},
+ 'Shoulder':{s:['Let the arm hang and swing it gently, small circles.','Use it for light jobs below shoulder height.'],b:['Push the back of your hand into a wall, elbow by your side. 5 × 20 s.','Light band pull-aparts, 3 × 10, if they don\'t hurt.'],n:['Don\'t hang from a bar or pull it across your chest.','No pressing overhead, and don\'t sleep on it.'],r:'Press again when you can reach overhead with no pain. Start light.'},
+ 'Neck / upper back':{s:['Turn your head slowly side to side, only as far as is comfortable.','A warm towel on it for 10 minutes helps it loosen.'],b:['Chin tucks, 10 slow, a few times a day.','Roll your shoulders back, 10 at a time.'],n:['Don\'t pull your head to stretch it, and don\'t crack it.','No heavy carrying or tackling.'],r:'Train as normal when you can look over both shoulders with no pain.'},
+ 'Other':{s:['Rest it and keep the rest of you moving gently.'],b:['Move it gently, as far as is comfortable, a few times a day.'],n:['Don\'t stretch it hard or push through the pain.'],r:'Build back up when everyday jobs don\'t hurt.'}};
+function kqCareSeen(a){if(/lower back/i.test(a))return 'Go to the emergency department if you\'re numb between the legs, can\'t pee or can\'t hold it, or your legs are weak or numb.';
+  if(/shoulder|neck/i.test(a))return 'Ring 112 if it comes with chest pain, short breath or a bad headache. Get seen today after a bad fall or knock, or if your arm is weak or numb.';
+  if(/other/i.test(a))return 'Ring 112 for chest pain or trouble breathing. Get seen today if it\'s very swollen, numb, or you can\'t use it.';
+  return (/calf/i.test(a)?'A hot, swollen calf can be a blood clot. Get seen today, and ring 112 if you\'re short of breath or have chest pain. ':'')+'Get seen today if you can\'t put weight on it, felt a pop, or it\'s very swollen or numb.'}
+function kqCareSheet(area){const k=iso(todayDate());const N=kqNig(k).sort((x,y)=>y.now-x.now);const n=N.find(x=>x.area===area)||N[0];if(!n)return;const c=KQCARE[n.area]||KQCARE.Other;const p=n.now||n.last;const hot=p>=5;const w=n.area==='Other'?'sore spot':kqAreaWord(n.area);const spine=/back|neck/i.test(n.area);
+  const top8=p>=8;const doL=top8?[spine?'Find the most comfortable position, and move gently when you can.':'Rest it, and keep it supported.']:hot?c.s:c.b;const seen=`<section class="kqcare seen"><h3>Get it seen</h3><p>${top8?'See someone before you train again. ':''}${esc(kqCareSeen(n.area))} ${top8?'':hot?'At 5 or more, see a physio or GP.':'See a physio if it\'s no better in a week.'}</p></section>`;
+  const li=(a,x)=>a.map(t=>`<li class="${x}"><i aria-hidden="true">${x==='no'?'✕':'✓'}</i><span>${esc(t)}</span></li>`).join('');
+  const go=(attr,h,sm)=>`<button type="button" class="kqcgo" ${attr}><span><b>${h}</b><small>${sm}</small></span><em aria-hidden="true">›</em></button>`;
+  p1Sheet(`<div class="kshead"><div><h2>Mend your ${esc(w)}</h2><small class="ds">${n.now?`${p}/10 today`:`Last logged at ${p}/10`} · ${top8?'get it seen first':hot?'settle it first':'build it back'}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  ${N.length>1?`<div class="kqcpick">${N.map(x=>`<button type="button" data-kqcare="${esc(x.area)}" aria-pressed="${x===n}">${esc(kqCap(kqAreaWord(x.area)))} ${x.now||x.last}</button>`).join('')}</div>`:''}
+  ${top8?seen:''}<section class="kqcare"><h3>Do</h3><ul>${li([...doL,...(hot&&!spine?['Ice in a towel, 15 minutes, a few times a day for the first 2 to 3 days.']:[])],'yes')}</ul></section>
+  <section class="kqcare"><h3>Don't</h3><ul>${li([...c.n,...(spine?[]:['No sauna, hot bath, massage or alcohol for the first 2 to 3 days.'])],'no')}</ul></section>
+  <div class="kqcgos">${go('data-kqcmob','Mobility for the rest of you',`Keeps off the ${esc(w)}`)}${go('data-prog="box"','Box breathing','5 min. Helps you relax and sleep')}</div>
+  ${top8?'':`<section class="kqcare"><h3>Ready for more</h3><p>${esc(c.r)}</p></section>${seen}`}`)}
+window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let b;if(b=c('[data-kqcare]')){e.preventDefault();e.stopImmediatePropagation();kqCareSheet(b.dataset.kqcare);return}
+  if(c('[data-kqcmob]')){e.preventDefault();e.stopImmediatePropagation();p1Sheet(null);location.hash='#mobility'}},true);
+viewRecover=(function(old){return function(){let h=old.apply(this,arguments);const n=kqNig(iso(todayDate())).sort((x,y)=>y.now-x.now)[0];if(!n)return h;const w=n.area==='Other'?'sore spot':kqAreaWord(n.area);
+  return h.replace('<a class="rprog" href="#mobility"',`<button type="button" class="rprog kqcrow" data-kqcare="${esc(n.area)}" style="--rc:#F2B94B"><span class="ric kqcri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span><span class="rt"><b>Mend your ${esc(w)}</b><small>What to do, and what not to</small></span><span class="rgo" aria-hidden="true">›</span></button><a class="rprog" href="#mobility"`)}})(viewRecover);
 
 // ================= 7 Dec (fix 61): Darren's picks. Plan A, Patterns A, Body map A, Food B with A's banner, Meal plan B. Koach's page messages follow Today's style (on the photo, no card) =================
 const KQMIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>';
@@ -9221,7 +9277,8 @@ function kqPlanMsg(){const t=iso(todayDate());
   else if(!pl||pl.pre){head=isT?'Nothing planned today.':'Nothing planned.';}
   else if(pl.type==='R'){head=isT?'Rest day.':`Rest ${when}.`;if(!body)body='A walk or 10 minutes of mobility is plenty.'}
   else{head=`${TNAME[pl.type]} ${when}`.trim()+'.';if(!body&&dd&&readiness(dd)!=null){const v=rVerdict(readiness(dd),dd);body=[v[1],v[2]].filter(Boolean).join(' ')}}
-  return kqMsg(isT?'today':fmtD(sel,{weekday:'short',day:'numeric',month:'short'}),head,body,nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:'')}
+  const big=nl&&nl.t&&kqBig(k);const care=isT&&nl&&nl.t?`<button type="button" class="pmPill" data-kqcare="${esc((kqBig(k)||kqNigTop(k)).area)}">How to mend it ›</button>`:'';
+  return kqMsg(isT?'today':fmtD(sel,{weekday:'short',day:'numeric',month:'short'}),big?kqArHead(k):head,body,care+(nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:''))}
 const KQPH={S:'moor',E:'stream',T:'lakerain',X:'waterfall',H:'embers',R:'window',O:'spruce'};
 let KQLOGK=null; // the day whose log form is open
 function kqDayCard(m){const k=iso(sel);const pl=planFor(sel);const art=[...m.querySelectorAll(':scope > article.card')].find(a=>a.querySelector(':scope > .shead'));if(!art||art.classList.contains('kqA'))return art;
@@ -9236,7 +9293,7 @@ function kqDayCard(m){const k=iso(sel);const pl=planFor(sel);const art=[...m.que
     const pills=document.createElement('div');pills.className='kqApills';[...logged.querySelectorAll('.lgrow button, .p3dact button, .p3dact label, .p3satrow button')].forEach(b=>{const s=[...b.childNodes].find(n=>n.nodeType===3&&/Snap board/.test(n.textContent));if(s)s.textContent=s.textContent.replace('Snap board','Board');if(s&&/Board/.test(s.textContent)&&pl.type!=='H'&&!(L()[k]||{}).swap)return;pills.appendChild(b)});
     logged.classList.add('kqhide');logged.insertAdjacentElement('beforebegin',st);st.insertAdjacentElement('afterend',pills);const lg=L()[k];if(lg&&lg.status==='done'&&lg.planRpe&&!lg.rpe)st.insertAdjacentHTML('afterend',`<div class="kqAeff p1sl"><div><span>How hard was it?</span><b>Optional</b></div><input type="range" min="0" max="10" step="1" value="0" data-kqeff="${k}" aria-label="How hard, 1 to 10, optional"><div><small>Easy</small><small>Flat out</small></div></div>`)}
   else if(pl&&!pl.pre&&pl.type!=='R'){const can=k<=iso(todayDate());
-    st.innerHTML=`<span class="kqAns">${can?'Not started':'Coming up'}</span>${lf&&can?`<button type="button" class="kqlink" data-kqlog>${KQLOGK===k?'Close':'Log it'}</button>`:''}<button type="button" class="kqAgo" data-kqsee="${k}">${pl.type==='S'&&can&&!kqNigStop(k)?'Start':'Open'} ›</button>`;
+    st.innerHTML=`<span class="kqAns">${can?'Not started':'Coming up'}</span>${lf&&can&&!kqNigStop(k)?`<button type="button" class="kqlink" data-kqlog>${KQLOGK===k?'Close':'Log it'}</button>`:''}<button type="button" class="kqAgo" data-kqsee="${k}">${pl.type==='S'&&can&&!kqNigStop(k)?'Start':'Open'} ›</button>`;
     (lf||fold||sh).insertAdjacentElement(lf?'beforebegin':'afterend',st);if(lf)lf.classList.toggle('kqhide',!(can&&KQLOGK===k))}
   return art}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqlog]');if(!b)return;const f=document.querySelector('main article.kqA form#logForm');if(f){f.classList.toggle('kqhide');KQLOGK=f.classList.contains('kqhide')?null:iso(sel);b.textContent=KQLOGK?'Close':'Log it';if(!f.classList.contains('kqhide'))f.scrollIntoView({block:'start',behavior:'smooth'})}});
@@ -9480,7 +9537,7 @@ function pmMsgText(){const now=new Date(),hr=now.getHours();const k=iso(todayDat
   try{const h=sleepHours(d);if(h!=null&&h>0){const r=Math.round(h*2)/2;bits.push(`${r%1?r:r.toFixed(0)} hours, ${h>=7.5?'a good night':h>=6.5?'a fair night':'a short night'}.`)}}catch(e){}
   try{const app=document.getElementById('app');const t=app&&app.querySelector('.p3tile[data-p1tile="move"]');const done=t&&/Done/.test(t.textContent);
     const p=planFor(todayDate());if(done)bits.push('Session done, well done.');
-    else if(p&&!p.pre){if(p.type==='R')bits.push('Rest day, take it easy.');else bits.push(`${TNAME[p.type]||'Training'} today, keep it steady.`)}}catch(e){}
+    else if(p&&!p.pre){if(p.type==='R')bits.push('Rest day, take it easy.');else{const n=kqNigTop(k);bits.push(kqBig(k)?`${kqAt(kqBig(k))} ${kqNigStop(k)?'Rest, and get it looked at.':kqArName(k)+' today, and get it looked at.'}`:n&&n.act&&!kqNigOff(k)?`${TNAME[p.type]||'Training'} today, eased for the ${kqAreaWord(n.area)}.`:`${TNAME[p.type]||'Training'} today, keep it steady.`)}}}catch(e){}
   try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);bits.push(diff<0?`Balance is ${Math.abs(diff)}% under norm.`:diff>0?`Balance is ${diff}% over norm.`:'Balance is right on your norm.')}}catch(e){}
   return {greet,body:bits.join(' '),time:pad(now.getHours())+':'+pad(now.getMinutes())}}
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>';

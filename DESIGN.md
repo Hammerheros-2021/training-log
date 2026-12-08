@@ -118,6 +118,9 @@ Check every change against this list before showing a preview. Add a dated line 
 - Keel Staff: one label for a player's day, the same on every page (Ready, Cap the effort, Modify, Unavailable). Counts for the same thing must match.
 - On a phone, drop columns before letting a table run off the side.
 
+- An injury is never a full stop: rest the sore part, train the rest. Always say how to mend it, and what not to do (no hard stretching on a sore muscle).
+- Every page gives the same answer on a niggle, Today included.
+
 ## Reports
 - Use charts and short summaries, not walls of text. Use a sensible number of dates on the axes.
 
