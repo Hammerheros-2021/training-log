@@ -154,3 +154,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 8 Dec: never ask what Keel already knows. If the session is logged, say well done; if not, encourage. No Today looks like in the check-in.
 - 8 Dec: fix a glitch by making the thing itself work better, not by adding buttons around it. No − / + on time bars.
 - 8 Dec: forms show only what the choice needs, with one main button. No tinted button that looks like it's already picked.
+- 8 Dec: on time bars the actual times must be easy to read with a thumb on the bar: big, and clear above the handle.

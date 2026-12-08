@@ -8429,21 +8429,22 @@ function p3TmbFmt(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor
 function p3TmbMin(t,lo){if(!t)return null;const [h,mm]=String(t).split(':').map(Number);let v=h*60+(mm||0);while(v<lo)v+=1440;return v}
 const P3TMB_IC={moon:'<svg viewBox="0 0 24 24" width="17" height="17" fill="#5B6CFF"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',sun:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F2B94B" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="#F2B94B"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',dot:'<i style="width:10px;height:10px;border-radius:50%;background:#5B6CFF;display:block"></i>',play:'<svg viewBox="0 0 24 24" width="14" height="14" fill="#5B6CFF"><path d="M7 5v14l12-7z"/></svg>',stop:'<svg viewBox="0 0 24 24" width="12" height="12" fill="#F2B94B"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'};
 // o: {min,max,step,a,b(optional),icA,icB,ticks:[...],grad,onChange(a,b),big:true}
+const kqTT=o=>`<b data-t="a">${p3TmbFmt(o.a)}</b> <i>to</i> <b data-t="b">${p3TmbFmt(o.b)}</b>`;
 function p3TBar(id,o){P3TMB[id]=Object.assign({step:10},o);const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';const two=o.b!=null;
   const ticks=(o.ticks||[]).map(t=>`<span style="left:${X(t)}">${p3TmbFmt(t).slice(0,2)}</span>`).join('');
-  return `<div class="p3tmb" data-p3tmb="${id}">${o.big!==false?`<div class="p3tmbbig"><b class="num p3tmbv">${two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a)}</b><span class="p3tmbr">${two?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}</span></div>`:''}
+  return `<div class="p3tmb" data-p3tmb="${id}">${o.big!==false?`<div class="p3tmbbig"><b class="num p3tmbv">${two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a)}</b><span class="p3tmbr num">${two?kqTT(o):''}</span></div>`:''}
    <div class="p3tmbt"><div class="p3tmbtr"></div>${o.fill?`<div class="p3tmbfill kqpf" style="left:-20px;width:calc(${X(o.a)} + 20px)"></div>`:''}${two?`<div class="p3tmbfill" style="left:${X(o.a)};width:calc(${X(o.b)} - ${X(o.a)});${o.grad?`background:${o.grad}`:''}"></div>`:''}
     <button type="button" class="p3tmbh" data-h="a" style="left:${X(o.a)}" aria-label="${o.labA||'Time'}">${P3TMB_IC[o.icA||'dot']}</button>${two?`<button type="button" class="p3tmbh" data-h="b" style="left:${X(o.b)}" aria-label="${o.labB||'End'}">${P3TMB_IC[o.icB||'dot']}</button>`:''}
     <div class="p3tmbk">${ticks}</div></div></div>`}
 function p3TmbDur(a,b){const m=Math.max(0,b-a);const h=Math.floor(m/60),mm=m%60;return `${h}<small> h</small>${mm?` ${mm}<small> m</small>`:''}`}
 function p3TmbPaint(el){const o=P3TMB[el.dataset.p3tmb];if(!o)return;const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';const two=o.b!=null;
   el.querySelector('[data-h="a"]').style.left=X(o.a);if(two){el.querySelector('[data-h="b"]').style.left=X(o.b);const f=el.querySelector('.p3tmbfill');f.style.left=X(o.a);f.style.width=`calc(${X(o.b)} - ${X(o.a)})`}
-  const bg=el.querySelector('.p3tmbbig');if(bg){bg.querySelector('.p3tmbv').innerHTML=two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a);const s=bg.querySelector('.p3tmbr');if(s)s.textContent=two?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}
+  const bg=el.querySelector('.p3tmbbig');if(bg){bg.querySelector('.p3tmbv').innerHTML=two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a);const s=bg.querySelector('.p3tmbr');if(s)s.innerHTML=two?kqTT(o):''}
   const pf=el.querySelector('.kqpf');if(pf)pf.style.width=`calc(${X(o.a)} + 20px)`}
 (function(){let drag=null;
   const at=(el,x)=>{const o=P3TMB[el.dataset.p3tmb];const r=el.querySelector('.p3tmbt').getBoundingClientRect();return Math.max(o.min,Math.min(o.max,o.min+(x-r.left)/r.width*(o.max-o.min)))};
   const put=(el,h,v)=>{const o=P3TMB[el.dataset.p3tmb];let m=Math.max(o.min,Math.min(o.max,Math.round(v/o.step)*o.step));if(o.b!=null){if(h==='a')m=Math.min(m,o.b-(o.gap||30));else m=Math.max(m,o.a+(o.gap||30))}if(o[h]===m)return;o[h]=m;p3TmbPaint(el);try{navigator.vibrate&&m%60===0&&navigator.vibrate(4)}catch(e){}o.onChange&&o.onChange(o.a,o.b,false);live(el,h)};
-  const live=(el,h)=>{const o=P3TMB[el.dataset.p3tmb];const v=el.querySelector('.p3tmbbig .p3tmbv'),s=el.querySelector('.p3tmbbig .p3tmbr');if(o.b==null||!v)return;v.textContent=p3TmbFmt(o[h]);if(s)s.textContent=h==='a'?(o.labA||'From'):(o.labB||'To')};
+  const live=(el,h)=>{el.dataset.on=h}; // the time you're moving lights up, the other fades
   document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.p3tmbt');if(!t)return;const el=t.closest('.p3tmb');const o=P3TMB[el.dataset.p3tmb];if(!o)return;e.preventDefault();
     const hb=e.target.closest('.p3tmbh');const m=at(el,e.clientX);const h=hb?hb.dataset.h:(o.b!=null?(Math.abs(m-o.a)<Math.abs(m-o.b)?'a':'b'):'a');
     drag={el,h,x0:e.clientX,x:e.clientX,t:e.timeStamp,v:0,on:!hb,pos:hb?o[h]:m,gap:0};el.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(z){}if(!hb)put(el,h,m)},{passive:false});
@@ -8452,7 +8453,7 @@ function p3TmbPaint(el){const o=P3TMB[el.dataset.p3tmb];if(!o)return;const X=m=>
     // slow finger: a fifth of the distance. Fast finger: all of it, and the handle catches back up
     let g=d.v<=.06?.2:d.v>=.3?1:.2+.8*(d.v-.06)/.24;if(g===1&&d.gap*dx>0)g=Math.min(1.6,1+Math.abs(d.gap/dx));
     const w=d.el.querySelector('.p3tmbt').getBoundingClientRect().width;d.gap+=dx-dx*g;d.pos=Math.max(o.min,Math.min(o.max,d.pos+dx*g/w*(o.max-o.min)));put(d.el,d.h,d.pos);if(o.b!=null)d.pos=d.h==='a'?Math.min(d.pos,o.b-(o.gap||30)):Math.max(d.pos,o.a+(o.gap||30))},{passive:false});
-  const up=()=>{if(!drag)return;const el=drag.el,o=P3TMB[el.dataset.p3tmb];el.classList.remove('drag');drag=null;if(!o)return;if(!el.classList.contains('kqoff'))p3TmbPaint(el);o.onChange&&o.onChange(o.a,o.b,true)};
+  const up=()=>{if(!drag)return;const el=drag.el,o=P3TMB[el.dataset.p3tmb];el.classList.remove('drag');delete el.dataset.on;drag=null;if(!o)return;if(!el.classList.contains('kqoff'))p3TmbPaint(el);o.onChange&&o.onChange(o.a,o.b,true)};
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
 // sleep: one bar from 7 pm to midday, the moon is bed, the sun is waking
 function p3SleepBar(id,c,cb){const lo=19*60;let a=p3TmbMin(c.bed,lo),b=p3TmbMin(c.wake,lo+60);if(a==null)a=22*60+30;if(b==null||b<=a)b=a+8*60;a=Math.max(lo,Math.min(a,lo+17*60));b=Math.min(lo+17*60,b);
