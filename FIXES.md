@@ -257,6 +257,14 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 7. Sets already logged don't change if a niggle is logged after. Keel Staff eases hamstring, calf and groin from 2 and says "train around it" at 5 to 7.
 - New check: tools/qa/batch67.py.
 
+## 68. Food log from Darren's screenshots (8 Dec evening)
+- Status: built, NOT pushed. Waiting on Darren to see the previews.
+1. Snap bar sits above the meals already logged.
+2. Say and Type were the same screen: now one "Say or type" button, on the bar and in Log food.
+3. Breakfast/Lunch/Dinner/Snack picker did nothing when Log food was opened from + (it saved the pick but never redrew). Fixed. The picked meal is now used when you say or type it, and doesn't stick for next time.
+4. Wrong ring colours: fixed in 66, his phone was still on an older version. A tab left open now loads the new version by itself when you come back after a minute away, unless something is open or half done.
+- New check: tools/qa/batch68.py.
+
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
 - tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).

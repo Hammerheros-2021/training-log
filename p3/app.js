@@ -802,7 +802,7 @@ function openVoice(){
     <div class="hsum" id="v-msg" role="status"></div></div>`;
   v.hidden=false;setTimeout(()=>{const t=$('#v-text');if(t&&!(SR&&!vState.blocked))t.focus()},50);
 }
-function closeVoice(){vForce=null;stopListen();vState.open=false;const v=$('#voice');v.hidden=true;v.innerHTML='';updateFab()}
+function closeVoice(){vForce=null;VMEAL=null;stopListen();vState.open=false;const v=$('#voice');v.hidden=true;v.innerHTML='';updateFab()}
 function stopListen(){if(rec){try{rec.stop()}catch(e){}}vState.listening=false;const b=$('#vSpeak');if(b){b.classList.remove('on');b.querySelector('span').textContent='Speak'}}
 function toggleListen(){
   if(vState.listening){stopListen();return}
@@ -1696,7 +1696,7 @@ function foodActionsHTML(dIso){if(sampleMode||dIso>iso(todayDate()))return '';
   const meal=fState.meal||(dIso===iso(todayDate())?guessMeal():'Dinner');const fr=learnedFoods();const dt=dayTypeFor(dIso);
   const lib=LIB.filter(x=>x[1]==='any'||x[1]==='snack'||x[1]==='drinks'||x[1]==='treat'||(dt==='rest'&&x[1]==='rest')||(dt!=='rest'&&(x[1]==='training'||x[1]==='post')));
   const chip=(i,ix)=>`<button type="button" data-quick="${ix}">${esc(i.name)}</button>`;
-  return `<article class="card factions"><div class="frow">${canImg?`<label class="fbtn"><span aria-hidden="true">📷</span><b>Snap plate</b><input type="file" id="mealFile" accept="image/*" capture="environment" aria-label="Take a photo of your meal"></label>`:''}<button type="button" class="fbtn" id="fSay"><span aria-hidden="true">🎤</span><b>Say it</b></button><button type="button" class="fbtn" id="fType"><span aria-hidden="true">⌨️</span><b>Type it</b></button></div>${canImg?`<label class="galbtn">Or choose a photo from your gallery<input type="file" id="mealFile2" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden"></label>`:''}
+  return `<article class="card factions"><div class="frow">${canImg?`<label class="fbtn"><span aria-hidden="true">📷</span><b>Snap plate</b><input type="file" id="mealFile" accept="image/*" capture="environment" aria-label="Take a photo of your meal"></label>`:''}<button type="button" class="fbtn" id="fSay"><span aria-hidden="true">🎤</span><b>Say or type</b></button></div>${canImg?`<label class="galbtn">Or choose a photo from your gallery<input type="file" id="mealFile2" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden"></label>`:''}
     <div class="mealpick">${seg('f','meal',MEALS,meal,null,'small')}</div><div class="qline"><span class="label">Quick add · ${esc(meal)}</span>${fr.length?`<div class="tags">${fr.slice(0,5).map(chip).join('')}</div>`:`<div class="hint" style="font-size:12px;color:var(--muted)">Things you eat often will appear here.</div>`}
     ${fr.length>5||lib.length?`<details class="qmore"><summary>More</summary>${fr.length>5?`<div class="tags">${fr.slice(5).map((x,i)=>chip(x,i+5)).join('')}</div>`:''}${lib.length?`<div class="label" style="margin-top:8px">From your meal guide</div><div class="tags">${lib.map(x=>`<button type="button" data-lib="${LIB.indexOf(x)}">${esc(x[0])}</button>`).join('')}</div>`:''}</details>`:''}</div>
     ${fState.busy||fState.msg?`<div class="hsum" role="status">${esc(fState.busy?'Working…':fState.msg)}</div>`:''}</article>`}
@@ -2979,7 +2979,8 @@ p1ReadHTML=function(k){let h=_p1Read8(k);if(!h||h.includes('p1readc'))return h;h
     const lead=(rv?`<li class="p1rvli"><span><b>${rv}</b></span></li>`:'')+(/^Day \d|^[^<]/.test(inner.trim())&&!inner.includes('<span')?`<li><span>${inner}</span></li>`:'');
     h=h.replace(m[0],'</summary>').replace('<ul>','<ul>'+lead)}return h};
 var P1F={open:false};
-function p1FoodSheet(){const k=iso(todayDate());sel=todayDate();const d=D()[k]||{date:k,food:[]};const t=foodTotals(d),dt=dayTypeFor(k);const n=(d.food||[]).length;
+let VMEAL=null;
+function p1FoodSheet(){P1F.open=true;if(!document.querySelector('#p1Host .p1fsh'))fState.meal=null;const k=iso(todayDate());sel=todayDate();const d=D()[k]||{date:k,food:[]};const t=foodTotals(d),dt=dayTypeFor(k);const n=(d.food||[]).length;
   p1Sheet(`<div class="kshead"><div><h2>Log food</h2><small class="ds">${n?`${n} item${n>1?'s':''} today · ${Math.round(t.kcal)} kcal`:'Nothing logged yet today'}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
     <div class="p1fsh">${foodActionsHTML(k)}</div><section class="p1blk kqfbs">${kqFoodBanner(k)}</section>
     <button type="button" class="linkbtn" data-p1foodpage style="width:100%">See everything on the Food page ›</button>`)}
@@ -3127,7 +3128,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#p1
 
 // dictation and photo check from the Log food pop-up: food mode, and shown on top
 window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);if(!c('#p1Host'))return;
-  if(c('#fSay')||c('#fType')){vForce='food';P1F.open=false;p1Sheet(null)}},true);
+  if(c('#fSay')){vForce='food';VMEAL=fState.meal||null;fState.meal=null;P1F.open=false;p1Sheet(null)}},true);
 window.addEventListener('change',e=>{const t=e.target;if(t&&(t.id==='mealFile'||t.id==='mealFile2')&&t.closest&&t.closest('#p1Host')){P1F.open=false;setTimeout(()=>p1Sheet(null),0)}},true);
 
 // ================= P2: heart rate pop-up, and editing any day's check-in =================
@@ -3551,15 +3552,15 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function p3Done(id){const i=P3P.findIndex(p=>p.id===id);if(i>=0)P3P.splice(i,1);p3Pend()}
 async function runVoice(){
   const t=$('#v-text');const text=(t&&t.value||'').trim();if(!text){toast('Say or type something first');return}
-  try{stopListen()}catch(e){}const id=Date.now();P3P.push({id,text:text.length>90?text.slice(0,88)+'…':text});vState.busy=false;closeVoice();p3Pend();
-  try{const out=await sample.json(voicePrompt(text));const done=await applyVoice(out||{});p3Done(id);
+  try{stopListen()}catch(e){}const id=Date.now(),vm=VMEAL;P3P.push({id,text:text.length>90?text.slice(0,88)+'…':text});vState.busy=false;closeVoice();p3Pend();
+  try{const out=await sample.json(voicePrompt(text)+(vm?`\nThey picked ${vm} before saying this: use "meal":"${vm}" for every food item unless they name another meal.`:''));const done=await applyVoice(out||{});p3Done(id);
     dDraft=null;sDraft=null;dEdit=false;if(!(meta.flags&&meta.flags.voice))persistMeta('flags',Object.assign({},meta.flags||{},{voice:true}));
     toast((out&&out.summary?String(out.summary).slice(0,140):done.length?'Logged '+done.join(', '):'Nothing to fill in'),4000);
     if(out&&out.plan!=null&&typeof out.plan==='string'){fView='plan';location.hash='food';buildPlan(out.plan);return}
-    render();if(P1F.open&&document.querySelector('#p1Host .kshead'))p1FoodSheet();
+    render();if(P1F.open&&document.querySelector('#p1Host .p1fsh'))p1FoodSheet();
   }catch(e){const p=P3P.find(x=>x.id===id);if(p){p.err=foodErr(e)+' You said: '+p.text}p3Pend()}}
 async function parseFoodPhoto(file){
-  const meal=fState.meal||(iso(sel)===iso(todayDate())?guessMeal():'Dinner');const id=Date.now();let img='';try{img=URL.createObjectURL(file)}catch(e){}
+  const meal=fState.meal||(iso(sel)===iso(todayDate())?guessMeal():'Dinner');fState.meal=null;const id=Date.now();let img='';try{img=URL.createObjectURL(file)}catch(e){}
   P3P.push({id,img,text:meal+' photo · working out what\'s on the plate'});p3Pend();
   try{const out=await sample.json(`This is a photo of a meal (${meal}). Identify each food and estimate its portion and nutrition.\n${PHOTO_RULES}\n${foodRules()}\nAlso add a "seen" field to the JSON: one plain sentence describing what you can see on the plate. If it is not food, reply {"items":[],"seen":"what it is instead"}.`,{images:file});
     const items=p2PhotoFix(cleanItems(out&&out.items,meal,true,'photo').map(i=>({...i,meal})),out&&out.items);p3Done(id);
@@ -4945,7 +4946,7 @@ function render(){
   if(!PROFILE)return;
   const p1app=$('#app');if(p1same)p1app.style.minHeight=p1app.offsetHeight+'px';
   $('#app').innerHTML=t==='profile'?viewProfile():t==='training'?viewTrainingTab():t==='checkin'?viewCheckin():t==='mobility'?'<a class="backlink pmSub kqbackp" href="#recover"><i>‹</i> Recover</a>'+viewMobility():t==='recover'?viewRecover():t==='food'?viewFood():t==='dashboard'?viewDashboard():progSub()+(pView==='learn'?viewLearn():pView==='patterns'?p1PatternsView()+p2HrTrends():pView==='export'?p1ExportView():pView==='body'?viewBody():viewReports());
-  updateFab();kAvatarSet();setArea();kSignSet();kBands();setTimeout(()=>document.body.classList.remove('kloading'),900);kWording();kHideIrrelevant();if(tab()==='training'&&tView==='route')p1MapAfter();p1Anim();p1HdrSet();if(P1F.open&&document.querySelector('#p1Host .kshead'))p1FoodSheet();if(p1same){p1DApply(p1ds);window.scrollTo(0,p1y);requestAnimationFrame(()=>{window.scrollTo(0,p1y);p1app.style.minHeight=''})}else p1app.style.minHeight='';P1R.sig=p1sig;
+  updateFab();kAvatarSet();setArea();kSignSet();kBands();setTimeout(()=>document.body.classList.remove('kloading'),900);kWording();kHideIrrelevant();if(tab()==='training'&&tView==='route')p1MapAfter();p1Anim();p1HdrSet();if(P1F.open&&document.querySelector('#p1Host .p1fsh'))p1FoodSheet();if(p1same){p1DApply(p1ds);window.scrollTo(0,p1y);requestAnimationFrame(()=>{window.scrollTo(0,p1y);p1app.style.minHeight=''})}else p1app.style.minHeight='';P1R.sig=p1sig;
 }
 function go(dIso){sel=parse(dIso);sDraft=null;dDraft=null;dEdit=false;confirmDel=false;scanState=null;fState={busy:false,msg:'',meal:null,text:null,manual:false};
   if(['training','checkin','food'].includes(tab())){if(tab()==='training')tView='today';render();window.scrollTo({top:0})}else{tView='today';location.hash='training'}}
@@ -6191,7 +6192,7 @@ viewFood=(function(old){return function(){const h=old.apply(this,arguments);if(f
   const back=q('a.backlink');if(back)back.remove();
   const day=q('.kuzday'),act=q('article.factions'),meals=q('article.p1meals'),tot=q('article.p1ftot'),cta=q('.bigcta'),plants=q('.p1plants');
   const fr=act&&act.querySelector('.frow');if(fr&&!fr.querySelector('[data-fvlist]')){const n=kuzSaved().length+favList().length;fr.insertAdjacentHTML('beforeend',`<button type="button" class="fbtn p3fvtile" data-fvlist><span aria-hidden="true">${ico('star')}</span><b>Favourites</b>${n?`<i>${n}</i>`:''}</button>`);
-    fr.querySelectorAll('.fbtn').forEach(b=>{const t=(b.querySelector('b')||{}).textContent||'';b.setAttribute('aria-label',t.replace('Snap plate','Take a photo').replace('Say it','Say what you ate').replace('Type it','Type what you ate'));b.setAttribute('title',b.getAttribute('aria-label'))});fr.classList.add('p3icons')}
+    fr.querySelectorAll('.fbtn').forEach(b=>{const t=(b.querySelector('b')||{}).textContent||'';b.setAttribute('aria-label',t.replace('Snap plate','Take a photo').replace('Say or type','Say or type what you ate'));b.setAttribute('title',b.getAttribute('aria-label'))});fr.classList.add('p3icons')}
   if(day&&act){if(tot){day.after(tot);tot.after(act)}else day.after(act);if(meals)act.after(meals);if(cta&&cta.parentNode===R)(plants||meals||act).after(cta);if(plants&&meals)meals.after(plants);if(cta&&plants)plants.after(cta)}
   return t.innerHTML}})(viewFood);
 // Favourites = whole meals (e.g. "Darren's porridge" = oats, milk, berries...). One button on the log opens them,
@@ -9224,6 +9225,15 @@ window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closes
 viewRecover=(function(old){return function(){let h=old.apply(this,arguments);const n=kqNig(iso(todayDate())).sort((x,y)=>y.now-x.now)[0];if(!n)return h;const w=n.area==='Other'?'sore spot':kqAreaWord(n.area);
   return h.replace('<a class="rprog" href="#mobility"',`<button type="button" class="rprog kqcrow" data-kqcare="${esc(n.area)}" style="--rc:#F2B94B"><span class="ric kqcri" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span><span class="rt"><b>Mend your ${esc(w)}</b><small>What to do, and what not to</small></span><span class="rgo" aria-hidden="true">›</span></button><a class="rprog" href="#mobility"`)}})(viewRecover);
 
+// ================= 8 Dec (68): a tab left open for days kept showing the old app. Coming back to Keel after a minute away loads the new version, unless something is open or half done =================
+let kqUpH=0,kqUpTap=0;
+function kqUpIdle(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return false;if(sDirty||dDirty||vState.open||P3W.on||(PL&&!PL.end)||RI||PR||P3P.length||fState.busy||xState.busy||KQH.timer)return false;
+  const x=document.elementFromPoint(innerWidth/2,innerHeight*.45);return !!(x&&(x===document.body||x===document.documentElement||x.closest('#app')))&&!document.querySelector('#p1Host .kshead')}
+async function kqUpCheck(){try{const me=((document.querySelector('script[src*="/p3/app.js?v="]')||{}).src||'').split('?v=')[1];if(!me)return;const t0=Date.now();const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;const nv=((await r.text()).match(/\/p3\/app\.js\?v=([\w-]+)/)||[])[1];
+  if(!nv||nv===me||sessionStorage.getItem('kqup')===nv||kqUpTap>t0||!kqUpIdle())return;sessionStorage.setItem('kqup',nv);location.reload()}catch(e){}}
+window.addEventListener('pointerdown',()=>{kqUpTap=Date.now()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){kqUpH=Date.now();return}if(kqUpH&&Date.now()-kqUpH>60000)kqUpCheck();kqUpH=0});
+
 // ================= 7 Dec (fix 61): Darren's picks. Plan A, Patterns A, Body map A, Food B with A's banner, Meal plan B. Koach's page messages follow Today's style (on the photo, no card) =================
 const KQMIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>';
 // one Koach message per page, in the same style as Today's (so a change there follows through here)
@@ -9376,9 +9386,9 @@ function kqFoodPage(){if(tab()!=='food'||fView!=='today')return;const m=document
     const got=new Set([...list.querySelectorAll(':scope > details.p1meal')].map(x=>String(x.dataset.ms||'').replace(/^meal/,'').toLowerCase()));
     if(pd)(pd.meals||[]).forEach((mm,ix)=>{if(/fasted|drink/i.test(mm.slot||'')||planLogged(k,ix))return;const sl=String(mm.slot||'').toLowerCase();if([...got].some(g=>g&&sl.includes(g)))return;const can=k<=iso(todayDate());
       list.insertAdjacentHTML('beforeend',`<div class="kqpln" style="order:${kqMin(mm.time)||1200}"><span class="kqplt">${esc(mm.time||'')}</span><div class="kqpld"><b>${esc(mm.slot||'Meal')} · planned</b><small>${esc(mm.name)}</small></div><span class="kqplk">${kcalOf(mm)}<small>kcal</small></span>${can?`<button type="button" class="kqate" data-ate="${k}:${ix}">Ate it</button>`:''}</div>`)})}
-  if(fa){fa.classList.add('kqhide');if(!m.querySelector('.kqlogbar')){const bar=document.createElement('div');bar.className='kqlogbar';bar.innerHTML=`<button type="button" data-kqfl="snap">${ico('camera')} Snap</button><button type="button" data-kqfl="say">${ico('mic')} Say</button><button type="button" data-kqfl="type">⌨ Type</button><button type="button" data-kqfl="fav" aria-label="Favourites">★</button>`;(list||mac||fa).insertAdjacentElement('afterend',bar)}}}
+  if(fa){fa.classList.add('kqhide');if(!m.querySelector('.kqlogbar')){const bar=document.createElement('div');bar.className='kqlogbar';bar.innerHTML=`<button type="button" data-kqfl="snap">${ico('camera')} Snap</button><button type="button" data-kqfl="say">${ico('mic')} Say or type</button><button type="button" data-kqfl="fav" aria-label="Favourites">★</button>`;if(list)list.insertAdjacentElement('beforebegin',bar);else (mac||fa).insertAdjacentElement('afterend',bar)}}}
 document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
-  if(x=c('[data-kqfl]')){const f=document.querySelector('main article.factions');if(!f)return;const v=x.dataset.kqfl;const t=v==='snap'?f.querySelector('.p3icons label.fbtn'):v==='say'?f.querySelector('#fSay'):v==='type'?f.querySelector('#fType'):f.querySelector('[data-fvlist]');if(t)t.click();return}
+  if(x=c('[data-kqfl]')){const f=document.querySelector('main article.factions');if(!f)return;const v=x.dataset.kqfl;const t=v==='snap'?f.querySelector('.p3icons label.fbtn'):v==='say'?f.querySelector('#fSay'):f.querySelector('[data-fvlist]');if(t)t.click();return}
   if(c('[data-kqplants]')){const p=document.querySelector('main details.p3fpl');if(p){p.classList.toggle('kqhide');p.dataset.kqopen=p.classList.contains('kqhide')?'':'1';p.open=!p.classList.contains('kqhide');if(p.open)p.scrollIntoView({block:'center',behavior:'smooth'})}}});
 
 // ---------- Meal plan: tonight first, then the next 3 days ----------

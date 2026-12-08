@@ -121,6 +121,9 @@ Check every change against this list before showing a preview. Add a dated line 
 - An injury is never a full stop: rest the sore part, train the rest. Always say how to mend it, and what not to do (no hard stretching on a sore muscle).
 - Every page gives the same answer on a niggle, Today included.
 
+- Food page: the log bar goes above what's already logged.
+- Two buttons never open the same screen. One button, "Say or type".
+
 ## Reports
 - Use charts and short summaries, not walls of text. Use a sensible number of dates on the axes.
 
