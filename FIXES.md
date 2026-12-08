@@ -228,7 +228,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## 65. Check-in and Log it, from Darren's screenshots (8 Dec)
 - Status: BUILT, NOT PUSHED. Goes with 64 once Darren has seen the previews.
 1. Check-in: Today looks like is gone. The session question is gone; Koach gives a line instead (get it in, or well done if it's logged). Not training today is Skip on Plan, which also switches food targets to a rest day.
-2. Sleep bar: same look, nothing added. Move fast to get close, slow down and it goes 5 minutes at a time. Bed and wake times are bigger (hours slept a bit smaller) and sit clear of the thumb; the one you're moving grows and the other fades. No jump when you grab a handle. Opening the check-in no longer rounds logged times.
+2. Sleep bar: same look, nothing added. Move fast to get close, slow down and it goes 5 minutes at a time. In bed (moon) on the left, Slept in the middle, Woke (sun) on the right; times are bigger and clear of the thumb; the one you're moving grows and the other fades. No jump when you grab a handle. Opening the check-in no longer rounds logged times.
 3. Phone away: hours follow the bedtime as you change it. Time beside the label, blue fill.
 4. Fell asleep is the same switch as Woke in the night: Straight away / Took a while.
 5. Log it: one switch (As planned, Changed, Missed) and one main button. Mint button, scroll wheels and the half-way slider are gone. Skipping how hard no longer saves a made-up 6. A failed save is not shown as done.

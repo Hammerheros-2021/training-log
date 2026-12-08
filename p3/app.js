@@ -8429,17 +8429,18 @@ function p3TmbFmt(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor
 function p3TmbMin(t,lo){if(!t)return null;const [h,mm]=String(t).split(':').map(Number);let v=h*60+(mm||0);while(v<lo)v+=1440;return v}
 const P3TMB_IC={moon:'<svg viewBox="0 0 24 24" width="17" height="17" fill="#5B6CFF"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',sun:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F2B94B" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="#F2B94B"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',dot:'<i style="width:10px;height:10px;border-radius:50%;background:#5B6CFF;display:block"></i>',play:'<svg viewBox="0 0 24 24" width="14" height="14" fill="#5B6CFF"><path d="M7 5v14l12-7z"/></svg>',stop:'<svg viewBox="0 0 24 24" width="12" height="12" fill="#F2B94B"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'};
 // o: {min,max,step,a,b(optional),icA,icB,ticks:[...],grad,onChange(a,b),big:true}
-const kqTT=o=>`<b data-t="a">${p3TmbFmt(o.a)}</b> <i>to</i> <b data-t="b">${p3TmbFmt(o.b)}</b>`;
+// bed on the left, hours slept in the middle, wake on the right
+const kqTT=o=>`<div class="kqslbed"><div data-kqend="a"><small>${P3TMB_IC[o.icA]||''}In bed</small><b class="num">${p3TmbFmt(o.a)}</b></div><div class="kqslmid"><small>Slept</small><b class="num p3tmbv">${p3TmbDur(o.a,o.b)}</b></div><div data-kqend="b"><small>${P3TMB_IC[o.icB]||''}Woke</small><b class="num">${p3TmbFmt(o.b)}</b></div></div><span class="p3tmbr"></span>`;
 function p3TBar(id,o){P3TMB[id]=Object.assign({step:10},o);const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';const two=o.b!=null;
   const ticks=(o.ticks||[]).map(t=>`<span style="left:${X(t)}">${p3TmbFmt(t).slice(0,2)}</span>`).join('');
-  return `<div class="p3tmb" data-p3tmb="${id}">${o.big!==false?`<div class="p3tmbbig"><b class="num p3tmbv">${two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a)}</b><span class="p3tmbr num">${two?kqTT(o):''}</span></div>`:''}
+  return `<div class="p3tmb" data-p3tmb="${id}">${o.big!==false?`<div class="p3tmbbig">${two?kqTT(o):`<b class="num p3tmbv">${p3TmbFmt(o.a)}</b>`}</div>`:''}
    <div class="p3tmbt"><div class="p3tmbtr"></div>${o.fill?`<div class="p3tmbfill kqpf" style="left:-20px;width:calc(${X(o.a)} + 20px)"></div>`:''}${two?`<div class="p3tmbfill" style="left:${X(o.a)};width:calc(${X(o.b)} - ${X(o.a)});${o.grad?`background:${o.grad}`:''}"></div>`:''}
     <button type="button" class="p3tmbh" data-h="a" style="left:${X(o.a)}" aria-label="${o.labA||'Time'}">${P3TMB_IC[o.icA||'dot']}</button>${two?`<button type="button" class="p3tmbh" data-h="b" style="left:${X(o.b)}" aria-label="${o.labB||'End'}">${P3TMB_IC[o.icB||'dot']}</button>`:''}
     <div class="p3tmbk">${ticks}</div></div></div>`}
 function p3TmbDur(a,b){const m=Math.max(0,b-a);const h=Math.floor(m/60),mm=m%60;return `${h}<small> h</small>${mm?` ${mm}<small> m</small>`:''}`}
 function p3TmbPaint(el){const o=P3TMB[el.dataset.p3tmb];if(!o)return;const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';const two=o.b!=null;
   el.querySelector('[data-h="a"]').style.left=X(o.a);if(two){el.querySelector('[data-h="b"]').style.left=X(o.b);const f=el.querySelector('.p3tmbfill');f.style.left=X(o.a);f.style.width=`calc(${X(o.b)} - ${X(o.a)})`}
-  const bg=el.querySelector('.p3tmbbig');if(bg){bg.querySelector('.p3tmbv').innerHTML=two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a);const s=bg.querySelector('.p3tmbr');if(s)s.innerHTML=two?kqTT(o):''}
+  const bg=el.querySelector('.p3tmbbig');if(bg){bg.querySelector('.p3tmbv').innerHTML=two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a);const s=bg.querySelector('.p3tmbr');if(s)s.textContent='';bg.querySelectorAll('[data-kqend]').forEach(x=>{x.querySelector('b').textContent=p3TmbFmt(o[x.dataset.kqend])})}
   const pf=el.querySelector('.kqpf');if(pf)pf.style.width=`calc(${X(o.a)} + 20px)`}
 (function(){let drag=null;
   const at=(el,x)=>{const o=P3TMB[el.dataset.p3tmb];const r=el.querySelector('.p3tmbt').getBoundingClientRect();return Math.max(o.min,Math.min(o.max,o.min+(x-r.left)/r.width*(o.max-o.min)))};
@@ -9537,6 +9538,6 @@ function kqSayOpen(){if(!sample){toast('Dictation is not available in this view'
   setTimeout(()=>{const b=document.querySelector('.kqSay [data-speak]');if(!b)return;if(canRecord()){rcStart('v-text',b);rc.released=true;rc.mode='tap'}else speakInto('v-text',b)},120)}
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-kqsaygo]')))return;e.preventDefault();const t=document.getElementById('v-text');if(!t||!t.value.trim()){toast('Say or type something first');return}try{if(gRec)gRec.stop()}catch(z){}runVoice();p1Sheet(null)});
 // 4: the sleep bar stays unset until you touch it
-function kqSleepOff(host){const el=host.querySelector('[data-p3tmb="ci-sleep"]');if(!el)return;el.classList.add('kqoff');const v=el.querySelector('.p3tmbv'),t=el.querySelector('.p3tmbr');if(v)v.textContent='–';if(t){const z=t.textContent;t.textContent=P1.ci&&P1.ci.prevBW?`Same as before, ${z}? Tap the moon. If not, drag.`:'Drag the moon and the sun'}}
+function kqSleepOff(host){const el=host.querySelector('[data-p3tmb="ci-sleep"]');if(!el)return;el.classList.add('kqoff');const v=el.querySelector('.p3tmbv'),t=el.querySelector('.p3tmbr');if(v)v.textContent='–';if(t){t.textContent=P1.ci&&P1.ci.prevBW?'Same as before? Tap the moon. If not, drag.':'Drag the moon and the sun'}}
 function kqSleepOn(host){const el=host.querySelector('[data-p3tmb="ci-sleep"].kqoff');if(!el)return;el.classList.remove('kqoff');p3TmbPaint(el);}
 })();
