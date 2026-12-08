@@ -236,7 +236,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - New check: tools/qa/batch65.py
 
 ## 66. Looks, flow and wording from the 7 Dec app review, and the Today flicker (8 Dec)
-- Status: built, NOT pushed. Waiting on Darren to see the previews.
+- Status: PUSHED 8 Dec 2026, approved by Darren.
 1. Today: the norm pill no longer flickers on opening (old layout painted first, wording changed a frame later).
 2. Food: Log food sheet, fasting sheet, My food and meal-plan settings in the one style. Time bar instead of the phone's clock boxes.
 3. Plan: plain words for RPE and shorthand, one Done in Edit plan, Add a session starts with nothing picked, the day card is the button.
