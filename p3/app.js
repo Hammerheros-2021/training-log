@@ -9373,7 +9373,7 @@ const PMC={balance:'--k-blue',sleep:'--k-violet',food:'--k-pink',drinks:'--k-sky
 // Today: one big Balance ring with the norm under it, then Sleep, Food and Drinks as cards
 function pmToday(app){const rs=app.querySelector('section.p3rings');if(!rs||rs.dataset.pm)return;rs.dataset.pm='1';
   const get=w=>{const b=rs.querySelector(`[data-p3ring="${w}"]`);if(!b)return null;const v=(b.querySelector('.num')||{}).textContent||'';const arc=b.querySelectorAll('circle')[1];let f=0;if(arc){const d=(arc.getAttribute('stroke-dasharray')||'0 1').split(/[ ,]+/).map(Number);f=d[1]?Math.max(0,Math.min(1,d[0]/d[1])):0}return {v:v.trim(),f}};
-  const B=get('balance');let pill='';try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);pill=`<span class="pmNorm"><i class="${diff<-5?'w':'g'}"></i>${diff<0?Math.abs(diff)+'% under':diff>0?diff+'% over':'Right on'} your norm</span>`}}catch(e){}
+  const B=get('balance');let pill='';try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);pill=`<span class="pmNorm"><i class="${diff<-5?'w':'g'}"></i>${diff<0?Math.abs(diff)+'% under norm':diff>0?diff+'% over norm':'Right on your norm'}</span>`}}catch(e){}
   const R=86,C=2*Math.PI*R;let hero='';
   if(B){hero=`<button type="button" class="pmHero" data-p3ring="balance"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="pmHg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E23D9E"/><stop offset=".5" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient></defs><circle cx="100" cy="100" r="${R}" class="pmTrack"/><circle cx="100" cy="100" r="${R}" transform="rotate(-90 100 100)" fill="none" stroke="url(#pmHg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(B.f*C).toFixed(1)} ${C.toFixed(1)}"/></svg><span class="pmHv"><b class="num">${esc(B.v)}</b><small>Balance</small></span></button>${pill}`}
   const L={sleep:'Sleep',food:'Food',drinks:'Drinks'};
@@ -9483,6 +9483,8 @@ function start(){const a=app0();if(!a){setTimeout(start,200);return}new Mutation
 start();
 
 pmStart();
+// finish the page in the same go as drawing it, so the old layout never shows for a split second
+render=(function(old){return function(){const r=old.apply(this,arguments);pmPost();try{pmMsg();kqWord()}catch(e){}return r}})(render);
 })();
 
 
