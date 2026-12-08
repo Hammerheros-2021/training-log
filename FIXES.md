@@ -246,7 +246,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - New check: tools/qa/batch66.py. Niggle rule (64, no. 6): answered 8 Dec, see 67.
 
 ## 67. Niggle rule settled, and how to mend it (8 Dec)
-- Status: built, NOT pushed. Waiting on Darren to see the previews. Evan to read the mend advice (KQCARE in p3/app.js).
+- Status: PUSHED 8 Dec 2026. Darren passed on that Evan said it was fine.
 - Answers (Darren, 8 Dec, to the five questions drafted for Evan): ease at 3 and stop at 5 right; a 2 on two days is enough; hamstring, calf and groin stricter; 5 or more is not a full stop; swaps right, override allowed up to 4.
 1. Hamstring, calf and groin ease from 2 on the first day, and stay eased until two clear days (how strict is George's pick).
 2. 5 or more: rest that part, train the rest. Leg: upper body. Lower back: light supported upper body. Shoulder or neck: light legs. 30 minutes, no running. Get it looked at.
