@@ -215,7 +215,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - After this: rerun the app review on the new design, then pick the looks and wording fixes from that.
 
 ## 64. Broken things from the 7 Dec app review, and one careful answer for niggles (Darren agreed 7 Dec)
-- Status: BUILT, NOT PUSHED. Waiting on Darren to see the previews.
+- Status: PUSHED 8 Dec, after Darren saw the previews.
 1. Done as planned saves on the tap. How hard is an optional slider after. With no rating, the planned effort counts towards load (planRpe), in the app and on Keel Staff. A failed save is never shown as done. No Log it on future days. The log form no longer folds away when you pick Done, Partial or Missed. The How did it go? pop-up doesn't follow a one-tap save.
 2. Month has its colour bars back (the recipe card PDF bars had the same class mix-up).
 3. Every day opens the 16-week grid, it stays open, and all seven days fit at 360.
@@ -226,7 +226,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Next: 66, the looks, flow and wording items from the same review. Check each against the latest code first.
 
 ## 65. Check-in and Log it, from Darren's screenshots (8 Dec)
-- Status: BUILT, NOT PUSHED. Goes with 64 once Darren has seen the previews.
+- Status: PUSHED 8 Dec with 64, after Darren saw the previews.
 1. Check-in: Today looks like is gone. The session question is gone; Koach gives a line instead (get it in, or well done if it's logged). Not training today is Skip on Plan, which also switches food targets to a rest day.
 2. Sleep bar: same look, nothing added. Move fast to get close, slow down and it goes 5 minutes at a time. In bed (moon) on the left, Slept in the middle, Woke (sun) on the right; times are bigger and clear of the thumb; the one you're moving grows and the other fades. No jump when you grab a handle. Opening the check-in no longer rounds logged times.
 3. Phone away: hours follow the bedtime as you change it. Time beside the label, blue fill.

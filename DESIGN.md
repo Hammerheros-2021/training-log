@@ -155,3 +155,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 8 Dec: fix a glitch by making the thing itself work better, not by adding buttons around it. No − / + on time bars.
 - 8 Dec: forms show only what the choice needs, with one main button. No tinted button that looks like it's already picked.
 - 8 Dec: on time bars the actual times must be easy to read with a thumb on the bar: big, and clear above the handle.
+- 8 Dec: hours slept is the important number: biggest, in light violet (deeper violet in light). In bed (moon) left, Woke (sun) right, smaller. Darren picked violet over the Keel gradient.
