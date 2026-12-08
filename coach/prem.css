@@ -107,3 +107,25 @@ html[data-look] .kqglow{filter:none!important}
 .stAct b{display:block;font-size:12.5px;color:var(--c);font-weight:600;margin-bottom:2px}.stAct span span{font-size:15px;line-height:1.35}
 .stField{margin:12px 0 0}.stField label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
 .stField input{border:1px solid var(--st-edge);background:var(--st-card);color:var(--text);border-radius:12px;padding:10px 12px;font:400 15px var(--f-body,system-ui)}
+
+/* ===== 66 (8 Dec): readable top, centred ring, nothing off the side on a phone ===== */
+html[data-look="keel"]{--st-w1:rgba(0,0,0,.62);--st-w2:rgba(0,0,0,.42)}
+html[data-look="keel"] .stTopLogo span{color:rgba(255,255,255,.85)}html[data-look="keellight"] .stTopLogo span{color:#44444F}
+html[data-look] .btn.stB{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(100deg,#E23D9E,#5B6CFF 52%,#34E3A0) border-box!important;border:2px solid transparent!important;color:#111!important;border-radius:999px!important;min-height:44px;padding:0 20px!important}
+@media (max-width:680px){
+ .stHead{justify-content:center}.stHead .stMsg{flex-basis:100%}.stHero{margin:0 auto}
+ html[data-look] .toolbar>span[style*="flex:1"]{display:none}
+ html[data-look] .toolbar .seg{width:100%}html[data-look] .toolbar .seg button{flex:1 1 auto;padding-left:8px!important;padding-right:8px!important}
+ .pt .nm{white-space:normal;overflow:visible}
+ .lifts .list th:nth-child(5),.lifts .list td:nth-child(5){display:none}
+ .lifts .list{width:100%}.lifts .list td,.lifts .list th{padding-left:4px!important;padding-right:4px!important}
+ .stNut th:nth-child(5),.stNut td:nth-child(5),.stNut th:nth-child(6),.stNut td:nth-child(6),.stNut th:nth-child(7),.stNut td:nth-child(7),.stNut th:nth-child(8),.stNut td:nth-child(8),.stNut th:nth-child(9),.stNut td:nth-child(9){display:none}
+ .stNut{width:100%}.chart .ax{font-size:12px}
+}
+/* body map: the app's outline and soft muscles */
+html[data-look] .bm2hero .bm2body{fill:color-mix(in srgb,var(--text) 5%,transparent)!important;stroke:url(#stBLine)!important;stroke-width:1.1!important}
+html[data-look] .bm2hero .bm2m{fill-opacity:1!important;stroke:none!important}
+html[data-look] .bm2hero .bm2m path{fill:color-mix(in srgb,var(--mc) 55%,transparent)!important;stroke:var(--mc)!important;stroke-width:.7!important}
+html[data-look] .bm2hero .bm2m.on path{fill:var(--mc)!important;stroke:var(--text)!important}
+html[data-look] .deckbar h2{color:var(--text)!important}html[data-look] .deckbar p{color:var(--muted)!important}
+@media (max-width:680px){.stWide{display:none}}

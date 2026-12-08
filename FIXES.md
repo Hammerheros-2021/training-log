@@ -235,6 +235,16 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 6. Woke in the night buttons were dead: the 16 bars on Plan used the same hidden name (data-kqwk) and took the tap. Renamed. Nights since the Plan redesign may have no answer saved.
 - New check: tools/qa/batch65.py
 
+## 66. Looks, flow and wording from the 7 Dec app review, and the Today flicker (8 Dec)
+- Status: built, NOT pushed. Waiting on Darren to see the previews.
+1. Today: the norm pill no longer flickers on opening (old layout painted first, wording changed a frame later).
+2. Food: Log food sheet, fasting sheet, My food and meal-plan settings in the one style. Time bar instead of the phone's clock boxes.
+3. Plan: plain words for RPE and shorthand, one Done in Edit plan, Add a session starts with nothing picked, the day card is the button.
+4. Today, check-in, Progress, Recover, You: one bedtime everywhere, amber when under norm, + Niggle goes straight to a neutral body map, Mobility shows a small body map, Learn and Export go back to where you came from.
+5. Keel Staff: one rule for Squad, S&C and the player page. 75 or more Ready, 55 to 74 Cap the effort, Modify for under 55, a niggle, unwell, restriction, rehab or a load spike over 150%, then Unavailable. Limited on Squad now equals Hold back on S&C (a load spike counts as Modify, it didn't before). Mindset count matches its page.
+6. Keel Staff on a phone: ring centred, logo readable, tables fit (lifts drop Trend; food shows days, calories, protein), names wrap, filters fit, chart numbers bigger, body map like the app, Player review slides title readable in light.
+- New check: tools/qa/batch66.py. Still open: Evan's answer on the niggle rule (64, no. 6).
+
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
 - tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).

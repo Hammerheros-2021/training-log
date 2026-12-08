@@ -109,7 +109,7 @@ function dayInfo(p,k){
   const d=p.D[k];const ci=checkedIn(d);const s=ci?p.E.bal(k):null;
   const nig=latest(p,k,3,x=>x.niggles&&x.niggles.length);const sick=latest(p,k,2,x=>(x.sick&&x.sick.on)||has(x,'Sick / run down'));
   const pain=nig?maxPain(nig.d):0;const sev=sick?(sick.d.sick&&sick.d.sick.sev)||'mild':null;
-  const rs=activeRestr(p,k);const rh=typeof rehabOf==='function'?rehabOf(p.id):null;let av='avail';if(pain>=5||sev==='bad'||(rh&&rh.stage<Math.max(1,rh.stages.length-2)))av='out';else if(pain>=3||sick||rs.length||rh||(s!=null&&s<55))av='mod';
+  const rs=activeRestr(p,k);const rh=typeof rehabOf==='function'?rehabOf(p.id):null;let av='avail';if(pain>=5||sev==='bad'||(rh&&rh.stage<Math.max(1,rh.stages.length-2)))av='out';else if(pain>=3||sick||rs.length||rh||(s!=null&&s<55)||(p.E&&p.E.acwr(k)>1.5))av='mod';
   const st=s==null?'none':s>=75?'good':s>=55?'caution':'alert';
   return {d,ci,s,st,pain,nig,sick:sick?{k:sick.k,sev}:null,av,rs,rh,sleep:ci?sleepHours(d):null}})());
 }
@@ -156,14 +156,14 @@ function ring(s,size,st){size=size||56;const r=size/2-5,c=2*Math.PI*r,col=ST[st|
   <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${s==null?col:'url(#kqGG)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/>
   <text x="50%" y="50%" dy=".35em" text-anchor="middle" font-size="${size*.32}" fill="${s==null?'var(--faint)':'var(--text)'}">${s==null?'–':s}</text></svg>`}
 // line chart over dated points; bands = [[from,to,colour]] behind the line
-function lineChart(pts,o){o=o||{};const W=o.w||560,H=o.h||170,l=34,r=10,t=10,b=22;const vals=pts.filter(p=>p.y!=null);
+function lineChart(pts,o){o=o||{};const ph=innerWidth<=680,W=ph?330:o.w||560,H=o.h||170,l=ph?26:34,r=ph?14:10,t=10,b=22;const vals=pts.filter(p=>p.y!=null);
   if(vals.length<2)return `<div class="empty">Not enough check-ins yet.</div>`;
   let mn=o.min!=null?o.min:Math.min(...vals.map(p=>p.y)),mx=o.max!=null?o.max:Math.max(...vals.map(p=>p.y));if(mx-mn<1e-6){mx+=1;mn-=1}
   const X=i=>l+(W-l-r)*i/Math.max(1,pts.length-1),Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn));
   const ticks=o.ticks||[mn,(mn+mx)/2,mx];let g='';
   (o.bands||[]).forEach(([a,z,c])=>{g+=`<rect x="${l}" y="${Y(Math.min(z,mx))}" width="${W-l-r}" height="${Math.max(0,Y(Math.max(a,mn))-Y(Math.min(z,mx)))}" fill="${c}" opacity=".07"/>`});
   ticks.forEach(v=>{g+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${l-6}" y="${Y(v)}" dy=".32em" text-anchor="end">${(o.fmt||Math.round)(v)}</text>`});
-  const step=Math.ceil(pts.length/7);pts.forEach((p,i)=>{if((pts.length-1-i)%step===0)g+=`<text class="ax" x="${X(i)}" y="${H-4}" text-anchor="middle">${esc(fmtK(p.k,{day:'numeric',month:'short'}))}</text>`});
+  const step=Math.ceil(pts.length/(ph?4:7));pts.forEach((p,i)=>{if((pts.length-1-i)%step===0)g+=`<text class="ax" x="${X(i)}" y="${H-4}" text-anchor="middle">${esc(fmtK(p.k,{day:'numeric',month:'short'}))}</text>`});
   if(o.ref!=null)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(o.ref)}" y2="${Y(o.ref)}" stroke="var(--muted)" stroke-width="1"/><text class="ax" x="${W-r}" y="${Y(o.ref)-5}" text-anchor="end">${esc(o.refLabel||'')}</text>`;
   let d='',pen=false;pts.forEach((p,i)=>{if(p.y==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(p.y).toFixed(1);pen=true});
   const col=o.color||'var(--blue)';g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -291,7 +291,7 @@ const sevChip=(v,good,warn,txt)=>`<span class="chip ${v==null?'':v>=good?'good':
 
 function viewToday(){const k=S.k,ps=sharing();if(!ps.length)return needTeam();
   const inf=ps.map(p=>({p,i:dayInfo(p,k)}));const cin=inf.filter(x=>x.i.ci);const sc=cin.map(x=>x.i.s).filter(s=>s!=null);
-  const cnt={good:0,caution:0,alert:0,none:0};inf.forEach(x=>cnt[x.i.st]++);
+  const cnt={};inf.forEach(x=>{const c=sessionCall(x.p,k)[0];cnt[c]=(cnt[c]||0)+1});const cn=(...a)=>a.reduce((n,c)=>n+(cnt[c]||0),0);
   const av={avail:0,mod:0,out:0};inf.forEach(x=>av[x.i.av]++);
   const yk=addK(k,-7);const ysc=ps.map(p=>dayInfo(p,yk).s).filter(s=>s!=null);const sAvg=sc.length?Math.round(avg(sc)):null,yAvg=ysc.length?Math.round(avg(ysc)):null;
   const sl=cin.map(x=>x.i.sleep).filter(v=>v!=null);
@@ -299,7 +299,7 @@ function viewToday(){const k=S.k,ps=sharing();if(!ps.length)return needTeam();
   const kpis=`<div class="kpis">
    <div class="kpi" style="flex-direction:column;align-items:stretch;gap:0"><div class="v">${cin.length}<small>/ ${ps.length}</small></div><div class="l">Checked in ${k===todayK()?'today':''}</div>${split([[cin.length,'var(--blue)'],[ps.length-cin.length,'var(--none)']])}</div>
    <div class="kpi">${ring(sAvg,58)}<div><div class="v" style="font-size:18px">Squad balance</div><div class="d">${yAvg!=null&&sAvg!=null?`${sAvg>=yAvg?'+':''}${sAvg-yAvg} on this day last week`:'Average of today\'s check-ins'}</div></div></div>
-   <div class="kpi" style="flex-direction:column;align-items:stretch;gap:0"><div class="v">${cnt.good}<small> ready</small></div><div class="l">${cnt.caution} cap the effort · ${cnt.alert} back off</div>${split([[cnt.good,'var(--good)'],[cnt.caution,'var(--caution)'],[cnt.alert,'var(--alert)'],[cnt.none,'var(--none)']])}</div>
+   <div class="kpi" style="flex-direction:column;align-items:stretch;gap:0"><div class="v">${cn('push','normal')}<small> ready</small></div><div class="l">${cn('cap')} cap the effort</div>${split([[cn('push','normal'),'var(--good)'],[cn('cap'),'var(--caution)'],[cn('hold'),'var(--alert)'],[cn('none','skip'),'var(--none)']])}</div>
    <button class="kpi" data-go="avail" style="flex-direction:column;align-items:stretch;gap:0"><div class="v">${av.mod+av.out}<small> limited</small></div><div class="l">${av.mod} modify · ${av.out} unavailable</div>${split([[av.avail,'var(--good)'],[av.mod,'var(--caution)'],[av.out,'var(--alert)']])}</button>
    <div class="kpi"><div class="ic" style="color:var(--blue)">${ico('moon')}</div><div><div class="v">${sl.length?r1(avg(sl)):'–'}<small>h</small></div><div class="l">Average sleep last night</div></div></div></div>`;
   const fl=[];ps.forEach(p=>flagsFor(p,k).forEach((f,j)=>fl.push({p,f,j})));
@@ -310,22 +310,23 @@ function viewToday(){const k=S.k,ps=sharing();if(!ps.length)return needTeam();
   let list=inf.slice();if(S.filter!=='all')list=list.filter(x=>S.filter==='none'?!x.i.ci:x.i.av===S.filter);
   const ord={alert:0,caution:1,good:2,none:3},aord={out:0,mod:1,avail:2};
   list.sort((a,b)=>S.sort==='name'?a.p.name.localeCompare(b.p.name):S.sort==='pos'?(a.p.pos||'zz').localeCompare(b.p.pos||'zz')||a.p.name.localeCompare(b.p.name):(aord[a.i.av]-aord[b.i.av])||(ord[a.i.st]-ord[b.i.st])||((a.i.s??999)-(b.i.s??999)));
-  const tile=({p,i})=>{const [c,l]=ST[i.st];const chips=[];
+  const tile=({p,i})=>{const [c,l]=dayLabel(p,k);const chips=[];
     if(i.av!=='avail'&&(i.pain>=3||i.sick))chips.push(`<span class="chip ${i.av==='out'?'alert':'caution'}">${ico(i.sick?'sick':'niggle')}${i.sick?'Unwell':esc(i.nig.d.niggles[0].area.split(' ')[0])+' '+i.pain}</span>`);
     if(i.rs&&i.rs.length&&!(i.pain>=3||i.sick))chips.push(`<span class="chip caution">${ico('clock')}Restricted</span>`);
+    if(i.rh&&!(i.pain>=3||i.sick)&&!(i.rs&&i.rs.length))chips.push(`<span class="chip caution">${ico('clock')}Rehab</span>`);
     if(i.sleep!=null)chips.push(`<span class="chip">${ico('moon')}${i.sleep} h</span>`);
     if(i.d&&i.d.trainIntent==='no')chips.push(`<span class="chip">${ico('clock')}Not training</span>`);
     const a=p.E.acwr(k);if(a!=null&&a>1.5)chips.push(`<span class="chip alert">${ico('spike')}Load</span>`);
-    return `<button class="pt ${i.ci?'':'none'}" data-player="${esc(p.id)}"><span class="bar" style="background:${c}"></span><div class="row">${ring(i.s,52,i.st)}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="ps">${esc(p.pos||'')}</div><div class="ps" style="color:${i.ci?c:'var(--muted)'};font-weight:500;margin-top:2px">${i.av==='out'?'Unavailable':l}</div></div></div><div class="chips">${chips.join('')}</div></button>`};
+    return `<button class="pt ${i.ci?'':'none'}" data-player="${esc(p.id)}"><span class="bar" style="background:${c}"></span><div class="row">${ring(i.s,52,i.st)}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="ps">${esc(p.pos||'')}</div><div class="ps" style="color:${i.ci?c:'var(--muted)'};font-weight:500;margin-top:2px">${l}</div></div></div><div class="chips">${chips.join('')}</div></button>`};
   const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-val="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join('')}</div>`;
   const board=`<section class="card"><header><div><h2>Squad</h2><p>Balance from each player's morning check-in. Tap a player for their detail.</p></div></header>
-    <div class="toolbar" style="margin-bottom:14px">${seg('filter',[['all','Everyone'],['avail','Available'],['mod','Modify'],['out','Unavailable'],['none','Not checked in']])}<span style="flex:1"></span>${seg('sort',[['status','Most at risk'],['name','Name'],['pos','Position']])}</div>
+    <div class="toolbar" style="margin-bottom:14px">${seg('filter',[['all','All'],['avail','Available'],['mod','Modify'],['out','Out'],['none','No check-in']])}<span style="flex:1"></span>${seg('sort',[['status','Most at risk'],['name','Name'],['pos','Position']])}</div>
     ${list.length?`<div class="board">${list.map(tile).join('')}</div>`:'<div class="empty">No one in this group.</div>'}
-    <div class="legend" style="margin-top:14px"><span><i style="background:var(--good)"></i>Ready (75+)</span><span><i style="background:var(--caution)"></i>Cap the effort (55–74)</span><span><i style="background:var(--alert)"></i>Back off (under 55)</span><span><i style="background:var(--none)"></i>No check-in</span></div></section>`;
+    <div class="legend" style="margin-top:14px"><span><i style="background:var(--good)"></i>Ready: balance 75 or more</span><span><i style="background:var(--caution)"></i>Cap the effort: 55 to 74</span><span><i style="background:var(--caution)"></i>Modify: under 55, a niggle, unwell, a restriction or a load spike</span><span><i style="background:var(--alert)"></i>Unavailable</span></div></section>`;
   return kpis+`<div class="grid g-today">${board}${flags}</div>`}
 
 const METRICS={bal:['Balance',(p,k)=>dayInfo(p,k).s,v=>v],sleep:['Sleep (h)',(p,k)=>dayInfo(p,k).sleep,v=>r1(v)],energy:['Energy',(p,k)=>{const d=p.D[k];return d&&isNum(d.energy)?+d.energy:null},v=>v],
-  stress:['Stress',(p,k)=>{const d=p.D[k];return d&&isNum(d.stress)?+d.stress:null},v=>v],sore:['Body soreness',(p,k)=>{const d=p.D[k];return d&&isNum(d.sore)?+d.sore:null},v=>v],load:['Load',(p,k)=>{const l=p.E.load(k);return l>0?l:null},v=>Math.round(v)]};
+  stress:['Stress',(p,k)=>{const d=p.D[k];return d&&isNum(d.stress)?+d.stress:null},v=>v],sore:['Soreness',(p,k)=>{const d=p.D[k];return d&&isNum(d.sore)?+d.sore:null},v=>v],load:['Load',(p,k)=>{const l=p.E.load(k);return l>0?l:null},v=>Math.round(v)]};
 function cellColour(m,v){if(v==null)return '';if(m==='bal')return v>=75?'var(--good)':v>=55?'var(--caution)':'var(--alert)';
   let t;if(m==='sleep')t=(v-5)/4;else if(m==='load')t=v/900;else if(m==='energy')t=(v-1)/4;else t=(v-1)/4;// stress/sore: higher = stronger colour
   t=Math.max(.08,Math.min(1,t));const base=m==='stress'||m==='sore'?'var(--caution)':'var(--blue)';return `color-mix(in srgb,${base} ${Math.round(12+t*78)}%,var(--surface))`}
@@ -379,9 +380,9 @@ function viewWellness(){const ps=sharing();if(!ps.length)return needTeam();const
    <section class="card"><header><div><h2>Check-ins each day</h2><p>How many players filled in the morning check-in. The dashboard is only as good as this number.</p></div></header>${barChart(keys.map(kk=>({k:kk,y:ps.filter(p=>checkedIn(p.D[kk])).length})),{max:ps.length,w:1100,h:190,ref:ps.length,refLabel:`Squad of ${ps.length}`,tip:p=>`${p.y} of ${ps.length} checked in`,label:'Check-ins'})}</section>`}
 
 function viewAvail(){const ps=sharing();if(!ps.length)return needTeam();const k=S.k;const inf=ps.map(p=>({p,i:dayInfo(p,k)}));
-  const why=i=>i.rh?`Rehab: ${i.rh.area}, stage ${i.rh.stage+1} of ${i.rh.stages.length}`:i.rs&&i.rs.length&&i.av!=='out'?'Restriction: '+i.rs[0].body:i.sick?`Unwell${i.sick.sev?' · '+i.sick.sev:''}`:i.pain>=3?`${i.nig.d.niggles[0].area} ${i.pain}/10`:i.s!=null&&i.s<55?`Balance ${i.s}`:i.ci?`Balance ${i.s??'–'}`:'No check-in';
+  const why=(i,p)=>i.rh?`Rehab: ${i.rh.area}, stage ${i.rh.stage+1} of ${i.rh.stages.length}`:i.rs&&i.rs.length&&i.av!=='out'?'Restriction: '+i.rs[0].body:i.sick?`Unwell${i.sick.sev?' · '+i.sick.sev:''}`:i.pain>=3?`${i.nig.d.niggles[0].area} ${i.pain}/10`:i.s!=null&&i.s<55?`Balance ${i.s}`:i.av==='mod'&&p.E.acwr(k)>1.5?`Load ${Math.round(p.E.acwr(k)*100)}% of usual`:i.ci?`Balance ${i.s??'–'}`:'No check-in';
   const col=key=>{const [c,l,ic]=AV[key];const xs=inf.filter(x=>x.i.av===key).sort((a,b)=>a.p.name.localeCompare(b.p.name));
-    return `<div class="avcol" style="border-top:3px solid ${c}"><h3><span style="color:${c};display:flex">${ico(ic,'width:17px;height:17px')}</span>${l}<span class="num">${xs.length}</span></h3>${xs.length?xs.map(({p,i})=>`<button class="avp" data-player="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(why(i))}</small></button>`).join(''):'<div class="small muted">Nobody</div>'}</div>`};
+    return `<div class="avcol" style="border-top:3px solid ${c}"><h3><span style="color:${c};display:flex">${ico(ic,'width:17px;height:17px')}</span>${l}<span class="num">${xs.length}</span></h3>${xs.length?xs.map(({p,i})=>`<button class="avp" data-player="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(why(i,p))}</small></button>`).join(''):'<div class="small muted">Nobody</div>'}</div>`};
   const areas={};ps.forEach(p=>{for(let i=0;i<28;i++){const kk=addK(k,-i),d=p.D[kk];(d&&d.niggles||[]).forEach(n=>{if(!n.area)return;const a=areas[n.area]||(areas[n.area]={who:{},days:0,max:0});a.days++;a.max=Math.max(a.max,+n.pain||0);const w=a.who[p.id]||(a.who[p.id]={p,max:0,last:kk});w.max=Math.max(w.max,+n.pain||0)})}});
   const al=Object.entries(areas).sort((a,b)=>Object.keys(b[1].who).length-Object.keys(a[1].who).length||b[1].days-a[1].days);
   const mxd=Math.max(1,...al.map(a=>a[1].days));
@@ -389,7 +390,7 @@ function viewAvail(){const ps=sharing();if(!ps.length)return needTeam();const k=
      <div style="display:flex;flex-direction:column;gap:8px"><div class="lbar" style="height:8px" ${tipAttr(`<b>${esc(nm)}</b>${a.days} days with this niggle across the squad in 4 weeks`)}><i style="width:${a.days/mxd*100}%;background:var(--caution)"></i></div>
      <div style="display:flex;gap:6px;flex-wrap:wrap">${Object.values(a.who).map(w=>`<button class="chip ${w.max>=5?'alert':w.max>=3?'caution':''}" data-player="${esc(w.p.id)}">${esc(w.p.name)} · worst ${w.max}/10</button>`).join('')}</div></div></div>`).join(''):'<div class="empty">No niggles logged in the last 4 weeks.</div>';
   return `<div class="av">${col('avail')}${col('mod')}${col('out')}</div>
-   <div class="legend"><span>Unavailable: pain 5/10 or more, or badly unwell.</span><span>Modify: a niggle of 3–4/10, feeling unwell, or balance under 55.</span><span>Niggles and sickness carry over for 3 days if a player skips the check-in.</span></div>
+   <div class="legend"><span>Unavailable: pain 5/10 or more, or badly unwell.</span><span>Modify: a niggle of 3–4/10, feeling unwell, a restriction, a load spike, or balance under 55.</span><span>Niggles and sickness carry over for 3 days if a player skips the check-in.</span></div>
    <section class="card"><header><div><h2>Niggles by body area</h2><p>Last 4 weeks. Patterns here are worth a word with the physio.</p></div></header>${body}</section>`}
 
 // ================= backroom hubs =================
@@ -398,7 +399,7 @@ const TYPE_NAMES={S:'Strength',E:'Easy run',H:'Hyrox class',T:'Threshold',X:'Spe
 const lastN=(k,n)=>{const a=[];for(let i=n-1;i>=0;i--)a.push(addK(k,-i));return a};
 const avgOf=(arr)=>{const v=arr.filter(x=>x!=null);return v.length?avg(v):null};
 const fx=(v,d)=>v==null?'–':(d?r1(v):Math.round(v));
-const fu=(v,u,d)=>v==null?'–':fx(v,d)+' '+u;
+const fu=(v,u,d)=>v==null?'–':fx(v,d)+'\u00a0'+u;
 function sessionsOn(p,k){const out=[],lg=p.L[k],d=p.D[k];const fb=d&&d.sfb;
   if(lg)out.push({k,what:TYPE_NAMES[lg.type]||'Session',desc:[lg.dist?lg.dist+' km':'',lg.pace?lg.pace+' /km':''].filter(Boolean).join(' · '),dur:+lg.dur||0,rpe:+lg.rpe||0,st:lg.status||'done',fb});
   (d&&d.extras||[]).forEach(x=>out.push({k,what:x.kind||'Extra',desc:x.desc&&x.desc!==x.kind?x.desc+(x.km?' · '+x.km+' km':''):(x.km?x.km+' km':''),dur:+x.dur||0,rpe:+x.rpe||0,st:'done',fb}));return out}
@@ -409,16 +410,19 @@ const trendArrow=(now,before,goodUp)=>{if(now==null||before==null)return '<span 
   const good=goodUp?d>0:d<0;return `<span style="color:${good?'var(--good)':'var(--caution)'}">${d>0?'▲':'▼'} ${r1(Math.abs(d))}</span>`};
 
 // ---------- S&C ----------
+const DAYL={push:['var(--good)','Ready'],normal:['var(--good)','Ready'],cap:['var(--caution)','Cap the effort'],skip:['var(--muted)','Not training'],none:['var(--faint)','No check-in']};
+const dayLabel=(p,k)=>{const i=dayInfo(p,k);return i.av==='out'?['var(--alert)','Unavailable']:i.av==='mod'?['var(--caution)','Modify']:DAYL[sessionCall(p,k)[0]]||DAYL.none};
 function sessionCall(p,k){const i=dayInfo(p,k),a=p.E.acwr(k),rs=activeRestr(p,k);
   if(i.rh)return ['hold',`Rehab: stage ${i.rh.stage+1} of ${i.rh.stages.length}`];
   if(i.av==='out')return ['hold','Unavailable'];
-  if(i.d&&i.d.trainIntent==='no')return ['skip','Told Keel: not training today'];
   if(rs.length)return ['hold','Restriction: '+rs[0].body];
   if(i.pain>=3)return ['hold',`${i.nig.d.niggles[0].area} ${i.pain}/10`];
   if(i.sick)return ['hold','Unwell'];
   if(a!=null&&a>1.5)return ['hold',`Load spike ${Math.round(a*100)}%`];
+  if(i.ci&&i.s<55)return ['hold',`Balance ${i.s}`];
+  if(i.d&&i.d.trainIntent==='no')return ['skip','Told Keel: not training today'];
   if(!i.ci)return ['none','No check-in'];
-  if(i.s<55)return ['hold',`Balance ${i.s}`];
+  if(i.s<75)return ['cap',`Balance ${i.s}${a!=null?` · load ${Math.round(a*100)}%`:''}`];
   if(i.s>=80&&(a==null||a<=1.2)&&i.pain<2)return ['push',`Balance ${i.s}${a!=null?` · load ${Math.round(a*100)}%`:''}`];
   return ['normal',`Balance ${i.s}${a!=null?` · load ${Math.round(a*100)}%`:''}`]}
 function viewSC(){const ps=sharing();if(!ps.length)return needTeam();const k=S.k;
@@ -433,7 +437,7 @@ function viewSC(){const ps=sharing();if(!ps.length)return needTeam();const k=S.k
   return kpiRow([kpiTile(Math.round(avg(rows.map(r=>r.w))),'Average load, last 7 days',{ic:'load'}),kpiTile(`${steady}<small>/ ${rows.length}</small>`,'In the steady zone',{ic:'check',col:'var(--good)',d:'80–130% of their usual week'}),
      kpiTile(spikes,'Spiking',{ic:'spike',col:'var(--alert)',d:'Over 150% of usual'}),kpiTile(under,'Under-loaded',{ic:'down',col:'var(--caution)',d:'Under 80% of usual'}),kpiTile(tot?Math.round(done/tot*100)+'<small>%</small>':'–','Sessions done, last 7 days',{ic:'check',d:`${done} done of ${tot}`})])
    +`<section class="card"><header><div><h2>Today's session</h2><p>Who to push, who trains as normal and who to hold back, from this morning's balance, recent load, niggles and staff restrictions</p></div></header>
-     <div class="av" style="grid-template-columns:repeat(5,minmax(0,1fr))">${col('push','Push on','var(--good)','Fresh and load is steady')}${col('normal','As planned','var(--blue)','Nothing stands out')}${col('hold','Hold back','var(--caution)','Lighter, modified or off')}${col('skip','Not training','var(--muted)','Told Keel they\'re skipping today')}${col('none','Not checked in','var(--faint)','Ask before training')}</div></section>`
+     <div class="av" style="grid-template-columns:repeat(6,minmax(0,1fr))">${col('push','Push on','var(--good)','Fresh and load is steady')}${col('normal','As planned','var(--blue)','Nothing stands out')}${col('cap','Cap the effort','var(--caution)','Trains, but not flat out')}${col('hold','Hold back','var(--alert)','Modified or unavailable')}${col('skip','Not training','var(--muted)','Told Keel they\'re skipping today')}${col('none','Not checked in','var(--faint)','Ask before training')}</div></section>`
    +viewLoad(true)
    +`<section class="card"><header><div><h2>How sessions are landing</h2><p>Last 2 weeks, by type of session. Effort is what players rated it out of 10.</p></div></header>
      ${tt.length?`<div style="overflow-x:auto"><table class="list"><tr><th>Session</th><th>Done</th><th>Average minutes</th><th>Average effort</th><th>How it felt</th><th>Harder than planned</th></tr>${tt.map(([n,t])=>`<tr><td><b style="color:var(--text)">${esc(n)}</b></td><td class="num">${t.n}</td><td class="num">${fx(avgOf(t.min))}</td><td class="num">${fx(avgOf(t.rpe),1)}</td><td>${t.feel.length?esc(FEEL[Math.round(avg(t.feel))]):'–'}</td><td>${t.hard?`<span class="chip caution">${t.hard}</span>`:'<span class="muted">0</span>'}</td></tr>`).join('')}</table></div>`:'<div class="empty">No sessions logged in the last 2 weeks.</div>'}</section>`}
@@ -475,7 +479,7 @@ function viewNutrition(){const ps=sharing();if(!ps.length)return needTeam();cons
   const gapP=rows.filter(r=>r.tk!=null&&r.rk!=null&&r.tk<=r.rk);
   return kpiRow([kpiTile(`${fs.length}<small>/ ${ps.length}</small>`,'Sharing food',{ic:'food'}),kpiTile(Math.round(logged/(fs.length*7)*100)+'<small>%</small>','Days logged, last 7',{ic:'check',d:`${logged} days across the group`}),
      kpiTile(fx(avgOf(rows.map(r=>r.protein)))+'<small>g</small>','Average protein a day',{ic:'food'}),kpiTile(fx(avgOf(rows.map(r=>r.plants))),'Plants a week, average',{ic:'food',col:'var(--good)',d:'30 a week is a good target'}),kpiTile(fx(avgOf(rows.map(r=>r.water)),1)+'<small>L</small>','Water a day',{ic:'wellness'})])
-   +`<section class="card"><header><div><h2>Each player, last 7 days</h2><p>Daily averages on the days they logged. Fuelling compares calories on training days with rest days.</p></div></header><div style="overflow-x:auto"><table class="list">
+   +`<section class="card"><header><div><h2>Each player, last 7 days</h2><p>Daily averages on the days they logged.<span class="stWide"> Fuelling compares calories on training days with rest days.</span></p></div></header><div style="overflow-x:auto"><table class="list stNut">
      <tr><th>Player</th><th>Days logged</th><th>Calories</th><th>Protein</th><th>Carbs</th><th>Fibre</th><th>Plants (week)</th><th>Water</th><th>Fuelling</th></tr>
      ${rows.map(r=>`<tr><td><button data-player="${esc(r.p.id)}" style="text-align:left"><b style="color:var(--text)">${esc(r.p.name)}</b></button></td><td>${sevChip(r.n,5,3,r.n+'/7')}</td><td class="num">${fx(r.kcal)}</td><td class="num">${fu(r.protein,'g')}</td><td class="num">${fu(r.carbs,'g')}</td><td class="num">${fu(r.fibre,'g')}</td><td>${sevChip(r.plants,30,15,r.plants)}</td><td class="num">${fu(r.water,'L',1)}</td>
        <td class="small">${r.tk!=null&&r.rk!=null?(r.tk>r.rk?`<span style="color:var(--good)">+${Math.round(r.tk-r.rk)} on training days</span>`:`<span style="color:var(--caution)">No more on training days</span>`):'<span class="muted">Not enough yet</span>'}</td></tr>`).join('')}</table></div>
@@ -486,13 +490,15 @@ function viewNutrition(){const ps=sharing();if(!ps.length)return needTeam();cons
    <p class="tiny muted">Totals only, from players who turned food sharing on. Meals, photos and drinks with alcohol are never shared.</p>`}
 
 // ---------- Mindset ----------
-function viewMindset(){const ps=sharing();if(!ps.length)return needTeam();const k=S.k;
-  const g=(p,kk,f)=>{const d=p.D[kk];return d&&isNum(d[f])?+d[f]:null};
-  const rows=ps.map(p=>{const w=lastN(k,7),pw=lastN(addK(k,-7),7);const m=(ks,f)=>avgOf(ks.map(kk=>g(p,kk,f)));
+function mindRows(ps,k){const g=(p,kk,f)=>{const d=p.D[kk];return d&&isNum(d[f])?+d[f]:null};
+  return ps.map(p=>{const w=lastN(k,7),pw=lastN(addK(k,-7),7);const m=(ks,f)=>avgOf(ks.map(kk=>g(p,kk,f)));
     let hs=0;for(let j=0;j<3;j++)if((g(p,addK(k,-j),'stress')||0)>=4)hs++;
     const today=p.D[k];const why=[];if(today&&isNum(today.mood)&&+today.mood<=2)why.push('Low mood today');if(hs===3)why.push('Stressed 3 days running');
     const mw=m(w,'mood'),mp=m(pw,'mood');if(mw!=null&&mp!=null&&mp-mw>=1)why.push('Mood down on last week');const sl=avgOf(w.map(kk=>sleepHours(p.D[kk])));if(sl!=null&&sl<6.2)why.push('Sleeping under 6¼ h');
-    return {p,mood:mw,mp,stress:m(w,'stress'),sp:m(pw,'stress'),energy:m(w,'energy'),sleep:sl,why}}).sort((a,b)=>b.why.length-a.why.length||a.p.name.localeCompare(b.p.name));
+    return {p,mood:mw,mp,stress:m(w,'stress'),sp:m(pw,'stress'),energy:m(w,'energy'),sleep:sl,why}}).sort((a,b)=>b.why.length-a.why.length||a.p.name.localeCompare(b.p.name));}
+function viewMindset(){const ps=sharing();if(!ps.length)return needTeam();const k=S.k;
+  const g=(p,kk,f)=>{const d=p.D[kk];return d&&isNum(d[f])?+d[f]:null};
+  const rows=mindRows(ps,k);
   const flagged=rows.filter(r=>r.why.length);
   const ser=f=>lastN(k,28).map(kk=>{const v=ps.map(p=>g(p,kk,f)).filter(x=>x!=null);return {k:kk,y:v.length?avg(v):null,n:v.length}});
   const td=f=>avgOf(ps.map(p=>g(p,k,f)));
@@ -524,12 +530,12 @@ function notesCard(p){const k=todayK();const ns=(p.notes||[]).slice().sort((a,b)
 function viewPlayer(id){const p=SQUAD.find(x=>x.id===id);if(!p)return `<div class="card"><div class="empty">Player not found. <a href="#today">Back to the squad</a></div></div>`;
   if(!p.share)return `<a class="back" href="javascript:history.back()">${ico('back','width:15px;height:15px')}Back</a><div class="card"><div class="empty"><h2>${esc(p.name)}</h2><p style="margin-top:6px">${esc(first(p.name))} has paused sharing, so there's nothing to show.</p></div></div>`;
   const k=S.k,i=dayInfo(p,k),E=p.E;const keys=lastN(k,28);const tab=S.ptab=S.ptab||({sc:'sc',physio:'physio',nutrition:'nutrition',mindset:'mindset'}[myStaff()]||'overview');
-  const fl=flagsFor(p,k);const a=E.acwr(k);const [c,l]=ST[i.st];const age=p.about&&p.about.age;const rs=activeRestr(p,k);
+  const fl=flagsFor(p,k);const a=E.acwr(k);const [c,l]=dayLabel(p,k);const age=p.about&&p.about.age;const rs=activeRestr(p,k);
   const kpi=(v,lab,sub)=>`<div class="kpi" style="flex-direction:column;align-items:flex-start;gap:0"><div class="v">${v}</div><div class="l">${lab}</div>${sub?`<div class="d">${sub}</div>`:''}</div>`;
   const b7=keys.slice(-7).map(kk=>dayInfo(p,kk).s).filter(v=>v!=null),sl7=keys.slice(-7).map(kk=>E.sleep(kk)).filter(v=>v!=null);
   const head=`<a class="back" href="javascript:history.back()">${ico('back','width:15px;height:15px')}Back</a>
    <div class="phead">${ring(i.s,92,i.st)}<div class="who" style="position:relative"><h1>${esc(p.name)}</h1><div class="muted">${esc([p.pos,age?age+' years':null].filter(Boolean).join(' · '))}</div>
-    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="color:${c}">${i.ci?esc(l):'No check-in '+(k===todayK()?'today':'that day')}</span><span class="chip ${i.av==='out'?'alert':i.av==='mod'?'caution':'good'}">${AV[i.av][1]}</span>${rs.map(n=>`<span class="chip caution">${ico('clock')}${esc(n.body)}</span>`).join('')}${groupsOf(p.id).map(grpChip).join('')}</div></div><button class="btn ghost sm" data-msgplayer="${esc(p.id)}">${ico('msg','width:15px;height:15px')}Message</button></div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="color:${c}">${i.ci||i.av!=='avail'?esc(l):'No check-in '+(k===todayK()?'today':'that day')}</span>${i.av==='avail'?'<span class="chip good">Available</span>':''}${rs.map(n=>`<span class="chip caution">${ico('clock')}${esc(n.body)}</span>`).join('')}${groupsOf(p.id).map(grpChip).join('')}</div></div><button class="btn ghost sm" data-msgplayer="${esc(p.id)}">${ico('msg','width:15px;height:15px')}Message</button></div>
    ${kpiRow([kpi(b7.length?Math.round(avg(b7)):'–','Balance, 7-day average',E.usualBal(k)!=null?`Usual ${Math.round(E.usualBal(k))}`:''),kpi(sl7.length?r1(avg(sl7))+'<small>h</small>':'–','Sleep, 7-day average',E.debt(k)!=null?`${E.debt(k)} h short over the week`:''),kpi(Math.round(E.load7(k)),'Load, last 7 days',E.chronicWeek(k)!=null?`Usual ${Math.round(E.chronicWeek(k))}`:''),`<div class="kpi" style="flex-direction:column;align-items:flex-start;gap:6px"><div>${acwrChip(a)}</div><div class="l">This week against usual</div></div>`])}
    <div class="toolbar">${seg('ptab',[['overview','Overview'],['day','Day by day'],['sc','S&C'],['physio','Physio'],['nutrition','Nutrition'],['mindset','Mindset']])}</div>`;
   const bal=`<section class="card"><header><div><h2>Balance</h2><p>Last 4 weeks, from their own check-ins</p></div></header>${lineChart(keys.map(kk=>({k:kk,y:dayInfo(p,kk).s})),{min:0,max:100,ticks:[0,55,75,100],fmt:Math.round,bands:[[75,100,'var(--good)'],[55,75,'var(--caution)'],[0,55,'var(--alert)']],dotColor:v=>v>=75?'var(--good)':v>=55?'var(--caution)':'var(--alert)',color:'var(--text-body)',label:'Balance'})}</section>`;
@@ -580,7 +586,7 @@ function viewSetup0(){const real=TEAMS.filter(t=>t.team_id!==DEMO_ID);
 function hubStrip(){const ps=sharing();if(!ps.length)return '';const k=S.k;
   const calls=ps.map(p=>sessionCall(p,k)[0]);const inf=ps.map(p=>dayInfo(p,k));const fs=ps.filter(p=>p.food);
   const nig=inf.filter(i=>i.pain>=1).length,out=inf.filter(i=>i.av==='out').length;
-  const mood=ps.filter(p=>{const d=p.D[k];let hs=0;for(let j=0;j<3;j++){const x=p.D[addK(k,-j)];if(x&&+x.stress>=4)hs++}return (d&&+d.mood<=2)||hs===3}).length;
+  const mood=mindRows(ps,k).filter(r=>r.why.length).length;
   const flog=fs.filter(p=>lastN(k,7).filter(kk=>foodOn(p,kk)).length>=4).length;
   const t=(v,ic,title,line,col)=>`<a class="kpi hub" href="#${v}"><div class="ic" style="color:${col}">${ico(ic)}</div><div style="min-width:0"><div class="l" style="margin:0;color:var(--text);font-weight:600">${title}</div><div class="d" style="font-size:13px">${line}</div></div></a>`;
   return `<div class="kpis" style="--n:4">${t('sc','load','S&C',`${calls.filter(c=>c==='hold').length} to hold back · ${calls.filter(c=>c==='push').length} to push`,'var(--blue)')}
@@ -1249,7 +1255,7 @@ function viewCalendar(){if(HUB.missing)return missingCard('The team calendar');
   const nW=S.calW||3,start=addK(weekStart(todayK()),(S.calOff||0)*7),T=todayK();const keys=[];for(let i=0;i<nW*7;i++)keys.push(addK(start,i));
   const can=!isDemo()||true;const grpSel=HUB.groups.length?`<select class="sel" id="calGrp"><option value="">Everyone's events</option>${HUB.groups.map(g=>`<option value="${esc(g.id)}" ${S.calGrp===g.id?'selected':''}>${esc(g.name)} and whole squad</option>`).join('')}</select>`:'';
   const head=`<section class="card"><header style="flex-wrap:wrap;align-items:center"><div><h2>Team calendar</h2><p>Players see the whole-squad events and their own groups' events in Keel. ${fmtK(keys[0],{day:'numeric',month:'short'})} to ${fmtK(keys[keys.length-1],{day:'numeric',month:'short'})}</p></div>
-    <div class="toolbar">${seg('calW',[[2,'2 weeks'],[3,'3 weeks'],[4,'4 weeks']])}<div class="datenav"><button id="calPrev" aria-label="Earlier">‹</button><b style="min-width:70px">${S.calOff?'':'Now'}${S.calOff?(S.calOff>0?'+':'')+S.calOff+' wk':''}</b><button id="calNext" aria-label="Later">›</button></div>${grpSel}${can?`<button class="btn sm" data-evnew="${T}">${ico('plus','width:15px;height:15px')}Add</button>`:''}</div></header>
+    <div class="toolbar">${seg('calW',[[2,'2 weeks'],[3,'3 weeks'],[4,'4 weeks']])}<div class="datenav"><button id="calPrev" aria-label="Earlier">‹</button><b style="min-width:70px">${S.calOff?'':'Now'}${S.calOff?(S.calOff>0?'+':'')+S.calOff+' wk':''}</b><button id="calNext" aria-label="Later">›</button></div>${grpSel}${can?`<button class="btn sm stB" data-evnew="${T}">${ico('plus','width:15px;height:15px')}Add</button>`:''}</div></header>
     <div class="legend" style="margin-bottom:12px">${EV_KIND.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>
     <div class="calgrid"><div class="calh">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span>${d}</span>`).join('')}</div>
     ${Array.from({length:nW},(_,w)=>`<div class="calw">${keys.slice(w*7,w*7+7).map(k=>{const es=evsOn(k);return `<div class="cald ${k===T?'today':''} ${k<T?'past':''}" data-evday="${k}"><div class="caln">${parse(k).getDate()===1||k===keys[0]?fmtK(k,{day:'numeric',month:'short'}):parse(k).getDate()}</div>${es.map(e=>evPill(e)).join('')}<button class="caladd" data-evnew="${k}" aria-label="Add on ${esc(fmtK(k))}">+</button></div>`}).join('')}</div>`).join('')}</div>
@@ -1566,7 +1572,7 @@ buildDemo=(function(old){return function(){const out=old();const R=rng(777);cons
       if((ix===2||ix===8)&&R()<.4)d.mobility=[{name:ix===2?'Hamstring floss':'Calf stretch',min:10}];
       if(ix%4===0&&R()<.3)d.mobility=(d.mobility||[]).concat([{name:'Couch stretch and 90/90',min:12}])});
     const d0=p.D[T];if(d0&&(ix===7||ix===13)){d0.trainIntent='no';tp.days[T]='skip'}
-    const i0=d0?(d0.trainIntent==='no'?['Skipping today, as you said.','Easy walk if you feel like it, eat well and bed on time.']:['Good to go for your session.','You\'re well recovered. Enjoy it.']):null;if(i0)tp.koach=i0;
+    const i0=d0?(d0.trainIntent==='no'?['Skipping today, as you said.','Easy walk if you feel like it, eat well and bed on time.']:(maxPain(d0)>=3||(d0.sick&&d0.sick.on)?['Easy does it today.','Nothing hard until that settles. Talk to the physio.']:['Good to go for your session.','You\'re well recovered. Enjoy it.'])):null;if(i0)tp.koach=i0;
     p.TP=tp;p._di={};p.E=engine(p.D,p.L)});
   return out}})(buildDemo);
 // ---------- small helpers ----------
@@ -1582,7 +1588,7 @@ function ownSess(p,k,n){let c=0;lastN(k,n||14).forEach(kk=>{const d=p.D[kk];if(d
 flagsFor=(function(old){return function(p,k){const out=old(p,k);const d=p.D[k];
   if(d&&d.trainIntent==='no')out.push({w:3,ic:'clock',col:'var(--muted)',t:'Not training today',s:'Told Keel this morning'});
   const h=hrState(p,k);if(h&&h.run)out.push({w:6,ic:'wellness',col:'var(--alert)',t:`Heart rate up ${h.diff}`,s:`Above their normal ${HRTN[h.last.t]||''} two days running`});
-  if(p.TP&&p.TP.changes){const ch=Object.entries(p.TP.changes).filter(([kk])=>kk>=k&&kk<=addK(k,7));if(ch.length)out.push({w:2,ic:'clock',col:'var(--muted)',t:'Changed their week',s:ch.map(([kk,c])=>`${fmtK(kk,{weekday:'short'})}: ${TNM[c.was]||c.was} → ${TNM[c.type]||c.type}`).join(', ')})}
+  if(p.TP&&p.TP.changes){const ch=Object.entries(p.TP.changes).filter(([kk,c])=>kk>=k&&kk<=addK(k,7)&&c.was!==c.type);if(ch.length)out.push({w:2,ic:'clock',col:'var(--muted)',t:'Changed their week',s:ch.map(([kk,c])=>`${fmtK(kk,{weekday:'short'})}: ${TNM[c.was]||c.was} → ${TNM[c.type]||c.type}`).join(', ')})}
   return out.sort((a,b)=>b.w-a.w)}})(flagsFor);
 // ---------- Phase 1: tidier "Each player this week" ----------
 viewLoad=(function(old){return function(noKpi){const h=old(noKpi);const parts=h.split('<div class="lrow"><button class="nm"');if(parts.length<=9)return h;
@@ -1665,7 +1671,7 @@ function bmPlayer(p,k,wks){const hits={},mob={};BM_M.forEach(([m])=>{hits[m]=0;m
 const BMC={neg:'#E5534B',light:'#E8A33D',ok:'#3FB98A'};
 const bmSt=r=>r<.4?'neg':r<.8?'light':'ok';
 function bmFigC(parts,col,lbl){const sh=parts.map(([k,svg])=>`<g class="bm2m${BMX.sel===k?' on':''}" data-bmx="${k}" style="--mc:${col[k]}">${svg}</g>`).join('');
-  return `<figure class="bm2fig"><svg viewBox="28 6 144 426" role="img" aria-label="${lbl} of the body"><path class="bm2body" d="${BM2_BODY_F}"/>${sh}<g transform="translate(200,0) scale(-1,1)">${sh}</g></svg><figcaption>${lbl}</figcaption></figure>`}
+  return `<figure class="bm2fig"><svg viewBox="28 6 144 426" role="img" aria-label="${lbl} of the body"><defs><linearGradient id="stBLine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E23D9E"/><stop offset=".5" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient></defs><path class="bm2body" d="${BM2_BODY_F}"/>${sh}<g transform="translate(200,0) scale(-1,1)">${sh}</g></svg><figcaption>${lbl}</figcaption></figure>`}
 function bmHero(rowsByM,col,summary,card){return `<section class="bm2hero"><div class="bm2sum">${summary}</div><div class="bm2figs">${bmFigC(BM2_F,col,'Front')}${bmFigC(BM2_B,col,'Back')}</div>${card}</section>`}
 function viewBodyMap(){const ps=sharing();if(!ps.length)return needTeam();const k=S.k;const mobL=BMX.lens==='mob';
   const per=ps.map(p=>({p,rows:bmPlayer(p,k,BMX.wk)}));
@@ -2055,7 +2061,7 @@ function liftSpark(pts){if(pts.length<2)return '';const v=pts.map(p=>p.e1);const
   return `<svg class="lspark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p,i)=>xs(i)+','+ys(p.e1)).join(' ')}"/><circle cx="${xs(pts.length-1)}" cy="${ys(v[v.length-1])}" r="3" fill="currentColor"/></svg>`}
 function liftsCard(p,full){const L=liftData(p);if(!L.length)return full?`<section class="card"><header><div><h2>Lifts</h2><p>No weights logged yet. Sets appear here as ${esc(first(p.name))} logs workouts in Keel.</p></div></header></section>`:'';const T=S.k||todayK();
   const rows=L.slice(0,full?20:6).map(x=>{const last=x.pts[x.pts.length-1];const old=x.pts.filter(q=>q.day<=addK(T,-28));const base=old.length?old[old.length-1]:x.pts[0];const ch=last.e1&&base.e1&&base!==last?Math.round((last.e1/base.e1-1)*100):null;
-    const best=Math.max(...x.pts.map(q=>q.e1));return `<tr><td><b>${esc(x.name)}</b><div class="muted" style="font-size:12px">${fmtK(last.day,{day:'numeric',month:'short'})} · ${[...x.src].join(', ')}</div></td><td class="num">${last.kg} kg × ${last.reps}</td><td class="num">${last.e1} kg${last.e1>=best&&x.pts.length>2?' <span class="lbest">best</span>':''}</td>
+    const best=Math.max(...x.pts.map(q=>q.e1));return `<tr><td><b>${esc(x.name)}</b><div class="muted" style="font-size:12px">${fmtK(last.day,{day:'numeric',month:'short'})} · ${[...x.src].join(', ')}</div></td><td class="num">${last.kg}\u00a0kg ×\u00a0${last.reps}</td><td class="num">${last.e1}\u00a0kg${last.e1>=best&&x.pts.length>2?' <span class="lbest">best</span>':''}</td>
       <td class="num">${ch==null?'–':`<span class="${ch>0?'good-t':ch<0?'bad-t':''}">${ch>0?'+':''}${ch}%</span>`}</td><td class="lsp">${liftSpark(x.pts)}</td></tr>`}).join('');
   return `<section class="card lifts"><header><div><h2>Lifts</h2><p>Top set each session and estimated 1-rep max (Epley), from every set ${esc(first(p.name))} logs in Keel.</p></div></header>
     <table class="list"><thead><tr><th>Exercise</th><th>Last top set</th><th>Est. max</th><th>vs 4 wks</th><th>Trend</th></tr></thead><tbody>${rows}</tbody></table></section>`}

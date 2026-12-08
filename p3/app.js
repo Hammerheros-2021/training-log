@@ -126,19 +126,19 @@ function sessionHTML(d,pl){
     if(p===3)extra+=`<div class="note"><b>February.</b> If club S&amp;C is on, it replaces A1 and B1. Keep Nordics, Copenhagens and calves.</div>`;
     extra+=warmupBlock();}
   else if(k==='E'){sub=`${EASY[wi]}' conversational, then 15' core &amp; upper`;
-    body=exRow('','Easy run','RPE 3-4. Full sentences. Should feel too slow.',EASY[wi]+"'")+`<div class="label" style="margin-top:12px">Core &amp; upper · 3 rounds</div>`+listRows(CORE);}
-  else if(k==='H'){sub=CLASSNOTE;body=exRow('',TNAME.H,'Hard session: RPE 7-9. Scale it if legs are heavy from earlier in the week.',"45-60'");}
+    body=exRow('','Easy run','Easy, you can chat the whole way. It should feel too slow.',EASY[wi]+"'")+`<div class="label" style="margin-top:12px">Core &amp; upper · 3 rounds</div>`+listRows(CORE);}
+  else if(k==='H'){sub=CLASSNOTE;body=exRow('',TNAME.H,'Hard session: 7 to 9 out of 10. Scale it if legs are heavy from earlier in the week.',"45-60'");}
   else if(k==='T'){const test=!THRMIN[wi];
     if(test){title=pl.wk===1?'5 km baseline':'5 km re-test';sub='Flat route, all out after the warm-up';body=exRow('','5 km time trial','Even pacing. Log your time: it sets your threshold pace.','5 km');}
     else{sub=`${THR[wi]} · about 50' total`;const t5=latest5k(iso(d));let pace='5 km pace + 15-20 s/km';
       if(t5){const s=toSec(t5.fivek)/5;pace=fromSec(s+15)+'-'+fromSec(s+20)+' /km';var tmill=kmhOf(s+20)+'-'+kmhOf(s+15)+' km/h';}
-      body=exRow('W','Warm-up','Include 3 strides.',"15'")+exRow('1','Threshold reps','RPE 7, comfortably hard.',THR[wi].split(' /')[0])+exRow('','Recovery jog','',THR[wi].split('/ ')[1]||'')+exRow('C','Cool-down','Easy jog.',"10'")+
+      body=exRow('W','Warm-up','Include 3 strides.',"15'")+exRow('1','Threshold reps','Comfortably hard.',THR[wi].split(' /')[0])+exRow('','Recovery jog','',THR[wi].split('/ ')[1]||'')+exRow('C','Cool-down','Easy jog.',"10'")+
         `<div class="note"><b>Your threshold pace:</b> ${esc(pace)}${t5?` <span style="color:var(--muted)">(from 5 km of ${esc(t5.fivek)})</span><br><b>On a treadmill:</b> ${esc(tmill)} <span style="color:var(--muted)">at 1% incline</span>`:''}</div>`;}
     extra+=warmupBlock();}
   else if(k==='X'){title='Speed + long run';sub=`After sunrise on grass · 20' block then ${LONG[wi]}' easy`;
     body=SPEED.map(e=>exRow(e.tag,e.nm,e.cue,e.d[p])).join('');
     if(pl.wk===10||pl.wk===11)body+=exRow('5','Repeated sprints','One 30 m sprint every 30 s.','2 × 6 × 30 m');
-    body+=exRow('R','Long easy run',"RPE 3-4. Last 5': 4 × 15 s strides.",LONG[wi]+"'");
+    body+=exRow('R','Long easy run',"Easy, you can chat. Last 5 min: 4 × 15 s strides.",LONG[wi]+"'");
     extra+=`<div class="note"><b>Hamstring tight?</b> Skip the sprints, turns at 60%, easy part only.</div>`+warmupBlock();}
   else{if(pl.di===3){title='Rest + mobility';sub="Rest day. 10' mobility only.";body=listRows(MOBILITY)+`<a class="ghost vidlink" href="#mobility">Do a follow-along session in Mobility ›</a>`;}
     else{title='Rest';sub='Full rest. Recovery is where you get fitter.';body=`<div class="note">Walk, family and GAA coaching are all fine.</div>`;}}
@@ -197,11 +197,10 @@ function checkinSummary(saved){
   if(isNum(y.steps))dd.push(`Steps <b>${(+y.steps).toLocaleString('en-IE')}</b>`);
   (y.habits||[]).forEach(h=>dd.push(esc(h)));
   (y.extras||[]).forEach(x=>dd.push(`${esc(x.kind)} <b>${x.dur||'?'}'</b>`));
-  const hid=p2Hidden(saved.date);return `<article class="card"><div class="chead">${hid?'':gauge(s)}<div style="flex:1;min-width:0"><h2>Check-in done</h2><div class="sub">${hid?'Your balance shows after your session':`Balance ${s??'-'} / 100`}</div></div><button type="button" class="editbtn" id="dEditBtn">✎ Edit</button></div>
+  const hid=p2Hidden(saved.date);return `<article class="card"><div class="chead">${hid?'':gauge(s)}<div style="flex:1;min-width:0"><h2>Checked in</h2><div class="sub">${hid?'Your balance shows after your session':`Balance ${s??'-'} / 100`}</div></div><button type="button" class="editbtn" id="dEditBtn">✎ Edit</button></div>
     <div class="verdict" style="--vc:${vc};margin-top:12px"><b>${vh}</b> ${vt}</div>
     <div class="label" style="padding:0 16px">Last night &amp; this morning</div><div class="chips">${m.map(c=>`<span>${c}</span>`).join('')||'<span>Not filled in</span>'}</div>
-    <div class="label" style="padding:0 16px">Yesterday, ${fmtD(parse(prevKey(saved.date)),{weekday:'long'})}</div><div class="chips">${dd.map(c=>`<span>${c}</span>`).join('')||'<span>Not filled in</span>'}</div>
-    <div style="padding:0 16px 16px"><button type="button" class="editwide" id="dEditBtn2">✎ Edit or add to this check-in</button></div></article>`;
+    <div class="label" style="padding:0 16px">Yesterday, ${fmtD(parse(prevKey(saved.date)),{weekday:'long'})}</div><div class="chips">${dd.map(c=>`<span>${c}</span>`).join('')||'<span>Not filled in</span>'}</div><div style="height:10px"></div></article>`;
 }
 function ciDictbar(){
   if(!sample)return '';
@@ -1290,7 +1289,7 @@ function eatenHTML(d){
   return `<article class="card"><div class="chead"><div style="flex:1"><h2>Eaten</h2><div class="sub">${food.length} item${food.length>1?'s':''} · ${tot} kcal</div></div></div><div class="msecs">${secs}</div></article>`;
 }
 // ---- recovery ----
-const RECOV=[['Walk','🚶','Walk'],['Easy cycle','🚴','Easy cycle'],['Swim','🏊','Swim / sea swim'],['Sea swim','🌊','Swim / sea swim'],['Ice bath','🧊','Ice bath / cold water'],['Sauna','🔥','Hot tub / sauna'],['Hot tub','♨️','Hot tub / sauna'],['Loosen-out','🤸','Mobility / stretch'],['Stretch / yoga','🧘','Yoga / pilates'],['Foam roll','🌀','Foam roll / massage'],['Massage','💆','Foam roll / massage'],['Nap','😴','Nap']];
+const RECOV=[['Walk','🚶','Walk'],['Easy cycle','🚴','Easy cycle'],['Swim','🏊','Swim / sea swim'],['Sea swim','🌊','Swim / sea swim'],['Ice bath','🧊','Ice bath / cold water'],['Sauna','🔥','Hot tub / sauna'],['Hot tub','♨️','Hot tub / sauna'],['Loosen-out','🧘','Mobility / stretch'],['Stretch / yoga','🧘','Yoga / pilates'],['Foam roll','🌀','Foam roll / massage'],['Massage','💆','Foam roll / massage'],['Nap','😴','Nap']];
 let recS={pick:null};
 function recoveryHTML(k){
   const d=D()[k]||{};const list=d.recovery||[];const can=!sampleMode&&k<=iso(todayDate());
@@ -1376,7 +1375,7 @@ const PROGS=[
   prep:['Lie down somewhere dark and quiet.','Before 3pm, so it doesn\'t affect tonight\'s sleep.','Twenty minutes is the sweet spot: longer can leave you groggy.'],
   intro:'Time for a power nap. Lie down, close your eyes and let your breathing slow. Even if you don\'t fall asleep, resting quietly still helps. I\'ll stay quiet now and wake you gently at the end.',
   steps:v=>[{k:'move',s:v*60,t:'Rest',c:'Eyes closed. Let everything go.',quiet:true}]},
- {id:'loosen',ic:'🤸',name:'Loosen-out',cat:'Move',mind:'A gentle reset after a long day',body:'Eases stiffness from work and training',
+ {id:'loosen',ic:'🧘',name:'Loosen-out',cat:'Move',mind:'A gentle reset after a long day',body:'Eases stiffness from work and training',
   lens:[['8 min',8],['12 min',12],['16 min',16]],def:1,
   prep:['A mat or a bit of floor space, and a wall or sofa nearby.','Loose clothes.','Move gently: this is about feeling better, not stretching hard.'],
   intro:'Welcome to the loosen-out. We\'ll work from your neck down to your hips and legs, with easy movements to shake out stiffness from work and training. I\'ll tell you each move and when to switch sides. Move slowly and keep breathing. Let\'s start standing up.',
@@ -1637,7 +1636,7 @@ document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.clos
   if(c('#rpSkip')){rpGo(PL.i+1);return}if(c('#rpBack')){rpGo(Math.max(0,PL.i-1));return}
   if(x=c('[data-plfeel]')){rpLog(+x.dataset.plfeel);return}
   if(x=c('[data-pview]')){pView=x.dataset.pview;lv={topic:null,i:0,ans:null};render();window.scrollTo({top:0});return}
-  if(x=c('[data-learn-cat]')){pView='learn';lv={topic:null,i:0,ans:null};location.hash='reports';return}
+  if(x=c('[data-learn-cat]')){const cat=x.dataset.learnCat;pView='learn';lv={topic:null,i:0,ans:null};location.hash='reports';setTimeout(()=>{const d=[...document.querySelectorAll('main details.rcat')].find(z=>z.querySelector('h3')&&z.querySelector('h3').textContent.trim()===cat);if(d)d.open=true},120);return}
   if(x=c('[data-topic]')){lv={topic:x.dataset.topic,i:0,ans:null};render();window.scrollTo({top:0});return}
   if(c('#lBack')){lv={topic:null,i:0,ans:null};render();return}
   if(c('#lNext')){lv.i++;render();return}if(c('#lPrev')){lv.i=Math.max(0,lv.i-1);lv.ans=null;render();return}
@@ -1779,7 +1778,7 @@ function riHTML(){if(!RI)return '';const pr=RI.pr;const v=pr.lens[RI.li][1];cons
     ${pr.safety?`<div class="plsafe" style="max-width:none">${esc(pr.safety)}</div>`:''}
     <div class="rpsec"><div class="label">Sound</div><div class="subtabs">${[['ocean','🌊 Ocean'],['rain','🌧 Rain'],['off','🔇 Quiet']].map(([k,l])=>`<button type="button" data-asnd="${k}" aria-pressed="${AUD.snd===k}">${l}</button>`).join('')}</div></div>
     <div class="rpsec"><div class="label">Voice guide</div>${voiceTabs()}<small class="ds">${TTS_ON?'A calm Irish voice talks you through it.':'Uses your phone\'s voice. An Irish one is used if your phone has it.'}</small></div></div>
-    <div class="rpgo"><button type="button" class="donebtn" id="riGo">▶ Start · ${fromSec(tot)}</button><small class="ds">Turn your volume up${TTS_ON?'':' and check the silent switch'}. The screen stays on.</small></div></div>`}
+    <div class="rpgo"><button type="button" class="kqB" id="riGo">${ico('play')} Start, about ${Math.round(tot/60)||1} min</button><small class="ds">Turn your volume up${TTS_ON?'':' and check the silent switch'}. The screen stays on.</small></div></div>`}
 function rpRender(fresh){let h=$('#plHost');if(!h){h=document.createElement('div');h.id='plHost';document.body.appendChild(h)}if(!PL){h.innerHTML='';return}
   const pr=PL.pr;
   if(PL.end){h.innerHTML=`<div class="plwrap2"><div class="plbox"><div class="plic">${pr.ic}</div><h2>${esc(pr.name)} done</h2><p class="ds">${PL.mins} minute${PL.mins>1?'s':''} · ${esc(pr.mind)}</p><p style="margin:20px 0 12px;font-weight:600">How do you feel now?</p>
@@ -2618,7 +2617,7 @@ function p1PatternsView(){const {have,list,rows}=p1Patterns();const k=iso(sample
 var P1X={from:null,to:null,groups:{sleep:1,train:1,food:1,work:1,weather:1,body:1},busy:false};
 const P1XG=[['sleep','Sleep and check-in'],['train','Training'],['food','Food and drinks'],['work','Work and day'],['weather','Weather'],['body','Niggles']];
 function p1ExportView(){const t=iso(todayDate());if(!P1X.to)P1X.to=t;if(!P1X.from)P1X.from=iso(addD(todayDate(),-29));
-  const pre=[[7,'7 days'],[30,'30 days'],[90,'90 days'],[0,'Everything']];
+  const pre=[[7,'7 days'],[30,'30 days'],[90,'90 days'],[0,'All']];
   return `<article class="card"><div class="chead"><div style="flex:1"><h2>Export your data</h2><div class="sub">Pick the dates and what to include</div></div></div><div class="form">
     <div class="p1kms">${pre.map(([n,l])=>`<button type="button" data-p1xr="${n}">${l}</button>`).join('')}</div>
     <div class="row2"><div class="field"><label class="label" for="p1xf">From</label><input id="p1xf" type="date" value="${P1X.from}" max="${t}"></div><div class="field"><label class="label" for="p1xt">To</label><input id="p1xt" type="date" value="${P1X.to}" max="${t}"></div></div>
@@ -2982,7 +2981,7 @@ p1ReadHTML=function(k){let h=_p1Read8(k);if(!h||h.includes('p1readc'))return h;h
 var P1F={open:false};
 function p1FoodSheet(){const k=iso(todayDate());sel=todayDate();const d=D()[k]||{date:k,food:[]};const t=foodTotals(d),dt=dayTypeFor(k);const n=(d.food||[]).length;
   p1Sheet(`<div class="kshead"><div><h2>Log food</h2><small class="ds">${n?`${n} item${n>1?'s':''} today · ${Math.round(t.kcal)} kcal`:'Nothing logged yet today'}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
-    <div class="p1fsh">${foodActionsHTML(k)}</div>${macroRings(t,dt)}
+    <div class="p1fsh">${foodActionsHTML(k)}</div><section class="p1blk kqfbs">${kqFoodBanner(k)}</section>
     <button type="button" class="linkbtn" data-p1foodpage style="width:100%">See everything on the Food page ›</button>`)}
 window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);
   if(c('.p1tile[data-p1tile="food"]')){e.stopPropagation();P1F.open=true;p1FoodSheet();return}
@@ -3000,7 +2999,7 @@ const bedMin=t=>{const m=p1Min(t);return m==null?null:(m<720?m+1440:m)};
 function p2Sleep(k){const DD=D();const wakes=[],beds=[];for(let i=0;i<7;i++){const d=DD[iso(addD(parse(k),-i))];if(!d)continue;const w=p1Min(d.wake),b=bedMin(d.bed);if(w!=null)wakes.push(w);if(b!=null)beds.push(b)}
   const wake=wakes.length?Math.round(avg(wakes)/5)*5:7*60;const need=sleepNeed(k),debt=sleepDebt(k);
   let bed=wake+1440-need*60-15;const why=[];if(debt>=3){bed-=30;why.push('you\'re carrying some sleep debt')}if(p1Hard(k)){bed-=15;why.push('today was a hard one')}
-  const cut=bed-8*60;const cons=wakes.length+beds.length>=6?Math.max(0,Math.round(100-(p2sd(wakes)+p2sd(beds))*0.9)):null;
+  if(beds.length>=3){const ub=avg(beds);if(bed<ub-45)bed=ub-45}bed=Math.round(bed/5)*5;const cut=bed-8*60;const cons=wakes.length+beds.length>=6?Math.max(0,Math.round(100-(p2sd(wakes)+p2sd(beds))*0.9)):null;
   return {wake,bed:hm(bed),wind:hm(bed-45),cut:hm(cut),cutMin:((cut%1440)+1440)%1440,debt,need,cons,why}}
 function p2Curve(k,S){const W=320,H=90;const wk=S.wake,bd=bedMin(S.bed)||wk+16*60;const pts=[];const amp=Math.max(.55,1-S.debt/10);
   for(let m=wk;m<=bd;m+=15){const t=(m-wk)/60;let e=0.35+0.55*Math.min(1,t/1.5);e+=0.25*Math.exp(-((t-3.5)**2)/4);e-=0.28*Math.exp(-((t-7.5)**2)/2.5);e+=0.15*Math.exp(-((t-10.5)**2)/4);e-=Math.max(0,(t-13))*0.12;pts.push([m,e])}const mx=Math.max(...pts.map(p=>p[1]));pts.forEach(p=>p[1]=Math.max(.06,p[1]/mx*0.82*amp));
@@ -3101,7 +3100,7 @@ viewRecover=function(){const k=iso(todayDate());const l=(D()[k]||{}).hc||[];
   return `<article class="card p2hc"><div class="chead"><div style="flex:1"><h2>Heat and cold</h2><div class="sub">${l.length?l.map(x=>`${esc(x.type)}${x.min?` ${x.min} min`:''}`).join(' · '):'Sauna, hot tub, cold plunge, sea swim'}</div></div><button type="button" class="ghost p1xadd" data-p2hcopen>${ico('plus')} Log</button></div></article>`+_p2Recover()};
 
 // ---------- match days (sport only): kit list and a pre-game loosen-out ----------
-PROGS.push({id:'pregame',ic:'⚡',name:'Pre-game loosen',cat:'Move',mind:'Settles nerves before you leave',body:'Wakes up hips, hamstrings, groin and calves',
+PROGS.push({id:'pregame',ic:'🧘',name:'Pre-game loosen',cat:'Move',mind:'Settles nerves before you leave',body:'Wakes up hips, hamstrings, groin and calves',
   lens:[['8 min',8],['10 min',10]],def:0,prep:['A bit of floor space, at home before you leave.','Boots off, trainers or bare feet.','This isn\'t the warm-up: the team does that at the pitch. It just gets you moving.'],
   intro:'This is your pre-game loosen-out. Eight easy minutes to wake up your hips, hamstrings, groin and calves before you head off. Nothing hard: the proper warm-up happens at the pitch. Breathe slowly and stay relaxed.',
   steps:v=>EVEN([['Easy march on the spot','Lift the knees, swing the arms, breathe.'],['Leg swings, forward and back','Hold a wall. Easy swings, switch halfway.'],['Leg swings, side to side','Across the body and out. Switch halfway.'],['Hip openers','Knee up and circle it out. Switch halfway.'],['Walking lunges with a reach','Slow lunges, reach up and over.'],['Adductor rocks','Wide stance, shift side to side.'],['Calf raises','Up on your toes and slowly down.'],['Glute bridges','On your back, push hips up, squeeze, lower.'],['Quick feet','Light, fast feet on the spot for a few seconds, then shake out.'],['Slow breaths','Stand tall. In through the nose, long breath out. Picture your first touch.']],v*60)});
@@ -3110,7 +3109,7 @@ const _p2EvView=p1EvView;
 p1EvView=function(id){_p2EvView(id);const e=evList().find(x=>x.id===id);if(!e)return;const sport=/Football|GAA|match|Hyrox/i.test(e.kind);if(!sport)return;const kit=(meta.kit&&meta.kit.list)||KIT0;const got=(e.kitGot||[]);
   const host=document.querySelector('#p1Host .row2:last-of-type');if(!host)return;
   host.insertAdjacentHTML('beforebegin',`<section class="p1blk"><h3>Kit bag</h3><div class="p1tick">${kit.map(x=>`<label><input type="checkbox" data-p2kit="${esc(x)}" data-ev="${e.id}" ${got.includes(x)?'checked':''}> ${esc(x)}</label>`).join('')}</div></section>
-    <section class="p1blk"><h3>Before you leave</h3><button type="button" class="ghost" data-prog="pregame" style="width:100%">⚡ Pre-game loosen, 8 minutes</button></section>`)};
+    <section class="p1blk"><h3>Before you leave</h3><button type="button" class="ghost" data-prog="pregame" style="width:100%">Pre-game loosen, 8 minutes</button></section>`)};
 document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.p2kit)return;const list=((meta.events&&meta.events.list)||[]).map(x=>{if(x.id!==t.dataset.ev)return x;const g=(x.kitGot||[]).filter(y=>y!==t.dataset.p2kit);if(t.checked)g.push(t.dataset.p2kit);return {...x,kitGot:g}});await persistMeta('events',{list})});
 
 // ---------- caffeine cut-off in the drinks pop-up ----------
@@ -3608,7 +3607,7 @@ planHTML=function(){const p=plan();const k=kitchen();const t=iso(todayDate());co
     ${busy?'<div class="p3bar" aria-hidden="true"><i></i></div>':''}${!busy&&pState.msg?`<div class="hsum" role="status">${esc(pState.msg)}</div>`:''}
     <details class="p3pset"><summary>Settings · ${k.length?`${k.length} foods available`:'add your food'}</summary><div class="form">
       <button type="button" class="ghost" data-fview="kitchen">${ico('carrot')} Your food ›</button>${eatSetHTML()}
-      <div class="row2"><div class="field"><label class="label" for="s-tt">Usual training time</label><input id="s-tt" type="time" value="${esc(set.trainTime||'06:30')}" data-setting="trainTime"></div><div class="field"><span class="label">Overnight fast</span><div class="seg small">${[12,13,14,16].map(h=>`<button type="button" data-p3fast="${h}" aria-pressed="${(+set.fastH||14)===h}">${h} h</button>`).join('')}</div></div></div></div></details></section>`;
+      <div class="row2"><div class="field"><label class="label" for="s-tt">Usual training time</label><input id="s-tt" type="time" value="${esc(set.trainTime||'06:30')}" data-setting="trainTime"></div><div class="field"><span class="label">Overnight fast, hours</span><div class="p3swx">${[12,13,14,16].map(h=>`<button type="button" data-p3fast="${h}" aria-pressed="${(+set.fastH||14)===h}">${h}</button>`).join('')}</div></div></div></div></details></section>`;
   const dayH=days.map((pd,i)=>{const dt=DAYT[pd.dayType]?pd.dayType:dayTypeFor(pd.date);const tot={kcal:0,protein:0,carbs:0,fat:0};(pd.meals||[]).forEach(m=>{tot.kcal+=kcalOf(m);['protein','carbs','fat'].forEach(x=>tot[x]+=+m[x]||0)});
     const R=(lab,v,key)=>{const tg=nutTarget(key,dt);const mx=tg.t||tg.hi||tg.lo||1;return `<div class="p3pr">${ring(v,mx,54,4,'fade',Math.round(v),'')}<small>${lab}</small></div>`};
     const nm=(pd.meals||[]).length;const lbl=pd.date===t?'Today':pd.date===iso(addD(todayDate(),1))?'Tomorrow':fmtD(parse(pd.date),{weekday:'long'});
@@ -3840,7 +3839,7 @@ viewPlan=(function(){return function(){const now=todayDate(),td=iso(now),LL=L(),
 function p3HrPic(v){const P={wake:'<path d="M4 34h48M6 34V22M50 34v-8a4 4 0 0 0-4-4H24v12"/><circle cx="15" cy="20" r="5"/><path d="M42 8a6 6 0 1 0 7 7 5 5 0 0 1-7-7z"/>',lie:'<path d="M4 36h48"/><circle cx="12" cy="27" r="5"/><path d="M18 30h26l6 2"/><path d="M18 27c6-3 14-3 22 0"/>',sit:'<path d="M14 40V24h22"/><path d="M14 30h24v10"/><circle cx="30" cy="9" r="5"/><path d="M30 14v12h10l2 12M30 20l8 2"/>'}[v]||'';
   return `<svg class="p3hrp" viewBox="0 0 56 44" width="56" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P}</svg>`}
 p3HRCard=(function(old){return function(){return old().replace(/<div class="p3hri" aria-hidden="true">[\s\S]*?<\/svg><\/div>/,()=>{const now=todayDate();let last=null;for(let i=0;i<14&&last==null;i++)last=p3HRv(iso(addD(now,-i)));
-  return `<div class="p3hri2" aria-hidden="true"><svg viewBox="0 0 24 22" width="92" height="84"><defs><linearGradient id="p3hg2" x1="0" y1="0" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--fade-green)"/><stop offset="1" style="stop-color:var(--fade-blue)"/></linearGradient></defs><path d="M12 21s-8.5-5.3-10.4-10.6C.4 6.9 2.6 3 6.4 3c2.3 0 4 1.3 5.6 3.4C13.6 4.3 15.3 3 17.6 3c3.8 0 6 3.9 4.8 7.4C20.5 15.7 12 21 12 21z" fill="url(#p3hg2)"/><path d="M4 11h4l1.6-3 2.4 6 2-4h6" fill="none" stroke="var(--bg)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`}).replace('<b>','<b class="p3hrbig">')}})(p3HRCard);
+  return `<div class="p3hri2" aria-hidden="true"><svg viewBox="0 0 24 22" width="92" height="84"><defs><linearGradient id="p3hg2" x1="0" y1="0" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--fade-green)"/><stop offset="1" style="stop-color:var(--fade-blue)"/></linearGradient></defs><path d="M12 21s-8.5-5.3-10.4-10.6C.4 6.9 2.6 3 6.4 3c2.3 0 4 1.3 5.6 3.4C13.6 4.3 15.3 3 17.6 3c3.8 0 6 3.9 4.8 7.4C20.5 15.7 12 21 12 21z" fill="none" stroke="url(#p3hg2)" stroke-width="1.1" stroke-linejoin="round"/><path d="M5 11h3.2l1.5-3 2.4 6 1.9-4 .8 1h4" fill="none" stroke="url(#p3hg2)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`}).replace('<b>','<b class="p3hrbig">')}})(p3HRCard);
 // ---------- S&C session player ----------
 const P3W={on:false};const P3REST={end:0,t:null};
 function p3WKey(aid,k){return 'p3w:'+aid+':'+k}
@@ -3951,7 +3950,7 @@ function p3TimerHTML(){const left=Math.max(0,Math.ceil((P3T.end-Date.now())/1000
 p3WDraw=function(){if(!P3W.on)return;const {a,d,items,sets}=P3W;const ex=id=>(a.exercises||[]).find(e=>e.id===id)||{name:'Exercise'};const n=items.length;const doneSets=sets.flat().filter(s=>s.done).length,allSets=sets.flat().length;let body;
   if(P3W.fin){const vol=sets.reduce((t,ss)=>t+ss.filter(s=>s.done).reduce((u,s)=>u+(+s.kg||0)*(+s.reps||0),0),0);const mins=Math.max(1,Math.round((Date.now()-P3W.t0)/60000));const W=['','Very easy','Easy','Easy','Steady','Steady','Hard','Hard','Very hard','Very hard','Flat out'];
     body=`<section class="p3wfin"><h3>Well done${userName()?', '+esc(userName().split(/\s+/)[0]):''}</h3><div class="p3wstats"><div><b>${doneSets}/${allSets}</b><small>sets</small></div>${vol?`<div><b>${Math.round(vol).toLocaleString('en-IE')}</b><small>kg lifted</small></div>`:''}<div><b>${mins}</b><small>minutes</small></div></div>
-      <div class="p3eff"><div class="p3effh"><span>How hard was it?</span><b id="p3effW">${P3W.rpe}/10 · ${W[P3W.rpe]}</b></div><input type="range" min="1" max="10" step="1" value="${P3W.rpe}" id="p3wRpe" aria-label="How hard, 1 to 10"><div class="p3rpel"><small>Easy</small><small>Flat out</small></div></div>
+      <div class="p3eff p1sl"><div class="p3effh"><span>How hard was it?</span><b id="p3effW">${P3W.rpe}/10 · ${W[P3W.rpe]}</b></div><input type="range" min="1" max="10" step="1" value="${P3W.rpe}" id="p3wRpe" aria-label="How hard, 1 to 10"><div class="p3rpel"><small>Easy</small><small>Flat out</small></div></div>
       <div class="field"><label class="label" for="p3wNote">Note for your coach (optional)</label><input id="p3wNote" type="text" maxlength="300" value="${esc(P3W.note)}" placeholder="e.g. Left knee niggly on the split squats"></div>
       <button type="button" class="primary" id="p3wSave" style="width:100%">Save and send to my coach</button><button type="button" class="linkbtn" id="p3wBackEx">Back to the exercises</button></section>`}
   else{const it=items[P3W.i],e=ex(it.ex),ss=sets[P3W.i];const kind=p3WKind(it,e);const last=p3WLast(it.ex);const cur=ss.findIndex(s=>!s.done);const tmr=p3TimerHTML();
@@ -4449,7 +4448,7 @@ function weeklyChart(wkNow){
     data.push({seg,tot,farm,farmN});mx=Math.max(mx,tot);mxF=Math.max(mxF,farm)}
   const top=Math.ceil(Math.max(mx,1000)/500)*500,topF=Math.max(10,Math.ceil(mxF/10)*10);
   const Y=v=>H-b-v/top*(H-t-b),YF=v=>H-b-v/topF*(H-t-b);
-  let g='';for(let i=0;i<=4;i++){const v=top*i/4;g+=`<line class="grid" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${l-5}" y="${Y(v)+3}" text-anchor="end">${v>=1000?(v/1000)+'k':v}</text><text class="ax" x="${W-r+5}" y="${Y(v)+3}" style="fill:var(--farm)">${Math.round(topF*i/4)}h</text>`}
+  let g='';for(let i=0;i<=4;i++){const v=top*i/4;g+=`<line class="grid" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${l-5}" y="${Y(v)+3}" text-anchor="end">${v>=1000?Math.round(v/100)/10+'k':Math.round(v)}</text><text class="ax" x="${W-r+5}" y="${Y(v)+3}" style="fill:var(--farm)">${Math.round(topF*i/4)}h</text>`}
   let bars='',fpts=[];
   data.forEach((d,i)=>{const x=l+i*bw+3,w=i+1;let acc=0;['S','E','H','T','X','O'].forEach(k=>{const v=d.seg[k];if(!v)return;const y1=Y(acc),y2=Y(acc+v);bars+=`<rect x="${x}" y="${y2}" width="${bw-6}" height="${Math.max(0,y1-y2)}" style="fill:var(${TVAR[k]})"/>`;acc+=v});
     bars+=`<text class="ax" x="${x+(bw-6)/2}" y="${H-12}" text-anchor="middle" style="${w===wkNow?'fill:var(--fg);font-weight:700':''}">${w}</text>`;
@@ -4532,13 +4531,13 @@ function sleepTimingChart(now){
   let bars='',beds=[],wakes=[];
   for(let i=N-1;i>=0;i--){const d=addD(now,-i),dd=DD[iso(d)],x=l+(N-1-i)*bw;const b0=tmin(dd&&dd.bed),w0=tmin(dd&&dd.wake);
     if(b0!=null&&w0!=null){const bb=norm(b0),ww=norm(w0)<=bb?norm(w0)+1440:norm(w0);const q=isNum(dd.sleepQ)?dd.sleepQ:3;
-      bars+=`<rect x="${x+1.5}" y="${Y(Math.max(bb,y0))}" width="${bw-3}" height="${Math.max(2,Y(Math.min(ww,y1))-Y(Math.max(bb,y0)))}" rx="2" style="fill:var(--s);opacity:${.35+q*.13}"/>`;beds.push(bb);wakes.push(ww);
+      bars+=`<rect x="${x+1.5}" y="${Y(Math.max(bb,y0))}" width="${bw-3}" height="${Math.max(2,Y(Math.min(ww,y1))-Y(Math.max(bb,y0)))}" rx="2" style="fill:var(--x);opacity:${.35+q*.13}"/>`;beds.push(bb);wakes.push(ww);
       const sg=screenGap(dd);if(sg!=null){const so=bb-sg;bars+=`<line x1="${x+2}" x2="${x+bw-2}" y1="${Y(Math.max(so,y0))}" y2="${Y(Math.max(so,y0))}" style="stroke:var(--warn);stroke-width:2"/>`}}
-    if(i%7===0)bars+=`<text class="ax" x="${x+bw/2}" y="${H-6}" text-anchor="middle">${short(d)}</text>`}
+    if(i%7===0)bars+=`<text class="ax" x="${i?x+bw/2:W-2}" y="${H-6}" text-anchor="${i?'middle':'end'}">${short(d)}</text>`}
   const sd=a=>{if(a.length<3)return null;const m=avg(a);return Math.sqrt(avg(a.map(v=>(v-m)**2)))};
   const sb=sd(beds.slice(-14)),sw=sd(wakes.slice(-14));
   return {svg:`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bed and wake times">${g}${bars}</svg>`,
-    stats:beds.length?`<div class="tests"><div><b class="num">${fmtT(avg(beds.slice(-7)))}</b><small>Avg bedtime, 7 days</small></div><div><b class="num">${fmtT(avg(wakes.slice(-7)))}</b><small>Avg wake, 7 days</small></div><div><b class="num" style="color:${sb!=null&&sb<=30?'var(--ok)':'var(--warn)'}">${sb!=null?'±'+Math.round(sb):'-'}</b><small>Bedtime spread (min)</small></div></div>`:''};
+    stats:beds.length?`<div class="tests"><div><b class="num">${fmtT(avg(beds.slice(-7)))}</b><small>Avg bedtime, 7 days</small></div><div><b class="num">${fmtT(avg(wakes.slice(-7)))}</b><small>Avg wake, 7 days</small></div><div><b class="num" style="color:${sb!=null&&sb<=30?'var(--ok)':'var(--warn)'}">${sb!=null?'±'+Math.round(sb):'-'}</b><small>Minutes either way at bedtime</small></div></div>`:''};
 }
 function timeUseChart(now){
   const DD=D(),LL=L();const W=380,H=200,l=30,r=6,t=10,b=22,N=8,bw=(W-l-r)/N;
@@ -4631,10 +4630,10 @@ function viewReports(){
   const r7=[],r14=[],sl7=[];for(let i=0;i<14;i++){const d=DD[iso(addD(now,-i))];const r=readiness(d);if(r!=null)(i<7?r7:r14).push(r);if(i<7){const s=sleepHours(d);if(s!=null)sl7.push(s)}}
   const rNow=avg(r7),rPrev=avg(r14),debt=sleepDebt(iso(now));
   const tiles=p3HRCard()+`<div class="tiles">
-    <div class="tile"><div class="big num" style="color:${rColor(rNow)}">${rNow!=null?Math.round(rNow):'-'}</div><div class="cap">Balance · 7 days${rNow!=null&&rPrev!=null?` · ${rNow>=rPrev?'+':''}${Math.round(rNow-rPrev)}`:''}</div></div>
+    <div class="tile"><div class="big num" style="color:${rColor(rNow)}">${rNow!=null?Math.round(rNow):'-'}</div><div class="cap">Balance this week${rNow!=null&&rPrev!=null&&Math.round(rNow-rPrev)?`, ${rNow>=rPrev?'up':'down'} ${Math.abs(Math.round(rNow-rPrev))}`:''}</div></div>
     <div class="tile"><div class="big num">${comp}<small>%</small></div><div class="cap">Plan done</div></div>
-    <div class="tile"><div class="big num">${sl7.length?avg(sl7).toFixed(1):'-'}<small>h</small></div><div class="cap">Sleep a night${debt>0.2?` · ${debt} h short`:''}</div></div>
-    <div class="tile"><div class="big num">${(()=>{let s=0;const mon=addD(START,(wkNow-1)*7);for(let i=0;i<7;i++)s+=dayLoad(iso(addD(mon,i)));return (s/1000).toFixed(1)})()}<small>k</small></div><div class="cap">Training load this week (wk ${wkNow})</div></div></div>`;
+    <div class="tile"><div class="big num">${sl7.length?avg(sl7).toFixed(1):'-'}<small>h</small></div><div class="cap">Sleep a night${debt>0.2?`, ${debt} h short this week`:''}</div></div>
+    <div class="tile"><div class="big num">${(()=>{let m=0;const mon=addD(START,(wkNow-1)*7);for(let i=0;i<7;i++){const k=iso(addD(mon,i)),l=LL[k];if(l&&l.status!=='missed')m+=+l.dur||0;((DD[k]||{}).extras||[]).forEach(x=>{m+=+x.dur||0})}return Math.round(m/6)/10})()}<small>h</small></div><div class="cap">Training this week</div></div></div>`;
   const byType={S:[0,0],E:[0,0],H:[0,0],T:[0,0],X:[0,0]};planned.forEach(x=>{const k=x.p.type;byType[k][1]++;const l=LL[iso(x.d)];if(l&&l.status!=='missed')byType[k][0]+=l.status==='done'?1:.5});
   const swaps=entries.filter(e=>e.slot==='T'&&e.type==='H'&&e.status!=='missed').length;
   const cbars=Object.entries(byType).map(([k,[a,b]])=>{const pc=b?Math.round(a/b*100):0;return `<div class="bar" style="--c:var(${TVAR[k]})"><span>${TNAME[k]}</span><div class="tr"><div class="fl" style="width:${pc}%"></div></div><span class="pct num">${b?pc+'%':'-'}</span></div>`}).join('');
@@ -4939,11 +4938,11 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 let tView='today';
 function tab(){const h=location.hash.slice(1);if(h==='profile')return 'profile';if(h==='plan'){tView='plan';return 'training'}return TABS.includes(h)?h:'dashboard'}
 function render(){
-  const t=tab();const p1sig=t+'|'+tView+'|'+fView+'|'+pView+'|'+iso(sel)+'|'+sampleMode;const p1same=p1sig===P1R.sig;const p1y=window.scrollY;const p1ds=p1same?p1DState():null;document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===({checkin:'dashboard',recover:'dashboard',mobility:'dashboard',food:'dashboard',profile:'profile'}[t]||t)?'page':'false'));
+  const t=tab();const p1sig=t+'|'+tView+'|'+fView+'|'+pView+'|'+iso(sel)+'|'+sampleMode;const p1same=p1sig===P1R.sig;const p1y=window.scrollY;const p1ds=p1same?p1DState():null;document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===({checkin:'dashboard',recover:'dashboard',mobility:'dashboard',food:'dashboard',profile:'profile',...(pView==='learn'?{reports:'dashboard'}:pView==='export'?{reports:'profile'}:{})}[t]||t)?'page':'false'));
   if(t!=='reports'&&t!=='dashboard'&&sampleMode){sampleMode=false;sDraft=null;dDraft=null}
   if(!PROFILE)return;
   const p1app=$('#app');if(p1same)p1app.style.minHeight=p1app.offsetHeight+'px';
-  $('#app').innerHTML=t==='profile'?viewProfile():t==='training'?viewTrainingTab():t==='checkin'?viewCheckin():t==='mobility'?'<a class="linkbtn backlink" href="#recover">‹ Back to Recover</a>'+viewMobility():t==='recover'?viewRecover():t==='food'?viewFood():t==='dashboard'?viewDashboard():progSub()+(pView==='learn'?viewLearn():pView==='patterns'?p1PatternsView()+p2HrTrends():pView==='export'?p1ExportView():pView==='body'?viewBody():viewReports());
+  $('#app').innerHTML=t==='profile'?viewProfile():t==='training'?viewTrainingTab():t==='checkin'?viewCheckin():t==='mobility'?'<a class="backlink pmSub kqbackp" href="#recover"><i>‹</i> Recover</a>'+viewMobility():t==='recover'?viewRecover():t==='food'?viewFood():t==='dashboard'?viewDashboard():progSub()+(pView==='learn'?viewLearn():pView==='patterns'?p1PatternsView()+p2HrTrends():pView==='export'?p1ExportView():pView==='body'?viewBody():viewReports());
   updateFab();kAvatarSet();setArea();kSignSet();kBands();setTimeout(()=>document.body.classList.remove('kloading'),900);kWording();kHideIrrelevant();if(tab()==='training'&&tView==='route')p1MapAfter();p1Anim();p1HdrSet();if(P1F.open&&document.querySelector('#p1Host .kshead'))p1FoodSheet();if(p1same){p1DApply(p1ds);window.scrollTo(0,p1y);requestAnimationFrame(()=>{window.scrollTo(0,p1y);p1app.style.minHeight=''})}else p1app.style.minHeight='';P1R.sig=p1sig;
 }
 function go(dIso){sel=parse(dIso);sDraft=null;dDraft=null;dEdit=false;confirmDel=false;scanState=null;fState={busy:false,msg:'',meal:null,text:null,manual:false};
@@ -5219,6 +5218,10 @@ async function obStart(owner){
 const BODY_FRONT={neck:[60,44,7,5],shoulders:[[36,58,9,7],[84,58,9,7]],chest:[60,72,16,9],core:[60,100,13,13],hipflexors:[[50,126,7,7],[70,126,7,7]],groin:[60,138,6,6],quads:[[49,160,8,15],[71,160,8,15]],knees:[[49,186,6,6],[71,186,6,6]],ankles:[[49,240,6,5],[71,240,6,5]]};
 const BODY_BACK={neck:[60,44,7,5],upperback:[60,74,17,11],lowerback:[60,106,12,9],glutes:[[51,128,9,8],[69,128,9,8]],hamstrings:[[49,163,8,15],[71,163,8,15]],calves:[[49,210,7,14],[71,210,7,14]]};
 const REG_LABEL={neck:'Neck',shoulders:'Shoulders',chest:'Chest',upperback:'Upper back',lowerback:'Lower back',core:'Core',hipflexors:'Hip flexors',glutes:'Glutes',groin:'Groin',quads:'Quads',hamstrings:'Hamstrings',knees:'Knees',calves:'Calves',ankles:'Ankles & feet'};
+// the same body map as Progress, small: the areas this session opens up
+const KQMB={shoulders:/delt|should/i,chest:/chest|pec/i,upperback:/trap|lat|upper|rhom/i,lowerback:/lower|erec|low/i,hips:/hip|flex|glute/i,glutes:/glute/i,hamstrings:/ham/i,quads:/quad/i,calves:/calf|calv/i,adductors:/add|groin/i,groin:/add|groin/i,neck:/neck|trap/i,core:/ab|core|obl/i,ankles:/calf|shin|tib/i};
+function kqMobBody(regs){try{const on=k=>regs.some(r=>{const re=KQMB[r]||new RegExp(String(r).slice(0,4),'i');return re.test(k)});const fig=(P,l)=>{const sh=P.map(([k,svg])=>`<g style="--mc:${on(k)?'#5B6CFF':'transparent'}" class="bm2m">${svg}</g>`).join('');return `<svg viewBox="28 6 144 426" class="kqglow" aria-hidden="true"><path class="bm2body" d="${BM2_BODY_F}"/>${sh}<g transform="translate(200,0) scale(-1,1)">${sh}</g></svg>`};
+  return `<div class="kqmob" role="img" aria-label="Areas this works">${fig(BM2_F)}${fig(BM2_B)}</div>`}catch(e){return bodySVG(regs,150)}}
 function bodySVG(regs,size){
   const on=new Set(regs||[]);const sil=`<circle cx="60" cy="22" r="13"/><rect x="54" y="34" width="12" height="10" rx="3"/><rect x="36" y="46" width="48" height="76" rx="18"/><rect x="22" y="50" width="12" height="70" rx="6"/><rect x="86" y="50" width="12" height="70" rx="6"/><rect x="40" y="114" width="40" height="30" rx="10"/><rect x="41" y="138" width="16" height="112" rx="8"/><rect x="63" y="138" width="16" height="112" rx="8"/>`;
   const dots=map=>Object.entries(map).map(([k,v])=>(Array.isArray(v[0])?v:[v]).map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" style="fill:${on.has(k)?'var(--accent)':'transparent'};opacity:.95"/>`).join('')).join('');
@@ -5302,7 +5305,7 @@ function viewMobility(){
   mState.today=ids;
   const wk=[];let wmins=0;for(let i=6;i>=0;i--){const dd=addD(todayDate(),-i),m=mobilityDone(iso(dd));const mins=m.reduce((a,x)=>a+(+x.min||0),0);wmins+=mins;wk.push({d:dd,mins})}
   const area=mState.area;const lib=area?POSES.filter(p=>p.regs.includes(area)):[];
-  return `<section class="mobhero"><div class="mh1"><div style="min-width:0"><span class="dl">Made for today</span><h2>${routineMins(ids)} minute loosen-out</h2><div class="whychips">${f.why.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>${bodySVG(regs,150)}</div>
+  return `<section class="mobhero"><div class="mh1"><div style="min-width:0"><span class="dl">Made for today</span><h2>${routineMins(ids)} minute loosen-out</h2><div class="whychips">${f.why.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>${kqMobBody(regs)}</div>
     <div class="field"><span class="label">Length</span><div class="seg small">${[10,15,20].map(m=>`<button type="button" data-mmins="${m}" aria-pressed="${mState.mins===m}">${m} min</button>`).join('')}</div></div>
     <button type="button" class="primary" data-mstart="today">Start follow-along</button>
     <details class="wu"><summary>${ids.length} stretches in this session, some done on each side</summary>${ids.map(id=>poseRow(P(id))).join('')}</details>
@@ -5602,9 +5605,9 @@ function setupChecklistHTML(){
     ['Add your food available',kitchen().length>0,'Tap what you have in, or say where you eat. Meal plans are built from it.','data-fview="kitchen" data-todo'],
     ['Plan your next 3 days of meals',!!meta.plan,'Built from your food available and your daily targets.','data-fview="plan" data-todo'],
     ['Do your first check-in',DV.some(d=>d.bed||isNum(d.energy)),'Sleep, how you feel and any niggles. Gives you a balance score.','href="#checkin" data-todo'],
-    ['Log something by voice',!!fl.voice,'Tap Dictate and just talk.','data-open-voice'],
+    ['Log something by voice',!!fl.voice,'Tap the + button, then Just say it.','data-open-voice'],
     ['Log what you ate',DV.some(d=>(d.food||[]).length),'Tick off a planned meal, say it, or snap a photo.','href="#food" data-dtab']];
-  const done=items.filter(x=>x[1]).length;if(done===items.length)return '';
+  const done=items.filter(x=>x[1]).length;if(done===items.length||Object.keys(days).length>=21)return '';
   const next=items.findIndex(x=>!x[1]);
   return `<section class="setup"><div class="ph"><h3>Get set up</h3><span class="ds">${done} of ${items.length} done</span></div><div class="prog"><i style="width:${done/items.length*100}%"></i></div>
     ${items.map(([t,ok,d,attr],i)=>{const tag=attr.startsWith('href')?'a':'button';return `<${tag} ${tag==='button'?'type="button"':''} class="step ${ok?'ok':''} ${i===next?'next':''}" ${attr}><span class="sn">${ok?'✓':i+1}</span><span class="st"><b>${t}</b><small>${d}</small></span><span aria-hidden="true">›</span></${tag}>`}).join('')}
@@ -5702,7 +5705,7 @@ function teamPanel(){
     <div class="ds" style="font-size:13px">They will never see:</div><ul style="margin:0 0 0 18px;font-size:14px;line-height:1.5">${TEAM_NEVER.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
     <div class="ds">This includes what you've already logged. You can pause sharing or leave the team here at any time.</div>
     <div style="display:flex;gap:8px"><button type="button" class="ghost" id="teamBack" style="flex:1;color:var(--fg)">Not now</button><button type="button" class="primary" id="teamYes" ${TEAM.busy?'disabled':''}>${TEAM.busy?'Joining…':'Join and share'}</button></div></div>`
-   :`<div class="field"><label class="label" for="teamCode">Join a team</label><input id="teamCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="Code from your coach, e.g. K7PQ2M" style="text-transform:uppercase;letter-spacing:.1em"></div>
+   :`<div class="field"><label class="label" for="teamCode">Join a team</label><input id="teamCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="Team code" style="text-transform:uppercase;letter-spacing:.1em"></div>
     <button type="button" class="ghost" id="teamNext" style="color:var(--fg)">Next</button>`;
   return `<section class="panel" id="teamPanel"><h3>Your team</h3>${TEAM.err?`<div class="ds">${esc(TEAM.err)}</div>`:`<div class="ds">Share how you're going with your coach, so they can plan sessions around the squad.</div>${mine}${ask}`}</section>`}
 const _p2vp=viewProfile;viewProfile=function(){const h=_p2vp();const i=h.indexOf('<section class="panel"><h3>Send feedback');return i<0?h+teamPanel():h.slice(0,i)+teamPanel()+h.slice(i)};
@@ -6006,7 +6009,7 @@ function p3WeekSec(){const now=todayDate(),td=iso(now);if(!P3WK.sel)P3WK.sel=td;
   const strip=weeks.map(m=>{const p=planFor(m);const lab=p&&!p.pre?`Week ${p.wk}${PHN[p.p]?' · '+PHN[p.p]:''}`:'';
     return `<div class="p3wgrp" data-wkmon="${iso(m)}"><div class="p3wklb">${esc(lab)}<span>${fmtD(m,{day:'numeric',month:'short'})}</span></div><div class="p3wstrip">${[0,1,2,3,4,5,6].map(i=>{const f=p3DayBits(iso(addD(m,i)));const mark=f.st==='done'?'✓':f.st==='partial'?'½':f.st==='missed'||f.st==='none'?'·':'';
       return `<button type="button" class="p3wk1${f.k===td?' today':''}${f.k===P3WK.sel?' sel':''}${f.st==='done'?' done':''}${f.ty==='R'&&!f.own?' rest':''}" data-goto="${f.k}" aria-label="${fmtD(f.d,{weekday:'long'})}: ${f.own?'Your own session':f.ty==='R'?'Rest':esc(TNAME[f.ty])}">${team(f.k)?'<span class="p3wteam">S&amp;C</span>':''}<small>${fmtD(f.d,{weekday:'narrow'})}</small><b>${f.d.getDate()}</b><i style="--c:var(${f.own?'--o':TVAR[f.ty]||'--line'})"></i><em>${mark}</em></button>`}).join('')}</div></div>`}).join('');
-  return `<section class="card p3week2"><div class="p3wh"><h2>Your plan</h2><button type="button" class="linkbtn" data-p3ed="${P3ED.on?'off':'on'}">${P3ED.on?'Done':'Edit plan'}</button><small>${pl0&&!pl0.pre?`<span class="kqwkl">Week ${((planFor(parse(P3WK.sel))||{}).pre?pl0:(planFor(parse(P3WK.sel))||pl0)).wk} of 16</span> · swipe for next week`:now<FIRST?`Plan starts ${fmtD(FIRST,{weekday:'short',day:'numeric',month:'short'})}`:''}</small></div>
+  return `<section class="card p3week2"><div class="p3wh"><h2>Your plan</h2>${P3ED.on?'':'<button type="button" class="linkbtn" data-p3ed="on">Edit plan</button>'}<small>${pl0&&!pl0.pre?`<span class="kqwkl">Week ${((planFor(parse(P3WK.sel))||{}).pre?pl0:(planFor(parse(P3WK.sel))||pl0)).wk} of 16</span> · swipe for next week`:now<FIRST?`Plan starts ${fmtD(FIRST,{weekday:'short',day:'numeric',month:'short'})}`:''}</small></div>
     <div class="p3wscroll${P3ED.on?' p3ra':''}">${strip}</div>${P3ED.on?'':p3DayPeek(P3WK.sel)}</section>`}
 function p3DayPeek(k){const f=p3DayBits(k);const td=iso(todayDate());const rel=k===td?'Today':k===iso(addD(todayDate(),1))?'Tomorrow':k===iso(addD(todayDate(),-1))?'Yesterday':'';
   const head=`<div class="p3pkh"><small>${rel?rel+' · ':''}${fmtD(f.d,{weekday:'long',day:'numeric',month:'short'})}</small></div>`;
@@ -6170,7 +6173,7 @@ window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closes
 window.addEventListener('toggle',e=>{const pk=e.target;if(pk&&pk.dataset&&pk.dataset.pkd){P3WK.det=pk.open?pk.dataset.pkd:null}if(e.target&&e.target.classList&&e.target.classList.contains('bm2list'))bmS.listOpen=e.target.open},true);
 
 // You: team and appearance fold down to one line each
-teamPanel=(function(old){return function(){const h=old.apply(this,arguments);const n=(TEAM.list||[]).length;const line=TEAM.list==null?'Loading…':n?TEAM.list.map(m=>m.name||'Team').join(', '):'Join with a code from your coach';
+teamPanel=(function(old){return function(){const h=old.apply(this,arguments);const n=(TEAM.list||[]).length;const line=TEAM.list==null?'Loading…':n?TEAM.list.map(m=>m.name||'Team').join(', '):'Join with a code';
   return `<details class="panel p3fold" id="teamFold" ${P3YOU.team?'open':''}><summary><h3>Your team</h3><small>${esc(line)}</small></summary>${h.replace(/<section class="panel"( id="teamPanel")?>\s*<h3>Your team<\/h3>/,'<section class="p3foldin"$1>')}</details>`}})(teamPanel);
 const P3YOU={team:false,look:false};
 p3LookHTML=(function(old){return function(){const h=old.apply(this,arguments);let nm='';try{const m=h.match(/aria-pressed="true"[^>]*>[\s\S]*?<b>([^<]*)<\/b>/);nm=m?m[1]:''}catch(e){}
@@ -6616,9 +6619,9 @@ const r25=v=>Math.round(v/2.5)*2.5;
 function p3NextKg(last,it){const kg=+last.kg,r=last.rpe,tr=p3WReps(it.reps),met=+last.reps>=tr;if(!(kg>0))return null;
   if(r==null)return {kg,why:'No effort rating last time, so start at the same weight.'};
   if(r<=6)return {kg:kg+(kg>=60?5:2.5),why:`Felt easy last time (RPE ${r}), so add ${kg>=60?5:2.5} kg.`};
-  if(r<=8)return met?{kg:kg+2.5,why:`RPE ${r} and you hit your reps, so add 2.5 kg.`}:{kg,why:`RPE ${r} but reps came up short, so stay at ${kg} kg.`};
-  return met?{kg,why:`Very hard last time (RPE ${r}), so hold at ${kg} kg.`}:{kg:Math.max(0,kg-Math.max(2.5,r25(kg*.05))),why:`Very hard and reps came up short (RPE ${r}), so drop ${Math.max(2.5,r25(kg*.05))} kg.`}}
-function p3NextHTML(last,it,ss){const n=p3NextKg(last,it);const lt=`Last time: ${last.kg} kg × ${last.reps}${last.rpe!=null?` · RPE ${last.rpe}`:''}`;if(!n)return `<div class="p3wlast">${lt}</div>`;
+  if(r<=8)return met?{kg:kg+2.5,why:`RPE ${r} and you hit your reps, so add 2.5 kg.`}:{kg,why:`Effort ${r} out of 10 but reps came up short, so stay at ${kg} kg.`};
+  return met?{kg,why:`Very hard last time (RPE ${r}), so hold at ${kg} kg.`}:{kg:Math.max(0,kg-Math.max(2.5,r25(kg*.05))),why:`Very hard and reps came up short (effort ${r} out of 10), so drop ${Math.max(2.5,r25(kg*.05))} kg.`}}
+function p3NextHTML(last,it,ss){const n=p3NextKg(last,it);const lt=`Last time: ${last.kg} kg × ${last.reps}${last.rpe!=null?` · effort ${last.rpe}/10`:''}`;if(!n)return `<div class="p3wlast">${lt}</div>`;
   const cur=ss.find(s=>!s.done);const using=cur&&+cur.kg===n.kg;
   return `<div class="p3wnext"><div class="p3wlast" style="margin:0">${lt}</div><div class="p3wnxr"><div><b>Next: ${n.kg} kg</b><small>${esc(n.why)}</small></div>${cur?(using?`<span class="p3wnxok">${ico('check')} Using</span>`:`<button type="button" class="p3wnxb" data-p3wnext="${n.kg}">Use</button>`):''}</div></div>`}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-p3wnext]');if(!x||!P3W.on)return;e.preventDefault();e.stopImmediatePropagation();const kg=+x.dataset.p3wnext;(P3W.sets[P3W.i]||[]).forEach(s=>{if(!s.done)s.kg=kg});p3WSave();p3WDraw()},true);
@@ -6668,7 +6671,7 @@ p1DrinksDraw=function(){const k=iso(todayDate());const d=D()[k]||{};const f=p3Fl
   p1Sheet(`<div class="kshead"><div><h2>Drinks</h2><small class="ds">Today</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
   <section class="p1blk p3dw"><div class="p3dwh"><span class="p3dwt">${ico('droplet')} Water</span><b class="num">${f.t}<small> of ${tg.lo} L</small></b><b class="num p3dwp">${pct}%</b></div>
     ${p3Bar(pct,'var(--k-sky,#4ea3d9)')}
-    <div class="p3dws">Water ${Math.round(f.w*100)/100} L · tea, coffee and other drinks ${f.o} L${f.s?` · shakes ${f.s} L`:''}${tg.why.length?` · more today: ${esc(tg.why.join(', '))}`:''}</div>
+    <div class="p3dws">${f.o||f.s?`Includes ${[f.o?`${f.o} L tea, coffee and other drinks`:'',f.s?`${f.s} L shakes`:''].filter(Boolean).join(' and ')}. `:''}${tg.why.length?`Aim higher today: ${esc(tg.why.join(', '))}.`:''}</div>
     <div class="p3dwb">${f.w>0?`<button type="button" class="p3dwm" data-p1w="-0.25" aria-label="Take off 250 ml">−</button>`:''}${[[.25,'250 ml','Glass'],[.5,'500 ml','Small bottle'],[.75,'750 ml','Bottle'],[1,'1 L','Litre']].map(([v,ml,l])=>`<button type="button" data-p1w="${v}"><b>+${ml}</b><small>${l}</small></button>`).join('')}</div></section>
   <section class="p1blk p3dsec${cofOpen?' open':''}"><button type="button" class="p3dsh" data-p3dsec="cof" aria-expanded="${cofOpen}">${ico('coffee')}<b>Coffee and tea</b><small class="num">${n?`${n} today · ${cf.tot} mg${cf.last?` · last ${esc(cf.last)}`:''}`:'None today'}</small>${p3Chev()}</button>
     ${cofOpen?`<div class="p3dbody">
@@ -6759,7 +6762,7 @@ p1DrinksDraw=function(){const k=iso(todayDate());const d=D()[k]||{};const f=p3Fl
   p1Sheet(`<div class="kshead"><div><h2>Drinks</h2><small class="ds">Today</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
   <section class="p1blk p3dw"><div class="p3dwh"><span class="p3dwt">${ico('droplet')} Water</span><b class="num">${f.t}<small> of ${tg.lo} L</small></b><b class="num p3dwp">${pct}%</b></div>
     ${p3Bar(pct,'var(--k-sky,#4ea3d9)','dsheet')}
-    <div class="p3dws">Water ${Math.round(f.w*100)/100} L · tea, coffee and other drinks ${f.o} L${f.s?` · shakes ${f.s} L`:''}${tg.why.length?` · more today: ${esc(tg.why.join(', '))}`:''}</div>
+    <div class="p3dws">${f.o||f.s?`Includes ${[f.o?`${f.o} L tea, coffee and other drinks`:'',f.s?`${f.s} L shakes`:''].filter(Boolean).join(' and ')}. `:''}${tg.why.length?`Aim higher today: ${esc(tg.why.join(', '))}.`:''}</div>
     <div class="p3dwb">${f.w>0?`<button type="button" class="p3dwm" data-p1w="-0.25" aria-label="Take off 250 ml">−</button>`:''}${[[.25,'250 ml','Glass'],[.5,'500 ml','Small bottle'],[.75,'750 ml','Bottle'],[1,'1 L','Litre']].map(([v,m,l])=>`<button type="button" data-p1w="${v}"><b>+${m}</b><small>${l}</small></button>`).join('')}</div></section>
   <section class="p1blk p3dsec${cofOpen?' open':''}"><button type="button" class="p3dsh" data-p3dsec="cof" aria-expanded="${cofOpen}">${ico('coffee')}<b>Coffee and tea</b><small class="num">${n?`${n} today · ${cf.tot} mg${cf.last?` · last ${esc(cf.last)}`:''}`:'None today'}</small>${p3Chev()}</button>
     ${cofOpen?`<div class="p3dbody">
@@ -7052,7 +7055,7 @@ let WI=null;
 function wiSheet(){const l=wiList(60);const today=iso(todayDate());if(WI==null)WI=(l[0]&&l[0].w)||80;let tr=null;try{tr=trWeight(trK(-35),trK(0))}catch(e){}
   p1Sheet(`<div class="kshead"><div><h2>Weigh in</h2><small class="ds">Same time, same way: first thing, after the loo, before food</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
   <div class="p3wis"><button type="button" data-wis="-0.5">−½</button><button type="button" data-wis="-0.1">−</button><b class="num" id="wiV">${WI.toFixed(1)}</b><span>kg</span><button type="button" data-wis="0.1">+</button><button type="button" data-wis="0.5">+½</button></div>
-  <button type="button" class="p3wisave" data-wisave>Save</button>
+  <button type="button" class="kqB kqBc" data-wisave>Save</button>
   ${tr?`<p class="ds" style="margin-top:12px">Trend: <b>${tr.slope>0?'+':''}${tr.slope} kg a week</b> over the last 5 weeks. Day to day it jumps about with water and food, so Koach goes by the trend.</p>`:`<p class="ds" style="margin-top:12px">After 4 weigh-ins over 2 weeks Koach can show your trend and check your targets against your goal.</p>`}
   ${l.length?`<p class="ds" style="font-size:12px">${l.slice(0,6).map(x=>`${fmtD(parse(x.k),{day:'numeric',month:'short'})}: ${x.w}`).join(' · ')}</p>`:''}`)}
 p3Tiles=(function(old){return function(){const h=old.apply(this,arguments);let w='';try{w=wiRow()}catch(e){}return h+w}})(p3Tiles);
@@ -7408,8 +7411,8 @@ function p3FastPill(dIso){if(sampleMode)return '';try{p3FTick()}catch(e){}const 
 // the one sheet: question if needed, start or end a fast, Strict or Relaxed
 function p3FastSheet(){const f=p3FM();const k=iso(sel);const today=iso(todayDate());const r=p3Fast(k);const now=p3NowAbs();
   const q=r&&r.ask?`<div class="p3fq"><p>Nothing logged since <b>${p3AbsTxt(r.from,k)}</b>. Were you fasting?</p><div class="p3fq2"><button type="button" data-p3fconf="fast">Yes, fasting</button><button type="button" data-p3fconf="gap">No, didn't log</button></div></div>`:'';
-  const act=k!==today||(r&&r.ask)?'':f.active?`<div class="p3fact"><p>Fasting since <b>${p3AbsTxt(f.active.since,k)}</b>, ${Math.round((now-f.active.since)/6)/10} h so far.</p><button type="button" class="ghost" data-p3fend>End fast</button></div>`:`<button type="button" class="p3wisave" data-p3fstart>${ico('play')} Start a fast now</button>`;
-  const seg=`<div class="p3fr"><span class="label">What breaks a fast</span><div class="p3fseg" role="group"><button type="button" data-p3frule="strict" aria-pressed="${f.rule==='strict'}"><b>Strict</b><small>any calories</small></button><button type="button" data-p3frule="relaxed" aria-pressed="${f.rule!=='strict'}"><b>Relaxed</b><small>black tea, coffee, electrolytes ok</small></button></div></div>`;
+  const act=k!==today||(r&&r.ask)?'':f.active?`<div class="p3fact"><p>Fasting since <b>${p3AbsTxt(f.active.since,k)}</b>, ${Math.round((now-f.active.since)/6)/10} h so far.</p><button type="button" class="ghost" data-p3fend>End fast</button></div>`:`<button type="button" class="kqB kqBc" data-p3fstart>${ico('play')} Start a fast now</button>`;
+  const seg=`<div class="kqfrul"><b>What breaks a fast</b>${p3Switch('data-p3frule',[['strict','Strict'],['relaxed','Relaxed']],f.rule==='strict'?'strict':'relaxed')}<small>${f.rule==='strict'?'Any calories break it.':'Black tea, coffee and electrolytes are fine.'}</small></div>`;
   p1Sheet(`<div class="kshead"><div><h2>Fasting</h2><small class="ds">From your last food to your first. Overnight counts on its own; longer fasts count when you start one or say yes.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>${q}${act}${seg}`)}
 window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
   if(c('[data-p3fast]')){e.preventDefault();e.stopImmediatePropagation();p3FastSheet();return}
@@ -7604,7 +7607,7 @@ const P3G_LEV=[
  {id:'phone',t:r=>r.screen==null?null:r.screen>=60,v:'next',act:()=>'Phone away an hour before bed',why:'phone-away nights'},
  {id:'hc',t:r=>r.d&&(r.d.sauna||r.d.cold||r.d.hc)?((r.d.hc||[]).length>0):((r.d&&r.d.ci)?false:null),v:'next',act:()=>'Sauna or cold water today',why:'heat or cold days'}];
 function p3GBed(){try{const DD=D();const end=sampleMode?SAMPLE.now:todayDate();const w=[];for(let i=1;i<=21;i++){const d=DD[iso(addD(end,-i))];const m=d&&d.wake?tmin(p2T(d.wake)):null;if(m!=null)w.push(m)}
-  if(w.length<5)return null;let b=Math.round((med(w)-7.25*60)/15)*15;b=(b+1440)%1440;return fmtT(b)}catch(e){return null}}
+  if(w.length<5)return null;return p2Sleep(iso(end)).bed}catch(e){return null}}
 function p3GFit(rows,L){const g=rows.map(r=>({t:L.t(r),v:L.same?r.bal:r.next,c:!!(L.same?r.prevHard:r.hard)})).filter(x=>(x.t===true||x.t===false)&&x.v!=null&&!isNaN(x.v));
   const A=g.filter(x=>x.t),B=g.filter(x=>!x.t);if(A.length<4||B.length<4)return {na:A.length,nb:B.length};
   let ws=0,ds=0;[true,false].forEach(cv=>{const a=A.filter(x=>x.c===cv).map(x=>x.v),b=B.filter(x=>x.c===cv).map(x=>x.v);if(a.length>=2&&b.length>=2){const w=Math.min(a.length,b.length);ws+=w;ds+=w*(avg(a)-avg(b))}});
@@ -7655,11 +7658,11 @@ p1ReadHTML=function(k){let h=_p3GRead.apply(this,arguments);try{if(!h||h.include
   const early=G.stage==='early';const pct=early?`${G.tmrLo} to ${Math.max(G.tmrLo+1,G.tmrHi)}%`:`${G.tmr}%`;
   const head=!G.top.length?null:diff<0?`Get ${pct} back by tomorrow.`:`Worth another ${pct} tomorrow.`;
   h=h.replace(/(<span class="p1rht"><small>)[\s\S]*?(<\/small>)/,`$1${esc(small)}$2`);if(head)h=h.replace(/(<span class="p1rht"><small>[\s\S]*?<\/small><b>)[\s\S]*?(<\/b>)/,`$1${esc(head)}${early?' <span class="p3gearly">Early</span>':''}$2`);
-  const li=G.top.map(x=>`<li class="p3gli"><span><b>${esc(x.L.act())}.</b> ${early?`Worth ${Math.max(1,Math.round(x.shLo))} to ${Math.max(2,Math.round(x.shHi))}%`:`Worth ${Math.max(1,Math.round(x.share))}%`} (${x.na} ${x.L.why} against ${x.nb} without${early?', getting surer':''}).</span></li>`).join('')
+  const late=new Date().getHours()>=14;const li=G.top.filter(x=>!(late&&x.L.id==='nocaf')).map(x=>`<li class="p3gli"><span><b>${esc(x.L.act())}.</b> ${early?`Worth ${Math.max(1,Math.round(x.shLo))} to ${Math.max(2,Math.round(x.shHi))}%`:`Worth ${Math.max(1,Math.round(x.share))}%`} (${x.na} ${x.L.why} against ${x.nb} without${early?', getting surer':''}).</span></li>`).join('')
     +G.locked.map(x=>`<li class="p3gli p3glock"><span><b>${esc(x.L.act())}.</b> ${x.need} more day${x.need===1?'':'s'} either way and Keel can call it.</span></li>`).join('');
-  const y=G.rows[G.rows.length-2];const why=(G.today<G.norm&&y)?(()=>{const bits=[];const d=D()[k]||{};const sh=sleepHours(d);if(sh!=null)bits.push(`${Math.floor(sh)}h ${Math.round((sh%1)*60)}m sleep`);if(y.load)bits.push(`yesterday's ${Math.round(y.load)} load`);if(y.drinks>=2)bits.push('a few drinks');if(y.mind>=4)bits.push('a heavy work day');
+  const y=G.rows[G.rows.length-2];const why=(G.today<G.norm&&y)?(()=>{const bits=[];const d=D()[k]||{};const sh=sleepHours(d);if(sh!=null&&sh<7)bits.push(`a short night (${Math.floor(sh)}h ${Math.round((sh%1)*60)}m)`);if(y.hard)bits.push('a hard day yesterday');if(y.drinks>=2)bits.push('a few drinks');if(y.mind>=4)bits.push('a heavy work day');
     const good=G.rows.filter(r=>r.sleep!=null&&r.sleep>=7&&r.bal!=null&&r.k!==k&&(y.load==null||Math.abs((G.rows[G.rows.indexOf(r)-1]||{}).load-y.load)<=y.load*.35+50)).map(r=>r.bal);
-    return bits.length?`<li class="p3gli"><span><b>Why today's down:</b> ${esc(bits.join(' after '))}.${good.length>=3&&sh!=null&&sh<7?` Your 7h+ nights at that load average ${Math.round(avg(good))}.`:''}</span></li>`:''})():'';
+    return bits.length?`<li class="p3gli"><span><b>Why today's down:</b> ${esc(bits.join(' and '))}.${good.length>=3&&sh!=null&&sh<7?` After 7 hours or more you'd usually be about ${Math.round(avg(good))}.`:''}</span></li>`:''})():'';
   const plan=p3GM().plans[k];const lock=G.top.length?(plan?`<button type="button" class="linkbtn" data-p3glock>Tonight's plan is locked in ✓</button>`:`<button type="button" class="linkbtn" data-p3glock>Lock in tonight's plan ›</button>`):'';
   const prev=p3GM().plans[iso(addD(end,-1))];let back='';if(prev){const r=G.rows[G.rows.length-2];const got=(prev.ids||[]).filter(id=>{const L=P3G_LEV.find(x=>x.id===id);return L&&L.t(L.same?G.rows[G.rows.length-1]:r)===true}).length;back=`<li class="p3gli"><span><b>Last night's plan:</b> ${got} of ${(prev.ids||[]).length} done.${prev.pred&&G.today!=null?` Keel said ${Math.round(prev.pred)}, you're at ${Math.round(G.today)}.`:''}</span></li>`}
   h=h.replace(/<ul>/,`<ul>${back}${li}${why}<li class="p3gli p3ghowl"><span><button type="button" class="linkbtn" data-p3ghow>How is this worked out? ›</button></span></li>`);h=h.replace(/(<\/ul>)/,`$1${lock}`);}catch(e){console.warn('gains',e)}return h};
@@ -7749,9 +7752,9 @@ function p3Add2Sheet(){const a=P3A2;p1Sheet(`<div class="kshead"><div><h2>Add a 
   <button type="button" class="primary p1save" data-p3a2save>Add to ${esc(fmtD(parse(a.k),{weekday:'long'}))}</button>`)}
 window.addEventListener('input',e=>{if(!P3A2)return;if(e.target.id==='p3a2t')P3A2.title=e.target.value;if(e.target.id==='p3a2at')P3A2.at=e.target.value},true);
 window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
-  if(x=c('[data-p3add2]')){e.preventDefault();e.stopImmediatePropagation();P3A2={k:x.dataset.p3add2,ty:'meet',title:'Meeting',at:''};p3Add2Sheet();return}
+  if(x=c('[data-p3add2]')){e.preventDefault();e.stopImmediatePropagation();P3A2={k:x.dataset.p3add2,ty:'',title:'',at:''};p3Add2Sheet();return}
   if(x=c('[data-p3a2ty]')){e.preventDefault();e.stopImmediatePropagation();const k=p3K2(x.dataset.p3a2ty);if(!P3A2.title||P3K2.some(z=>z[1]===P3A2.title))P3A2.title=k[1];P3A2.ty=k[0];p3Add2Sheet();return}
-  if(c('[data-p3a2save]')){e.preventDefault();e.stopImmediatePropagation();const a=P3A2;const P=JSON.parse(JSON.stringify(p3P2()));(P[a.k]=P[a.k]||[]).push({id:'s'+Date.now().toString(36),ty:a.ty,title:(a.title||p3K2(a.ty)[1]).trim(),at:a.at||''});
+  if(c('[data-p3a2save]')){e.preventDefault();e.stopImmediatePropagation();const a=P3A2;if(!a.ty&&!(a.title||'').trim()){toast('Pick what it is first');return}if(!a.ty)a.ty='meet';const P=JSON.parse(JSON.stringify(p3P2()));(P[a.k]=P[a.k]||[]).push({id:'s'+Date.now().toString(36),ty:a.ty,title:(a.title||p3K2(a.ty)[1]).trim(),at:a.at||''});
     Object.keys(P).forEach(k=>{if(k<iso(addD(todayDate(),-60)))delete P[k]});if(!sampleMode)await persistMeta('plan2',P);else meta.plan2=P;P3A2=null;p1Sheet(null);render();toast('Added');return}
   if(x=c('[data-p3rm2]')){e.preventDefault();e.stopImmediatePropagation();const [k,id]=x.dataset.p3rm2.split('|');const P=JSON.parse(JSON.stringify(p3P2()));P[k]=(P[k]||[]).filter(z=>z.id!==id);if(!P[k].length)delete P[k];if(!sampleMode)await persistMeta('plan2',P);else meta.plan2=P;render();return}},true);
 // the session page for a day lists anything else on that day under the main session
@@ -8362,9 +8365,9 @@ const P3BP_J={F:[['knee',82,305,8],['ankle',84,398,7],['foot',84,416,7]],B:[['bk
 function p3BpSide(view,half,k){if(P3BP_MID.has(k))return 'Both';return view==='F'?(half==='a'?'Right':'Left'):(half==='a'?'Left':'Right')}
 function p3BpFig(view,marks){const parts=view==='F'?BM2_F:BM2_B;const sideOf=h=>h;
   const col=(k,h)=>{const m=marks.find(x=>x.k===k&&(x.side==='Both'||x.side===p3BpSide(view,h,k)));return m?m.c:null};
-  const g=(h)=>parts.map(([k,svg])=>{const c=col(k,h);return `<g class="bm2m p3bpm${c?' on':''}" data-p3bp="${k}|${h}|${view}" style="--mc:${c||'#5B8DEF'}">${svg}</g>`}).join('');
-  const j=(h)=>(P3BP_J[view]||[]).map(([k,x,y,r])=>{const c=col(k,h);return `<circle class="p3bpj${c?' on':''}" data-p3bp="${k}|${h}|${view}" cx="${x}" cy="${y}" r="${r}" style="--mc:${c||'#5B8DEF'}"/>`}).join('');
-  const mid=(P3BP_J[view+'M']||[]).map(([k,x,y,r])=>{const c=col(k,'a');return `<circle class="p3bpj${c?' on':''}" data-p3bp="${k}|a|${view}" cx="${x}" cy="${y}" r="${r}" style="--mc:${c||'#5B8DEF'}"/>`}).join('');
+  const g=(h)=>parts.map(([k,svg])=>{const c=col(k,h);return `<g class="bm2m p3bpm${c?' on':''}" data-p3bp="${k}|${h}|${view}" style="--mc:${c||'transparent'}">${svg}</g>`}).join('');
+  const j=(h)=>(P3BP_J[view]||[]).map(([k,x,y,r])=>{const c=col(k,h);return `<circle class="p3bpj${c?' on':''}" data-p3bp="${k}|${h}|${view}" cx="${x}" cy="${y}" r="${r}" style="--mc:${c||'transparent'}"/>`}).join('');
+  const mid=(P3BP_J[view+'M']||[]).map(([k,x,y,r])=>{const c=col(k,'a');return `<circle class="p3bpj${c?' on':''}" data-p3bp="${k}|a|${view}" cx="${x}" cy="${y}" r="${r}" style="--mc:${c||'transparent'}"/>`}).join('');
   return `<figure class="bm2fig"><svg viewBox="28 6 144 426" role="img" aria-label="${view==='F'?'Front':'Back'} of the body"><path class="bm2body" d="${BM2_BODY_F}"/>${g('a')}${j('a')}<g transform="translate(200,0) scale(-1,1)">${g('b')}${j('b')}</g>${mid}</svg><figcaption>${view==='F'?'Front':'Back'}</figcaption></figure>`}
 function p3BodyPick(marks){return `<div class="card bm2hero p3bp"><div class="bm2figs">${p3BpFig('F',marks)}${p3BpFig('B',marks)}</div></div>`}
 // the slider used for every "how much / how bad"
@@ -8485,7 +8488,7 @@ function p3PaintOpen(k,back){const d=D()[k]||{};const hrs={};(d.blocks||[]).forE
 function p3PaintTot(){const t={};Object.values(P3PNT.hrs).forEach(id=>t[id]=(t[id]||0)+1);return t}
 function p3PaintDraw(){const s=P3PNT;if(!s)return;const tot=p3PaintTot();const T=id=>P3PTY.find(x=>x[0]===id);const when=s.k===iso(todayDate())?'Today':s.k===iso(addD(todayDate(),-1))?'Yesterday':fmtD(parse(s.k),{weekday:'long'});
   const types=s.more?P3PTY:P3PTY.slice(0,5);
-  p1Sheet(`<div class="kshead"><div><h2>${when}'s day</h2><small class="ds">Pick what you were doing, then swipe across the hours.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  p1Sheet(`<div class="kshead"><div><h2>${when}</h2><small class="ds">Pick what you were doing, then swipe across the hours.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
    <div class="p3ptt">${types.map(([id,l,,c])=>`<button type="button" data-p3pt="${id}" aria-pressed="${s.cur===id}" style="--c:${c}"><i></i>${l}</button>`).join('')}${s.more?'':`<button type="button" data-p3ptmore class="p3ptm">More</button>`}<button type="button" data-p3pt="clear" aria-pressed="${s.cur==='clear'}" class="p3ptc">${ico('x')} Clear</button></div>
    <div class="p3ptg" data-p3ptg>${P3PTH.map(h=>{const id=s.hrs[h];const t=id&&T(id);return `<div class="p3ptc2${t?' on':''}" data-h="${h}" style="${t?`--c:${t[3]};--tc:${['desk','drive','rest'].includes(t[0])?'#fff':'#0A0B0F'}`:''}"><b>${String(h).padStart(2,'0')}</b><small>${t?t[1]:''}</small></div>`}).join('')}</div>
    <div class="p3ptsum">${Object.keys(tot).length?Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<span><i style="background:${T(id)[3]}"></i>${T(id)[1]} <b>${n} h</b></span>`).join(''):'<span class="ds">Nothing painted yet</span>'}</div>
@@ -8614,7 +8617,7 @@ function p3PlanNote(k){const lc=n=>/hyrox/i.test(n)?n.replace(/hyrox/i,'Hyrox').
     if(ng&&nx)t+=` If the ${area} is still sore tonight, swap ${nx.day.slice(0,3)}'s ${lc(TNAME[nx.ty]||'session')} for ${swapFor(nx.ty)}.`;else if(ng)t+=` Keep an eye on the ${area}: a walk and the mobility follow-along are plenty.`;else t+=' A walk or 10 minutes of mobility is plenty.';return t}
   if(ng&&+ng.pain>=4&&lower&&['T','X','H','E'].includes(f.ty))return `The ${area} is at ${ng.pain}/10. Swap today's ${lc(TNAME[f.ty]||'session')} for ${swapFor(f.ty)}, and see how it is tomorrow.`;
   if(bal!=null&&bal<45&&['T','X','H'].includes(f.ty))return `Balance is ${bal} today. Do the ${lc(TNAME[f.ty]||'session')} at about 80%, or swap it with the next easy day.`;
-  if(ng)return `Go ahead with today's ${lc(TNAME[f.ty]||'session')}, but stop if the ${area} gets worse.`;
+  if(ng)return `Go ahead with ${k===iso(todayDate())?"today's":fmtD(parse(k),{weekday:'long'})+"'s"} ${lc(TNAME[f.ty]||'session')}, but stop if the ${area} gets worse.`;
   return ''}catch(e){return ''}}
 const KQSP='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.8L18 9.5l-4.4 1.7L12 16l-1.6-4.8L6 9.5l4.4-1.7z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>';
 let P3SOF={};
@@ -8905,7 +8908,7 @@ drawPlayer=(function(old){return function(){old();if(!pl)return;const host=docum
   const dl=host.querySelector('.plmain .dl');if(dl&&pl.phase==='ready'){dl.style.color='';dl.classList.add('kqdl');if(nw&&!(pl.i&&pl.steps[pl.i-1].p===st.p))dl.textContent='New move: have a look, then get into position'}
   const ctl=host.querySelector('.plctl');if(!ctl)return;const pz=host.querySelector('#plPause');if(pz){pz.classList.remove('primary');pz.classList.add('kqB')}
   if(pl.waiting){const pause=host.querySelector('#plPause');if(pause)pause.outerHTML=`<button type="button" class="kqB" data-kqplgo>I'm ready</button>`;
-    ctl.insertAdjacentHTML('beforebegin',`<div class="kqgr"><span>Get-ready time</span>${KQGR_OPTS.map(v=>`<button type="button" data-kqgr="${v}" aria-pressed="${kqGR()===v}">${v} s</button>`).join('')}</div>`)}
+    ctl.insertAdjacentHTML('beforebegin',`<div class="kqgr"><span>Get-ready time${kqIsNew(pl.steps[pl.i])?' <small>+10 s for a new move</small>':''}</span>${KQGR_OPTS.map(v=>`<button type="button" data-kqgr="${v}" aria-pressed="${kqGR()===v}">${v} s</button>`).join('')}</div>`)}
   else if(pl.phase==='ready'&&!pl.paused){ctl.insertAdjacentHTML('beforebegin',`<button type="button" class="kqlink kqplnow" data-kqplnow>I'm ready, start now</button>`)}}})(drawPlayer);
 window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;if(!pl)return;
   if(c('[data-kqplgo]')){e.stopImmediatePropagation();pl.waiting=false;pl.paused=false;pl.left=0;nextPhase();return}
@@ -8982,7 +8985,7 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
 // B6: the Balance ring opens a Balance sheet
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3ring="balance"]');if(!b)return;const k=iso(todayDate());const d=D()[k]||{};const s=readiness(d);if(!s)return;e.preventDefault();e.stopImmediatePropagation();
   let card='';try{card=p2BalCard()}catch(z){}
-  p1Sheet(`<div class="kshead"><div><h2>Balance ${Math.round(s)} / 100</h2><small class="ds">How ready your body is today</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>${typeof p1ReadHTML==='function'?p1ReadHTML(k):''}${card}`)},true);
+  p1Sheet(`<div class="kshead"><div><h2>Balance ${Math.round(s)} / 100</h2><small class="ds">How ready your body is today</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>${card}`)},true);
 // B7: Weather has a "Use my location" button when it can't find you
 p1WxOpen=(function(old){return async function(){const r=await old.apply(this,arguments);const sh=document.querySelector('#p1Host .ksheet');const p=sh&&[...sh.querySelectorAll('p.ds')].find(x=>/needs your rough location/.test(x.textContent));
   if(p){p.textContent='Keel needs your rough location for the forecast. It only keeps it to the nearest few kilometres.';p.insertAdjacentHTML('afterend','<button type="button" class="kqB kqgo" data-kqwxloc>'+ico('target')+' Use my location</button><small class="kqhint">If nothing happens, location is off for this site in your phone settings.</small>')}return r}})(p1WxOpen);
@@ -9010,11 +9013,11 @@ new MutationObserver(()=>{try{kqInfo()}catch(e){}}).observe(document.documentEle
 
 // ================= 5 Dec (fix 51): batch D from the app review, wording =================
 const KQRPE=(a,b)=>{const hi=+(b||a),lo=+a;const w=hi>=9?'very hard':hi>=8?'hard':hi>=7?'fairly hard':'steady';const l1=10-hi,l2=10-lo;return `${w} (${l1===l2?l1:l1+'-'+l2} left in the tank)`};
-const KQWORDS=[[/\b1 minutes\b/g,'1 minute'],[/\b1 sets · rest after each set/g,'1 set'],[/ · @ (\d+%)/g,' at $1'],[/^@ (\d+%)/,'at $1'],[/(\d+) 7h\+ nights against (\d+) without/g,'$1 nights of 7 h+ against $2 without'],
+const KQWORDS=[[/(\d+) · holding DB/g,'$1 each leg, holding a dumbbell'],[/(\d)'(?=[\s/·.,)]|$)/g,'$1 min'],[/(\d)\s*s\b(?= jog)/g,'$1 s'],[/(\d+(?: s)?) ?\/ ?(side|leg)\b/g,'$1 each $2'],[/\b1 minutes\b/g,'1 minute'],[/\b1 sets · rest after each set/g,'1 set'],[/ · @ (\d+%)/g,' at $1'],[/^@ (\d+%)/,'at $1'],[/(\d+) 7h\+ nights against (\d+) without/g,'$1 nights of 7 h+ against $2 without'],
   [/\bends (\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/g,(m,d,mo)=>`ends ${d} ${mo[0].toUpperCase()+mo.slice(1)}`],[/No coffee after 2(?!\s*pm|\d)/g,'No coffee after 2pm'],[/(\d+)% (over|under) your norm/g,'$1% $2 norm']];
 function kqWord(root){root=root||document.body;if(!root)return;
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;
-  while(n=tw.nextNode()){let t=n.nodeValue,o=t;if(!t||t.length<2)continue;KQWORDS.forEach(([re,s])=>{t=t.replace(re,s)});if(t!==o)n.nodeValue=t}
+  while(n=tw.nextNode()){let t=n.nodeValue,o=t;if(!t||t.length<2||(n.parentElement.closest('.pgrid')))continue;KQWORDS.forEach(([re,s])=>{t=t.replace(re,s)});if(t!==o)n.nodeValue=t}
   // strength doses: plain words instead of RPE
   root.querySelectorAll('.kqtgt,.kqovx small,.sbody .dose,.p3wlast').forEach(el=>{if(el.dataset.kqr===el.textContent)return;let h=el.innerHTML;const o=h;
     h=h.replace(/^(\d+) · RPE (\d+)(?:-(\d+))?/,(m,r,a,b)=>`${r} reps, ${KQRPE(a,b)}`).replace(/RPE (\d+)(?:-(\d+))?/g,(m,a,b)=>KQRPE(a,b));if(h!==o)el.innerHTML=h;el.dataset.kqr=el.textContent});
@@ -9026,7 +9029,7 @@ function kqWord(root){root=root||document.body;if(!root)return;
     else if(/^Screens off/.test(t))s.innerHTML=s.innerHTML.replace(/^Screens off/,'Phone away');
     else if(/^Manual labour/.test(t))s.innerHTML=s.innerHTML.replace(/^Manual labour/,'Farm').replace('<b>Moderate</b>','<b>Steady</b>').replace('<b>Heavy</b>','<b>Hard</b>').replace('<b>Very heavy</b>','<b>Very hard</b>');
     else if(/^Strain\s+[\d.]+/.test(t)){const v=parseFloat(t.replace(/^Strain\s+/,''));const w=v>=16?'very hard':v>=12?'hard':v>=7?'moderate':'light';s.innerHTML=`Training load <b>${w}</b>`}});
-  try{if((location.hash||'').replace('#','')==='checkin'){const card=[...root.querySelectorAll('.card h2')].find(h=>/Check-in done/.test(h.textContent));const st=root.querySelector('.stline.done');if(card&&st)st.remove()}}catch(e){}
+  try{if((location.hash||'').replace('#','')==='checkin'){const card=[...root.querySelectorAll('.card h2')].find(h=>/Checked in/.test(h.textContent));const st=root.querySelector('.stline.done');if(card&&st)st.remove()}}catch(e){}
   // "1 minutes" when the number and the word are in separate boxes; no dash for "feel after" with nothing logged
   root.querySelectorAll('small,span,div').forEach(el=>{if(el.children.length)return;const t=el.textContent.trim();if(t==='minutes'){const p=el.previousElementSibling||el.parentElement.firstElementChild;if(p&&p!==el&&p.textContent.trim()==='1')el.textContent='minute'}});
   root.querySelectorAll('span').forEach(s=>{if(/^[–-]\s*feel after$/.test(s.textContent.trim()))s.style.display='none'});
@@ -9076,7 +9079,7 @@ function kqPosHTML(st){const g=st.g;const n=g.pair?g.rounds:P3W.sets[st.i].lengt
   return `<div class="kqpos">${g.pair?`<small class="kqposk">Superset ${g.L}</small>`:''}<div class="kqposl"><span>${word}</span> <b>${cur+1}</b> <span>of ${n}</span></div><div class="kqdots" aria-hidden="true">${dots}</div>${diff}</div>${blk}`}
 kqDraw=(function(old){return function(){const r=old.apply(this,arguments);try{const h=document.getElementById('p1Host');const w=h&&h.querySelector('.kqsess > .kqwhere');const S=kqSteps();const st=S[P3W.si];
   if(w&&st&&!P3W.ov&&h.querySelector('.kqsess .kqex')){w.outerHTML=kqPosHTML(st);const it=P3W.items[st.i];const tg=h.querySelector('.kqsess .kqtgt');if(it.kqwhy&&tg)tg.insertAdjacentHTML('afterend',`<div class="kqkw"><span class="kqkni">${KQSP}</span>${esc(it.kqwhy)}</div>`)}
-  const ks=h&&h.querySelector('.kqsess');if(ks&&(P3W.ov||!st)&&P3W.a&&P3W.a.plan&&!ks.querySelector('.kqkn')){if(kqNigStop(P3W.k)&&!P3W.sets.flat().some(z=>z.done))ks.querySelectorAll(':scope > [data-kqstart],:scope > .kqhint').forEach(z=>z.remove());const nl=kqNigLine(P3W.k,'S');if(nl&&nl.t)ks.insertAdjacentHTML('afterbegin',kqKoachNote(nl.t,nl.undo,P3W.k))}}catch(e){}return r}})(kqDraw);
+  const ks=h&&h.querySelector('.kqsess');if(ks&&(P3W.ov||!st)&&P3W.a&&P3W.a.plan&&!ks.querySelector('.kqkn')){{const lg=L()[P3W.k];if(lg&&lg.status==='done'&&!P3W.sets.flat().some(z=>z.done)){const h=[...ks.querySelectorAll('small,span,div')].find(z=>!z.children.length&&/^0 of \d+ done$/.test(z.textContent.trim()));if(h)h.textContent=`Done${lg.dur?` · ${lg.dur} min`:''}`;const b=ks.querySelector(':scope > [data-kqstart]');if(b)b.textContent='Add your weights';ks.querySelectorAll(':scope > .kqhint').forEach(z=>z.remove())}}if(kqNigStop(P3W.k)&&!P3W.sets.flat().some(z=>z.done))ks.querySelectorAll(':scope > [data-kqstart],:scope > .kqhint').forEach(z=>z.remove());const nl=kqNigLine(P3W.k,'S');if(nl&&nl.t)ks.insertAdjacentHTML('afterbegin',kqKoachNote(nl.t,nl.undo,P3W.k))}}catch(e){}return r}})(kqDraw);
 
 // Koach coaches round niggles: change the session, say why in one line
 const KQNIGR={
@@ -9193,6 +9196,14 @@ window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closes
   if(x=c('[data-kqpwk]')){e.stopImmediatePropagation();const mon=x.dataset.kqpwk;const t=iso(todayDate());tView='plan';P3WK.sel=mon<=t&&iso(addD(parse(mon),6))>=t?t:mon;render();setTimeout(()=>{const g=document.querySelector(`.p3wgrp[data-wkmon="${mon}"]`);if(g)g.scrollIntoView({inline:'start',block:'nearest'});window.scrollTo({top:0})},60);return}
   if(c('[data-kqall]')){e.stopImmediatePropagation();KQALL=!KQALL;const b=c('[data-kqall]');b.textContent=KQALL?'Hide every day':'Every day';b.setAttribute('aria-expanded',KQALL);kqAllShow();const d=document.querySelector('main details.p3all');if(d&&KQALL)d.scrollIntoView({block:'start',behavior:'smooth'});return}
   if((x=c('section.kqyp'))&&!c('button')&&tView==='today'){e.stopImmediatePropagation();tView='plan';P3WK.sel=iso(todayDate());render();window.scrollTo({top:0});return}},true);
+// 66: one time picker everywhere. The old box stays underneath and carries the value
+const KQTI='#s-tt,#evt,#p3a2at,#p2mt,.p2ftt input[type="time"]';
+function kqTimeify(root){(root||document).querySelectorAll(KQTI).forEach(inp=>{if(inp.dataset.kqtb)return;inp.dataset.kqtb='1';const id='tb-'+(inp.id||'i'+Object.keys(P3TMB).length);let v=tmin(inp.value);const set=v!=null;if(v==null)v=inp.id==='evt'?600:1080;const min=Math.min(300,Math.floor(v/60)*60),max=1435;
+  const fire=n=>inp.dispatchEvent(new Event(n,{bubbles:true}));const ticks=[6,9,12,15,18,21].map(h=>h*60);
+  const html=`<div class="kqtib${set?'':' kqun'}">${p3TBar(id,{min,max,step:5,a:v,fill:true,icA:'dot',labA:'Time',ticks,onChange:(a,_,end)=>{inp.value=p3TmbFmt(a);const w=document.querySelector(`[data-p3tmb="${id}"]`);if(w&&w.parentElement)w.parentElement.classList.remove('kqun');fire('input');if(end)fire('change')}})}</div>`;
+  inp.classList.add('kqtin');const lab=inp.closest('label.p2ftt');(lab||inp).insertAdjacentHTML('afterend',html);const f=inp.closest('.row2');if(f)f.classList.add('kqr1')})}
+render=(function(old){return function(){const r=old.apply(this,arguments);try{kqTimeify()}catch(e){}return r}})(render);
+p1Sheet=(function(old){return function(h){const r=old.apply(this,arguments);if(h)try{const b=document.getElementById('p1Host');kqTimeify(b);kqWord(b)}catch(e){}return r}})(p1Sheet);
 // ---------- Plan: Koach's message for the page ----------
 function kqWeekLeft(k){const d0=parse(k);const mon=addD(d0,-((d0.getDay()+6)%7));const t=iso(todayDate());const left=[];for(let i=0;i<7;i++){const x=addD(mon,i),xk=iso(x);if(xk<t)continue;const q=planFor(x);const l=L()[xk];if(!q||q.pre||q.type==='R'||(l&&l.status))continue;left.push({k:xk,ty:q.type,day:fmtD(x,{weekday:'long'})})}return left}
 function kqPlanMsg(){const t=iso(todayDate());
@@ -9201,7 +9212,7 @@ function kqPlanMsg(){const t=iso(todayDate());
       const body=s?(s.changes&&s.changes.length?s.changes.join(' '):s.why||''):pf.text;return kqMsg('this week','Your week could fit better.',body+(xState.sMsg?' '+xState.sMsg:''),acts)}
     const p=planFor(todayDate());const left=kqWeekLeft(t);const hard=left.find(x=>['T','X','H'].includes(x.ty));
     const nl=kqNigLine(t,(planFor(todayDate())||{}).type);
-    const lc=n=>/^Hyrox/.test(n)?n:n.toLowerCase();return kqMsg('this week',p&&!p.pre?`Week ${p.wk}, ${(PHN[p.p]||'').toLowerCase()}.`:'Your week.',(left.length?`${left.length} session${left.length>1?'s':''} left this week.${hard?` ${hard.day}'s ${lc(TNAME[hard.ty])} is the big one.`:''}`:'Week done. Rest up for the next one.')+(nl&&nl.undo==='off'?' Today’s session is eased for your niggle.':''),nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${t}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:'')}
+    const lc=n=>/^Hyrox/.test(n)?n:n.toLowerCase();return kqMsg('this week',p&&!p.pre?`Week ${p.wk}: ${({Foundation:'building the base',Build:'building up',Specific:'match-type work','Pitch-ready':'sharpening up'})[PHN[p.p]]||(PHN[p.p]||'').toLowerCase()}.`:'Your week.',(left.length?`${left.length} session${left.length>1?'s':''} left this week.${hard?` ${hard.day}'s ${lc(TNAME[hard.ty])} is the big one.`:''}`:'Week done. Rest up for the next one.')+(nl&&nl.undo==='off'?' Today’s session is eased for your niggle.':''),nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${t}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:'')}
   const k=iso(sel);const pl=planFor(sel);const l=L()[k];const dd=D()[k];const isT=k===t;const when=isT?'today':k<t?'':`on ${fmtD(sel,{weekday:'long'})}`;
   const done=l&&(l.status==='done'||l.status==='partial');let note=(typeof p3PlanNote==='function'?p3PlanNote(k):'')||'';
   const nl=k>=t?kqNigLine(k,pl&&pl.type):'';
@@ -9222,7 +9233,7 @@ function kqDayCard(m){const k=iso(sel);const pl=planFor(sel);const art=[...m.que
   const st=document.createElement('div');st.className='kqAst';
   if(logged){KQLOGK=null;const row=logged.querySelector('.lgrow');const rt=row?row.textContent:'';const mi=rt.match(/(\d+)\s*min/);const ef=rt.match(/(\d+)\s*\/\s*10/);const txt=[mi?mi[1]+' min':'',ef?'felt '+ef[1]+'/10':''].filter(Boolean).join(' · ');const part=/partial/i.test(row?row.textContent:'');
     st.innerHTML=`<span class="kqAtick${part?' part':''}" aria-hidden="true">✓</span><b>${part?'Part done':'Done'}${txt?' · '+esc(txt):''}</b>`;
-    const pills=document.createElement('div');pills.className='kqApills';[...logged.querySelectorAll('.lgrow button, .p3dact button, .p3dact label, .p3satrow button')].forEach(b=>{const s=[...b.childNodes].find(n=>n.nodeType===3&&/Snap board/.test(n.textContent));if(s)s.textContent=s.textContent.replace('Snap board','Board');pills.appendChild(b)});
+    const pills=document.createElement('div');pills.className='kqApills';[...logged.querySelectorAll('.lgrow button, .p3dact button, .p3dact label, .p3satrow button')].forEach(b=>{const s=[...b.childNodes].find(n=>n.nodeType===3&&/Snap board/.test(n.textContent));if(s)s.textContent=s.textContent.replace('Snap board','Board');if(s&&/Board/.test(s.textContent)&&pl.type!=='H'&&!(L()[k]||{}).swap)return;pills.appendChild(b)});
     logged.classList.add('kqhide');logged.insertAdjacentElement('beforebegin',st);st.insertAdjacentElement('afterend',pills);const lg=L()[k];if(lg&&lg.status==='done'&&lg.planRpe&&!lg.rpe)st.insertAdjacentHTML('afterend',`<div class="kqAeff p1sl"><div><span>How hard was it?</span><b>Optional</b></div><input type="range" min="0" max="10" step="1" value="0" data-kqeff="${k}" aria-label="How hard, 1 to 10, optional"><div><small>Easy</small><small>Flat out</small></div></div>`)}
   else if(pl&&!pl.pre&&pl.type!=='R'){const can=k<=iso(todayDate());
     st.innerHTML=`<span class="kqAns">${can?'Not started':'Coming up'}</span>${lf&&can?`<button type="button" class="kqlink" data-kqlog>${KQLOGK===k?'Close':'Log it'}</button>`:''}<button type="button" class="kqAgo" data-kqsee="${k}">${pl.type==='S'&&can&&!kqNigStop(k)?'Start':'Open'} ›</button>`;
@@ -9232,7 +9243,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // the whole session card opens the session
 window.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('main article.kqA');if(!a||e.target.closest('button,a,input,select,textarea,label,form,.kqApills,.kqAeff,details:not(.kqhide)'))return;const k=iso(sel);const pl=planFor(sel);if(!pl||pl.pre||pl.type==='R')return;
   let h=a.querySelector('.kqAhid');if(!h){h=document.createElement('button');h.type='button';h.className='kqAhid';h.hidden=true;h.dataset.kqsee=k;a.appendChild(h)}h.dataset.kqsee=k;h.click()},true);
-window.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('main .kqpeek');if(!p||e.target.closest('button'))return;const b=p.querySelector('[data-kqsee]');if(b)b.click()},true);
+window.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('main .p3peek');if(!p||e.target.closest('button,a,summary'))return;const b=p.querySelector('[data-kqsee]');if(b)b.click()},true);
 function kqAllShow(){const d=document.querySelector('main > details.p3all');if(!d)return;if(d.classList.contains('kqhide2')===!KQALL&&d.open===KQALL)return;d.classList.toggle('kqhide2',!KQALL);d.classList.toggle('kqshow',KQALL);d.open=KQALL}
 // folding the grid from its own heading puts it away too
 window.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('main > details.p3all > summary');if(!x||!KQALL)return;e.preventDefault();KQALL=false;kqAllShow();const b=document.querySelector('[data-kqall]');if(b){b.textContent='Every day';b.setAttribute('aria-expanded','false');b.scrollIntoView({block:'center'})}},true);
@@ -9286,12 +9297,12 @@ function kqFoodMsg(k){const d=D()[k]||{};const ft=foodTotals(d);const dt=dayType
   const gotS=[...document.querySelectorAll('main details.p1meal')].map(x=>String(x.dataset.ms||'').replace(/^meal/,'').toLowerCase());const next=pd?(pd.meals||[]).map((m,ix)=>({m,ix})).find(x=>!/fasted|drink/i.test(x.m.slot||'')&&!planLogged(k,x.ix)&&!gotS.some(g=>g&&String(x.m.slot||'').toLowerCase().includes(g))&&(!isT||!x.m.time||(+x.m.time.slice(0,2)*60+ +x.m.time.slice(3,5))>=nowM-90)):null;
   const gap=Math.round(pt-ft.protein);const lbl=isT?'food':fmtD(parse(k),{weekday:'short',day:'numeric',month:'short'});
   if(!ft.n)return kqMsg(lbl,isT?'Nothing logged yet.':'Nothing logged.',next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. Tap it when it’s eaten.`:'Snap your first plate, or say what you had.');
-  if(gap>15)return kqMsg(lbl,`${gap} g protein to go.`,next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. ${Math.round(+next.m.protein||0)>=gap*.7?'It closes the gap. ':''}Tap it when it’s eaten.`:'A chicken, fish or beef dinner gets you there.');
+  if(gap>15)return kqMsg(lbl,`${gap} g protein to go.`,next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. ${Math.round(+next.m.protein||0)>=gap*.7?'It closes the gap. ':''}Tap it when it’s eaten.`:((D()[k]||{}).food||[]).some(f=>f&&/dinner/i.test(f.meal||''))?(gap<=25?'Greek yoghurt, milk or a couple of eggs gets you there.':'A protein snack before bed closes some of it.'):'A chicken, fish or beef dinner gets you there.');
   const over=kt&&ft.kcal>kt*1.12;return kqMsg(lbl,'Protein’s covered.',over?`You’re ${Math.round(ft.kcal-kt)} kcal over today. Keep the rest light.`:next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. Tap it when it’s eaten.`:'Good day of eating. Keep the water going.')}
 function kqFRing(v,t){const r=48,C=2*Math.PI*r,d=t?Math.min(1,v/t)*C:C*.75;return `<svg viewBox="0 0 120 120" width="116" height="116" aria-hidden="true"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--pm-tick,var(--line))" stroke-width="11"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#kqGG)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg>`}
 function kqFoodBanner(k){const d=D()[k]||{};const ft=foodTotals(d);const dt=dayTypeFor(k);const kt=nutTarget('kcal',dt).t||0;
   const B=[['protein','Protein','var(--fade-magenta)'],['carbs','Net carbs','var(--fade-green)'],['fat','Fat','var(--fade-blue)']].map(([key,l,c])=>{const t=nutTarget(key,dt).t||0;const v=Math.round(ft[key]||0);return `<div class="kqfbar"><div><span>${l}</span><b>${v}<em>/${Math.round(t)} g</em></b></div><s><i style="width:${t?Math.min(100,v/t*100):0}%;background:${c}"></i></s></div>`}).join('');
-  return `<div class="kqfb"><div class="kqfr">${kqFRing(ft.kcal||0,kt)}<div class="kqfrv"><b>${Math.round(ft.kcal||0)}</b><small>of ${Math.round(kt)} kcal</small></div></div><div class="kqbars">${B}</div></div>`}
+  return `<div class="kqfb"><div class="kqfr">${kqFRing(ft.kcal||0,kt)}<div class="kqfrv"><b>${Math.round(ft.kcal||0)}</b><small>kcal</small></div></div><div class="kqbars">${B}</div></div>`}
 function kqMin(s){const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null}
 function kqFoodPage(){if(tab()!=='food'||fView!=='today')return;const m=document.querySelector('main');if(!m)return;const k=kqFoodK();
   kqPut(m,kqFoodMsg(k));
@@ -9308,7 +9319,7 @@ function kqFoodPage(){if(tab()!=='food'||fView!=='today')return;const m=document
     const got=new Set([...list.querySelectorAll(':scope > details.p1meal')].map(x=>String(x.dataset.ms||'').replace(/^meal/,'').toLowerCase()));
     if(pd)(pd.meals||[]).forEach((mm,ix)=>{if(/fasted|drink/i.test(mm.slot||'')||planLogged(k,ix))return;const sl=String(mm.slot||'').toLowerCase();if([...got].some(g=>g&&sl.includes(g)))return;const can=k<=iso(todayDate());
       list.insertAdjacentHTML('beforeend',`<div class="kqpln" style="order:${kqMin(mm.time)||1200}"><span class="kqplt">${esc(mm.time||'')}</span><div class="kqpld"><b>${esc(mm.slot||'Meal')} · planned</b><small>${esc(mm.name)}</small></div><span class="kqplk">${kcalOf(mm)}<small>kcal</small></span>${can?`<button type="button" class="kqate" data-ate="${k}:${ix}">Ate it</button>`:''}</div>`)})}
-  if(fa){fa.classList.add('kqhide');if(!m.querySelector('.kqlogbar')){const bar=document.createElement('div');bar.className='kqlogbar';bar.innerHTML=`<button type="button" class="on" data-kqfl="snap">📷 Snap</button><button type="button" data-kqfl="say">🎙 Say</button><button type="button" data-kqfl="type">⌨ Type</button><button type="button" data-kqfl="fav" aria-label="Favourites">★</button>`;(list||mac||fa).insertAdjacentElement('afterend',bar)}}}
+  if(fa){fa.classList.add('kqhide');if(!m.querySelector('.kqlogbar')){const bar=document.createElement('div');bar.className='kqlogbar';bar.innerHTML=`<button type="button" data-kqfl="snap">${ico('camera')} Snap</button><button type="button" data-kqfl="say">${ico('mic')} Say</button><button type="button" data-kqfl="type">⌨ Type</button><button type="button" data-kqfl="fav" aria-label="Favourites">★</button>`;(list||mac||fa).insertAdjacentElement('afterend',bar)}}}
 document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
   if(x=c('[data-kqfl]')){const f=document.querySelector('main article.factions');if(!f)return;const v=x.dataset.kqfl;const t=v==='snap'?f.querySelector('.p3icons label.fbtn'):v==='say'?f.querySelector('#fSay'):v==='type'?f.querySelector('#fType'):f.querySelector('[data-fvlist]');if(t)t.click();return}
   if(c('[data-kqplants]')){const p=document.querySelector('main details.p3fpl');if(p){p.classList.toggle('kqhide');p.dataset.kqopen=p.classList.contains('kqhide')?'':'1';p.open=!p.classList.contains('kqhide');if(p.open)p.scrollIntoView({block:'center',behavior:'smooth'})}}});
@@ -9373,7 +9384,7 @@ const PMC={balance:'--k-blue',sleep:'--k-violet',food:'--k-pink',drinks:'--k-sky
 // Today: one big Balance ring with the norm under it, then Sleep, Food and Drinks as cards
 function pmToday(app){const rs=app.querySelector('section.p3rings');if(!rs||rs.dataset.pm)return;rs.dataset.pm='1';
   const get=w=>{const b=rs.querySelector(`[data-p3ring="${w}"]`);if(!b)return null;const v=(b.querySelector('.num')||{}).textContent||'';const arc=b.querySelectorAll('circle')[1];let f=0;if(arc){const d=(arc.getAttribute('stroke-dasharray')||'0 1').split(/[ ,]+/).map(Number);f=d[1]?Math.max(0,Math.min(1,d[0]/d[1])):0}return {v:v.trim(),f}};
-  const B=get('balance');let pill='';try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);pill=`<span class="pmNorm"><i class="${diff<-5?'w':'g'}"></i>${diff<0?Math.abs(diff)+'% under norm':diff>0?diff+'% over norm':'Right on your norm'}</span>`}}catch(e){}
+  const B=get('balance');let pill='';try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);pill=`<span class="pmNorm"><i class="${diff<0?'w':'g'}"></i>${diff<0?Math.abs(diff)+'% under norm':diff>0?diff+'% over norm':'Right on your norm'}</span>`}}catch(e){}
   const R=86,C=2*Math.PI*R;let hero='';
   if(B){hero=`<button type="button" class="pmHero" data-p3ring="balance"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="pmHg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E23D9E"/><stop offset=".5" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient></defs><circle cx="100" cy="100" r="${R}" class="pmTrack"/><circle cx="100" cy="100" r="${R}" transform="rotate(-90 100 100)" fill="none" stroke="url(#pmHg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(B.f*C).toFixed(1)} ${C.toFixed(1)}"/></svg><span class="pmHv"><b class="num">${esc(B.v)}</b><small>Balance</small></span></button>${pill}`}
   const L={sleep:'Sleep',food:'Food',drinks:'Drinks'};
@@ -9390,7 +9401,7 @@ function pmToday(app){const rs=app.querySelector('section.p3rings');if(!rs||rs.d
 function pmFood(app){const nav=app.querySelector('nav.p1nav');if(!nav||!nav.querySelector('[data-fview]')||nav.dataset.pm)return;nav.dataset.pm='1';
   const kit=nav.querySelector('[data-fview="kitchen"]'),plan=nav.querySelector('[data-fview="plan"]');
   if(kit){const inKit=kit.getAttribute('aria-pressed')==='true';kit.classList.add('pmHide');if(inKit&&plan){plan.setAttribute('aria-pressed','true');
-      const back=document.createElement('button');back.type='button';back.className='pmSub';back.setAttribute('data-fview','plan');back.innerHTML='‹ Meal plan';nav.parentNode.insertBefore(back,nav.nextSibling)}
+      const back=document.createElement('button');back.type='button';back.className='pmSub kqbackp';back.setAttribute('data-fview','plan');back.innerHTML='<i>‹</i> Meal plan';nav.parentNode.insertBefore(back,nav.nextSibling)}
     else if(plan&&plan.getAttribute('aria-pressed')==='true'){const row=document.createElement('button');row.type='button';row.className='card pmMyFood';row.setAttribute('data-fview','kitchen');row.innerHTML='<span><b>My food</b><small>Your foods, recipes and staples</small></span><em>›</em>';app.appendChild(row)}}
   const tiles=app.querySelector('section.p3ftiles'),tot=app.querySelector('article.p1ftot');
   if(tiles&&tot&&tiles.nextElementSibling!==tot.nextElementSibling){tot.parentNode.insertBefore(tiles,tot.nextSibling)}
@@ -9413,8 +9424,8 @@ function pmProgress(app){const nav=app.querySelector('nav.p1nav');if(!nav||!nav.
   ['learn','export'].forEach(v=>{const b=nav.querySelector(`[data-pview="${v}"]`);if(b)b.classList.add('pmHide')});
   const me=nav.querySelector('[data-pview="me"] b');if(me)me.textContent='Overview';
   const body=nav.querySelector('[data-pview="body"]'),pat=nav.querySelector('[data-pview="patterns"]');if(body&&pat)nav.insertBefore(body,pat);
-  const on=nav.querySelector('[aria-pressed="true"]');if(on&&/learn|export/.test(on.dataset.pview)){const back=document.createElement('button');back.type='button';back.className='pmSub';back.setAttribute('data-pmgo',on.dataset.pview==='learn'?'recover':'profile');back.innerHTML='‹ Back';nav.parentNode.insertBefore(back,nav);nav.classList.add('pmHide')}
-  app.querySelectorAll('.tiles > .tile').forEach(t=>{const c=(t.querySelector('.cap')||{}).textContent||'';const col=/^Balance/.test(c)?'--k-blue':/^Plan/.test(c)?'--k-green':/^Sleep/.test(c)?'--k-violet':/^Activity/.test(c)?'--k-amber':'';if(col)t.style.setProperty('--c',`var(${col})`);t.classList.add('pmTile')})
+  const on=nav.querySelector('[aria-pressed="true"]');if(on&&/learn|export/.test(on.dataset.pview)){const back=document.createElement('button');back.type='button';back.className='pmSub';back.classList.add('kqbackp');back.setAttribute('data-pmgo',on.dataset.pview==='learn'?'recover':'profile');back.innerHTML=`<i>‹</i> ${on.dataset.pview==='learn'?'Recover':'You'}`;nav.parentNode.insertBefore(back,nav);nav.classList.add('pmHide')}
+  app.querySelectorAll('.tiles > .tile').forEach(t=>{const c=(t.querySelector('.cap')||{}).textContent||'';const col=/^Training/.test(c)?'--k-amber':/^Balance/.test(c)?'--k-blue':/^Plan/.test(c)?'--k-green':/^Sleep/.test(c)?'--k-violet':/^Activity/.test(c)?'--k-amber':'';if(col)t.style.setProperty('--c',`var(${col})`);t.classList.add('pmTile')})
 }
 function pmProfile(app){if(app.querySelector('.pmExport')||!app.querySelector('.p3meacct,.p3fold,.setup'))return;
   const b=document.createElement('button');b.type='button';b.className='card pmExport';b.setAttribute('data-pmexport','');b.innerHTML='<span><b>Export</b><small>Your data as a PDF or Excel file</small></span><em>›</em>';
@@ -9447,7 +9458,7 @@ function pmDo(w){p1Sheet(null);const go=(fn)=>setTimeout(fn,60);
   if(w==='meal')return go(()=>p1FoodSheet());
   if(w==='drink')return go(()=>p1WaterOpen());
   if(w==='session')return go(()=>pmFire('data-p1tile','move'));
-  if(w==='niggle')return go(()=>p3BodySheet());
+  if(w==='niggle')return go(()=>pmFire('data-p3ng'));
   if(w==='work')return go(()=>pmFire('data-p3paint',pmTodayK()));
   if(w==='rec'){location.hash='#recover';return}
   if(w==='ci')return go(()=>pmFire('data-p1tile','ci'));
@@ -9470,7 +9481,7 @@ function pmMsgText(){const now=new Date(),hr=now.getHours();const k=iso(todayDat
   try{const app=document.getElementById('app');const t=app&&app.querySelector('.p3tile[data-p1tile="move"]');const done=t&&/Done/.test(t.textContent);
     const p=planFor(todayDate());if(done)bits.push('Session done, well done.');
     else if(p&&!p.pre){if(p.type==='R')bits.push('Rest day, take it easy.');else bits.push(`${TNAME[p.type]||'Training'} today, keep it steady.`)}}catch(e){}
-  try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);bits.push(diff<0?`You're ${Math.abs(diff)}% under.`:diff>0?`You're ${diff}% over.`:`You're right on your norm.`)}}catch(e){}
+  try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);bits.push(diff<0?`Balance is ${Math.abs(diff)}% under norm.`:diff>0?`Balance is ${diff}% over norm.`:'Balance is right on your norm.')}}catch(e){}
   return {greet,body:bits.join(' '),time:pad(now.getHours())+':'+pad(now.getMinutes())}}
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>';
 function pmMsg(){if(pmTab()!=='dashboard')return;const app=document.getElementById('app');if(!app)return;const k=app.querySelector('.p3koach');if(!k||app.querySelector('.pmMsg'))return;

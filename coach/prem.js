@@ -25,12 +25,12 @@ function overview(){if(route()!=='today')return;const pg=document.querySelector(
   const ciV=txt(ci,'.v');const ciN=num(ciV),ciT=num((ciV.split('/')[1]||''));
   let balV=null;try{const t=bal&&bal.querySelector('svg text');balV=t?num(t.textContent):null}catch(e){}
   const balD=txt(bal,'.d');const bd=num(balD);
-  const rdN=num(txt(rd,'.v'));const rdL=txt(rd,'.l');const cap=num((rdL.match(/(\d+)\s*cap/)||[])[1]),off=num((rdL.match(/(\d+)\s*back off/)||[])[1]);
+  const rdN=num(txt(rd,'.v'));const rdL=txt(rd,'.l');const cap=num((rdL.match(/(\d+)\s*cap/)||[])[1]),off=null;
   const limN=num(txt(lim,'.v'));const limL=txt(lim,'.l');const out=num((limL.match(/(\d+)\s*unavailable/)||[])[1]);
   const slV=num(txt(sl,'.v'));
   const hr=new Date().getHours();const bits=[];
   if(ciN!=null)bits.push(`${ciN} of ${ciT||'?'} checked in.`);
-  const parts=[];if(out)parts.push(`${out} can't train`);const easy=(cap||0)+(off||0);if(easy)parts.push(`${easy} should take it easy`);if(parts.length)bits.push(parts.join(', ')+'.');
+  const parts=[];if(out)parts.push(`${out} can't train`);const easy=(cap||0)+Math.max(0,(limN||0)-(out||0));if(easy)parts.push(`${easy} should take it easy`);if(parts.length)bits.push(parts.join(', ')+'.');
   try{const nw=[...pg.querySelectorAll('section.card')].find(s=>/Needs a word/.test(txt(s,'h2')));const f=nw&&nw.querySelector('.flag');if(f){const b=txt(f,'.who b'),sub=txt(f,'.who span');const [who,what]=b.split(' · ');if(who&&what){const first=who.split(' ')[0];const area=what.replace(/\(.*?\)/g,'').replace(/\d+\/10/,'').trim();bits.push(/worse/i.test(sub)?`${first}'s ${area.toLowerCase()} is getting worse.`:`${first}: ${area.charAt(0).toLowerCase()+area.slice(1)}.`)}}}catch(e){}
   const C=2*Math.PI*54;const f=balV!=null?Math.max(0,Math.min(1,balV/100)):0;
   const pill=bd!=null?`<span class="stPill"><span class="stDot" style="background:${bd<0?'var(--caution)':'var(--good)'}"></span>${bd<0?Math.abs(bd)+' under':bd>0?bd+' over':'Same as'} this day last week</span>`:'';

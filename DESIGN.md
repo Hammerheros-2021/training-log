@@ -115,6 +115,9 @@ Check every change against this list before showing a preview. Add a dated line 
 - Dark uses the stadium on the home screen; light uses the cones (the stadium washes out in light).
 - Built and pushed 7 Dec, with Just say it and Mark absent in the + Add sheet.
 
+- Keel Staff: one label for a player's day, the same on every page (Ready, Cap the effort, Modify, Unavailable). Counts for the same thing must match.
+- On a phone, drop columns before letting a table run off the side.
+
 ## Reports
 - Use charts and short summaries, not walls of text. Use a sensible number of dates on the axes.
 
