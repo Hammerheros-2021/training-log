@@ -15,7 +15,7 @@ Check every change against this list before showing a preview. Add a dated line 
 ## Koach
 - Koach is never bigger anywhere than his card on Today.
 - Koach always shows the AI sparkle icon: avatars, Ask, notes, sheets and buttons.
-- Anything that talks to Koach (dictation, Ask) uses the Keel gradient. Other dictation stays plain.
+- Whenever you talk, you're talking to Koach. Every mic is the round Keel gradient mic, and every talk screen looks like Ask Koach (8 Dec).
 - There's one Koach, not several Koach boxes.
 - Koach gives a short note and an action (e.g. "if the calf is still sore tonight, swap Friday's threshold for an easy run"). He doesn't write essays.
 - An "Ask" is a small icon that starts listening straight away. Don't use a text box on the main screens.
@@ -122,7 +122,8 @@ Check every change against this list before showing a preview. Add a dated line 
 - Every page gives the same answer on a niggle, Today included.
 
 - Food page: the log bar goes above what's already logged.
-- Two buttons never open the same screen. One button, "Say or type".
+- Two buttons never open the same screen.
+- Log bar: camera, Koach mic, star. Icons only, no words.
 
 ## Reports
 - Use charts and short summaries, not walls of text. Use a sensible number of dates on the axes.
