@@ -260,7 +260,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## 68. Food log from Darren's screenshots (8 Dec evening)
 - Status: built, NOT pushed. Waiting on Darren to see the previews.
 1. Snap bar sits above the meals already logged.
-2. Say and Type were the same screen: now one Koach mic. Log bar is camera, mic, star, no words, on the Food page and in Log food. Every talk screen looks like Ask Koach: big Koach mic, "Or type it", gradient arrow. The arrow stops the mic, waits for the words and logs them. Closing the screen turns the mic off. Every other mic in the app is the same round Koach mic.
+2. Say and Type were the same screen: now one Koach mic. Log bar is camera, mic, star, no words, on the Food page and in Log food. Every talk screen looks like Ask Koach: big Koach mic, "Or type it", gradient arrow. The arrow stops the mic, waits for the words and logs them. Closing the screen turns the mic off. Every other mic is a rectangle with the thin Keel edge (round ones looked too like the +).
 3. Breakfast/Lunch/Dinner/Snack picker did nothing when Log food was opened from + (it saved the pick but never redrew). Fixed. The picked meal is now used when you say or type it, and doesn't stick for next time.
 4. Wrong ring colours: fixed in 66, his phone was still on an older version. A tab left open now loads the new version by itself when you come back after a minute away, unless something is open or half done.
 - New check: tools/qa/batch68.py.
