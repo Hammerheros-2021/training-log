@@ -619,14 +619,12 @@ function kqNudgeBy(b){const id=b.dataset.kqnud,i=document.getElementById(id);if(
   if(id==='f-pace'||id==='f-5k'){const c=i.value?toSec(i.value)+st:toSec(i.dataset.start);v=`${Math.floor(Math.max(60,c)/60)}:${String(Math.round(Math.max(60,c)%60)).padStart(2,'0')}`}
   else v=i.value===''?+i.dataset.start:Math.max(id==='f-dur'?5:0,Math.min(300,+i.value+st));
   i.value=v;sDraft[KQLF[id]]=v;sDirty=true;const w=document.querySelector(`[data-kqnv="${id}"]`);if(w)w.textContent=v}
-function kqTimeBy(b){const id=b.dataset.kqtn,o=P3TMB[id],el=document.querySelector(`[data-p3tmb="${id}"]`);if(!o||!el)return;const h=b.dataset.h==='p'?'a':b.dataset.h,d=+b.dataset.d,g=o.gap||30;const set=b.dataset.h!=='p'||!el.closest('.p3tmboff');
-  let v=!set?o.a:d>0?Math.floor(o[h]/5)*5+5:Math.ceil(o[h]/5)*5-5;v=Math.max(o.min,Math.min(o.max,v));if(o.b!=null)v=h==='a'?Math.min(v,o.b-g):Math.max(v,o.a+g);o[h]=v;p3TmbPaint(el);o.onChange&&o.onChange(o.a,o.b,true)}
 // press and hold to keep going
-(function(){let t=null,held=false,btn=null;const stop=()=>{clearTimeout(t);t=null};const go=b=>b.dataset.kqnud?kqNudgeBy(b):kqTimeBy(b);
-  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-kqnud],[data-kqtn]');if(!b)return;held=false;btn=b;stop();const rep=()=>{if(!btn||!btn.isConnected)return stop();held=true;go(btn);t=setTimeout(rep,110)};t=setTimeout(rep,450)});
+(function(){let t=null,held=false,btn=null;const stop=()=>{clearTimeout(t);t=null};const go=kqNudgeBy;
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-kqnud]');if(!b)return;held=false;btn=b;stop();const rep=()=>{if(!btn||!btn.isConnected)return stop();held=true;go(btn);t=setTimeout(rep,110)};t=setTimeout(rep,450)});
   ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,stop,true));
-  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-kqnud],[data-kqtn]'))e.preventDefault()});
-  window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqnud],[data-kqtn]');if(b){e.preventDefault();e.stopImmediatePropagation();stop();if(!held)go(b);held=false;return}
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-kqnud]'))e.preventDefault()});
+  window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqnud]');if(b){e.preventDefault();e.stopImmediatePropagation();stop();if(!held)go(b);held=false;return}
     const x=e.target.closest&&e.target.closest('[data-kqlm],[data-kqls],[data-kqlsw]');if(!x||!sDraft)return;e.preventDefault();e.stopImmediatePropagation();readAll();sDirty=true;
     if(x.dataset.kqlm){const m=x.dataset.kqlm;KQLM={k:iso(sel),m};sDraft.status=m==='plan'?null:m==='miss'?'missed':['done','partial'].includes(sDraft.status)?sDraft.status:'done'}
     else if(x.dataset.kqls)sDraft.status=x.dataset.kqls;else sDraft.swap=x.dataset.kqlsw==='1';render()},true)})();
@@ -8431,30 +8429,34 @@ function p3TmbFmt(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor
 function p3TmbMin(t,lo){if(!t)return null;const [h,mm]=String(t).split(':').map(Number);let v=h*60+(mm||0);while(v<lo)v+=1440;return v}
 const P3TMB_IC={moon:'<svg viewBox="0 0 24 24" width="17" height="17" fill="#5B6CFF"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',sun:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F2B94B" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="#F2B94B"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',dot:'<i style="width:10px;height:10px;border-radius:50%;background:#5B6CFF;display:block"></i>',play:'<svg viewBox="0 0 24 24" width="14" height="14" fill="#5B6CFF"><path d="M7 5v14l12-7z"/></svg>',stop:'<svg viewBox="0 0 24 24" width="12" height="12" fill="#F2B94B"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'};
 // o: {min,max,step,a,b(optional),icA,icB,ticks:[...],grad,onChange(a,b),big:true}
-const kqTN=(id,h,v,lab)=>`<div class="kqnud"><button type="button" data-kqtn="${id}" data-h="${h}" data-d="-5" aria-label="${lab}, 5 minutes earlier">−</button><b class="num" data-kqtv="${h}">${v}</b><button type="button" data-kqtn="${id}" data-h="${h}" data-d="5" aria-label="${lab}, 5 minutes later">+</button></div>`;
 function p3TBar(id,o){P3TMB[id]=Object.assign({step:10},o);const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';const two=o.b!=null;
   const ticks=(o.ticks||[]).map(t=>`<span style="left:${X(t)}">${p3TmbFmt(t).slice(0,2)}</span>`).join('');
-  return `<div class="p3tmb" data-p3tmb="${id}">${o.big!==false?`<div class="p3tmbbig"><b class="num p3tmbv">${two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a)}</b><span class="p3tmbr">${two&&!o.nud?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}</span></div>`:''}
+  return `<div class="p3tmb" data-p3tmb="${id}">${o.big!==false?`<div class="p3tmbbig"><b class="num p3tmbv">${two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a)}</b><span class="p3tmbr">${two?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}</span></div>`:''}
    <div class="p3tmbt"><div class="p3tmbtr"></div>${o.fill?`<div class="p3tmbfill kqpf" style="left:-20px;width:calc(${X(o.a)} + 20px)"></div>`:''}${two?`<div class="p3tmbfill" style="left:${X(o.a)};width:calc(${X(o.b)} - ${X(o.a)});${o.grad?`background:${o.grad}`:''}"></div>`:''}
     <button type="button" class="p3tmbh" data-h="a" style="left:${X(o.a)}" aria-label="${o.labA||'Time'}">${P3TMB_IC[o.icA||'dot']}</button>${two?`<button type="button" class="p3tmbh" data-h="b" style="left:${X(o.b)}" aria-label="${o.labB||'End'}">${P3TMB_IC[o.icB||'dot']}</button>`:''}
-    <div class="p3tmbk">${ticks}</div></div>${o.nud?`<div class="kqslt"><div><small>In bed</small>${kqTN(id,'a',p3TmbFmt(o.a),'In bed')}</div><div><small>Woke</small>${kqTN(id,'b',p3TmbFmt(o.b),'Woke')}</div></div>`:''}</div>`}
+    <div class="p3tmbk">${ticks}</div></div></div>`}
 function p3TmbDur(a,b){const m=Math.max(0,b-a);const h=Math.floor(m/60),mm=m%60;return `${h}<small> h</small>${mm?` ${mm}<small> m</small>`:''}`}
 function p3TmbPaint(el){const o=P3TMB[el.dataset.p3tmb];if(!o)return;const X=m=>((m-o.min)/(o.max-o.min)*100).toFixed(3)+'%';const two=o.b!=null;
   el.querySelector('[data-h="a"]').style.left=X(o.a);if(two){el.querySelector('[data-h="b"]').style.left=X(o.b);const f=el.querySelector('.p3tmbfill');f.style.left=X(o.a);f.style.width=`calc(${X(o.b)} - ${X(o.a)})`}
-  const bg=el.querySelector('.p3tmbbig');if(bg){bg.querySelector('.p3tmbv').innerHTML=two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a);const s=bg.querySelector('.p3tmbr');if(s)s.textContent=two&&!o.nud?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}
-  const pf=el.querySelector('.kqpf');if(pf)pf.style.width=`calc(${X(o.a)} + 20px)`;el.querySelectorAll('[data-kqtv]').forEach(b=>{b.textContent=p3TmbFmt(o[b.dataset.kqtv])})}
+  const bg=el.querySelector('.p3tmbbig');if(bg){bg.querySelector('.p3tmbv').innerHTML=two?p3TmbDur(o.a,o.b):p3TmbFmt(o.a);const s=bg.querySelector('.p3tmbr');if(s)s.textContent=two?`${p3TmbFmt(o.a)} to ${p3TmbFmt(o.b)}`:''}
+  const pf=el.querySelector('.kqpf');if(pf)pf.style.width=`calc(${X(o.a)} + 20px)`}
 (function(){let drag=null;
-  const at=(el,x)=>{const o=P3TMB[el.dataset.p3tmb];const r=el.querySelector('.p3tmbt').getBoundingClientRect();let m=o.min+(x-r.left)/r.width*(o.max-o.min);m=Math.round(m/o.step)*o.step;return Math.max(o.min,Math.min(o.max,m))};
-  const move=(el,h,x)=>{const o=P3TMB[el.dataset.p3tmb];let m=at(el,x);if(o.b!=null){if(h==='a')m=Math.min(m,o.b-(o.gap||30));else m=Math.max(m,o.a+(o.gap||30))}if(o[h]===m)return;o[h]=m;p3TmbPaint(el);try{navigator.vibrate&&m%60===0&&navigator.vibrate(4)}catch(e){}o.onChange&&o.onChange(o.a,o.b,false)};
+  const at=(el,x)=>{const o=P3TMB[el.dataset.p3tmb];const r=el.querySelector('.p3tmbt').getBoundingClientRect();return Math.max(o.min,Math.min(o.max,o.min+(x-r.left)/r.width*(o.max-o.min)))};
+  const put=(el,h,v)=>{const o=P3TMB[el.dataset.p3tmb];let m=Math.max(o.min,Math.min(o.max,Math.round(v/o.step)*o.step));if(o.b!=null){if(h==='a')m=Math.min(m,o.b-(o.gap||30));else m=Math.max(m,o.a+(o.gap||30))}if(o[h]===m)return;o[h]=m;p3TmbPaint(el);try{navigator.vibrate&&m%60===0&&navigator.vibrate(4)}catch(e){}o.onChange&&o.onChange(o.a,o.b,false);live(el,h)};
+  const live=(el,h)=>{const o=P3TMB[el.dataset.p3tmb];const v=el.querySelector('.p3tmbbig .p3tmbv'),s=el.querySelector('.p3tmbbig .p3tmbr');if(o.b==null||!v)return;v.textContent=p3TmbFmt(o[h]);if(s)s.textContent=h==='a'?(o.labA||'From'):(o.labB||'To')};
   document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.p3tmbt');if(!t)return;const el=t.closest('.p3tmb');const o=P3TMB[el.dataset.p3tmb];if(!o)return;e.preventDefault();
-    let h=e.target.closest('.p3tmbh');h=h?h.dataset.h:(o.b!=null?(Math.abs(at(el,e.clientX)-o.a)<Math.abs(at(el,e.clientX)-o.b)?'a':'b'):'a');
-    const hb=e.target.closest('.p3tmbh');const hr=hb&&hb.getBoundingClientRect();const off=hr?e.clientX-(hr.left+hr.width/2):0;drag={el,h,off,x0:e.clientX,on:!hb};el.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(z){}if(!hb)move(el,h,e.clientX)},{passive:false});
-  document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();if(!drag.on&&Math.abs(e.clientX-drag.x0)<3)return;drag.on=true;move(drag.el,drag.h,e.clientX-drag.off)},{passive:false});
-  const up=()=>{if(!drag)return;const o=P3TMB[drag.el.dataset.p3tmb];drag.el.classList.remove('drag');drag=null;o&&o.onChange&&o.onChange(o.a,o.b,true)};
+    const hb=e.target.closest('.p3tmbh');const m=at(el,e.clientX);const h=hb?hb.dataset.h:(o.b!=null?(Math.abs(m-o.a)<Math.abs(m-o.b)?'a':'b'):'a');
+    drag={el,h,x0:e.clientX,x:e.clientX,t:e.timeStamp,v:0,on:!hb,pos:hb?o[h]:m,gap:0};el.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(z){}if(!hb)put(el,h,m)},{passive:false});
+  document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const d=drag;if(!d.on){if(Math.abs(e.clientX-d.x0)<3)return;d.on=true;d.x=e.clientX;d.t=e.timeStamp;if(!d.el.classList.contains('kqoff'))live(d.el,d.h);return}
+    const o=P3TMB[d.el.dataset.p3tmb];const dx=e.clientX-d.x,dt=Math.max(4,e.timeStamp-d.t);if(!dx)return;d.x=e.clientX;d.t=e.timeStamp;d.v=d.v*.5+Math.abs(dx)/dt*.5;
+    // slow finger: a fifth of the distance. Fast finger: all of it, and the handle catches back up
+    let g=d.v<=.06?.2:d.v>=.3?1:.2+.8*(d.v-.06)/.24;if(g===1&&d.gap*dx>0)g=Math.min(1.6,1+Math.abs(d.gap/dx));
+    const w=d.el.querySelector('.p3tmbt').getBoundingClientRect().width;d.gap+=dx-dx*g;d.pos=Math.max(o.min,Math.min(o.max,d.pos+dx*g/w*(o.max-o.min)));put(d.el,d.h,d.pos);if(o.b!=null)d.pos=d.h==='a'?Math.min(d.pos,o.b-(o.gap||30)):Math.max(d.pos,o.a+(o.gap||30))},{passive:false});
+  const up=()=>{if(!drag)return;const el=drag.el,o=P3TMB[el.dataset.p3tmb];el.classList.remove('drag');drag=null;if(!o)return;if(!el.classList.contains('kqoff'))p3TmbPaint(el);o.onChange&&o.onChange(o.a,o.b,true)};
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
 // sleep: one bar from 7 pm to midday, the moon is bed, the sun is waking
 function p3SleepBar(id,c,cb){const lo=19*60;let a=p3TmbMin(c.bed,lo),b=p3TmbMin(c.wake,lo+60);if(a==null)a=22*60+30;if(b==null||b<=a)b=a+8*60;a=Math.max(lo,Math.min(a,lo+17*60));b=Math.min(lo+17*60,b);
-  return p3TBar(id,{min:lo,max:lo+17*60,step:5,nud:true,a,b,icA:'moon',icB:'sun',labA:'Into bed',labB:'Woke for good',gap:60,grad:'linear-gradient(90deg,#5B6CFF,#9B7BFF 55%,#F2B94B)',ticks:[20,22,24,26,28,30,32,34].map(h=>h*60),onChange:(a,b,end)=>cb(p3TmbFmt(a),p3TmbFmt(b),end)})}
+  return p3TBar(id,{min:lo,max:lo+17*60,step:5,a,b,icA:'moon',icB:'sun',labA:'Into bed',labB:'Woke for good',gap:60,grad:'linear-gradient(90deg,#5B6CFF,#9B7BFF 55%,#F2B94B)',ticks:[20,22,24,26,28,30,32,34].map(h=>h*60),onChange:(a,b,end)=>cb(p3TmbFmt(a),p3TmbFmt(b),end)})}
 // quick check-in: the bar replaces the two wheels and the "Same as last night" button
 p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.ci;if(!c)return;const host=document.getElementById('p1Host');if(!host)return;
   if(c.quick){const bw=host.querySelector('.p3bw');if(bw&&!host.querySelector('[data-p3tmb="ci-sleep"]')){if(!c.sleepSet&&c.prevBW){c.bed=c.prevBW.bed;c.wake=c.prevBW.wake}
@@ -8701,7 +8703,7 @@ function p3PhoneFit(){const c=P1.ci;const host=document.getElementById('p1Host')
   const lo=17*60;let bed=p3TmbMin(c.bed,lo);if(bed==null)bed=23*60;const max=bed;let min=Math.floor((bed-5*60)/60)*60;
   if(c.scrWant==null)c.scrWant=c.screenOff||'';let a=p3TmbMin(c.scrWant,lo);const set=a!=null;if(set){a=Math.min(a,max);c.screenOff=p3TmbFmt(a);min=Math.min(min,Math.floor(a/60)*60)}else a=Math.max(min,max-60);
   const ticks=[];for(let m=Math.ceil(min/60)*60;m<=max;m+=60)ticks.push(m);
-  old.outerHTML=`<div class="p3tmbph${set?'':' p3tmboff'}"><div class="kqphh"><span>Phone away <small>Optional</small></span>${kqTN('cif-phone','p',set?p3TmbFmt(a):'–','Phone away').replace('class="num"','class="num p3tmbpv"')}</div>${p3TBar('cif-phone',{min,max,step:5,a,fill:true,icA:'phone',labA:'Phone away at',ticks,big:false,onChange:(v,_,end)=>{c.screenOff=c.scrWant=p3TmbFmt(v);const box=host.querySelector('.p3tmbph');if(box){box.classList.remove('p3tmboff');box.querySelector('.p3tmbpv').textContent=p3TmbFmt(v)}if(end)setTimeout(p1Queue,0)}})}</div>`}
+  old.outerHTML=`<div class="p3tmbph${set?'':' p3tmboff'}"><div class="kqphh"><span>Phone away <small>Optional</small></span><b class="num p3tmbpv">${set?p3TmbFmt(a):''}</b></div>${p3TBar('cif-phone',{min,max,step:5,a,fill:true,icA:'phone',labA:'Phone away at',ticks,big:false,onChange:(v,_,end)=>{c.screenOff=c.scrWant=p3TmbFmt(v);const box=host.querySelector('.p3tmbph');if(box){box.classList.remove('p3tmboff');box.querySelector('.p3tmbpv').textContent=p3TmbFmt(v)}if(end)setTimeout(p1Queue,0)}})}</div>`}
 p1CiDraw=(function(old){return function(){old.apply(this,arguments);try{p3PhoneFit()}catch(e){}}})(p1CiDraw);
 
 // ================= 3 Dec (later): one check-in layout for both, simpler night questions, heart rate row, discreet effort =================
@@ -9177,7 +9179,7 @@ function kqPlanWeeks(){const t=todayDate();const p=planFor(t);if(!p||p.pre)retur
     W.push({w:w+1,mon:iso(addD(mon,w*7)),load,ph:ph==null?Math.min(3,Math.floor(w/4)):ph})}return {now:p.wk,ph:p.p,W}}
 let KQALL=false; // is the 16-week grid open
 function kqPlanCard(view){const P=kqPlanWeeks();if(!P)return '';const mx=Math.max(...P.W.map(x=>x.load))||1,mn=Math.min(...P.W.map(x=>x.load));
-  const bars=P.W.map((x,i)=>{const h=Math.round(16+42*(x.load-mn)/Math.max(1,mx-mn));return `<button type="button" class="${x.w===P.now?'now':x.w>P.now?'fut':''}" style="height:${h}px;background:${kqGrad(i,16)}" data-kqwk="${x.mon}" aria-label="Week ${x.w}, ${PHN[x.ph]||''}"></button>`}).join('');
+  const bars=P.W.map((x,i)=>{const h=Math.round(16+42*(x.load-mn)/Math.max(1,mx-mn));return `<button type="button" class="${x.w===P.now?'now':x.w>P.now?'fut':''}" style="height:${h}px;background:${kqGrad(i,16)}" data-kqpwk="${x.mon}" aria-label="Week ${x.w}, ${PHN[x.ph]||''}"></button>`}).join('');
   const sp=[];P.W.forEach(x=>{const l=sp[sp.length-1];if(l&&l.ph===x.ph)l.n++;else sp.push({ph:x.ph,n:1})});
   const t=iso(todayDate());const up=evList().filter(e=>e.date>=t);
   const ev=up.length?up.slice(0,3).map(e=>{const n=Math.round((parse(e.date)-todayDate())/DAY);return `<button type="button" class="kqyev" data-p1ev="${e.id}"><span>🏁 ${esc(e.name)} · ${fmtD(parse(e.date),{weekday:'short',day:'numeric',month:'short'})}</span><em>${n<14?n+' days':Math.round(n/7)+' weeks'}</em></button>`}).join(''):'';
@@ -9186,7 +9188,7 @@ function kqPlanCard(view){const P=kqPlanWeeks();if(!P)return '';const mx=Math.ma
     <div class="kqyb">${bars}</div><div class="kqyl" style="grid-template-columns:${sp.map(s=>s.n+'fr').join(' ')}">${sp.map(s=>`<span>${esc(PHN[s.ph]||'')}</span>`).join('')}</div>
     ${ev}${view==='day'&&up.length?'':`<button type="button" class="kqyev kqyadd" data-p1evnew><span>+ ${up.length?'Another big day':'Add a big day'}</span><em>race, Hyrox, match</em></button>`}</section>`}
 window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
-  if(x=c('[data-kqwk]')){e.stopImmediatePropagation();const mon=x.dataset.kqwk;const t=iso(todayDate());tView='plan';P3WK.sel=mon<=t&&iso(addD(parse(mon),6))>=t?t:mon;render();setTimeout(()=>{const g=document.querySelector(`.p3wgrp[data-wkmon="${mon}"]`);if(g)g.scrollIntoView({inline:'start',block:'nearest'});window.scrollTo({top:0})},60);return}
+  if(x=c('[data-kqpwk]')){e.stopImmediatePropagation();const mon=x.dataset.kqpwk;const t=iso(todayDate());tView='plan';P3WK.sel=mon<=t&&iso(addD(parse(mon),6))>=t?t:mon;render();setTimeout(()=>{const g=document.querySelector(`.p3wgrp[data-wkmon="${mon}"]`);if(g)g.scrollIntoView({inline:'start',block:'nearest'});window.scrollTo({top:0})},60);return}
   if(c('[data-kqall]')){e.stopImmediatePropagation();KQALL=!KQALL;const b=c('[data-kqall]');b.textContent=KQALL?'Hide every day':'Every day';b.setAttribute('aria-expanded',KQALL);kqAllShow();const d=document.querySelector('main details.p3all');if(d&&KQALL)d.scrollIntoView({block:'start',behavior:'smooth'});return}
   if((x=c('section.kqyp'))&&!c('button')&&tView==='today'){e.stopImmediatePropagation();tView='plan';P3WK.sel=iso(todayDate());render();window.scrollTo({top:0});return}},true);
 // ---------- Plan: Koach's message for the page ----------
@@ -9534,6 +9536,6 @@ function kqSayOpen(){if(!sample){toast('Dictation is not available in this view'
   setTimeout(()=>{const b=document.querySelector('.kqSay [data-speak]');if(!b)return;if(canRecord()){rcStart('v-text',b);rc.released=true;rc.mode='tap'}else speakInto('v-text',b)},120)}
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-kqsaygo]')))return;e.preventDefault();const t=document.getElementById('v-text');if(!t||!t.value.trim()){toast('Say or type something first');return}try{if(gRec)gRec.stop()}catch(z){}runVoice();p1Sheet(null)});
 // 4: the sleep bar stays unset until you touch it
-function kqSleepOff(host){const el=host.querySelector('[data-p3tmb="ci-sleep"]');if(!el)return;el.classList.add('kqoff');const v=el.querySelector('.p3tmbv'),t=el.querySelector('.p3tmbr');if(v)v.textContent='–';if(t){t.textContent=P1.ci&&P1.ci.prevBW?'Same as before? Tap the moon. If not, drag.':'Drag the moon and the sun'}}
+function kqSleepOff(host){const el=host.querySelector('[data-p3tmb="ci-sleep"]');if(!el)return;el.classList.add('kqoff');const v=el.querySelector('.p3tmbv'),t=el.querySelector('.p3tmbr');if(v)v.textContent='–';if(t){const z=t.textContent;t.textContent=P1.ci&&P1.ci.prevBW?`Same as before, ${z}? Tap the moon. If not, drag.`:'Drag the moon and the sun'}}
 function kqSleepOn(host){const el=host.querySelector('[data-p3tmb="ci-sleep"].kqoff');if(!el)return;el.classList.remove('kqoff');p3TmbPaint(el);}
 })();

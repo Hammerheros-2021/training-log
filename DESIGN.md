@@ -152,5 +152,5 @@ Check every change against this list before showing a preview. Add a dated line 
 - 7 Dec: on a niggle the careful advice wins, the session changes to match, and every page says the same thing.
 - 7 Dec: protein, carbs and fat rings keep their own colours; only the calories ring is the Keel gradient.
 - 8 Dec: never ask what Keel already knows. If the session is logged, say well done; if not, encourage. No Today looks like in the check-in.
-- 8 Dec: every time bar has − / + beside it for the exact time.
+- 8 Dec: fix a glitch by making the thing itself work better, not by adding buttons around it. No − / + on time bars.
 - 8 Dec: forms show only what the choice needs, with one main button. No tinted button that looks like it's already picked.

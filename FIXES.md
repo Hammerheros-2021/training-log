@@ -228,10 +228,11 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## 65. Check-in and Log it, from Darren's screenshots (8 Dec)
 - Status: BUILT, NOT PUSHED. Goes with 64 once Darren has seen the previews.
 1. Check-in: Today looks like is gone. The session question is gone; Koach gives a line instead (get it in, or well done if it's logged). Not training today is Skip on Plan, which also switches food targets to a rest day.
-2. Sleep bar: same look, 5 minute steps, no jump when you grab a handle, and − / + for the exact time (hold to keep going). Opening the check-in no longer rounds logged times.
-3. Phone away: hours follow the bedtime as you change it. Time and − / + beside the label, blue fill.
+2. Sleep bar: same look, nothing added. Move fast to get close, slow down and it goes 5 minutes at a time. The big number shows the time while you drag. No jump when you grab a handle. Opening the check-in no longer rounds logged times.
+3. Phone away: hours follow the bedtime as you change it. Time beside the label, blue fill.
 4. Fell asleep is the same switch as Woke in the night: Straight away / Took a while.
 5. Log it: one switch (As planned, Changed, Missed) and one main button. Mint button, scroll wheels and the half-way slider are gone. Skipping how hard no longer saves a made-up 6. A failed save is not shown as done.
+6. Woke in the night buttons were dead: the 16 bars on Plan used the same hidden name (data-kqwk) and took the tap. Renamed. Nights since the Plan redesign may have no answer saved.
 - New check: tools/qa/batch65.py
 
 ## Quality check (4 Dec)
