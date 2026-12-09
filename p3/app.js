@@ -9646,7 +9646,7 @@ const P4OTH=[['cola','Cola','Pepsi, Coke',42,10.6,0,0,10,0,0],['dcola','Diet or 
   ['oj','Orange juice','',45,10.4,0.7,0.1,0,11,30],['aj','Apple juice','',46,11.3,0.1,0,0,7,1],['milk','Glass of milk','Low-fat',46,4.8,3.5,1.7,0,124,0],['smoothie','Smoothie','Fruit',55,12,0.6,0.2,0,10,15],
   ['sports','Sports drink','Lucozade, Powerade',27,6.5,0,0,0,0,0],['squash','Squash','Diluted',4,0.8,0,0,0,0,0],['kombucha','Kombucha','',15,3.5,0,0,3,0,0]];
 const P4OSZ=[['glass',250,'Glass'],['can',330,'Can'],['bottle',500,'Bottle'],['pint',568,'Pint']];
-ICO['chevron-left']=ICO['chevron-left']||'<path d="m15 18-6-6 6-6"/>';ICO['clock']=ICO['clock']||'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>';let P4V2=true,KQDRB=true;const P4D={view:'main',n:null,last:null,top:false,open:null,oth:null,osz:'glass',alc:null,ocus:false,ot:'',obusy:false,oit:null,omsg:''};
+ICO['chevron-left']=ICO['chevron-left']||'<path d="m15 18-6-6 6-6"/>';ICO['clock']=ICO['clock']||'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>';let P4V2=true,KQDRB=false;const P4D={view:'main',n:null,last:null,top:false,open:null,oth:null,osz:'glass',alc:null,ocus:false,ot:'',obusy:false,oit:null,omsg:''};
 const p4IsTea=n=>/\btea\b|herbal|matcha|chai|rooibos/i.test(n)&&!/coffee|latte|cappuccino|americano|espresso|mocha|flat white/i.test(n);
 function p4Cat(it){if(p3IsAlc(it))return 'alc';const n=String(it.name||'');if(/energy/i.test(n))return 'oth';if(it.src==='coffee'||/coffee|latte|cappuccino|americano|espresso|mocha|flat white|macchiato|cortado|hot chocolate/i.test(n)||p4IsTea(n))return p4IsTea(n)?'tea':'cof';return 'oth'}
 // short name for a tile: "Medium double cappuccino with super valu almond no sugar milk" -> Double cappuccino / Medium · almond milk
@@ -9721,7 +9721,7 @@ p1DrinksDraw=function(){const host0=document.querySelector('#p1Host .ksheet');co
     <section class="p1blk p4sum"><div class="p4sg">
       <div><span class="p4sl">${ico('droplet')} Water</span><b class="num">${f.t}<small> L</small></b><small class="ds">of ${tg.lo} L</small>${bar(pct,'var(--k-sky,#7FD3FF)')}</div>
       <div><span class="p4sl">${ico('coffee')} Caffeine</span><b class="num">${cafAll}<small> mg</small></b><small class="ds">${lastC?'last '+esc(lastC):'none yet'}</small>${bar(cafAll/4,cafAll>400?'var(--k-amber,#F2B84B)':'var(--k-violet,#B9A0FF)')}</div>
-      ${alcOn()?`<div><span class="p4sl">${ico('wine')} Alcohol</span><b class="num">${sdT}<small> std</small></b><small class="ds">${wk}${lim?` of ${lim}`:''} this week</small>${bar(lim?wk/lim*100:0,'var(--k-pink,#F07BC0)')}</div>`:''}</div>
+      ${alcOn()?`<div><span class="p4sl">${ico('wine')} Alcohol</span><b class="num">${sdT}<small> std</small></b><small class="ds">${wk}${lim?`/${lim}`:''} this week</small>${bar(lim?Math.max(wk/lim*100,0):0,'var(--k-pink,#F07BC0)')}</div>`:''}</div>
       <div class="p3dwb">${f.w>0?`<button type="button" class="p3dwm" data-p1w="-0.25" aria-label="Take off 250 ml">−</button>`:''}${[[.25,'250 ml','Glass'],[.5,'500 ml','Small bottle'],[.75,'750 ml','Bottle'],[1,'1 L','Litre']].map(([v,m,l])=>`<button type="button" data-p1w="${v}"><b>+${m}</b><small>${l}</small></button>`).join('')}</div></section>
     ${just}${p4TimeBar()}${favs}
     <div class="p4add">${[['cof','coffee','Coffee or tea'],['oth','cup-soda','Other drink']].concat(alcOn()?[['alc','wine','Alcohol']]:[]).map(([id,ic,l])=>`<button type="button" data-p4go="${id}">${ico(ic)}<b>${l}</b><small>›</small></button>`).join('')}</div>
@@ -9760,19 +9760,29 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
 // 72: Drinks on the Food page: favourites one tap away, what you just added shows at the top of the card
 const _p4FDH=p3FoodDrinksHTML;p3FoodDrinksHTML=function(k){if(!P4V2)return _p4FDH(k);const d=D()[k]||{};const today=k===iso(todayDate());const f=p3Fluid(d);let tg=null;try{tg=p1WaterTarget().lo}catch(e){}
   const its=(d.food||[]).map((x,ix)=>({...x,ix})).filter(x=>p3IsDrink(x)&&!(/\bwater\b/i.test(x.name||'')&&!p3IsAlc(x))).sort((a,b)=>(tmin(a.at)||0)-(tmin(b.at)||0));
-  const fv=today?dFavs().slice(0,4):[];const caf=its.reduce((a,x)=>a+(+x.caffeine||0),0);const sd=Math.round(its.filter(p3IsAlc).reduce((a,x)=>a+(+x.sd||0),0)*10)/10;
+  const fv=today?dFavs().slice(0,6):[];const caf=its.reduce((a,x)=>a+(+x.caffeine||0),0);const sd=Math.round(its.filter(p3IsAlc).reduce((a,x)=>a+(+x.sd||0),0)*10)/10;
   const L_=P4D.flast&&P4D.flast.k===k&&(d.food||[])[P4D.flast.ix];
   const row=x=>{const nm=p4Name(x);const kc=p4Cat(x);return `<div class="p4dr${L_&&P4D.flast.ix===x.ix?' p4new':''}"><span class="p4fi${kc==='alc'?' alc':''}">${p4Ico(kc)}</span><div class="p4lt"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:''}</div><span class="p4tp num">${esc(x.at||'')}</span><button type="button" class="x" data-p4fdel="${x.ix}" aria-label="Remove ${esc(x.name)}">${ico('x')}</button></div>`};
   return `<article class="card p3fdr p4fdr"><div class="p4fdh"><span class="mico" aria-hidden="true">${ico('cup-soda')}</span><b>Drinks</b><span class="num ds">${[`${f.t} L${tg&&today?` of ${tg}`:''}`,its.length?`${Math.round(its.reduce((a,x)=>a+(+kcalOf(x)||0),0))} kcal`:'',sd?`${sd} std`:''].filter(Boolean).join(' · ')}</span></div>
     ${L_?`<div class="p4just"><span class="p4jt">${ico('check')}</span><span class="p4jx"><b>Added ${esc(p4Name(L_).t)}</b><small>${esc([p4Name(L_).s,L_.at?'at '+L_.at:''].filter(Boolean).join(' · '))}</small></span><button type="button" data-p4fdel="${P4D.flast.ix}">Undo</button></div>`:''}
-    ${fv.length?`<div class="p4g2 p4fq">${fv.map((x,i)=>{const nm=p4Name(x);return `<button type="button" class="p4tile" data-p4fq="${i}" aria-label="Add ${esc(x.name)}"><b>${esc(nm.t)}</b><small>${esc(nm.s||' ')}</small><i aria-hidden="true">+</i></button>`}).join('')}</div>`:''}
-    ${today?`<button type="button" class="p4fall" data-p3ring="drinks">${ico('plus')} ${fv.length?'Something else':'Add a drink'}<small>${alcOn()?'coffee, tea, alcohol and more':'coffee, tea and more'}</small><span>›</span></button>`:''}
+    ${today?`<div class="p4row p4fq">${fv.map((x,i)=>{const nm=p4Name(x);return `<button type="button" class="p4tile" data-p4fq="${i}" aria-label="Add ${esc(x.name)}"><b>${esc(nm.t)}</b><small>${esc(nm.s||'\u00a0')}</small><i aria-hidden="true">+</i></button>`}).join('')}<button type="button" class="p4tile p4else" data-p3ring="drinks"><b>${fv.length?'Something else':'Add a drink'}</b><small>${alcOn()?'Coffee, tea, alcohol…':'Coffee, tea…'}</small><i aria-hidden="true">›</i></button></div>`:''}
     ${its.length?`<details class="p4fdl"${L_?' open':''}><summary>${its.length} drink${its.length>1?'s':''} today ${p3Chev()}</summary>${its.map(row).join('')}</details>`:''}
-    <p class="ds p3once">${ico('check')} Counted in your day's totals at the top.</p></article>`};
+    </article>`};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-p4fq],[data-p4fdel]');if(!b||b.closest('#p1Host'))return;e.preventDefault();e.stopImmediatePropagation();const k=iso(todayDate());
   if(b.dataset.p4fdel!=null){const food=clone((days[k]||{}).food||[]);const ix=+b.dataset.p4fdel;const it=food.splice(ix,1)[0];if(!it)return;await persistDay(k,{food});P4D.flast=null;toast(`Took off ${it.name}`);render();return}
   const x=dFavs()[+b.dataset.p4fq];if(!x)return;const n=new Date();const it=clone(x);delete it.planRef;it.at=fmtT(n.getHours()*60+n.getMinutes());it.meal=p1MealFor(it.at);P3SKIP=true;await addFood([it],k);
   P4D.flast={k,ix:((days[k]||{}).food||[]).length-1};clearTimeout(P4D.ft);P4D.ft=setTimeout(()=>{P4D.flast=null;if(tab()==='food')render()},20000);render()},true);
+// 72: Food totals card: water, plants and high/low go in one line up top with the i; Drinks card sits above the meals
+function p4FoodTop(){if(!P4V2||tab()!=='food'||fView!=='today')return;const m=document.querySelector('main');if(!m)return;const mac=m.querySelector(':scope > article.kmac');const top=mac&&mac.querySelector('.kqtop');if(!top||top.dataset.p4)return;top.dataset.p4='1';
+  const k=kqFoodK();const f=p3Fluid(D()[k]||{});const info=top.querySelector('.kqinfo');const add=h=>info?info.insertAdjacentHTML('beforebegin',h):top.insertAdjacentHTML('beforeend',h);
+  const box=document.createElement('div');box.className='p4tpills';if(info)top.insertBefore(box,info);else top.appendChild(box);
+  const fp=top.querySelector('.kqfastp');if(fp)box.appendChild(fp);
+  box.insertAdjacentHTML('beforeend',`<button type="button" class="kqchip p4tp1" data-p3ring="drinks" aria-label="Water ${f.t} litres. Open drinks">💧 ${Math.round(f.t*10)/10} L</button>`);
+  const pl=mac.querySelector('[data-kqplants]');if(pl){pl.textContent=pl.textContent.replace(' plants','');pl.classList.add('p4tp1');box.appendChild(pl)}
+  mac.querySelectorAll('.p3nwb.hi,.p3nwb.lo').forEach(b=>{b.classList.add('p4tp1');box.appendChild(b)});
+  const ch=mac.querySelector('.kqchips');if(ch&&!ch.children.length)ch.remove();
+  const dr=m.querySelector(':scope > article.p4fdr');const ml=m.querySelector(':scope > article.p1meals');if(dr&&ml)ml.insertAdjacentElement('beforebegin',dr)}
+kqFoodPage=(function(old){return function(){const r=old.apply(this,arguments);try{p4FoodTop()}catch(e){}return r}})(kqFoodPage);
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}

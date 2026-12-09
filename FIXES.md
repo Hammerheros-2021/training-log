@@ -314,7 +314,10 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 5. Hyrox class: the line under the title no longer repeats it ("Your fixed morning class"); it says "Hard session, 7 to 9 out of 10 · 45 to 60 min".
 6. Plan: Koach's headline no longer repeats the session name ("Hyrox class today."); it gives the advice ("Do your Hyrox class, but ease off a notch.") or "Day off training." when skipped.
 7. Food: drinks no longer make their own Snack card; meal cards leave drinks out (water and shakes stay) and the Drinks card holds them, with its kcal in the header.
-8. Food log bar: fourth button, a cup, opens Drinks (preview, KQDRB on).
+8. Food log bar stays camera, mic, star (Darren: leave it as it was; drinks button tried and dropped).
+9. Food totals card: Fasted, water (opens Drinks), plants and high/low pills in one line at the top beside the i; under the bars only What to eat and the tabs.
+10. Food: the Drinks card sits above the meals (never below food), compact: favourites in one sideways row with Something else at the end, today's drinks folded.
+11. Drinks sheet: alcohol reads 0/17 this week on one line.
 - Checks: batch69a.py updated (Added strip, row lit up, back to Drinks after Log it). Quick full set: no new fails once the Food card's small line was shortened.
 
 ## Quality check (4 Dec)
