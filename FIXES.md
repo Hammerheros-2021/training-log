@@ -305,6 +305,12 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 2. All three join the daily Today rotation in both looks; Glencar is forced for Thu 10 Dec, the first day after the push.
 3. Glencar source is a small landscape shot, so it is upscaled; swap for a portrait phone shot when Darren has one.
 
+## 75. Load-up smoother, skipped card tidy (Darren, 9 Dec late)
+- Status: BUILT, not pushed. Preview sent 9 Dec.
+1. Load-up no longer clunky: a blurred copy of Fowley's Falls is in the page so the screen is never blank, the sharp photo fades over it once loaded (and is preloaded), the screen clears as soon as Today is drawn (not 0.9 s later), and the keel word flies into the header logo instead of vanishing. Header logo hidden until it lands, so there are never two.
+2. Plan card: the Skipped flag sits top right, clear of the title (it covered "Hyrox" on Darren's phone).
+3. Koach on a skipped day says only the day-off line; the niggle note ("no sprints or jumps in class") no longer shows under "Day off training."
+
 ## 74. Drinks like Food, drinks on the Food page, skipped sessions show on the Day card (Darren, 9 Dec evening)
 - Status: PUSHED 9 Dec 2026 (p107), Darren said yes after the previews. (Built as "72"; renumbered 74 because the North West photos took 72 in another session.)
 1. Drinks sheet laid out like Food: a summary card (Water L, Caffeine mg with last time, Alcohol std and this week), water buttons, the Had it time bar, Favourites (2 across, tabs), then three buttons: Coffee or tea, Other drink, Alcohol. Each opens its own page with Back; Log it brings you straight back.

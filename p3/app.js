@@ -9287,7 +9287,7 @@ function kqPlanMsg(){const t=iso(todayDate());
   if(done){head=l.status==='partial'?'Part done.':'Session done.';if(!body&&dd&&readiness(dd)!=null){const v=rVerdict(readiness(dd),dd);body=v[2]||''}if(!body)body='Nice work. Eat well and get to bed on time.'}
   else if(!pl||pl.pre){head=isT?'Nothing planned today.':'Nothing planned.';}
   else if(pl.type==='R'){head=isT?'Rest day.':`Rest ${when}.`;if(!body)body='A walk or 10 minutes of mobility is plenty.'}
-  else if(planSkipped(k)){head=isT?'Day off training.':'Skipped.';if(!body)body='Easy walk if you feel like it, eat well and get to bed on time. The plan picks up tomorrow.'}
+  else if(planSkipped(k)){head=isT?'Day off training.':'Skipped.';body='Easy walk if you feel like it, eat well and get to bed on time. The plan picks up tomorrow.'}
   else{const v=dd&&readiness(dd)!=null?rVerdict(readiness(dd),dd):null;head=v&&v[1]?v[1]:(isT?'Get it in today.':'Planned.');if(!body)body=v&&v[2]||''}
   const big=nl&&nl.t&&kqBig(k);const care=isT&&nl&&nl.t?`<button type="button" class="pmPill" data-kqcare="${esc((kqBig(k)||kqNigTop(k)).area)}">How to mend it ›</button>`:'';
   return kqMsg(isT?'today':fmtD(sel,{weekday:'short',day:'numeric',month:'short'}),big?kqArHead(k):head,body,care+(nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:''))}
@@ -9788,10 +9788,15 @@ function p4FoodTop(){if(!P4V2||tab()!=='food'||fView!=='today')return;const m=do
 kqFoodPage=(function(old){return function(){const r=old.apply(this,arguments);try{p4FoodTop()}catch(e){}return r}})(kqFoodPage);
 // 73: the load-up screen lifts away once the app is ready (at least 1.6 s so the line finishes drawing), or straight away for sign-in
 const KI0=performance.now();let KIDONE=false;
-function kIntroOut(fast){if(KIDONE)return;const el=document.getElementById('kintro');if(!el){KIDONE=true;return}const wait=fast?0:Math.max(0,1600-(performance.now()-KI0));KIDONE=true;
-  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),700)},wait)}
-(function(){const go=()=>{if(!document.body.classList.contains('kloading')){kIntroOut();return true}const g=document.getElementById('gate');if(g&&!g.hidden&&!g.querySelector('.gload')){kIntroOut(true);return true}return false};
-  const mo=new MutationObserver(()=>{if(go())mo.disconnect()});mo.observe(document.body,{attributes:true,attributeFilter:['class']});const g=document.getElementById('gate');if(g)mo.observe(g,{childList:true,attributes:true});
+function kIntroOut(fast){if(KIDONE)return;const el=document.getElementById('kintro');if(!el){KIDONE=true;document.body.classList.remove('kiOn');return}KIDONE=true;const wait=fast?0:Math.max(0,1700-(performance.now()-KI0));
+  setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const mk=el.querySelector('.kiMark');const tgt=!fast&&document.querySelector('#appwrap:not([hidden]) .kbar .kmark svg');let fly=false;
+    if(mk&&tgt){const a=mk.getBoundingClientRect(),b=tgt.getBoundingClientRect();if(b.width>0&&b.top<innerHeight){fly=true;mk.style.animation='none';mk.style.opacity='1';mk.style.transition='transform .8s cubic-bezier(.65,0,.25,1)';
+      mk.style.transform=`translate(${(b.left+b.width/2)-(a.left+a.width/2)}px,${(b.top+b.height/2)-(a.top+a.height/2)}px) scale(${b.width/a.width})`;const kl=mk.querySelector('.kl');if(kl){kl.style.animation='none';kl.style.strokeDashoffset='0'}}}
+    if(!fly&&mk){mk.style.transition='opacity .5s ease';mk.style.opacity='0'}
+    el.classList.add('out');setTimeout(()=>{document.body.classList.remove('kiOn');setTimeout(()=>el.remove(),60)},fly?820:500)})),wait)}
+(function(){const el=document.getElementById('kintro');if(!el)return;const im=new Image();const ok=()=>el.classList.add('ready');im.onload=ok;im.src='/p3/img/fowleysfalls.jpg';if(im.complete)ok()})();
+(function(){const go=()=>{const aw=document.getElementById('appwrap');if(!document.body.classList.contains('kloading')||(aw&&!aw.hidden&&document.querySelector('#app main, main'))){kIntroOut();return true}const g=document.getElementById('gate');if(g&&!g.hidden&&!g.querySelector('.gload')){kIntroOut(true);return true}return false};
+  const mo=new MutationObserver(()=>{if(go())mo.disconnect()});mo.observe(document.body,{attributes:true,attributeFilter:['class']});const aw0=document.getElementById('appwrap');if(aw0)mo.observe(aw0,{attributes:true,attributeFilter:['hidden']});const g=document.getElementById('gate');if(g)mo.observe(g,{childList:true,attributes:true});
   setTimeout(()=>kIntroOut(),12000)})();
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
