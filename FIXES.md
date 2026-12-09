@@ -305,8 +305,8 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 2. All three join the daily Today rotation in both looks; Glencar is forced for Thu 10 Dec, the first day after the push.
 3. Glencar source is a small landscape shot, so it is upscaled; swap for a portrait phone shot when Darren has one.
 
-## 72. Drinks like Food, drinks on the Food page, skipped sessions show on the Day card (Darren, 9 Dec evening)
-- Status: PUSHED 9 Dec 2026 (p107), Darren said yes after the previews.
+## 74. Drinks like Food, drinks on the Food page, skipped sessions show on the Day card (Darren, 9 Dec evening)
+- Status: PUSHED 9 Dec 2026 (p107), Darren said yes after the previews. (Built as "72"; renumbered 74 because the North West photos took 72 in another session.)
 1. Drinks sheet laid out like Food: a summary card (Water L, Caffeine mg with last time, Alcohol std and this week), water buttons, the Had it time bar, Favourites (2 across, tabs), then three buttons: Coffee or tea, Other drink, Alcohol. Each opens its own page with Back; Log it brings you straight back.
 2. After any drink is logged: a green "Added Cola · Pint · 568 ml at 21:39 · Undo" strip at the top, and that row lit up in the Today list (all drinks in time order, with star and x).
 3. Food page: the Drinks card now has your top 4 drink favourites (one tap adds, same Added strip with Undo) and "Something else" that opens the Drinks sheet. Today's drinks fold under it.
