@@ -19,7 +19,7 @@ with browser() as b:
     ok(a.ev("p3Fluid(D()[iso(todayDate())]).o")>=0.568,look+': counts towards water')
     ok(not a.ev("p3IsAlc(D()[iso(todayDate())].food.slice(-1)[0])"),look+': a pint of cola is not alcohol')
     a.pg.click('#p1Host .p4sec.open .p4li:last-child [data-p3dfav]');a.wait(800)
-    ok('Other drinks' in a.js("document.querySelector('#p1Host .p4fav').innerText"),look+': starred drink shows in Favourites under Other drinks')
+    ok('Cola' in a.js("document.querySelector('#p1Host .p4fav').innerText") and 'Other' in a.js("document.querySelector('#p1Host .p4fav .p3swx').innerText"),look+': starred drink shows in Favourites, with an Other tab')
     a.ev("(()=>{P1C.at='09:30';return 1})()");n1=a.ev("(D()[iso(todayDate())].food||[]).length");a.pg.click('#p1Host .p4fav [data-p3us]');a.wait(900)
     ok(a.ev("(D()[iso(todayDate())].food||[]).slice(-1)[0].at")=='09:30',look+': favourite logs at the Had it time')
     a.pg.click('[data-p4sec=alc]');a.wait(300);a.pg.click('[data-p4alc="1"]');a.wait(300);a.pg.click('#p1Host .p4log[data-alc]');a.wait(1000)

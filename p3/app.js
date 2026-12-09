@@ -9737,7 +9737,7 @@ function p4FavHTML(fv,groups){if(!fv.length)return `<p class="p4hint ds">${ico('
   if(P4FV==='C')return `<section class="p1blk p4fav p4C">${head}${groups.map(([l,arr])=>`<span class="label">${l}</span><div class="p4g3">${arr.map(({x,i})=>p4Tile(x,i)).join('')}</div>`).join('')}</section>`;
   const tabs=[['all','All']].concat(groups.map(([l])=>[l,l.replace(' drinks','')]));const cur=tabs.some(t=>t[0]===P4D.ftab)?P4D.ftab:'all';
   const list=cur==='all'?groups.flatMap(g=>g[1]):(groups.find(g=>g[0]===cur)||[,[]])[1];const more=!P4D.fall&&list.length>6;
-  return `<section class="p1blk p4fav p4A">${head}${groups.length>1?p3Switch('data-p4ftab',tabs,cur):''}<div class="p4g2">${(more?list.slice(0,6):list).map(({x,i})=>p4Tile(x,i)).join('')}</div>${more?`<button type="button" class="p4fmore" data-p4fall>All ${list.length} ›</button>`:''}</section>`}
+  return `<section class="p1blk p4fav p4A">${head}${p3Switch('data-p4ftab',tabs,cur)}<div class="p4g2">${(more?list.slice(0,6):list).map(({x,i})=>p4Tile(x,i)).join('')}</div>${more?`<button type="button" class="p4fmore" data-p4fall>All ${list.length} ›</button>`:''}</section>`}
 document.addEventListener('click',async e=>{const q=s=>e.target.closest&&e.target.closest(s);let x;if(!q('#p1Host'))return;
   if(q('[data-p4fedit]')){e.stopImmediatePropagation();P4D.fedit=!P4D.fedit;p1DrinksDraw();return}
   if(x=q('[data-p4ftab]')){e.stopImmediatePropagation();P4D.ftab=x.dataset.p4ftab;P4D.fall=false;p1DrinksDraw();return}
