@@ -9295,7 +9295,7 @@ let KQLOGK=null; // the day whose log form is open
 function kqDayCard(m){const k=iso(sel);const pl=planFor(sel);const art=[...m.querySelectorAll(':scope > article.card')].find(a=>a.querySelector(':scope > .shead'));if(!art||art.classList.contains('kqA'))return art;
   art.classList.add('kqA');const sh=art.querySelector(':scope > .shead');const h2=sh.querySelector('h2');const sub=sh.querySelector('.sub');const chips=[...sh.querySelectorAll('.meta .chip')].map(c=>c.textContent).join(' · ');
   const ty=pl&&pl.type||'O';const fold=art.querySelector(':scope > details.kqsess');let n='';try{if(ty==='S'){const w=p3PlanWorkout(k);if(w)n=w.programme.plan.weeks[0].days[0].items.length+' exercises'}}catch(e){}
-  sh.innerHTML=`<div class="kqAph" style="--img:url(/p3/img/${KQPH[ty]||'spruce'}.jpg)"><h2>${h2?h2.innerHTML:''}</h2>${chips?`<span>${esc(chips)}</span>`:''}</div><div class="kqAln">${sub?sub.innerHTML:''}${n&&/\d/.test(n)?' · '+esc(n.trim()):''}</div>`;
+  sh.innerHTML=`<div class="kqAph" style="--img:url(/p3/img/${KQPH[ty]||'spruce'}.jpg)"><h2>${h2?h2.innerHTML:''}</h2>${chips?`<span>${esc(chips)}</span>`:''}</div><div class="kqAln">${sub?(ty==='H'&&sub.textContent.trim()===CLASSNOTE?'Hard session, 7 to 9 out of 10 · 45 to 60 min':sub.innerHTML):''}${n&&/\d/.test(n)?' · '+esc(n.trim()):''}</div>`;
   if(fold)fold.classList.add('kqhide');
   const logged=art.querySelector(':scope > .form.logged');const lf=art.querySelector(':scope > form#logForm');
   const st=document.createElement('div');st.className='kqAst';
@@ -9303,11 +9303,15 @@ function kqDayCard(m){const k=iso(sel);const pl=planFor(sel);const art=[...m.que
     st.innerHTML=`<span class="kqAtick${part?' part':''}" aria-hidden="true">✓</span><b>${part?'Part done':'Done'}${txt?' · '+esc(txt):''}</b>`;
     const pills=document.createElement('div');pills.className='kqApills';[...logged.querySelectorAll('.lgrow button, .p3dact button, .p3dact label, .p3satrow button')].forEach(b=>{const s=[...b.childNodes].find(n=>n.nodeType===3&&/Snap board/.test(n.textContent));if(s)s.textContent=s.textContent.replace('Snap board','Board');if(s&&/Board/.test(s.textContent)&&pl.type!=='H'&&!(L()[k]||{}).swap)return;pills.appendChild(b)});
     logged.classList.add('kqhide');logged.insertAdjacentElement('beforebegin',st);st.insertAdjacentElement('afterend',pills);const lg=L()[k];if(lg&&lg.status==='done'&&lg.planRpe&&!lg.rpe)st.insertAdjacentHTML('afterend',`<div class="kqAeff p1sl"><div><span>How hard was it?</span><b>Optional</b></div><input type="range" min="0" max="10" step="1" value="0" data-kqeff="${k}" aria-label="How hard, 1 to 10, optional"><div><small>Easy</small><small>Flat out</small></div></div>`)}
+  else if(pl&&!pl.pre&&pl.type!=='R'&&planSkipped(k)){art.classList.add('kqAskipped');sh.insertAdjacentHTML('afterbegin','<em class="kqAflag">Skipped</em>');const ex=((D()[k]||{}).extras||[]).length;
+    st.innerHTML=`<span class="kqAskip" aria-hidden="true">${ico('x')}</span><span class="kqAns"><b>Skipped</b>${ex?' · you did your own session instead':' · you chose not to do it'}</span><button type="button" class="kqlink" data-kqunskip="${k}">Undo</button>`;
+    (lf||fold||sh).insertAdjacentElement(lf?'beforebegin':'afterend',st);if(lf)lf.classList.add('kqhide')}
   else if(pl&&!pl.pre&&pl.type!=='R'){const can=k<=iso(todayDate());
     st.innerHTML=`<span class="kqAns">${can?'Not started':'Coming up'}</span>${lf&&can&&!kqNigStop(k)?`<button type="button" class="kqlink" data-kqlog>${KQLOGK===k?'Close':'Log it'}</button>`:''}<button type="button" class="kqAgo" data-kqsee="${k}">${pl.type==='S'&&can&&!kqNigStop(k)?'Start':'Open'} ›</button>`;
     (lf||fold||sh).insertAdjacentElement(lf?'beforebegin':'afterend',st);if(lf)lf.classList.toggle('kqhide',!(can&&KQLOGK===k))}
   return art}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqlog]');if(!b)return;const f=document.querySelector('main article.kqA form#logForm');if(f){f.classList.toggle('kqhide');KQLOGK=f.classList.contains('kqhide')?null:iso(sel);b.textContent=KQLOGK?'Close':'Log it';if(!f.classList.contains('kqhide'))f.scrollIntoView({block:'start',behavior:'smooth'})}});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-kqunskip]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();await persistDay(b.dataset.kqunskip,{trainIntent:null});toast('Back on the plan for today');render()},true);
 // the whole session card opens the session
 window.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('main article.kqA');if(!a||e.target.closest('button,a,input,select,textarea,label,form,.kqApills,.kqAeff,details:not(.kqhide)'))return;const k=iso(sel);const pl=planFor(sel);if(!pl||pl.pre||pl.type==='R')return;
   let h=a.querySelector('.kqAhid');if(!h){h=document.createElement('button');h.type='button';h.className='kqAhid';h.hidden=true;h.dataset.kqsee=k;a.appendChild(h)}h.dataset.kqsee=k;h.click()},true);
@@ -9641,7 +9645,7 @@ const P4OTH=[['cola','Cola','Pepsi, Coke',42,10.6,0,0,10,0,0],['dcola','Diet or 
   ['oj','Orange juice','',45,10.4,0.7,0.1,0,11,30],['aj','Apple juice','',46,11.3,0.1,0,0,7,1],['milk','Glass of milk','Low-fat',46,4.8,3.5,1.7,0,124,0],['smoothie','Smoothie','Fruit',55,12,0.6,0.2,0,10,15],
   ['sports','Sports drink','Lucozade, Powerade',27,6.5,0,0,0,0,0],['squash','Squash','Diluted',4,0.8,0,0,0,0,0],['kombucha','Kombucha','',15,3.5,0,0,3,0,0]];
 const P4OSZ=[['glass',250,'Glass'],['can',330,'Can'],['bottle',500,'Bottle'],['pint',568,'Pint']];
-const P4D={open:null,oth:null,osz:'glass',alc:null,ocus:false,ot:'',obusy:false,oit:null,omsg:''};
+ICO['chevron-left']=ICO['chevron-left']||'<path d="m15 18-6-6 6-6"/>';ICO['clock']=ICO['clock']||'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>';let P4V2=true;const P4D={view:'main',n:null,last:null,top:false,open:null,oth:null,osz:'glass',alc:null,ocus:false,ot:'',obusy:false,oit:null,omsg:''};
 const p4IsTea=n=>/\btea\b|herbal|matcha|chai|rooibos/i.test(n)&&!/coffee|latte|cappuccino|americano|espresso|mocha|flat white/i.test(n);
 function p4Cat(it){if(p3IsAlc(it))return 'alc';const n=String(it.name||'');if(/energy/i.test(n))return 'oth';if(it.src==='coffee'||/coffee|latte|cappuccino|americano|espresso|mocha|flat white|macchiato|cortado|hot chocolate/i.test(n)||p4IsTea(n))return p4IsTea(n)?'tea':'cof';return 'oth'}
 // short name for a tile: "Medium double cappuccino with super valu almond no sugar milk" -> Double cappuccino / Medium · almond milk
@@ -9700,6 +9704,29 @@ p1DrinksDraw=function(){const host0=document.querySelector('#p1Host .ksheet');co
     ${list(othT)}`;
   const alcBody=P4AG.map(([l,rx],gi)=>{const idx=ALC.map((a,i)=>i).filter(i=>P4AG.findIndex(g=>g[1].test(ALC[i][0]))===gi);return idx.length?`<span class="label">${l}</span><div class="p3picks p4picks">${idx.map(i=>p3Pick(`data-p4alc="${i}"`,`${esc(ALC[i][0])}<small>${ALC[i][1]} standard</small>`,P4D.alc===i)).join('')}</div>`:''}).join('')
     +(P4D.alc!=null?`<button type="button" class="primary p3coflog p4log" data-alc="${P4D.alc}">Log it<small class="num">${esc(ALC[P4D.alc][0])} · ${ALC[P4D.alc][1]} standard</small></button>`:'')+list(alcT);
+  if(P4V2){const n=(d.food||[]).length;if(P4D.n!=null&&n>P4D.n&&p3IsDrink(d.food[n-1])){const nx=d.food[n-1];P4D.last={ix:n-1,name:nx.name};P4D.view='main';P1C.type=null;P4D.oth=null;P4D.alc=null;P3DS.custom=false;P4D.ocus=false;P4D.top=true}
+    else if(P4D.n!=null&&n<P4D.n)P4D.last=null;P4D.n=n;
+    const v=P4D.view||'main';const X=`<button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button>`;
+    if(v!=='main'){const T={cof:['Coffee or tea',cofBody],oth:['Other drink',othBody],alc:['Alcohol',alcBody]}[v];
+      p1Sheet(`<div class="kshead p4subh"><button type="button" class="p4back" data-p4go="main" aria-label="Back to Drinks">${ico('chevron-left')}</button><div><h2>${T[0]}</h2><small class="ds">Pick it, then Log it</small></div>${X}</div>${p4TimeBar()}<section class="p1blk p4pick">${T[0]==='Coffee or tea'?T[1].replace(list(cofT),''):T[0]==='Other drink'?T[1].replace(list(othT),''):T[1].replace(list(alcT),'')}</section>`);
+      const h=document.querySelector('#p1Host .ksheet');if(h)h.scrollTop=0;return}
+    const cafAll=cofT.concat(othT).reduce((a,x)=>a+(+x.caffeine||0),0);
+    const kind=x=>p4Cat(x);const all=drinks.slice().sort((a,b)=>(tmin(a.at)||0)-(tmin(b.at)||0));
+    const row=x=>{const nm=p4Name(x);const kc=kind(x);const meas=kc==='alc'?`${+x.sd||0} std`:(+x.caffeine||0)>=10?`${Math.round(+x.caffeine)} mg`:`${Math.round(+x.kcal||0)} kcal`;const on=keys.has(String(x.name).toLowerCase());
+      return `<div class="p4dr${P4D.last&&P4D.last.ix===x.ix?' p4new':''}"><span class="p4fi${kc==='alc'?' alc':''}">${p4Ico(kc)}</span><div class="p4lt"><b>${esc(nm.t)}</b><small>${esc([nm.s,meas].filter(Boolean).join(' · '))}</small></div><span class="p4tp num">${esc(x.at||'')}</span><button type="button" class="p3dstar${on?' on':''}" data-p3dfav="${x.ix}" aria-pressed="${on}" aria-label="${on?'Remove from':'Save to'} favourites">${ico('star')}</button><button type="button" class="x" data-del-food="${x.ix}" data-p1redraw aria-label="Remove">${ico('x')}</button></div>`};
+    const L_=P4D.last&&(d.food||[])[P4D.last.ix];const just=L_?(()=>{const nm=p4Name(L_);return `<div class="p4just" role="status"><span class="p4jt">${ico('check')}</span><span class="p4jx"><b>Added ${esc(nm.t)}</b><small>${esc([nm.s,L_.at?'at '+L_.at:''].filter(Boolean).join(' · '))}</small></span><button type="button" data-del-food="${P4D.last.ix}" data-p1redraw>Undo</button></div>`})():'';
+    const bar=(p,col)=>`<i class="p4sb"><i style="width:${Math.max(0,Math.min(100,p))}%;background:${col}"></i></i>`;
+    p1Sheet(`<div class="kshead"><div><h2>Drinks</h2><small class="ds">Today</small></div>${X}</div>
+    <section class="p1blk p4sum"><div class="p4sg">
+      <div><span class="p4sl">${ico('droplet')} Water</span><b class="num">${f.t}<small> L</small></b><small class="ds">of ${tg.lo} L</small>${bar(pct,'var(--k-sky,#7FD3FF)')}</div>
+      <div><span class="p4sl">${ico('coffee')} Caffeine</span><b class="num">${cafAll}<small> mg</small></b><small class="ds">${lastC?'last '+esc(lastC):'none yet'}</small>${bar(cafAll/4,cafAll>400?'var(--k-amber,#F2B84B)':'var(--k-violet,#B9A0FF)')}</div>
+      ${alcOn()?`<div><span class="p4sl">${ico('wine')} Alcohol</span><b class="num">${sdT}<small> std</small></b><small class="ds">${wk}${lim?` of ${lim}`:''} this week</small>${bar(lim?wk/lim*100:0,'var(--k-pink,#F07BC0)')}</div>`:''}</div>
+      <div class="p3dwb">${f.w>0?`<button type="button" class="p3dwm" data-p1w="-0.25" aria-label="Take off 250 ml">−</button>`:''}${[[.25,'250 ml','Glass'],[.5,'500 ml','Small bottle'],[.75,'750 ml','Bottle'],[1,'1 L','Litre']].map(([v,m,l])=>`<button type="button" data-p1w="${v}"><b>+${m}</b><small>${l}</small></button>`).join('')}</div></section>
+    ${just}${p4TimeBar()}${favs}
+    <div class="p4add">${[['cof','coffee','Coffee or tea'],['oth','cup-soda','Other drink']].concat(alcOn()?[['alc','wine','Alcohol']]:[]).map(([id,ic,l])=>`<button type="button" data-p4go="${id}">${ico(ic)}<b>${l}</b><small>›</small></button>`).join('')}</div>
+    <section class="p1blk p4today"><div class="p4fh"><b>Today</b><small class="ds num">${all.length}</small></div>${all.length?all.map(row).join(''):'<p class="ds p4none">Nothing yet. Water goes on the bar above.</p>'}</section>
+    <p class="p3dnote p4foot">${ico('check')} Everything here goes in your Food log too, counted once.</p>`);
+    const h=document.querySelector('#p1Host .ksheet');if(h){h.scrollTop=P4D.top?0:sc;P4D.top=false}return}
   p1Sheet(`<div class="kshead"><div><h2>Drinks</h2><small class="ds">Today</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
   <section class="p1blk p3dw"><div class="p3dwh"><span class="p3dwt">${ico('droplet')} Water</span><b class="num">${f.t}<small> of ${tg.lo} L</small></b><b class="num p3dwp">${pct}%</b></div>
     ${p3Bar(pct,'var(--k-sky,#4ea3d9)','dsheet')}
@@ -9729,6 +9756,22 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
   if(x=c('[data-fvdel]')){stop();const l=kuzSaved().slice();const u=l.splice(+x.dataset.fvdel,1)[0];await kuzSaveList(l);toast(`${u?u.name:'Dish'} taken out of favourites`);if(!l.length)FV.edit=false;fvDraw();render();return}
   if(x=c('[data-fvquick]')){stop();const u=kuzSaved()[+x.dataset.fvquick];if(!u)return;const m=FV.meal;await addFood(kuzPaste(u.items.map(i=>{const o=clone(i);delete o.ix;delete o.at;return o}),m,p3AtFor(m)));try{P2OPEN.add(m)}catch(z){}
     toast(`Added ${u.name} to ${m.toLowerCase()}`,2500);render();fvDraw();return}},true);
+// 72: Drinks on the Food page: favourites one tap away, what you just added shows at the top of the card
+const _p4FDH=p3FoodDrinksHTML;p3FoodDrinksHTML=function(k){if(!P4V2)return _p4FDH(k);const d=D()[k]||{};const today=k===iso(todayDate());const f=p3Fluid(d);let tg=null;try{tg=p1WaterTarget().lo}catch(e){}
+  const its=(d.food||[]).map((x,ix)=>({...x,ix})).filter(x=>p3IsDrink(x)&&!(/\bwater\b/i.test(x.name||'')&&!p3IsAlc(x))).sort((a,b)=>(tmin(a.at)||0)-(tmin(b.at)||0));
+  const fv=today?dFavs().slice(0,4):[];const caf=its.reduce((a,x)=>a+(+x.caffeine||0),0);const sd=Math.round(its.filter(p3IsAlc).reduce((a,x)=>a+(+x.sd||0),0)*10)/10;
+  const L_=P4D.flast&&P4D.flast.k===k&&(d.food||[])[P4D.flast.ix];
+  const row=x=>{const nm=p4Name(x);const kc=p4Cat(x);return `<div class="p4dr${L_&&P4D.flast.ix===x.ix?' p4new':''}"><span class="p4fi${kc==='alc'?' alc':''}">${p4Ico(kc)}</span><div class="p4lt"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:''}</div><span class="p4tp num">${esc(x.at||'')}</span><button type="button" class="x" data-p4fdel="${x.ix}" aria-label="Remove ${esc(x.name)}">${ico('x')}</button></div>`};
+  return `<article class="card p3fdr p4fdr"><div class="p4fdh"><span class="mico" aria-hidden="true">${ico('cup-soda')}</span><b>Drinks</b><span class="num ds">${[`${f.t} L${tg&&today?` of ${tg}`:''}`,caf?`${Math.round(caf)} mg`:'',sd?`${sd} std`:''].filter(Boolean).join(' · ')}</span></div>
+    ${L_?`<div class="p4just"><span class="p4jt">${ico('check')}</span><span class="p4jx"><b>Added ${esc(p4Name(L_).t)}</b><small>${esc([p4Name(L_).s,L_.at?'at '+L_.at:''].filter(Boolean).join(' · '))}</small></span><button type="button" data-p4fdel="${P4D.flast.ix}">Undo</button></div>`:''}
+    ${fv.length?`<div class="p4g2 p4fq">${fv.map((x,i)=>{const nm=p4Name(x);return `<button type="button" class="p4tile" data-p4fq="${i}" aria-label="Add ${esc(x.name)}"><b>${esc(nm.t)}</b><small>${esc(nm.s||' ')}</small><i aria-hidden="true">+</i></button>`}).join('')}</div>`:''}
+    ${today?`<button type="button" class="p4fall" data-p3ring="drinks">${ico('plus')} ${fv.length?'Something else':'Add a drink'}<small>${alcOn()?'coffee, tea, alcohol and more':'coffee, tea and more'}</small><span>›</span></button>`:''}
+    ${its.length?`<details class="p4fdl"${L_?' open':''}><summary>${its.length} drink${its.length>1?'s':''} today ${p3Chev()}</summary>${its.map(row).join('')}</details>`:''}
+    <p class="ds p3once">${ico('check')} Already inside the meal totals above, counted once.</p></article>`};
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-p4fq],[data-p4fdel]');if(!b||b.closest('#p1Host'))return;e.preventDefault();e.stopImmediatePropagation();const k=iso(todayDate());
+  if(b.dataset.p4fdel!=null){const food=clone((days[k]||{}).food||[]);const ix=+b.dataset.p4fdel;const it=food.splice(ix,1)[0];if(!it)return;await persistDay(k,{food});P4D.flast=null;toast(`Took off ${it.name}`);render();return}
+  const x=dFavs()[+b.dataset.p4fq];if(!x)return;const n=new Date();const it=clone(x);delete it.planRef;it.at=fmtT(n.getHours()*60+n.getMinutes());it.meal=p1MealFor(it.at);P3SKIP=true;await addFood([it],k);
+  P4D.flast={k,ix:((days[k]||{}).food||[]).length-1};clearTimeout(P4D.ft);P4D.ft=setTimeout(()=>{P4D.flast=null;if(tab()==='food')render()},20000);render()},true);
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}
@@ -9749,6 +9792,7 @@ async function p4OthRun(file){if(!sample||(!P4D.ot&&!file)){toast('Type the drin
     if(out&&out.name){P4D.oit=out}else P4D.omsg='Could not work that one out. Try different words.'}catch(e){P4D.omsg='Could not work that one out. Try again.'}P4D.obusy=false;p1DrinksDraw()}
 async function p4LogItem(it){const n=new Date();it.at=P1C.at||fmtT(n.getHours()*60+n.getMinutes());it.meal=p1MealFor(it.at);P3SKIP=true;await addFood([it],iso(todayDate()));toast(`${it.name} logged at ${it.at}`);P1C.at=null;p1DrinksDraw()}
 document.addEventListener('click',async e=>{const q=s=>e.target.closest&&e.target.closest(s);let x;if(!q('#p1Host'))return;
+  if(x=q('[data-p4go]')){e.stopImmediatePropagation();P4D.view=x.dataset.p4go;if(P4D.view==='main'){P1C.type=null;P4D.oth=null;P4D.alc=null;P3DS.custom=false;P4D.ocus=false}else P4D.last=null;P4D.top=true;p1DrinksDraw();return}
   if(x=q('[data-p4sec]')){e.stopImmediatePropagation();const id=x.dataset.p4sec;const was=(P4D.open!=null?P4D.open:(P1C.type||P3DS.custom?'cof':null));P4D.open=was===id?'':id;p1DrinksDraw();return}
   if(x=q('[data-p4oth]')){e.stopImmediatePropagation();P4D.ocus=false;P4D.oth=P4D.oth===x.dataset.p4oth?null:x.dataset.p4oth;if(P4D.oth==='kombucha'&&P4D.osz==='pint')P4D.osz='glass';p1DrinksDraw();return}
   if(x=q('[data-p4osz]')){e.stopImmediatePropagation();P4D.osz=x.dataset.p4osz;p1DrinksDraw();return}

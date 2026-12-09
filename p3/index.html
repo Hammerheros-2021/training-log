@@ -3100,6 +3100,38 @@ button.primary.p1btn,button.primary.p1btn .ki{color:#111!important}
 .fvtile .fvq{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;color:var(--k-pink,#e0559b);border:1px solid color-mix(in srgb,var(--k-pink,#e0559b) 45%,transparent);background:none;padding:0}
 .fvtile>i.p4del{right:10px}.fvnewt{flex-direction:row!important;align-items:center;justify-content:center!important;gap:6px!important;padding:9px 11px!important;border-style:dashed!important;color:var(--muted)!important}.fvnewt .ki{width:15px;height:15px}.fvnewt b{font-weight:500!important}
 .fvtile .fvtb small{white-space:normal;display:block}.fvtile .fvp{font-style:normal;color:var(--k-pink,#e0559b)}
+/* 72: Drinks sheet laid out like Food */
+.p4sum{padding:14px 14px 12px}.p4sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:12px;margin-bottom:12px}.p4sg>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.p4sl{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.p4sl .ki{width:13px;height:13px}
+.p4sg b{font-size:22px;font-weight:600;line-height:1.1}.p4sg b small{font-size:12px;font-weight:500;color:var(--muted)}.p4sg>div>small{font-size:11.5px}
+.p4sb{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,var(--text) 10%,transparent);margin-top:5px;overflow:hidden}.p4sb>i{display:block;height:100%;border-radius:3px}
+.p4sum .p3dwb{margin-top:0;display:flex;gap:6px}.p4sum .p3dwb button{flex:1;min-width:0;padding:9px 2px;min-height:0;border-radius:12px}.p4sum .p3dwb button b{font-size:13px;white-space:nowrap}.p4sum .p3dwb button small{display:none}.p4sum .p3dwb .p3dwm{flex:0 0 40px}
+.p4just{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--k-green,#34E3A0) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--k-green,#34E3A0) 40%,transparent);animation:p4in .35s ease}
+@keyframes p4in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.p4jt{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--k-green,#34E3A0);color:#0b1a12}.p4jt .ki{width:15px;height:15px}
+.p4jx{flex:1;min-width:0;display:flex;flex-direction:column}.p4jx b{font-size:14px}.p4jx small{font-size:12px;color:var(--muted)}
+.p4just button{flex:none;border:0;background:none;color:#5B6CFF;font:inherit;font-weight:600;font-size:14px;padding:6px 4px}
+.p4add{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.p4add button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;text-align:left}
+.p4add button .ki{width:20px;height:20px;color:var(--k-sky,#7FD3FF)}.p4add button b{font-size:13.5px;font-weight:600;line-height:1.2}.p4add button small{position:absolute;right:12px;top:10px;font-size:18px;color:var(--muted)}
+.p4today{padding:12px 14px 4px}.p4today .p4fh{margin-bottom:4px}
+.p4dr{display:grid;grid-template-columns:30px 1fr auto 26px 24px;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.p4dr .p4fi.alc{background:color-mix(in srgb,var(--k-pink,#F07BC0) 16%,transparent);color:var(--k-pink,#F07BC0)}
+.p4tp{font-size:13px;font-weight:600;color:var(--muted)}.p4tp .ki{width:12px;height:12px;color:var(--k-sky,#7FD3FF)}
+.p4dr .p3dstar,.p4dr .x{width:26px;height:30px;display:grid;place-items:center;border:0;background:none;color:var(--muted);padding:0}.p4dr .p3dstar.on{color:#F2B94B}.p4dr .p3dstar.on svg{fill:currentColor}.p4dr .ki{width:15px;height:15px}.p4dr .p4fi{width:30px;height:30px}.p4dr .p4lt b{font-size:13.5px}
+.p4dr.p4new{margin:0 -8px;padding:10px 8px;border-radius:12px;background:color-mix(in srgb,var(--k-green,#34E3A0) 10%,transparent);border-top-color:transparent}
+.p4none{margin:6px 0 12px;font-size:13px}
+.p4subh{align-items:center}.p4back{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--text);margin-right:10px}.p4back .ki{width:18px;height:18px}
+.p4pick{padding:14px 16px}
+/* 72: skipped session shows on the Day card */
+.kqAskipped .kqAph{filter:saturate(.35) brightness(.8)}.kqAflag{position:absolute;top:12px;left:12px;z-index:2;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.02em;padding:4px 10px;border-radius:999px;background:var(--k-amber,#F2B84B);color:#1d1606}
+.kqAskipped>.shead{position:relative}.kqAskipped .kqAln{display:none}.kqAskip{flex:none;width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--k-amber,#F2B84B) 22%,transparent);color:var(--k-amber,#F2B84B);margin-right:8px}.kqAskip .ki{width:13px;height:13px}
+.kqAskipped .kqAst .kqAns{display:inline-flex;align-items:center;flex:1;color:var(--muted)}.kqAskipped .kqAst .kqAns b{color:var(--text);margin-right:4px}
+/* 72: Drinks card on Food */
+.p4fdr{padding:14px 16px}.p4fdh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.p4fdh b{font-size:17px}.p4fdh .num{margin-left:auto;font-size:13px}.p4fdh .mico .ki{width:20px;height:20px}
+.p4fq{margin:0 0 8px}.p4fall{display:flex;align-items:center;gap:8px;width:100%;padding:11px 12px;border-radius:13px;border:1px dashed var(--line);background:none;color:var(--text);font:inherit;font-size:14px;font-weight:600;text-align:left}.p4fall .ki{width:15px;height:15px;color:var(--k-sky,#7FD3FF)}.p4fall small{font-weight:400;font-size:12px;color:var(--muted);flex:1;min-width:0}.p4fall span{color:var(--muted)}
+.p4fdl{margin-top:10px}.p4fdl summary{list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted);padding:6px 0;cursor:pointer}.p4fdl summary::-webkit-details-marker{display:none}.p4fdl[open] summary .ki{transform:rotate(180deg)}
+.p4fdr .p4dr{grid-template-columns:30px 1fr auto 26px}
 </style>
 </head>
 <body class="kloading">
