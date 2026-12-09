@@ -306,7 +306,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 3. Glencar source is a small landscape shot, so it is upscaled; swap for a portrait phone shot when Darren has one.
 
 ## 72. Drinks like Food, drinks on the Food page, skipped sessions show on the Day card (Darren, 9 Dec evening)
-- Status: BUILT, not pushed. Previews sent 9 Dec. Waiting for Darren's yes.
+- Status: PUSHED 9 Dec 2026 (p107), Darren said yes after the previews.
 1. Drinks sheet laid out like Food: a summary card (Water L, Caffeine mg with last time, Alcohol std and this week), water buttons, the Had it time bar, Favourites (2 across, tabs), then three buttons: Coffee or tea, Other drink, Alcohol. Each opens its own page with Back; Log it brings you straight back.
 2. After any drink is logged: a green "Added Cola · Pint · 568 ml at 21:39 · Undo" strip at the top, and that row lit up in the Today list (all drinks in time order, with star and x).
 3. Food page: the Drinks card now has your top 4 drink favourites (one tap adds, same Added strip with Undo) and "Something else" that opens the Drinks sheet. Today's drinks fold under it.
@@ -323,7 +323,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Checks: batch69a.py updated (Added strip, row lit up, back to Drinks after Log it). Quick full set: no new fails once the Food card's small line was shortened.
 
 ## 73. Keel load-up screen (Darren, 9 Dec)
-- Status: BUILT, not pushed. Preview video sent 9 Dec.
+- Status: PUSHED 9 Dec 2026 (p107), Darren said yes after the preview video.
 - Full-screen Fowley's Falls photo (more of its green showing, 9 Dec) fades in behind, the keel word rises out of a blur, the gradient line draws round it, a thin gradient bar slides while loading, then it all lifts away into the app (at least 1.6 s so the line finishes). Sign-in skips it straight away. Light look has a pale version. Reduced-motion users get no animation.
 
 ## Quality check (4 Dec)
