@@ -306,7 +306,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 3. Glencar source is a small landscape shot, so it is upscaled; swap for a portrait phone shot when Darren has one.
 
 ## 75. Load-up smoother, skipped card tidy (Darren, 9 Dec late)
-- Status: BUILT, not pushed. Preview sent 9 Dec.
+- Status: PUSHED 9 Dec 2026 (p108), Darren said yes after the previews.
 1. Load-up no longer clunky: a blurred copy of Fowley's Falls is in the page so the screen is never blank, the sharp photo fades over it once loaded (and is preloaded), the screen clears as soon as Today is drawn (not 0.9 s later), and the keel word flies into the header logo instead of vanishing. Header logo hidden until it lands, so there are never two.
 2. Plan card: when skipped, just the yellow Skipped flag top right (it covered "Hyrox" before); no status row. Tap the flag to put it back on the plan.
 3. Koach on a skipped day says only the day-off line; the niggle note ("no sprints or jumps in class") no longer shows under "Day off training."
