@@ -3136,7 +3136,7 @@ button.primary.p1btn,button.primary.p1btn .ki{color:#111!important}
 html[data-look] #app .kqlogbar.kq4{grid-template-columns:1fr 1.4fr 1fr 1fr!important}.kqlogbar .kqdrb svg{color:var(--k-sky,#7FD3FF)}html[data-look="keellight"] .kqlogbar .kqdrb svg{color:#2a8fc4}
 /* 72b: totals card top line, compact drinks card */
 .p1ftot .kqtop{justify-content:flex-start;gap:6px}.p4tpills{gap:4px!important}.p4tpills{display:flex;align-items:center;gap:5px;flex:1;min-width:0;flex-wrap:nowrap}
-.p1ftot .kqtop .kqinfo{position:static!important;flex:none}.p4tpills .p3nwb .ki{display:none!important}.p4tpills>*{flex:none;white-space:nowrap;margin:0!important;font:600 11px var(--font-body,inherit)!important;padding:4px 6px!important;letter-spacing:-.01em;gap:3px!important;border-radius:999px!important;min-height:0!important;line-height:1.3!important}
+.p1ftot .kqtop .kqinfo{position:static!important;flex:none}.p4tpills .p3nwb .ki{display:none!important}.p4tpills .p3nwb b,.p4tpills .p3nwb span{font:inherit!important;line-height:inherit!important;color:inherit!important}.p4tpills>*{height:24px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important}.p4tpills .p4hl{height:24px!important}.p4tpills .p3nwb.hi,.p4tpills .p3nwb.lo{gap:3px!important}html[data-look] .p4tpills .kqfastp{font-size:11px!important}html[data-look] .p4tpills .p3nwb.hi{color:#e5484d!important}html[data-look] .p4tpills .p3nwb.lo{color:var(--k-amber,#F2B84B)!important}html[data-look="keellight"] .p4tpills .p3nwb.lo{color:#b07a12!important}.p4tpills .p4hl span{padding:0 6px!important;height:100%;display:inline-flex;align-items:center}.p4tpills>*{flex:none;white-space:nowrap;margin:0!important;font:600 11px var(--font-body,inherit)!important;padding:4px 6px!important;letter-spacing:-.01em;gap:3px!important;border-radius:999px!important;min-height:0!important;line-height:1.3!important}
 .p4tpills .p3nwb .ki{width:12px!important;height:12px!important}.p1ftot .kqtop .kqinfo{flex:none;margin-left:auto}
 .p4sg>div>small{white-space:nowrap}
 .p4fdr{padding:12px 0 10px!important}.p4fdr .p4fdh{padding:0 16px;margin-bottom:10px}.p4fdr .p4fdh b{font-size:16px}.p4fdr .p4just{margin:0 16px 10px}
@@ -3148,9 +3148,9 @@ html[data-look="keellight"] .p4tpills .p4wat{color:#1f7fb3!important}
 /* 73: Keel load-up screen. Waterfall fades in behind, the word rises, the line draws round it, then it all lifts away into the app */
 #kintro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#06070B;transition:opacity .6s ease,visibility .6s}
 html[data-look="keellight"] #kintro{background:#F3F4F7}
-#kintro .kiBg{position:absolute;inset:-4%;background:url(/p3/img/fowleysfalls.jpg) center/cover no-repeat;opacity:0;filter:saturate(.8);animation:kiBg 2.6s cubic-bezier(.2,.7,.2,1) forwards}
-#kintro .kiBg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(6,7,11,.35),rgba(6,7,11,.92) 70%)}
-html[data-look="keellight"] #kintro .kiBg{filter:saturate(.6) brightness(1.15)}html[data-look="keellight"] #kintro .kiBg::after{background:radial-gradient(ellipse at 50% 45%,rgba(243,244,247,.55),rgba(243,244,247,.95) 70%)}
+#kintro .kiBg{position:absolute;inset:-4%;background:url(/p3/img/fowleysfalls.jpg) center/cover no-repeat;opacity:0;filter:saturate(1.25) brightness(1.1);animation:kiBg 2.6s cubic-bezier(.2,.7,.2,1) forwards}
+#kintro .kiBg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(6,7,11,.45) 0,rgba(6,7,11,.2) 30%,rgba(6,7,11,.7) 85%)}
+html[data-look="keellight"] #kintro .kiBg{filter:saturate(1.15) brightness(1.15)}html[data-look="keellight"] #kintro .kiBg::after{background:radial-gradient(ellipse at 50% 42%,rgba(243,244,247,.7) 0,rgba(243,244,247,.35) 30%,rgba(243,244,247,.75) 85%)}
 #kintro .kiGlow{position:absolute;width:70vmin;height:70vmin;border-radius:50%;background:conic-gradient(from 0deg,#E23D9E,#5B6CFF,#34E3A0,#E23D9E);filter:blur(60px);opacity:0;animation:kiGlow 2.4s ease .3s forwards,kiSpin 9s linear infinite}
 #kintro .kiMark{position:relative;width:min(58vw,250px);animation:kiRise .9s cubic-bezier(.2,.8,.2,1) both}
 #kintro .kiwm{display:block;width:100%;height:auto;overflow:visible}
@@ -3168,6 +3168,7 @@ html[data-look="keellight"] #kintro .kiBar{background:rgba(0,0,0,.08)}
 @keyframes kiPulse{0%,100%{filter:drop-shadow(0 0 0 rgba(91,108,255,0))}50%{filter:drop-shadow(0 0 14px rgba(91,108,255,.55))}}
 @keyframes kiSlide{from{left:-40%}to{left:100%}}
 @media (prefers-reduced-motion:reduce){#kintro *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+html[data-look] .p4tpills .p4hl span.h{color:#e5484d!important}html[data-look] .p4tpills .p4hl span.l{color:var(--k-amber,#F2B84B)!important}html[data-look="keellight"] .p4tpills .p4hl span.l{color:#b07a12!important}html[data-look] .p4tpills .p4hl{border-color:color-mix(in srgb,#e5484d 45%,transparent)!important}
 </style>
 </head>
 <body class="kloading">
