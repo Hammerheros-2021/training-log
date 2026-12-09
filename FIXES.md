@@ -265,6 +265,17 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 4. Wrong ring colours: fixed in 66, his phone was still on an older version. A tab left open now loads the new version by itself when you come back after a minute away, unless something is open or half done.
 - New check: tools/qa/batch68.py.
 
+## 70. Guided voice: OpenAI shuts off gpt-4o-mini-tts on 6 Jan 2027 (noted 9 Dec)
+- Status: NOT BUILT. Must be live by Mon 4 Jan 2027 at the latest (shut-off is Wed 6 Jan). Banked with the next batch; preview and push as normal.
+- Why: api/tts.js (Recover breathing and mobility follow-along, the "calm Irish voice") calls OpenAI /v1/audio/speech with model gpt-4o-mini-tts (TTS_MODEL env var, default gpt-4o-mini-tts). OpenAI email 8 Dec: tts-1, tts-1-hd and gpt-4o-mini-tts switch off 6 Jan 2027; recommended replacement is gpt-realtime-2.1-mini (Realtime API, not a drop-in on the same endpoint).
+- If Azure keys (AZURE_SPEECH_KEY, AZURE_SPEECH_REGION) are set in Vercel, Azure (en-IE Emily/Connor) is already the main voice and OpenAI is only the fallback. If not, OpenAI is the only server voice and it will fail on 6 Jan (app then drops to the phone's own voice).
+1. Check Vercel env: Azure keys set? TTS_MODEL set?
+2. Make Azure Irish voices the main voice (code already there; free tier covers normal use). Set the keys if missing.
+3. Move the OpenAI fallback off gpt-4o-mini-tts to gpt-realtime-2.1-mini (audio-out only), keep the Irish STYLE instructions and the marin/cedar voices if supported; drop TTS_MODEL default.
+4. Clear the tts-v3 cache key (bump to tts-v4) so old clips aren't mixed with the new voice.
+5. Test both voices (male/female) on a phone, both looks; check the fallback to the phone voice still works.
+- Not affected: hold-to-talk transcription (api/transcribe.js uses gpt-transcribe).
+
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
 - tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).
