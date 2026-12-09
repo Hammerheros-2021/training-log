@@ -295,6 +295,8 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 4. New Other drinks section: cola, diet or zero cola, lemonade, other fizzy, orange and apple juice, milk, smoothie, sports drink, squash, kombucha, or Something else (Koach works it out from words or a photo). Sizes Glass 250, Can 330, Bottle 500, Pint 568 ml. Counts towards water, calories and caffeine. Named "Cola, 568 ml" (the word pint made it count as alcohol).
 5. Alcohol: grouped Beer and cider / Wine / Spirits and more, tap to pick, then Log it. No "usual" row.
 6. Sections open one at a time. Coffee header counts coffee and tea only.
+7. Favourites layouts A (tabs and 2 across, first 6 then All), B (swipe rows), C (3 across) built to compare; Edit removes; drink favourites up to 40. Waiting for Darren's pick (George recommends A).
+8. Food favourites in the same style (meal tabs, 2 across, + adds straight to the meal you came from, tap the dish to change it first, Edit, New dish). Old list kept behind FVNEW until Darren picks.
 - New check: tools/qa/batch69a.py. Quick full set: no new fails (old ones only: picks not blue elsewhere, large-text cut-offs).
 
 ## Quality check (4 Dec)
