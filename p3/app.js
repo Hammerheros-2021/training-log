@@ -9541,6 +9541,7 @@ window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closes
 
 // ===== 7 Dec: Koach message written on the photo (option B) =====
 try{PMDARK.splice(1,0,'fowleysfalls');PMLIGHT.splice(1,0,'fowleysfalls');PMPOS.fowleysfalls='50% 62%'}catch(e){}
+try{['glencar','gleniff','schoolhouse'].forEach((n,i)=>{PMDARK.splice(3+i*3,0,n);PMLIGHT.splice(2+i*2,0,n)});Object.assign(PMPOS,{glencar:'40% 40%',gleniff:'50% 45%',schoolhouse:'55% 50%'});PMFORCE['2026-12-10']='glencar'}catch(e){}
 function pmMsgText(){const now=new Date(),hr=now.getHours();const k=iso(todayDate());const d=(typeof D==='function'?D():days)[k]||{};
   let name='';try{name=(userName()||'').split(/\s+/)[0]}catch(e){}
   const greet=(hr<12?'Morning':hr<17?'Afternoon':'Evening')+(name?' '+name:'')+'.';
