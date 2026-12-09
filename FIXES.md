@@ -312,6 +312,9 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 3. Food page: the Drinks card now has your top 4 drink favourites (one tap adds, same Added strip with Undo) and "Something else" that opens the Drinks sheet. Today's drinks fold under it.
 4. Plan Day card: a skipped session gets an amber Skipped flag on the photo, a faded photo and "Skipped · you chose not to do it · Undo". Undo puts it back on the plan.
 5. Hyrox class: the line under the title no longer repeats it ("Your fixed morning class"); it says "Hard session, 7 to 9 out of 10 · 45 to 60 min".
+6. Plan: Koach's headline no longer repeats the session name ("Hyrox class today."); it gives the advice ("Do your Hyrox class, but ease off a notch.") or "Day off training." when skipped.
+7. Food: drinks no longer make their own Snack card; meal cards leave drinks out (water and shakes stay) and the Drinks card holds them, with its kcal in the header.
+8. Food log bar: fourth button, a cup, opens Drinks (preview, KQDRB on).
 - Checks: batch69a.py updated (Added strip, row lit up, back to Drinks after Log it). Quick full set: no new fails once the Food card's small line was shortened.
 
 ## Quality check (4 Dec)
