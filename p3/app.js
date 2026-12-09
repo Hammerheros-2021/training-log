@@ -9779,7 +9779,10 @@ function p4FoodTop(){if(!P4V2||tab()!=='food'||fView!=='today')return;const m=do
   const fp=top.querySelector('.kqfastp');if(fp)box.appendChild(fp);
   box.insertAdjacentHTML('beforeend',`<button type="button" class="kqchip p4tp1" data-p3ring="drinks" aria-label="Water ${f.t} litres. Open drinks">💧 ${Math.round(f.t*10)/10} L</button>`);
   const pl=mac.querySelector('[data-kqplants]');if(pl){pl.textContent=pl.textContent.replace(' plants','');pl.classList.add('p4tp1');box.appendChild(pl)}
-  mac.querySelectorAll('.p3nwb.hi,.p3nwb.lo').forEach(b=>{b.classList.add('p4tp1');box.appendChild(b)});
+  const hb=mac.querySelector('.p3nwb.hi'),lb=mac.querySelector('.p3nwb.lo');
+  if(hb&&lb){const nh=hb.querySelector('b').textContent,nl=lb.querySelector('b').textContent;const b=document.createElement('button');b.type='button';b.className='p3nwb p4tp1 p4hl';b.setAttribute('data-p3nw','');b.setAttribute('aria-label',`${nh} too high, ${nl} low`);
+    b.innerHTML=`<span class="h">${ico('triangle-alert')}${nh}</span><span class="l">${ico('trending-down')}${nl}</span>`;box.appendChild(b);hb.remove();lb.remove()}
+  else [hb,lb].forEach(b=>{if(b){b.classList.add('p4tp1');box.appendChild(b)}});
   const ch=mac.querySelector('.kqchips');if(ch&&!ch.children.length)ch.remove();
   const dr=m.querySelector(':scope > article.p4fdr');const ml=m.querySelector(':scope > article.p1meals');if(dr&&ml)ml.insertAdjacentElement('beforebegin',dr)}
 kqFoodPage=(function(old){return function(){const r=old.apply(this,arguments);try{p4FoodTop()}catch(e){}return r}})(kqFoodPage);

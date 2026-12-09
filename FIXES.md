@@ -317,6 +317,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 8. Food log bar stays camera, mic, star (Darren: leave it as it was; drinks button tried and dropped).
 9. Food totals card: Fasted, water (opens Drinks), plants and high/low pills in one line at the top beside the i; under the bars only What to eat and the tabs.
 10. Food: the Drinks card sits above the meals (never below food), compact: favourites in one sideways row with Something else at the end, today's drinks folded.
+10b. High and low: each its own pill ("1 high", "3 low"); when both, one split pill with a warning 1 and a down-arrow 3 so the line still fits at 360.
 11. Drinks sheet: alcohol reads 0/17 this week on one line.
 - Checks: batch69a.py updated (Added strip, row lit up, back to Drinks after Log it). Quick full set: no new fails once the Food card's small line was shortened.
 
