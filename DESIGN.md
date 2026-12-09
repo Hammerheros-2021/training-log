@@ -168,3 +168,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 8 Dec: on time bars the actual times must be easy to read with a thumb on the bar: big, and clear above the handle.
 - 8 Dec: hours slept is the important number: biggest, in light violet (deeper violet in light). In bed (moon) left, Woke (sun) right, smaller. Darren picked violet over the Keel gradient.
 - 9 Dec: Drinks sheet. Favourites must be grouped by kind and look like a clean menu (short name, small detail line, one tap), not long sentences. Other drinks (fizzy, juice, milk etc.) get their own section. The Had it time is the time bar, never a wheel.
+- 9 Dec: favourites (drinks and food) are compact tiles, 2 across, with tabs by kind or meal, first 6 then All; one tap adds. Switcher tabs must fit their words (Breakfast was squeezed).
