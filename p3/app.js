@@ -9633,4 +9633,98 @@ p1Sheet=(function(old){return function(h){const r=old.apply(this,arguments);if(!
 // 4: the sleep bar stays unset until you touch it
 function kqSleepOff(host){const el=host.querySelector('[data-p3tmb="ci-sleep"]');if(!el)return;el.classList.add('kqoff');const v=el.querySelector('.p3tmbv'),t=el.querySelector('.p3tmbr');if(v)v.textContent='–';if(t){t.textContent=P1.ci&&P1.ci.prevBW?'Same as before? Tap the moon. If not, drag.':'Drag the moon and the sun'}}
 function kqSleepOn(host){const el=host.querySelector('[data-p3tmb="ci-sleep"].kqoff');if(!el)return;el.classList.remove('kqoff');p3TmbPaint(el);}
+// ================= 69a (9 Dec): Drinks sheet, cleaner. One "Had it" time bar, Favourites by kind as tiles, Coffee and tea / Other drinks / Alcohol picked with taps, no wheels =================
+ICO['cup-soda']=ICO['cup-soda']||ICO['glass-water'];
+// other drinks, per 100 ml: id, name, hint, kcal, carbs, protein, fat, caffeine, calcium, vitC
+const P4OTH=[['cola','Cola','Pepsi, Coke',42,10.6,0,0,10,0,0],['dcola','Diet or zero cola','No sugar',0.4,0,0,0,12,0,0],['lemonade','Lemonade','7Up, Sprite',22,5.4,0,0,0,0,0],['fizzy','Orange or other fizzy','Fanta, Club',30,7.2,0,0,0,0,0],
+  ['oj','Orange juice','',45,10.4,0.7,0.1,0,11,30],['aj','Apple juice','',46,11.3,0.1,0,0,7,1],['milk','Glass of milk','Low-fat',46,4.8,3.5,1.7,0,124,0],['smoothie','Smoothie','Fruit',55,12,0.6,0.2,0,10,15],
+  ['sports','Sports drink','Lucozade, Powerade',27,6.5,0,0,0,0,0],['squash','Squash','Diluted',4,0.8,0,0,0,0,0],['kombucha','Kombucha','',15,3.5,0,0,3,0,0]];
+const P4OSZ=[['glass',250,'Glass'],['can',330,'Can'],['bottle',500,'Bottle'],['pint',568,'Pint']];
+const P4D={open:null,oth:null,osz:'glass',alc:null,ocus:false,ot:'',obusy:false,oit:null,omsg:''};
+const p4IsTea=n=>/\btea\b|herbal|matcha|chai|rooibos/i.test(n)&&!/coffee|latte|cappuccino|americano|espresso|mocha|flat white/i.test(n);
+function p4Cat(it){if(p3IsAlc(it))return 'alc';const n=String(it.name||'');if(/energy/i.test(n))return 'oth';if(it.src==='coffee'||/coffee|latte|cappuccino|americano|espresso|mocha|flat white|macchiato|cortado|hot chocolate/i.test(n)||p4IsTea(n))return p4IsTea(n)?'tea':'cof';return 'oth'}
+// short name for a tile: "Medium double cappuccino with super valu almond no sugar milk" -> Double cappuccino / Medium · almond milk
+function p4Name(it){let n=String(it.name||'').trim();const sub=[];
+  const sz=n.match(/^(small|medium|large|half|pint|glass|can|bottle|large can|small can)\s+(of\s+)?/i);
+  if(p3IsAlc(it)){if(+it.sd)sub.push(`${+it.sd} standard`);return {t:n,s:sub.join(' · ')}}
+  if(sz&&!/^(pint|glass|can|bottle)\b/i.test(sz[1])){sub.push(sz[1][0].toUpperCase()+sz[1].slice(1).toLowerCase());n=n.slice(sz[0].length)}
+  const of=n.match(/^(glass|can|bottle|pint|small can|large can)\s+of\s+/i);if(of){sub.push(of[1][0].toUpperCase()+of[1].slice(1).toLowerCase());n=n.slice(of[0].length)}
+  if(it.src==='drink'){const t=n.replace(/,?\s*\d+\s*ml$/i,'');const m2=String(it.qty||'').match(/(\d+)\s*ml/);const ss=[it.sz,m2?m2[1]+' ml':''].filter(Boolean).join(' · ');return {t,s:ss}}
+  const sug=n.match(/,?\s*(\d)\s*sugars?\b/i);if(sug){n=n.replace(sug[0],'');}
+  n=n.replace(/\bno sugar\b/ig,'').replace(/\s{2,}/g,' ').trim();
+  const w=n.match(/\s+with\s+(.+)$/i);if(w){n=n.slice(0,w.index);const m=w[1].toLowerCase();const k=['almond','oat','soya','soy','coconut','whole','skimmed','skim','low-fat','semi','lactose-free'].find(x=>m.includes(x));
+    sub.push(k?`${k.replace('soy','soya').replace('soyaa','soya')} milk`:m.replace(/\bmilk\b/,'').trim()+' milk')}
+  if(sug)sub.push(`${sug[1]} sugar`);
+  const ml=String(it.qty||'').match(/(\d+)\s*ml/);if(ml&&!of&&!/cup/.test(it.qty))sub.push(`${ml[1]} ml`);
+  n=n.replace(/\(.*?\)/g,'').trim();const ss=sub.join(' · ');return {t:n?n[0].toUpperCase()+n.slice(1):String(it.name),s:ss?ss[0].toUpperCase()+ss.slice(1):''}}
+function p4Ico(c){return ico(c==='alc'?'wine':c==='oth'?'cup-soda':c==='tea'?'coffee':'coffee')}
+function p4Row(x,keys){const nm=p4Name(x);const on=keys.has(String(x.name).toLowerCase());
+  return `<div class="p4li"><span class="num">${esc(x.at||'')}</span><div class="p4lt"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:''}</div><button type="button" class="p3dstar${on?' on':''}" data-p3dfav="${x.ix}" aria-pressed="${on}" aria-label="${on?'Remove from':'Save to'} favourites">${ico('star')}</button><button type="button" class="x" data-del-food="${x.ix}" data-p1redraw aria-label="Remove">${ico('x')}</button></div>`}
+function p4OthItem(){const o=P4OTH.find(x=>x[0]===P4D.oth);const s=P4OSZ.find(x=>x[0]===P4D.osz)||P4OSZ[0];if(!o)return null;const f=s[1]/100;
+  const it={name:`${o[1].replace(/^Glass of /,'')}, ${s[1]} ml`,qty:`${s[1]} ml`,sz:s[2],src:'drink',drink:true,est:true,micros:false,plants:[]};NK.forEach(k=>it[k]=0);
+  it.kcal=Math.round(o[3]*f);it.carbs=Math.round(o[4]*f*10)/10;it.protein=Math.round(o[5]*f*10)/10;it.fat=Math.round(o[6]*f*10)/10;it.caffeine=Math.round(o[7]*f);it.calcium=Math.round(o[8]*f);it.vitC=Math.round(o[9]*f);return it}
+const P4AG=[['Beer and cider',/lager|stout|cider|beer/i],['Wine',/wine|prosecco/i],['Spirits and more',/./]];
+function p4TimeBar(){const n=new Date();const now=Math.floor((n.getHours()*60+n.getMinutes())/5)*5;const min=Math.min(300,Math.max(0,now-120));const max=Math.max(now,min+60);
+  let a=P1C.at?tmin(P1C.at):null;if(a==null||a>max)a=max;if(a<min)a=min;const ticks=[];for(let h=Math.ceil(min/60/3)*3;h*60<max;h+=3)ticks.push(h*60);
+  return `<section class="p1blk p4when"><div class="p4wh"><span class="label">Had it</span><small class="ds" id="p4atNow">${a>=max?'Now':'Earlier today'}</small></div>${p3TBar('p4at',{min,max,step:5,a,fill:true,icA:'dot',labA:'Had it',ticks,onChange:(v,_,end)=>{P1C.at=v>=max?null:p3TmbFmt(v);const l=document.getElementById('p4atNow');if(l)l.textContent=v>=max?'Now':'Earlier today'}})}</section>`}
+p1DrinksDraw=function(){const host0=document.querySelector('#p1Host .ksheet');const sc=host0?host0.scrollTop:0;
+  const k=iso(todayDate());const d=D()[k]||{};const f=p3Fluid(d);const tg=p1WaterTarget();const pct=Math.round(f.t/tg.lo*100);
+  const food=(d.food||[]).map((x,ix)=>({...x,ix}));const drinks=food.filter(x=>p3IsDrink(x)&&!(/\bwater\b/i.test(x.name||'')&&!p3IsAlc(x)));
+  const cofT=drinks.filter(x=>['cof','tea'].includes(p4Cat(x))),othT=drinks.filter(x=>p4Cat(x)==='oth'),alcT=drinks.filter(x=>p4Cat(x)==='alc');
+  const fv=dFavs();P3US=fv;const keys=new Set(fv.map(x=>String(x.name).toLowerCase()));
+  const caf=cofT.reduce((a,x)=>a+(+x.caffeine||0),0);const lastC=cofT.concat(othT).filter(x=>x.at&&(+x.caffeine||0)>=20).map(x=>x.at).sort().pop();
+  const othMl=othT.reduce((a,x)=>a+p3DrinkMl(x),0);const sdT=Math.round(alcT.reduce((a,x)=>a+(+x.sd||0),0)*10)/10;let wk=0,lim=0;try{wk=alcWeek(k);lim=alcLimit()}catch(e){}
+  const c=COFFEE.find(x=>x[0]===P1C.type);const it=p1CofItem();const noMilk=c&&/energy|espresso|herbal|green/.test(c[0]);const ml=c?P3CML(c[0]):null;
+  const open=P4D.open!=null?P4D.open:(P1C.type||P3DS.custom?'cof':null);
+  const sec=(id,icon,title,sub,body)=>`<section class="p1blk p3dsec p4sec${open===id?' open':''}"><button type="button" class="p3dsh" data-p4sec="${id}" aria-expanded="${open===id}">${ico(icon)}<b>${title}</b><small class="num">${sub}</small>${p3Chev()}</button>${open===id?`<div class="p3dbody">${body}</div>`:''}</section>`;
+  const list=arr=>arr.length?`<div class="p4list"><span class="label">Today</span>${arr.map(x=>p4Row(x,keys)).join('')}</div>`:'';
+  // favourites, grouped by kind
+  const groups=[['cof','Coffee'],['tea','Tea'],['oth','Other drinks'],['alc','Alcohol']].map(([g,l])=>[l,fv.map((x,i)=>({x,i})).filter(o=>p4Cat(o.x)===g)]).filter(g=>g[1].length);
+  const favs=fv.length?`<section class="p1blk p4fav"><div class="p4fh">${ico('star')}<b>Favourites</b></div>${groups.map(([l,arr])=>`<span class="label">${l}</span><div class="p4ft">${arr.map(({x,i})=>{const nm=p4Name(x);return `<button type="button" data-p3us="${i}" aria-label="Log ${esc(x.name)}"><span class="p4fi">${p4Ico(p4Cat(x))}</span><span class="p4fn"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:''}</span><i aria-hidden="true">+</i></button>`}).join('')}</div>`).join('')}</section>`
+    :`<p class="p4hint ds">${ico('star')} Tap the star on a drink you've had to keep it here.</p>`;
+  // coffee and tea: tap the drink, then size, milk and sugar
+  const cofBody=`<div class="p3picks p4picks">${COFFEE.map(x=>p3Pick(`data-cof="${x[0]}"`,esc(x[1].split(' / ')[0].replace(', sugar-free',', no sugar')),P1C.type===x[0]&&!P3DS.custom)).join('')}${p3Pick('data-p3cus',`Something else<small>Koach works it out</small>`,!!P3DS.custom)}</div>
+    ${P3DS.custom?p3CustomHTML():c?`<div class="p4opt"><span class="label">Size</span>${p3Switch('data-p1="cofsize" data-v',Object.keys(CSIZE).map(v=>[v,`${ml[v][0]}<small>${ml[v][1]}</small>`]),P1C.size)}</div>
+      ${noMilk?'':`<div class="p4opt"><span class="label">Milk</span><div class="p4chips">${Object.entries(MILK).map(([v,m])=>`<button type="button" data-cofmilk="${v}" aria-pressed="${(P1C.milk||(c[3]?'semi':'none'))===v}">${esc(/^No /.test(m[0])?m[0]:m[0].replace(' milk',''))}</button>`).join('')}</div></div>`}
+      ${/energy/.test(c[0])?'':`<div class="p4opt"><span class="label">Sugar</span>${p3Switch('data-p1="cofsugar" data-v',[['0','None'],['1','1 sugar'],['2','2 sugars']],String(P1C.sugar||0))}</div>`}
+      <button type="button" class="primary p3coflog p4log" id="cofLog">Log it<small class="num">${caf>=0?`${it.caffeine} mg caffeine · ${it.kcal} kcal`:''}</small></button>`:''}
+    ${list(cofT)}${lastC&&p1Min(lastC)>=840?'<p class="p3dnote">Caffeine after 2 pm can still be working at bedtime.</p>':''}`;
+  // other drinks: tap the drink, then the size
+  const o=P4OTH.find(x=>x[0]===P4D.oth);const oi=p4OthItem();
+  const othBody=`<div class="p3picks p4picks">${P4OTH.map(x=>p3Pick(`data-p4oth="${x[0]}"`,`${esc(x[1])}${x[2]?`<small>${esc(x[2])}</small>`:''}`,P4D.oth===x[0]&&!P4D.ocus)).join('')}${p3Pick('data-p4ocus',`Something else<small>Koach works it out</small>`,P4D.ocus)}</div>
+    ${P4D.ocus?`<div class="p3cus"><div class="p3cusr"><input type="text" id="p4ocT" maxlength="80" placeholder="e.g. pint of Pepsi Max, iced latte, protein milk" value="${esc(P4D.ot)}"><label class="p3cusp" aria-label="Photo of the drink or its label">${ico('camera')}<input type="file" accept="image/*" capture="environment" id="p4ocF" hidden></label></div>
+      <button type="button" class="ghost p4work" data-p4ocgo ${P4D.obusy?'disabled':''}>${P4D.obusy?'Working it out…':'Work it out'}</button>${P4D.omsg?`<p class="p3dnote">${esc(P4D.omsg)}</p>`:''}
+      ${P4D.oit?`<button type="button" class="primary p3coflog p4log" data-p4oclog>Log it<small class="num">${esc(P4D.oit.name)} · ${P4D.oit.ml||250} ml · ${Math.round(P4D.oit.kcal||0)} kcal</small></button>`:''}</div>`
+    :o?`<div class="p4opt"><span class="label">Size</span>${p3Switch('data-p4osz',P4OSZ.map(s=>[s[0],`${s[2]}<small>${s[1]} ml</small>`]),P4D.osz)}</div>
+      <button type="button" class="primary p3coflog p4log" data-p4olog>Log it<small class="num">${oi.kcal} kcal${oi.caffeine?` · ${oi.caffeine} mg caffeine`:''}</small></button>`:''}
+    ${list(othT)}`;
+  const alcBody=P4AG.map(([l,rx],gi)=>{const idx=ALC.map((a,i)=>i).filter(i=>P4AG.findIndex(g=>g[1].test(ALC[i][0]))===gi);return idx.length?`<span class="label">${l}</span><div class="p3picks p4picks">${idx.map(i=>p3Pick(`data-p4alc="${i}"`,`${esc(ALC[i][0])}<small>${ALC[i][1]} standard</small>`,P4D.alc===i)).join('')}</div>`:''}).join('')
+    +(P4D.alc!=null?`<button type="button" class="primary p3coflog p4log" data-alc="${P4D.alc}">Log it<small class="num">${esc(ALC[P4D.alc][0])} · ${ALC[P4D.alc][1]} standard</small></button>`:'')+list(alcT);
+  p1Sheet(`<div class="kshead"><div><h2>Drinks</h2><small class="ds">Today</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  <section class="p1blk p3dw"><div class="p3dwh"><span class="p3dwt">${ico('droplet')} Water</span><b class="num">${f.t}<small> of ${tg.lo} L</small></b><b class="num p3dwp">${pct}%</b></div>
+    ${p3Bar(pct,'var(--k-sky,#4ea3d9)','dsheet')}
+    <div class="p3dws">${f.o||f.s?`Includes ${[f.o?`${Math.round(f.o*100)/100} L tea, coffee and other drinks`:'',f.s?`${f.s} L shakes`:''].filter(Boolean).join(' and ')}. `:''}${tg.why.length?(pct>=100?`You're there. Training day target.`:`Aim higher today: ${esc(tg.why.join(', '))}.`):''}</div>
+    <div class="p3dwb">${f.w>0?`<button type="button" class="p3dwm" data-p1w="-0.25" aria-label="Take off 250 ml">−</button>`:''}${[[.25,'250 ml','Glass'],[.5,'500 ml','Small bottle'],[.75,'750 ml','Bottle'],[1,'1 L','Litre']].map(([v,m,l])=>`<button type="button" data-p1w="${v}"><b>+${m}</b><small>${l}</small></button>`).join('')}</div></section>
+  ${p4TimeBar()}${favs}
+  ${sec('cof','coffee','Coffee and tea',cofT.length?`${cofT.length} today · ${caf} mg${lastC?` · last ${esc(lastC)}`:''}`:'None today',cofBody)}
+  ${sec('oth','cup-soda','Other drinks',othT.length?`${othT.length} today · ${Math.round(othMl/10)/100} L`:'None today',othBody)}
+  ${alcOn()?sec('alc','wine','Alcohol',`${sdT?`${sdT} standard today`:'None today'} · ${wk} this week${lim?` of ${lim}`:''}`,alcBody):''}
+  <p class="p3dnote p4foot">${ico('check')} Everything here goes in your Food log too, counted once.</p>`);
+  const h=document.querySelector('#p1Host .ksheet');if(h)h.scrollTop=sc};
+async function p4OthRun(file){if(!sample||(!P4D.ot&&!file)){toast('Type the drink or take a photo');return}P4D.obusy=true;P4D.omsg='';p1DrinksDraw();
+  try{const out=await sample.json(`${file?'This is a photo of a drink or its label.':`A drink: "${String(P4D.ot).slice(0,80)}".`} Estimate the serving described (a pint is 568 ml, a can 330 ml, a bottle 500 ml) or one normal serving. Reply ONLY JSON: {"name":"short name with the ml, e.g. Pepsi Max, 568 ml (never the word pint)","ml":330,"caffeine":0,"kcal":0,"protein":0,"carbs":0,"fat":0,"calcium":0,"vitC":0}`,file?{images:file}:{modelTier:'quick'});
+    if(out&&out.name){P4D.oit=out}else P4D.omsg='Could not work that one out. Try different words.'}catch(e){P4D.omsg='Could not work that one out. Try again.'}P4D.obusy=false;p1DrinksDraw()}
+async function p4LogItem(it){const n=new Date();it.at=P1C.at||fmtT(n.getHours()*60+n.getMinutes());it.meal=p1MealFor(it.at);P3SKIP=true;await addFood([it],iso(todayDate()));toast(`${it.name} logged at ${it.at}`);P1C.at=null;p1DrinksDraw()}
+document.addEventListener('click',async e=>{const q=s=>e.target.closest&&e.target.closest(s);let x;if(!q('#p1Host'))return;
+  if(x=q('[data-p4sec]')){e.stopImmediatePropagation();const id=x.dataset.p4sec;const was=(P4D.open!=null?P4D.open:(P1C.type||P3DS.custom?'cof':null));P4D.open=was===id?'':id;p1DrinksDraw();return}
+  if(x=q('[data-p4oth]')){e.stopImmediatePropagation();P4D.ocus=false;P4D.oth=P4D.oth===x.dataset.p4oth?null:x.dataset.p4oth;if(P4D.oth==='kombucha'&&P4D.osz==='pint')P4D.osz='glass';p1DrinksDraw();return}
+  if(x=q('[data-p4osz]')){e.stopImmediatePropagation();P4D.osz=x.dataset.p4osz;p1DrinksDraw();return}
+  if(q('[data-p4ocus]')){e.stopImmediatePropagation();P4D.ocus=!P4D.ocus;if(P4D.ocus)P4D.oth=null;p1DrinksDraw();return}
+  if(q('[data-p4ocgo]')){e.stopImmediatePropagation();const t=document.getElementById('p4ocT');P4D.ot=t?t.value.trim():'';p4OthRun(null);return}
+  if(q('[data-p4olog]')){e.stopImmediatePropagation();const it=p4OthItem();if(!it)return;P4D.oth=null;await p4LogItem(it);return}
+  if(q('[data-p4oclog]')){e.stopImmediatePropagation();const o=P4D.oit;if(!o)return;const it={name:String(o.name).replace(/\bpint\b/ig,'').replace(/\s{2,}/g,' ').trim(),qty:`${o.ml||250} ml`,src:'drink',drink:true,est:true,micros:false,plants:[]};NK.forEach(z=>it[z]=0);
+    ['caffeine','kcal','protein','carbs','fat','calcium','vitC'].forEach(z=>{if(isNum(o[z]))it[z]=+o[z]});Object.assign(P4D,{ocus:false,ot:'',oit:null,omsg:''});await p4LogItem(it);return}
+  if(x=q('[data-p4alc]')){e.stopImmediatePropagation();const i=+x.dataset.p4alc;P4D.alc=P4D.alc===i?null:i;p1DrinksDraw();return}
+  if(q('[data-alc]')){setTimeout(()=>{P4D.alc=null;if(document.querySelector('#p1Host .p4sec'))p1DrinksDraw()},600)}},true);
+document.addEventListener('change',e=>{if(e.target.id==='p4ocF'&&e.target.files&&e.target.files[0])p4OthRun(e.target.files[0])});
 })();

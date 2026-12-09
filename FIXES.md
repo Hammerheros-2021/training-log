@@ -265,6 +265,17 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 4. Wrong ring colours: fixed in 66, his phone was still on an older version. A tab left open now loads the new version by itself when you come back after a minute away, unless something is open or half done.
 - New check: tools/qa/batch68.py.
 
+## 69. Batch from the 8 Dec app review (Darren agreed 9 Dec)
+- Status: agreed, not built. Previews of every screen in light and dark before any push. Check each item against the latest code first (review was on b432c2f).
+- First: no. 1, then the rest of the broken ones, then the looks, flow and wording.
+1. Finished session in Plan: Edit, Photos and Exercises open the form or the photo picker straight away. The card stays on Done; it never goes back to "Not started" or shows Start.
+2. Future days: Start on a session for a later day asks "Doing it today?". Yes moves the session to today straight away, before the first set, so it is saved under today's date. If the app reloads or you get logged out mid-session, it picks up on today, not on the old date. No: nothing starts. (Fix 64 only blocked Log it.)
+3. You: "Change answers and rebuild my plan" gets a Back arrow.
+4. Body map, Custom: the weeks box goes on its own line under 6 mo and Custom.
+5. Keel Staff, Physio tab: Edit plan and Move to stage 2 go under the text on a phone.
+6. Keel Staff: "Ask Koach about the squad" and the mic on Squad open the Ask Koach sheet, not GPS.
+7. All the looks, flow and wording items in the 8 Dec review (Plan, Step-by-step, Food, Today and Koach, Check-in, Recover, Progress, Keel Staff), with the review's fixes. Includes the four marked (again): Koach's overview label, box breathing and wind-down times on Start, the dead strip under closed sections, small chart labels.
+
 ## 70. Guided voice: OpenAI shuts off gpt-4o-mini-tts on 6 Jan 2027 (noted 9 Dec)
 - Status: NOT BUILT. Must be live by Mon 4 Jan 2027 at the latest (shut-off is Wed 6 Jan). Banked with the next batch; preview and push as normal.
 - Why: api/tts.js (Recover breathing and mobility follow-along, the "calm Irish voice") calls OpenAI /v1/audio/speech with model gpt-4o-mini-tts (TTS_MODEL env var, default gpt-4o-mini-tts). OpenAI email 8 Dec: tts-1, tts-1-hd and gpt-4o-mini-tts switch off 6 Jan 2027; recommended replacement is gpt-realtime-2.1-mini (Realtime API, not a drop-in on the same endpoint).
@@ -275,6 +286,16 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 4. Clear the tts-v3 cache key (bump to tts-v4) so old clips aren't mixed with the new voice.
 5. Test both voices (male/female) on a phone, both looks; check the fallback to the phone voice still works.
 - Not affected: hold-to-talk transcription (api/transcribe.js uses gpt-transcribe).
+
+## 71. Drinks sheet: Favourites, time bar, Other drinks (Darren's screenshot, 9 Dec)
+- Status: BUILT, not pushed. Previews sent 9 Dec (light and dark, 360 wide). Waiting for Darren's yes.
+1. One "Had it" time bar near the top (same bar as the rest of the app, 05:00 to now). It sets the time for whatever you log below; back to Now after each log. The up-and-down wheels are gone from the whole sheet.
+2. Favourites: its own card, always open, grouped Coffee / Tea / Other drinks / Alcohol. Each one is a row with a short name ("Double cappuccino", "Medium · almond milk") and a +. One tap logs it at the Had it time. Star any drink in a Today list to add it.
+3. Coffee and tea: tap the drink (blue pick with a tick), then Size and Sugar switches and Milk chips, then Log it (style B). Today list uses the short names.
+4. New Other drinks section: cola, diet or zero cola, lemonade, other fizzy, orange and apple juice, milk, smoothie, sports drink, squash, kombucha, or Something else (Koach works it out from words or a photo). Sizes Glass 250, Can 330, Bottle 500, Pint 568 ml. Counts towards water, calories and caffeine. Named "Cola, 568 ml" (the word pint made it count as alcohol).
+5. Alcohol: grouped Beer and cider / Wine / Spirits and more, tap to pick, then Log it. No "usual" row.
+6. Sections open one at a time. Coffee header counts coffee and tea only.
+- New check: tools/qa/batch69a.py. Quick full set: no new fails (old ones only: picks not blue elsewhere, large-text cut-offs).
 
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
