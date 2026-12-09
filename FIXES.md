@@ -288,7 +288,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Not affected: hold-to-talk transcription (api/transcribe.js uses gpt-transcribe).
 
 ## 71. Drinks sheet: Favourites, time bar, Other drinks (Darren's screenshot, 9 Dec)
-- Status: BUILT, not pushed. Previews sent 9 Dec (light and dark, 360 wide). Waiting for Darren's yes.
+- Status: PUSHED 9 Dec 2026, Darren said yes after seeing the previews.
 1. One "Had it" time bar near the top (same bar as the rest of the app, 05:00 to now). It sets the time for whatever you log below; back to Now after each log. The up-and-down wheels are gone from the whole sheet.
 2. Favourites: its own card, always open, grouped Coffee / Tea / Other drinks / Alcohol. Each one is a row with a short name ("Double cappuccino", "Medium · almond milk") and a +. One tap logs it at the Had it time. Star any drink in a Today list to add it.
 3. Coffee and tea: tap the drink (blue pick with a tick), then Size and Sugar switches and Milk chips, then Log it (style B). Today list uses the short names.
