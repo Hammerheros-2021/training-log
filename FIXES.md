@@ -318,8 +318,13 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 9. Food totals card: Fasted, water (opens Drinks), plants and high/low pills in one line at the top beside the i; under the bars only What to eat and the tabs.
 10. Food: the Drinks card sits above the meals (never below food), compact: favourites in one sideways row with Something else at the end, today's drinks folded.
 10b. High and low: each its own pill ("1 high", "3 low"); when both, one split pill with a warning 1 and a down-arrow 3 so the line still fits at 360.
+10c. Top line order: water first (sky blue, opens Drinks), then fasted hours in yellow with no word (tap opens as before), plants, high/low (both words fit now).
 11. Drinks sheet: alcohol reads 0/17 this week on one line.
 - Checks: batch69a.py updated (Added strip, row lit up, back to Drinks after Log it). Quick full set: no new fails once the Food card's small line was shortened.
+
+## 73. Keel load-up screen (Darren, 9 Dec)
+- Status: BUILT, not pushed. Preview video sent 9 Dec.
+- Full-screen Fowley's Falls photo fades in behind, the keel word rises out of a blur, the gradient line draws round it, a thin gradient bar slides while loading, then it all lifts away into the app (at least 1.6 s so the line finishes). Sign-in skips it straight away. Light look has a pale version. Reduced-motion users get no animation.
 
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.

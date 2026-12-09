@@ -9776,16 +9776,23 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 function p4FoodTop(){if(!P4V2||tab()!=='food'||fView!=='today')return;const m=document.querySelector('main');if(!m)return;const mac=m.querySelector(':scope > article.kmac');const top=mac&&mac.querySelector('.kqtop');if(!top||top.dataset.p4)return;top.dataset.p4='1';
   const k=kqFoodK();const f=p3Fluid(D()[k]||{});const info=top.querySelector('.kqinfo');const add=h=>info?info.insertAdjacentHTML('beforebegin',h):top.insertAdjacentHTML('beforeend',h);
   const box=document.createElement('div');box.className='p4tpills';if(info)top.insertBefore(box,info);else top.appendChild(box);
-  const fp=top.querySelector('.kqfastp');if(fp)box.appendChild(fp);
-  box.insertAdjacentHTML('beforeend',`<button type="button" class="kqchip p4tp1" data-p3ring="drinks" aria-label="Water ${f.t} litres. Open drinks">💧 ${Math.round(f.t*10)/10} L</button>`);
+  box.insertAdjacentHTML('beforeend',`<button type="button" class="kqchip p4tp1 p4wat" data-p3ring="drinks" aria-label="Water ${f.t} litres. Open drinks">${ico('droplet')}${Math.round(f.t*10)/10} L</button>`);
+  const fp=top.querySelector('.kqfastp');if(fp){const t=fp.textContent.replace(/^\s*Fasted\s*/i,'').replace(/\s*so far.*/i,'').trim();fp.setAttribute('aria-label',fp.textContent.trim());fp.textContent=t;box.appendChild(fp)}
   const pl=mac.querySelector('[data-kqplants]');if(pl){pl.textContent=pl.textContent.replace(' plants','');pl.classList.add('p4tp1');box.appendChild(pl)}
   const hb=mac.querySelector('.p3nwb.hi'),lb=mac.querySelector('.p3nwb.lo');
   if(hb&&lb){const nh=hb.querySelector('b').textContent,nl=lb.querySelector('b').textContent;const b=document.createElement('button');b.type='button';b.className='p3nwb p4tp1 p4hl';b.setAttribute('data-p3nw','');b.setAttribute('aria-label',`${nh} too high, ${nl} low`);
-    b.innerHTML=`<span class="h">${ico('triangle-alert')}${nh}</span><span class="l">${ico('trending-down')}${nl}</span>`;box.appendChild(b);hb.remove();lb.remove()}
+    b.innerHTML=`<span class="h">${nh} high</span><span class="l">${nl} low</span>`;box.appendChild(b);hb.remove();lb.remove()}
   else [hb,lb].forEach(b=>{if(b){b.classList.add('p4tp1');box.appendChild(b)}});
   const ch=mac.querySelector('.kqchips');if(ch&&!ch.children.length)ch.remove();
   const dr=m.querySelector(':scope > article.p4fdr');const ml=m.querySelector(':scope > article.p1meals');if(dr&&ml)ml.insertAdjacentElement('beforebegin',dr)}
 kqFoodPage=(function(old){return function(){const r=old.apply(this,arguments);try{p4FoodTop()}catch(e){}return r}})(kqFoodPage);
+// 73: the load-up screen lifts away once the app is ready (at least 1.6 s so the line finishes drawing), or straight away for sign-in
+const KI0=performance.now();let KIDONE=false;
+function kIntroOut(fast){if(KIDONE)return;const el=document.getElementById('kintro');if(!el){KIDONE=true;return}const wait=fast?0:Math.max(0,1600-(performance.now()-KI0));KIDONE=true;
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),700)},wait)}
+(function(){const go=()=>{if(!document.body.classList.contains('kloading')){kIntroOut();return true}const g=document.getElementById('gate');if(g&&!g.hidden&&!g.querySelector('.gload')){kIntroOut(true);return true}return false};
+  const mo=new MutationObserver(()=>{if(go())mo.disconnect()});mo.observe(document.body,{attributes:true,attributeFilter:['class']});const g=document.getElementById('gate');if(g)mo.observe(g,{childList:true,attributes:true});
+  setTimeout(()=>kIntroOut(),12000)})();
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}
