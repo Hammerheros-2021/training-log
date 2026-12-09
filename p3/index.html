@@ -3125,8 +3125,8 @@ button.primary.p1btn,button.primary.p1btn .ki{color:#111!important}
 .p4subh{align-items:center}.p4back{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--text);margin-right:10px}.p4back .ki{width:18px;height:18px}
 .p4pick{padding:14px 16px}
 /* 72: skipped session shows on the Day card */
-.kqAskipped .kqAph{filter:saturate(.35) brightness(.8)}.kqAflag{position:absolute;top:12px;right:12px;z-index:2;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.02em;padding:4px 10px;border-radius:999px;background:var(--k-amber,#F2B84B);color:#1d1606}
-.kqAskipped>.shead{position:relative}.kqAskipped .kqAln{display:none}.kqAskip{flex:none;width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--k-amber,#F2B84B) 22%,transparent);color:var(--k-amber,#F2B84B);margin-right:8px}.kqAskip .ki{width:13px;height:13px}
+.kqAskipped .kqAph{filter:saturate(.35) brightness(.8)}.kqAflag{border:0;cursor:pointer;font-family:inherit;position:absolute;top:12px;right:12px;z-index:2;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.02em;padding:4px 10px;border-radius:999px;background:var(--k-amber,#F2B84B);color:#1d1606}
+.kqAskipped>.shead{position:relative}.kqAskipped .kqAln{display:none}.kqAskipped>.shead{border-radius:inherit}.kqAskip{flex:none;width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--k-amber,#F2B84B) 22%,transparent);color:var(--k-amber,#F2B84B);margin-right:8px}.kqAskip .ki{width:13px;height:13px}
 .kqAskipped .kqAst .kqAns{display:inline-flex;align-items:center;flex:1;color:var(--muted)}.kqAskipped .kqAst .kqAns b{color:var(--text);margin-right:4px}
 /* 72: Drinks card on Food */
 .p4fdr{padding:14px 16px}.p4fdh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.p4fdh b{font-size:17px}.p4fdh .num{margin-left:auto;font-size:13px}.p4fdh .mico .ki{width:20px;height:20px}
@@ -3178,6 +3178,8 @@ html[data-look="keellight"] #kintro .kiPh{opacity:.35}
 #kintro.out .kiPh,#kintro.out .kiBg,#kintro.out .kiGlow,#kintro.out .kiBar{opacity:0!important;transition:opacity .55s ease!important}
 #kintro.out .kiMark{filter:none!important}#kintro .kiMark{transform-origin:50% 50%}
 .kiOn .kbar .kmark{opacity:0}.kbar .kmark{transition:opacity .25s ease}
+html[data-look] main article.kqA.kqAskipped{padding-bottom:0!important;overflow:hidden}html[data-look] .kqAskipped>.shead{margin-bottom:0!important;padding:0!important;gap:0!important;display:block!important;min-height:0!important}html[data-look] .kqAskipped .kqAph{border-radius:inherit;margin-bottom:0!important}html[data-look] .kqAskipped>:not(.shead){display:none!important}
+html[data-look] #app article.kqA.kqAskipped>.shead,html[data-look] #app article.kqA.kqAskipped .shead{padding:0!important}
 </style>
 </head>
 <body class="kloading kiOn">
