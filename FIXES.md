@@ -305,6 +305,12 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 2. All three join the daily Today rotation in both looks; Glencar is forced for Thu 10 Dec, the first day after the push.
 3. Glencar source is a small landscape shot, so it is upscaled; swap for a portrait phone shot when Darren has one.
 
+## 76. Drink times, before and after logging (Darren, 10 Dec)
+- Status: BUILT, not pushed. Preview sent 10 Dec.
+1. Food page Drinks card: "Had it  [clock] Now" pill above the favourites. Tap it, pick the time on the time bar, Save; the next favourite you tap goes in at that time, then it goes back to Now. "Now" link resets it.
+2. Every drink in a list (Food card and Drinks sheet) shows its time as the same clock pill as food. Tap it to change the time with the time bar; meal follows the new time.
+3. Drinks sheet keeps its own Had it bar for the pickers.
+
 ## 75. Load-up smoother, skipped card tidy (Darren, 9 Dec late)
 - Status: PUSHED 9 Dec 2026 (p108), Darren said yes after the previews.
 1. Load-up no longer clunky: a blurred copy of Fowley's Falls is in the page so the screen is never blank, the sharp photo fades over it once loaded (and is preloaded), the screen clears as soon as Today is drawn (not 0.9 s later), and the keel word flies into the header logo instead of vanishing. Header logo hidden until it lands, so there are never two.
