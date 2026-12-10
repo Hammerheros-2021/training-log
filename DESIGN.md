@@ -173,4 +173,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 9 Dec: Food totals card: small pills (fasted, water, plants, high/low) in one line up top beside the i; keep under the bars clear. The Food log bar stays camera, mic, star. Drinks never sit below the food on the Food page.
 - 9 Dec: water is the most important pill on Food: first in the line, sky blue. Fasted shows just the hours in yellow, no word. Load-up screen: photo, word rises, line draws, lifts away; never a plain spinner.
 
-- 10 Dec: load-up uses the goalposts photo; the keel word must be centred on its letters, not on the swoosh.
+- 10 Dec: load-up uses the lake in the rain photo (fog on the hills), faded a bit; the keel word must be centred on its letters, not on the swoosh.
