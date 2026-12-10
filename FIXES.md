@@ -306,7 +306,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 3. Glencar source is a small landscape shot, so it is upscaled; swap for a portrait phone shot when Darren has one.
 
 ## 77. Load-up on the Leitrim pitch at dusk, word centred (Darren, 10 Dec)
-- Status: BUILT, not pushed. Preview video sent 10 Dec.
+- Status: PUSHED 10 Dec 2026 (p110), Darren said yes after the preview video.
 - Background is the misty Leitrim pitch at dusk from Darren's "The season starts in the dark" image (p3/img/pitchdusk.jpg, cropped clear of its text), faded a bit; the word sits in the sky above the posts. The word is centred on its letters (the swoosh made it sit about 15 px right of centre); it still flies into the header logo.
 
 ## 76. Drink times, before and after logging (Darren, 10 Dec)
