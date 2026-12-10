@@ -305,6 +305,10 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 2. All three join the daily Today rotation in both looks; Glencar is forced for Thu 10 Dec, the first day after the push.
 3. Glencar source is a small landscape shot, so it is upscaled; swap for a portrait phone shot when Darren has one.
 
+## 77. Load-up on the goalposts, word centred (Darren, 10 Dec)
+- Status: BUILT, not pushed. Preview video sent 10 Dec.
+- Background is now the floodlit goalposts (from the coach dashboard set), framed so the posts sit under the word. The word is centred on its letters (the swoosh made it sit about 15 px right of centre); it still flies into the header logo.
+
 ## 76. Drink times, before and after logging (Darren, 10 Dec)
 - Status: PUSHED 10 Dec 2026 (p109), Darren said yes after the preview.
 1. Food page Drinks card: "Had it  [clock] Now" pill above the favourites. Tap it, pick the time on the time bar, Save; the next favourite you tap goes in at that time, then it goes back to Now. "Now" link resets it.
