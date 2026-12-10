@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Keel">
-<link rel="preload" as="image" href="/p3/img/lakerain.jpg">
+<link rel="preload" as="image" href="/p3/img/pitchdusk.jpg">
 <link rel="manifest" href="/p3/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -3149,8 +3149,8 @@ html[data-look="keellight"] .p4tpills .p4wat{color:#1f7fb3!important}
 /* 73: Keel load-up screen. Waterfall fades in behind, the word rises, the line draws round it, then it all lifts away into the app */
 #kintro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#06070B;transition:opacity .6s ease,visibility .6s}
 html[data-look="keellight"] #kintro{background:#F3F4F7}
-#kintro .kiBg{position:absolute;inset:-4%;background:url(/p3/img/lakerain.jpg) center/cover no-repeat;opacity:0;filter:saturate(1.15) brightness(1.05);animation:kiBg 2.6s cubic-bezier(.2,.7,.2,1) forwards}
-#kintro .kiBg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,11,.55) 0%,rgba(6,7,11,.25) 40%,rgba(6,7,11,.1) 70%,rgba(6,7,11,.45) 100%)}
+#kintro .kiBg{position:absolute;inset:-4%;background:url(/p3/img/pitchdusk.jpg) center 40%/cover no-repeat;opacity:0;filter:saturate(1.15) brightness(1.05);animation:kiBg 2.6s cubic-bezier(.2,.7,.2,1) forwards}
+#kintro .kiBg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,11,.35) 0%,rgba(6,7,11,.1) 45%,rgba(6,7,11,.1) 70%,rgba(6,7,11,.5) 100%)}
 html[data-look="keellight"] #kintro .kiBg{filter:saturate(1.15) brightness(1.15)}html[data-look="keellight"] #kintro .kiBg::after{background:linear-gradient(180deg,rgba(243,244,247,.75) 0%,rgba(243,244,247,.45) 45%,rgba(243,244,247,.15) 72%,rgba(243,244,247,.5) 100%)}
 #kintro .kiGlow{position:absolute;width:70vmin;height:70vmin;border-radius:50%;background:conic-gradient(from 0deg,#E23D9E,#5B6CFF,#34E3A0,#E23D9E);filter:blur(60px);opacity:0;animation:kiGlow 2.4s ease .3s forwards,kiSpin 9s linear infinite}
 #kintro .kiMark{position:relative;width:min(58vw,250px);animation:kiRise .9s cubic-bezier(.2,.8,.2,1) both}
@@ -3171,7 +3171,7 @@ html[data-look="keellight"] #kintro .kiBar{background:rgba(0,0,0,.08)}
 @media (prefers-reduced-motion:reduce){#kintro *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 html[data-look] .p4tpills .p4hl span.h{color:#e5484d!important}html[data-look] .p4tpills .p4hl span.l{color:var(--k-amber,#F2B84B)!important}html[data-look="keellight"] .p4tpills .p4hl span.l{color:#b07a12!important}html[data-look] .p4tpills .p4hl{border-color:color-mix(in srgb,#e5484d 45%,transparent)!important}
 /* 73b: load-up is seamless: blurred photo shows at once, the sharp one fades over it, and the word flies into the header logo as the screen clears */
-#kintro .kiPh{position:absolute;inset:-6%;background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAArABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCeMc1YGMdKhSrCLnpVEiKOKKsJDxmigDMhu48DKD86vRXcZ6AD61zsUiMBy4+mKl2I5A3zD8RQB0n2lMcuoorm/s6MxHn3A/EUUAc9b3rlyA30NXkuZem4k/SsK0++akmd/tCruOAM4zS6Abpv8DLS4X2GaK5kyyHKlzt9KKVwsf/Z) center/cover no-repeat;filter:blur(18px) saturate(1.25) brightness(1.1);transform:scale(1.1);transition:opacity .6s ease}
+#kintro .kiPh{position:absolute;inset:-6%;background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAzABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDmjbqfam/Z+K12tmxwAajMLDqnH0rQgyjb8UVqGJT0Bz9KKALj2TKCVRs49MUv2aUDDb8fWpJ7y2RCPObcRwGbP8jVKTUVBJEqfrUJtltJEz27cYZhz3FFUH1Yg8evpRT1J0KryxAlWyDUZkjzjZ+NQecnoKPPXtii4hZZUAO1DxRUbTA+n5UUXEVsmkyaKKkYZooooA//2Q==) center 40%/cover no-repeat;filter:blur(18px) saturate(1.25) brightness(1.1);transform:scale(1.1);transition:opacity .6s ease}
 html[data-look="keellight"] #kintro .kiPh{opacity:.35}
 #kintro .kiBg{animation:none!important;opacity:0;transform:scale(1.06);transition:opacity 1.1s ease,transform 2.6s cubic-bezier(.2,.7,.2,1)}#kintro.ready .kiBg{opacity:1;transform:scale(1)}
 #kintro{transition:background-color .7s ease,visibility 0s linear .8s}#kintro.out{opacity:1!important;visibility:hidden;background-color:transparent!important}
@@ -3185,9 +3185,9 @@ html[data-look] #app article.kqA.kqAskipped>.shead,html[data-look] #app article.
 .p4fat{display:flex;align-items:center;gap:8px;padding:0 16px;margin:0 0 10px}.p4fat .ds{font-size:13px}.p4fatx{border:0;background:none;color:#5B6CFF;font:inherit;font-size:13px;font-weight:600;padding:4px}
 #p1Host .p4log[data-p4tsave]{margin-top:8px!important}
 /* 77: goalposts behind the load-up; the word is centred on its letters, not on the swoosh */
-#kintro .kiMark{margin-top:-14vh}#kintro .kiwm{transform:translateX(-7.25%)}
+#kintro .kiMark{margin-top:-58vh}#kintro .kiwm{transform:translateX(-7.25%)}
 /* 77b: faded a bit more */
-html[data-look] #kintro .kiBg{filter:saturate(.9) brightness(.95) blur(1.2px)}html[data-look] #kintro.ready .kiBg{opacity:.7}
+html[data-look] #kintro .kiBg{filter:saturate(1.05) brightness(1.1)}html[data-look] #kintro.ready .kiBg{opacity:.85}
 html[data-look="keellight"] #kintro.ready .kiBg{opacity:.55}
 </style>
 </head>

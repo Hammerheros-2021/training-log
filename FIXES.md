@@ -305,9 +305,9 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 2. All three join the daily Today rotation in both looks; Glencar is forced for Thu 10 Dec, the first day after the push.
 3. Glencar source is a small landscape shot, so it is upscaled; swap for a portrait phone shot when Darren has one.
 
-## 77. Load-up on the lake in the rain, word centred (Darren, 10 Dec)
+## 77. Load-up on the Leitrim pitch at dusk, word centred (Darren, 10 Dec)
 - Status: BUILT, not pushed. Preview video sent 10 Dec.
-- Background is the lake in the rain with fog on the hills (lakerain, Darren picked it over the goalposts), faded a bit. The word is centred on its letters (the swoosh made it sit about 15 px right of centre); it still flies into the header logo.
+- Background is the misty Leitrim pitch at dusk from Darren's "The season starts in the dark" image (p3/img/pitchdusk.jpg, cropped clear of its text), faded a bit; the word sits in the sky above the posts. The word is centred on its letters (the swoosh made it sit about 15 px right of centre); it still flies into the header logo.
 
 ## 76. Drink times, before and after logging (Darren, 10 Dec)
 - Status: PUSHED 10 Dec 2026 (p109), Darren said yes after the preview.
