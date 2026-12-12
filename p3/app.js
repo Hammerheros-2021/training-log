@@ -9240,7 +9240,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){kqUpH=Date
 const KQMIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>';
 // one Koach message per page, in the same style as Today's (so a change there follows through here)
 function kqMsg(label,head,body,acts){const n=new Date();const hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');return `<section class="pmMsg kqpm" aria-label="Koach"><div class="pmMsgE">Koach · ${hm}</div><div class="pmMsgH">${esc(head)}</div>${body?`<div class="pmMsgB">${esc(body)}</div>`:''}${acts?`<div class="kqpmA">${acts}</div>`:''}<button type="button" class="pmMsgAsk" data-kqask="" aria-label="Ask Koach">${KQMIC}</button></section>`}
-function kqPut(m,html){if(m.querySelector(':scope > .kqpm'))return;const nav=m.querySelector(':scope > nav.p1nav');const old=m.querySelector(':scope > .kqpm');if(old)old.remove();if(nav)nav.insertAdjacentHTML('afterend',html);else m.insertAdjacentHTML('afterbegin',html)}
+function kqPut(m,html){if(m.querySelector(':scope > .kqpm'))return;if(tab()==='dashboard'||m.querySelector(':scope > .pmMsg:not(.kqpm)'))return;const nav=m.querySelector(':scope > nav.p1nav');const old=m.querySelector(':scope > .kqpm');if(old)old.remove();if(nav)nav.insertAdjacentHTML('afterend',html);else m.insertAdjacentHTML('afterbegin',html)}
 function kqCap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
 function kqGrad(i,n){const A=[[226,61,158],[91,108,255],[52,227,160]];const t=i/Math.max(1,n-1)*2;const k=Math.min(1,Math.floor(t));const f=t-k;const a=A[k],b=A[k+1];return 'rgb('+[0,1,2].map(j=>Math.round(a[j]+(b[j]-a[j])*f)).join(',')+')'}
 
@@ -9825,13 +9825,17 @@ function kqAdded(k){try{return (p3Extras(k)||[]).filter(x=>x&&x.title)}catch(e){
 function kqFoodYest(k){try{const y=iso(addD(parse(k),-1));const d=D()[y];if(!d||!(d.food||[]).length)return '';const t=foodTotals(d);const dt=dayTypeFor(y);
   const kc=(nutTarget('kcal',dt)||{}).t,pr=(nutTarget('protein',dt)||{}).t;if(kc&&t.kcal<kc*.7)return `Food came in light yesterday (${Math.round(t.kcal)} of ${Math.round(kc)} kcal), so eat a proper breakfast before you train.`;
   if(pr&&t.protein<pr*.7)return `Protein was short yesterday (${Math.round(t.protein)} of ${Math.round(pr)} g), so get some in at every meal today.`;return ''}catch(e){return ''}}
+function kqShortDesc(ex){let t=String((ex&&(ex.desc||ex.kind))||'Session').split(/[:(–]|\s-\s/)[0].trim();if(t.length>40)t=t.slice(0,40).replace(/\s+\S*$/,'');return t||'Session'}
+// a Plan page Koach must never sit on Today: tidy it if a slow render lets one through
+function kqTodayTidy(){try{if(tab()!=='dashboard')return;document.querySelectorAll('main > .kqpm').forEach(x=>x.remove());document.querySelector('main')&&document.querySelector('main').classList.remove('kqplanpg')}catch(e){}}
+window.addEventListener('hashchange',()=>[0,250,800,2000].forEach(t=>setTimeout(kqTodayTidy,t)));setInterval(kqTodayTidy,1500);
 function kqDayRead(k){const t=iso(todayDate());const isT=k===t;const pl=planFor(parse(k));const d=D()[k]||{};const l=L()[k];const off=kqDaysOff(k);
   const lc=n=>/hyrox/i.test(n)?n:n.charAt(0).toLowerCase()+n.slice(1);const add=kqAdded(k);const note=(typeof p3PlanNote==='function'?p3PlanNote(k):'')||'';
   const v=readiness(d)!=null?rVerdict(readiness(d),d):null;const sl=sleepHours(d);const extra=[];
-  if(sl!=null&&sl>0&&sl<6.5)extra.push('Short night, so keep the effort down.');const fy=isT?kqFoodYest(k):'';if(fy)extra.push(fy);
+  const hr=new Date().getHours();const dn=kqTrainedOn(k);if(sl!=null&&sl>0&&sl<6.5&&!dn)extra.push('Short night, so keep the effort down.');const fy=isT&&hr<17?kqFoodYest(k):'';if(fy)extra.push(fy);
   let head,body,why;
   if(kqBig(k)&&kqNigStop(k)){why='injury';head='Rest, and get it looked at.';body=(kqNigLine(k,pl&&pl.type)||{}).t||''}
-  else if(kqTrainedOn(k)){why='done';const ex=(d.extras||[])[0];head=l&&l.status==='partial'?'Part done.':l&&(l.status==='done')?'Session done.':`${(ex&&(ex.desc||ex.kind))||'Session'} done.`;body=(pl&&pl.type==='R'&&!(l&&l.status)?`Rest day planned, you did ${add[0]?add[0].title.replace(/^class\s*-\s*/i,''):((ex&&(ex.desc||ex.kind))||'a session').toLowerCase()} instead. `:'')+'Nice work. Eat well and get to bed on time.'}
+  else if(kqTrainedOn(k)){why='done';const ex=(d.extras||[])[0];head=l&&l.status==='partial'?'Part done.':l&&(l.status==='done')?'Session done.':`${add[0]?add[0].title.replace(/^class\s*-\s*/i,''):kqShortDesc(ex)} done.`;body=(pl&&pl.type==='R'&&!(l&&l.status)?`Rest day planned, you did ${add[0]?add[0].title.replace(/^class\s*-\s*/i,''):((ex&&(ex.desc||ex.kind))||'a session').toLowerCase()} instead. `:'')+'Nice work. Eat well and get to bed on time.'}
   else if(planSkipped(k)&&!add.length){why='skipped';head=isT?'Day off training.':'Skipped.';body=off>=2?`That's ${off+1} days without training. A 20 minute walk or an easy spin keeps you ticking over.`:'Easy walk if you feel like it, eat well and get to bed on time. The plan picks up tomorrow.'}
   else if(add.length){why='added';const a=add[0];const at=a.at?` at ${fmtT(tmin(p2T(a.at))||0)}`:'';head=`${a.title.replace(/^class\s*-\s*/i,'')}${isT?' today':''}.`;
     const ty={class:'H',run:'E',gym:'S',strength:'S',bike:'E',swim:'E',walk:'R'}[String(a.ty||'').toLowerCase()]||'H';const nl=kqNigLine(k,ty);

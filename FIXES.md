@@ -373,3 +373,10 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## Quality check (4 Dec)
 - tools/qa/programme_check.cjs: every plan session checked for step-by-step sense (pairs, each-side holds, bodyweight, readable doses). Flags for Darren: uneven pairs in the plan (Foundation B1 3 v B2 2; Build and Specific A1 4 v A2 3), "12 each" wording on calf raises.
 - tools/qa/journey_walk.py: runs a whole strength session on a phone screen, checks it reaches the finish with no errors, and counts taps (budget: 2 to start, 2 per set).
+
+## 83. Plan's Koach showing on Today, long headline (12 Dec)
+- Pressing Plan from Today could leave the Plan page's Koach message stuck on top of Today, so two Koach blocks showed.
+- Fix: Plan's Koach never goes onto Today, and Today clears any that slip through on a slow phone.
+- Headline used the whole logged text ("Pulp Christmas Games: 90 min ... wall ba done."). Now it uses the session name: "Pulp Christmas Games done."
+- Once you've trained, no "short night, keep the effort down". After 5pm, no "get protein in at every meal today".
+- Status: BUILT, not pushed.
