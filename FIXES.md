@@ -306,12 +306,12 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 3. Glencar source is a small landscape shot, so it is upscaled; swap for a portrait phone shot when Darren has one.
 
 ## 80. Calorie target back on the ring; supplements stay manageable (Darren, 12 Dec)
-- Status: BUILT, not pushed. Preview sent 12 Dec.
+- Status: PUSHED 12 Dec 2026 (p112), Darren said yes after the previews.
 1. Food ring: under the kcal number it now shows your target, "2,700 kcal" (no "of"), like the macro bars.
 2. Supps (5 or more): the ones you've had in the last 14 days (or added in the last 14) sit up top, 2 across, most-used first, with the x1 stepper on ticked ones. The rest fold under "Not lately (N)", never deleted; tick one and it moves up next time. Edit or delete and Add stay as they were.
 
 ## 81. Log what you actually did for a session you added beforehand (Darren, 12 Dec)
-- Status: BUILT, not pushed. Preview sent 12 Dec.
+- Status: PUSHED 12 Dec 2026 (p112), Darren said yes after the previews.
 - Also: a session added for a day now makes it a training day for food targets straight away (was only once logged). Rest day with Pulp Christmas Games added: 2,700 kcal, 100 g carbs -> 3,150 kcal, 150 g carbs, 180 g protein, 200 g fat.
 - Added session on a rest day: "Log what you did" on the card. Added session on any other day: "Log it" on its Also today row. Both open the Did something else today form on that day, set to A class for classes, with "Hyrox class at 07:00: " typed in so you just add what you did (or photo the whiteboard). Once logged, the card reads "Rest day planned, you did X instead."
 
