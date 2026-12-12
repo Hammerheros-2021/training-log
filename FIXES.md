@@ -310,6 +310,10 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 1. Food ring: under the kcal number it now shows your target, "2,700 kcal" (no "of"), like the macro bars.
 2. Supps (5 or more): the ones you've had in the last 14 days (or added in the last 14) sit up top, 2 across, most-used first, with the x1 stepper on ticked ones. The rest fold under "Not lately (N)", never deleted; tick one and it moves up next time. Edit or delete and Add stay as they were.
 
+## 82. Supplement tiles tidied (Darren's screenshot, 12 Dec)
+- Status: BUILT, not pushed. Preview sent 12 Dec.
+- Long names wrap to 2 lines instead of being cut ("Seven Seas Omega", "SiS Hydro Lemon and"); the small line is the dose only; "Mixed with 300 ml water" becomes a compact water drop with - 300 ml + under the x1 stepper, inside the tile (it ran off the edge).
+
 ## 81. Log what you actually did for a session you added beforehand (Darren, 12 Dec)
 - Status: PUSHED 12 Dec 2026 (p112), Darren said yes after the previews.
 - Also: a session added for a day now makes it a training day for food targets straight away (was only once logged). Rest day with Pulp Christmas Games added: 2,700 kcal, 100 g carbs -> 3,150 kcal, 150 g carbs, 180 g protein, 200 g fat.

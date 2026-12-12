@@ -9853,6 +9853,7 @@ suppHTML=(function(old){return function(k){const h=old(k);const l=supps();if(l.l
   const cnt={};for(let i=1;i<=14;i++){const x=D()[iso(addD(parse(k),-i))];if(!x)continue;l.forEach(sp=>{if(p3Took(x,sp))cnt[sp.id]=(cnt[sp.id]||0)+1})}
   const d=D()[k]||{date:k};const fresh=sp=>sp.since&&sp.since>=iso(addD(parse(k),-14));const btn=id=>host.querySelector(`[data-supp="${CSS.escape(String(id))}"]`);
   const usual=l.filter(sp=>cnt[sp.id]||p3Took(d,sp)||fresh(sp)).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0));const rest=l.filter(sp=>!usual.includes(sp));
+  l.forEach(sp=>{const b=btn(sp.id);if(!b)return;const sm=b.querySelector('.p3st small');if(sm)sm.textContent=sp.dose||'';const ml=b.querySelector('.p3sml');if(ml){ml.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent=n.textContent.replace(/Mixed with\s*/,'').replace(/\s*water\s*$/,'')});ml.insertAdjacentHTML('afterbegin',`<span class="p5drop" aria-label="Mixed with water">${ico('droplet')}</span>`)}});
   const g1=document.createElement('div');g1.className='p5sg';usual.forEach(sp=>{const b=btn(sp.id);if(b)g1.appendChild(b)});
   host.innerHTML='';host.classList.add('p5shost');host.appendChild(g1);
   if(rest.length){const dt=document.createElement('details');dt.className='p5more';if(P5S.open)dt.open=true;dt.innerHTML=`<summary data-p5more>Not lately <span class="num">${rest.length}</span>${p3Chev()}</summary>`;const g2=document.createElement('div');g2.className='p5sg';rest.forEach(sp=>{const b=btn(sp.id);if(b)g2.appendChild(b)});dt.appendChild(g2);host.appendChild(dt)}
