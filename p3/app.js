@@ -9960,6 +9960,17 @@ suppHTML=(function(old){return function(k){const h=old(k);try{const t=document.c
   return t.innerHTML}catch(e){console.warn('p6bar',e);return h}}})(suppHTML);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='spPhoto2'&&e.target.files&&e.target.files[0])addSupp('',e.target.files[0])});
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('summary[data-p5more]');if(!s)return;e.preventDefault();e.stopPropagation();const d=s.parentElement;P5S.open=!d.open;d.open=P5S.open},true);
+
+// 86: Drinks on the Food page fold into a slim bar (water bar, count, chevron). Tap it for the full card. Opens itself after you add one so Undo is there.
+const P7D={open:false};
+p3FoodDrinksHTML=(function(old){return function(k){const h=old(k);if(!h||h.indexOf('p4fdh')<0)return h;try{const t=document.createElement('template');t.innerHTML=h;const art=t.content.querySelector('article.p4fdr');const hd=art&&art.querySelector('.p4fdh');if(!hd)return h;
+  const d=D()[k]||{};const f=p3Fluid(d);let tg=null;try{tg=p1WaterTarget().lo}catch(e){}const n=(d.food||[]).filter(x=>p3IsDrink(x)&&!(/\bwater\b/i.test(x.name||'')&&!p3IsAlc(x))).length;
+  const just=!!art.querySelector('.p4just');const open=P7D.open||just;const pct=tg?Math.min(100,f.t/tg*100):0;
+  const body=document.createElement('div');body.className='p7body';while(hd.nextSibling)body.appendChild(hd.nextSibling);if(!open)body.hidden=true;art.appendChild(body);
+  hd.outerHTML=`<button type="button" class="p7bar" data-p7d aria-expanded="${open}"><span class="mico" aria-hidden="true">${ico('cup-soda')}</span><b>Drinks</b><span class="p7wb" aria-hidden="true"><i style="width:${pct.toFixed(0)}%"></i></span><span class="num p7v">${f.t}${tg&&k===iso(todayDate())?`/${tg}`:''} L</span>${n?`<span class="num p7n">${n}</span>`:''}<span class="p7ch" aria-hidden="true">${p3Chev()}</span></button>`;
+  art.classList.add('p7dc');if(open)art.classList.add('p7open');return t.innerHTML}catch(e){console.warn('p7',e);return h}}})(p3FoodDrinksHTML);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p7d]');if(!b)return;e.preventDefault();e.stopPropagation();const art=b.closest('article');const body=art&&art.querySelector('.p7body');P7D.open=!(b.getAttribute('aria-expanded')==='true');if(!P7D.open&&typeof P4D==='object')P4D.flast=null;
+  b.setAttribute('aria-expanded',P7D.open);if(body){body.hidden=!P7D.open;if(!P7D.open){const j=body.querySelector('.p4just');if(j)j.remove()}}art.classList.toggle('p7open',P7D.open)},true);
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}

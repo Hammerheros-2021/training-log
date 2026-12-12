@@ -395,3 +395,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Worth taking only counts supplements you've taken in the last 2 weeks; one you have but aren't taking is flagged as such.
 - Today's Koach: headline is the day's read ("Pulp Christmas Games done."), greeting moves to the small top line, body is 1 to 2 short sentences, and text runs the full width (only the top lines leave room for the mic).
 - Status: BUILT, not pushed.
+
+## 86. Drinks fold into a slim bar on Food (12 Dec)
+- Drinks card stays above the meals but closed by default: one line with the cup, "Drinks", a water bar, "3.2/3 L" and how many drinks. Tap for the full card (Had it, favourites, today's drinks). It opens itself after you add one so Undo shows.
+- Status: BUILT, not pushed.
