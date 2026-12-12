@@ -2117,7 +2117,7 @@ let p1MapTok=0;async function p1MapAfter(){const tok=++p1MapTok;const el=documen
 document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
   if(c('#p1X')||e.target.id==='p1Wrap'){P1.ci=null;P1.day=null;p1Sheet(null);return}
   if(x=c('[data-p1tile]')){const id=x.dataset.p1tile;
-    if(id==='ci')p1CiOpen();else if(id==='day')p1DayOpen();else if(id==='move')p1MoveOpen();
+    if(id==='ci')p1CiOpen();else if(id==='day')p1DayOpen();else if(id==='move'){if(x.classList.contains('p3tile')&&tab()==='dashboard'){sel=todayDate();tView='today';location.hash='training';window.scrollTo({top:0})}else p1MoveOpen()}
     else if(id==='food'){sel=todayDate();fView='today';location.hash='food'}else if(id==='rec')location.hash='recover';
     else if(id==='say'){vForce=null;openVoice()}return}
   if(x=c('[data-p1go]')){const g=x.dataset.p1go;p1Sheet(null);sel=todayDate();
@@ -9284,7 +9284,8 @@ function kqPlanMsg(){const t=iso(todayDate());
   const done=l&&(l.status==='done'||l.status==='partial');let note=(typeof p3PlanNote==='function'?p3PlanNote(k):'')||'';
   const nl=k>=t?kqNigLine(k,pl&&pl.type):'';
   let head,body=note;
-  if(done){head=l.status==='partial'?'Part done.':'Session done.';if(!body&&dd&&readiness(dd)!=null){const v=rVerdict(readiness(dd),dd);body=v[2]||''}if(!body)body='Nice work. Eat well and get to bed on time.'}
+  if(k>=t){const R=kqDayRead(k);head=R.head;body=R.body}
+  else if(done){head=l.status==='partial'?'Part done.':'Session done.';if(!body&&dd&&readiness(dd)!=null){const v=rVerdict(readiness(dd),dd);body=v[2]||''}if(!body)body='Nice work. Eat well and get to bed on time.'}
   else if(!pl||pl.pre){head=isT?'Nothing planned today.':'Nothing planned.';}
   else if(pl.type==='R'){head=isT?'Rest day.':`Rest ${when}.`;if(!body)body='A walk or 10 minutes of mobility is plenty.'}
   else if(planSkipped(k)){head=isT?'Day off training.':'Skipped.';body='Easy walk if you feel like it, eat well and get to bed on time. The plan picks up tomorrow.'}
@@ -9510,7 +9511,7 @@ let pmBusy=false;
 function pmPost(){if(pmBusy)return;pmBusy=true;try{const app=document.getElementById('app');if(!app)return;pmPhoto();const t=pmTab();
   document.documentElement.dataset.pmtab=t;
   if(t==='dashboard')pmToday(app);else if(t==='food')pmFood(app);else if(t==='reports')pmProgress(app);else if(t==='profile')pmProfile(app);else if(t==='training')pmPlan(app);
-  pmBack(app)}catch(e){console.warn('pm',e)}finally{pmBusy=false}}
+  pmBack(app);if(t!=='food'&&t!=='recover')app.querySelectorAll(':scope > .pmBackBar').forEach(x=>x.remove());if(t==='dashboard')app.querySelectorAll('.kqpm').forEach(x=>x.remove())}catch(e){console.warn('pm',e)}finally{pmBusy=false}}
 let pmQ=0;function pmSoon(){if(pmQ)return;pmQ=requestAnimationFrame(()=>{pmQ=0;pmPost()})}
 function pmStart(){const app=document.getElementById('app');if(!app){setTimeout(pmStart,200);return}
   new MutationObserver(pmSoon).observe(app,{childList:true,subtree:true});
@@ -9550,7 +9551,8 @@ function pmMsgText(){const now=new Date(),hr=now.getHours();const k=iso(todayDat
   const greet=(hr<12?'Morning':hr<17?'Afternoon':'Evening')+(name?' '+name:'')+'.';
   const bits=[];
   try{const h=sleepHours(d);if(h!=null&&h>0){const r=Math.round(h*2)/2;bits.push(`${r%1?r:r.toFixed(0)} hours, ${h>=7.5?'a good night':h>=6.5?'a fair night':'a short night'}.`)}}catch(e){}
-  try{const app=document.getElementById('app');const t=app&&app.querySelector('.p3tile[data-p1tile="move"]');const done=t&&/Done/.test(t.textContent);
+  try{const R=kqDayRead(k);bits.push(R.head.replace(/\.$/,'')+'. '+R.body)}catch(e){}
+  if(false)try{const app=document.getElementById('app');const t=app&&app.querySelector('.p3tile[data-p1tile="move"]');const done=t&&/Done/.test(t.textContent);
     const p=planFor(todayDate());if(done)bits.push('Session done, well done.');
     else if(p&&!p.pre){if(p.type==='R')bits.push('Rest day, take it easy.');else{const n=kqNigTop(k);bits.push(kqBig(k)?`${kqAt(kqBig(k))} ${kqNigStop(k)?'Rest, and get it looked at.':kqArName(k)+' today, and get it looked at.'}`:n&&n.act&&!kqNigOff(k)?`${TNAME[p.type]||'Training'} today, eased for the ${kqAreaWord(n.area)}.`:`${TNAME[p.type]||'Training'} today, keep it steady.`)}}}catch(e){}
   try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);bits.push(diff<0?`Balance is ${Math.abs(diff)}% under norm.`:diff>0?`Balance is ${diff}% over norm.`:'Balance is right on your norm.')}}catch(e){}
@@ -9813,6 +9815,30 @@ document.addEventListener('click',async e=>{const q=s=>e.target.closest&&e.targe
     if(t.mode==='edit'){const k=iso(todayDate());const food=clone((D()[k]||{}).food||[]);if(food[t.ix]){food[t.ix].at=at;food[t.ix].meal=p1MealFor(at);await persistDay(k,{food});toast(`Time changed to ${at}`)}}
     else{P4D.fat=at}
     if(t.ret==='drinks')p1DrinksDraw();else{p1Sheet(null);render()}return}},true);
+// 78: Koach reads the whole day before it speaks. One set of rules, used by the Today and Plan headlines, in this order:
+// 1 an injury that says stop, 2 already trained today, 3 skipped, 4 a session you added for today, 5 a rest day after days off, 6 the planned session by your balance.
+// Then it adds what matters: a short night, and yesterday's food if it came in light. It never misses an added session or a run of days off.
+function kqTrainedOn(k){const l=L()[k];if(l&&(l.status==='done'||l.status==='partial'))return true;const d=D()[k]||{};return (d.extras||[]).length>0}
+function kqDaysOff(k){let n=0;for(let i=1;i<=10;i++){const x=iso(addD(parse(k),-i));if(kqTrainedOn(x))break;n++}return n}
+function kqAdded(k){try{return (p3Extras(k)||[]).filter(x=>x&&x.title)}catch(e){return []}}
+function kqFoodYest(k){try{const y=iso(addD(parse(k),-1));const d=D()[y];if(!d||!(d.food||[]).length)return '';const t=foodTotals(d);const dt=dayTypeFor(y);
+  const kc=(nutTarget('kcal',dt)||{}).t,pr=(nutTarget('protein',dt)||{}).t;if(kc&&t.kcal<kc*.7)return `Food came in light yesterday (${Math.round(t.kcal)} of ${Math.round(kc)} kcal), so eat a proper breakfast before you train.`;
+  if(pr&&t.protein<pr*.7)return `Protein was short yesterday (${Math.round(t.protein)} of ${Math.round(pr)} g), so get some in at every meal today.`;return ''}catch(e){return ''}}
+function kqDayRead(k){const t=iso(todayDate());const isT=k===t;const pl=planFor(parse(k));const d=D()[k]||{};const l=L()[k];const off=kqDaysOff(k);
+  const lc=n=>/hyrox/i.test(n)?n:n.charAt(0).toLowerCase()+n.slice(1);const add=kqAdded(k);const note=(typeof p3PlanNote==='function'?p3PlanNote(k):'')||'';
+  const v=readiness(d)!=null?rVerdict(readiness(d),d):null;const sl=sleepHours(d);const extra=[];
+  if(sl!=null&&sl>0&&sl<6.5)extra.push('Short night, so keep the effort down.');const fy=isT?kqFoodYest(k):'';if(fy)extra.push(fy);
+  let head,body,why;
+  if(kqBig(k)&&kqNigStop(k)){why='injury';head='Rest, and get it looked at.';body=(kqNigLine(k,pl&&pl.type)||{}).t||''}
+  else if(kqTrainedOn(k)){why='done';const ex=(d.extras||[])[0];head=l&&l.status==='partial'?'Part done.':l&&(l.status==='done')?'Session done.':`${(ex&&(ex.desc||ex.kind))||'Session'} done.`;body='Nice work. Eat well and get to bed on time.'}
+  else if(planSkipped(k)&&!add.length){why='skipped';head=isT?'Day off training.':'Skipped.';body=off>=2?`That's ${off+1} days without training. A 20 minute walk or an easy spin keeps you ticking over.`:'Easy walk if you feel like it, eat well and get to bed on time. The plan picks up tomorrow.'}
+  else if(add.length){why='added';const a=add[0];const at=a.at?` at ${fmtT(tmin(p2T(a.at))||0)}`:'';head=`${a.title.replace(/^class\s*-\s*/i,'')}${isT?' today':''}.`;
+    const ty={class:'H',run:'E',gym:'S',strength:'S',bike:'E',swim:'E',walk:'R'}[String(a.ty||'').toLowerCase()]||'H';const nl=kqNigLine(k,ty);
+    body=[pl&&!pl.pre&&pl.type!=='R'&&!planSkipped(k)?`On top of your ${lc(TNAME[pl.type]||'session')}${at}.`:at?`At${at.replace(' at','')}.`:'',off>=2?`Good to get moving after ${off} days off.`:'',nl&&nl.t?nl.t:(v&&/Stop|Modify|Rest|Back off|cap/.test(v[1]||'')?v[1]+' '+(v[2]||''):'')].filter(Boolean).join(' ')}
+  else if(!pl||pl.pre||pl.type==='R'){if(off>=2){why='daysoff';head='Time to get moving.';body=`${off} days without training. Fit something in today: 30 minutes easy, a class, or the mobility routine.${kqNigTop(k)?` Keep it off the ${kqAreaWord(kqNigTop(k).area)}.`:''}`}
+    else{why='rest';head=!pl||pl.pre?(isT?'Nothing planned today.':'Nothing planned.'):(isT?'Rest day.':'Rest.');body='A walk or 10 minutes of mobility is plenty.'}}
+  else{why='planned';head=v&&v[1]?v[1]:(isT?'Get it in today.':'Planned.');body=(/^Rest/.test(note)?'':note)||(v&&v[2])||'';if(off>=3)body=(body?body+' ':'')+`${off} days since you trained, so build into it.`}
+  return {head,body:[body].concat(extra).filter(Boolean).join(' '),why,off}}
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}

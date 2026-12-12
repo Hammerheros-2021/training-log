@@ -305,6 +305,13 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 2. All three join the daily Today rotation in both looks; Glencar is forced for Thu 10 Dec, the first day after the push.
 3. Glencar source is a small landscape shot, so it is upscaled; swap for a portrait phone shot when Darren has one.
 
+## 78. Koach reads the whole day before it speaks; Session tile goes to the session (Darren, 12 Dec)
+- Status: BUILT, not pushed. Preview sent 12 Dec.
+1. One set of rules (kqDayRead) for the Today and Plan headlines, checked in order: injury that says stop > already trained today (planned or added) > skipped > a session you added for today ("Also today") > rest day after 2+ days without training ("Time to get moving", fit something in) > the planned session by your balance. Then it adds a short night (<6.5 h) and yesterday's food if it came in light (kcal or protein under 70% of target).
+2. Days without training are counted from logged sessions and logged extras, so three rest days in a row never gets "Rest day" a fourth time without a push.
+3. Today's Session tile now goes to today's session on Plan (Day), where the session, Also today and Add another session are. The + bar's Session still opens Log a session.
+4. Food's back bar and Koach can no longer be left behind on Today (Darren saw "‹ Food" and two Koach messages after tapping Session).
+
 ## 77. Load-up on the Leitrim pitch at dusk, word centred (Darren, 10 Dec)
 - Status: PUSHED 10 Dec 2026 (p110), Darren said yes after the preview video.
 - Background is the misty Leitrim pitch at dusk from Darren's "The season starts in the dark" image (p3/img/pitchdusk.jpg, cropped clear of its text), faded a bit; the word sits in the sky above the posts. The word is centred on its letters (the swoosh made it sit about 15 px right of centre); it still flies into the header logo.

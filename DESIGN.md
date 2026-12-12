@@ -174,3 +174,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - 9 Dec: water is the most important pill on Food: first in the line, sky blue. Fasted shows just the hours in yellow, no word. Load-up screen: photo, word rises, line draws, lifts away; never a plain spinner.
 
 - 10 Dec: load-up uses the misty Leitrim pitch at dusk (from the "season starts in the dark" image), faded a bit, word in the sky above the posts; the keel word must be centred on its letters, not on the swoosh.
+- 12 Dec: Koach must read the whole day before it speaks: anything added or said (extra sessions, skips, niggles, food, sleep, days without training) changes the line. Never 'Rest day' after 2+ days off without pushing to fit something in. Advice is live and personal, not just the plan.
