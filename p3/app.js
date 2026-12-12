@@ -9993,20 +9993,21 @@ function p8Ready(k){const d=D()[k];const r=d?readiness(d):null;return r==null?nu
 function p8Week(k){const b=[],r=[];for(let i=1;i<=7;i++){const dk=iso(addD(parse(k),-i));const d=D()[dk];if(!d||!(ciDone(d)||(d.food||[]).length||kqTrainedOn(dk)))continue;b.push(p8Build(dk).got);const x=p8Ready(dk);if(x!=null)r.push(x)}
   if(b.length<3)return null;const ab=b.reduce((a,x)=>a+x,0)/b.length,ar=r.length?r.reduce((a,x)=>a+x,0)/r.length:ab;return {v:Math.round(ab*.7+ar*.3),n:b.length,ab:Math.round(ab),ar:Math.round(ar)}}
 function p8Exp(){const h=new Date().getHours()+new Date().getMinutes()/60;return Math.round(Math.max(0,Math.min(100,(h-7)/15*100)))}
+let P9N=['KEEL','CHARGE'];window.__p9n=v=>{P9N=v};
 function p8Tide(got,body,exp){const g=Math.max(0,Math.min(100,got));const lv=v=>(110+82-164*v/100);const y=lv(g).toFixed(1);const C=2*Math.PI*100;const bf=body==null?0:Math.max(0,Math.min(100,body))/100;
   let w=`M-210 ${y}`;for(let x=-210;x<430;x+=140)w+=` q35 -8 70 0 t70 0`;w+=' V230 H-210 Z';let w2=`M-245 ${(+y+5).toFixed(1)}`;for(let x=-245;x<430;x+=140)w2+=` q35 8 70 0 t70 0`;w2+=' V230 H-245 Z';
   exp=exp==null?p8Exp():exp;const ey=lv(exp);const ew=Math.sqrt(Math.max(0,82*82-(ey-110)**2));
-  const T=`<text x="110" y="122" text-anchor="middle" class="p9n">${g}</text><text x="110" y="146" text-anchor="middle" class="p9l">TIDE</text>`;
-  const a=-Math.PI/2+bf*2*Math.PI,bx=110+100*Math.cos(a),by=110+100*Math.sin(a);
-  return `<svg class="p9tide" viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="p9g" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="200" y2="200"><stop offset="0" stop-color="#E23D9E"/><stop offset=".5" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient><linearGradient id="p9w" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E23D9E"/><stop offset=".55" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient><clipPath id="p9c"><circle cx="110" cy="110" r="82"/></clipPath><clipPath id="p9lq"><path class="p9wv" d="${w}"/></clipPath></defs>
+  const T=`<text x="110" y="122" text-anchor="middle" class="p9n">${g}</text><text x="110" y="146" text-anchor="middle" class="p9l">${P9N[0]}</text>`;
+  const A=300,arcL=C*A/360;
+  return `<svg class="p9tide" viewBox="0 0 220 230" aria-hidden="true"><defs><linearGradient id="p9g" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="200" y2="200"><stop offset="0" stop-color="#E23D9E"/><stop offset=".5" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient><linearGradient id="p9w" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E23D9E"/><stop offset=".55" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient><clipPath id="p9c"><circle cx="110" cy="110" r="82"/></clipPath><clipPath id="p9lq"><path class="p9wv" d="${w}"/></clipPath></defs>
     <circle cx="110" cy="110" r="82" class="p9trk"/><g clip-path="url(#p9c)"><path class="p9wv2" d="${w2}" fill="url(#p9w)" opacity=".4"/><path class="p9wv" d="${w}" fill="url(#p9w)"/></g>
     ${exp>g+3&&exp<98?`<line x1="${(110-ew+6).toFixed(1)}" y1="${ey.toFixed(1)}" x2="${(110+ew-6).toFixed(1)}" y2="${ey.toFixed(1)}" class="p9mark"/>`:''}
-    <circle cx="110" cy="110" r="100" fill="none" class="p9trk2" stroke-width="10"/><circle cx="110" cy="110" r="100" fill="none" stroke="url(#p9g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(bf*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)"/>
-    ${body==null?'':`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="15" class="p9bead"/><text x="${bx.toFixed(1)}" y="${(by+4.5).toFixed(1)}" text-anchor="middle" class="p9bn">${body}</text>`}
+    <circle cx="110" cy="110" r="100" fill="none" class="p9trk2" stroke-width="10" stroke-linecap="round" stroke-dasharray="${arcL.toFixed(1)} ${C.toFixed(1)}" transform="rotate(120 110 110)"/><circle cx="110" cy="110" r="100" fill="none" stroke="url(#p9g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(bf*arcL).toFixed(1)} ${C.toFixed(1)}" transform="rotate(120 110 110)"/>
+    ${body==null?'':`<text x="110" y="210" text-anchor="middle" class="p9bn">${body}</text><text x="110" y="227" text-anchor="middle" class="p9bl">${P9N[1]}</text>`}
     <g class="p9dk">${T}</g><g clip-path="url(#p9lq)" class="p9wt">${T}</g></svg>`}
 function p8Hero(){try{if(tab()!=='dashboard')return;const app=document.getElementById('app');const h=app&&app.querySelector('.pmHero');if(!h||h.dataset.p8)return;const k=p8K();const B=p8Build(k);const R=p8Ready(k);
   h.dataset.p8='1';h.removeAttribute('data-p3ring');h.dataset.p8build='';h.setAttribute('aria-label',`Today ${B.got} of 100${R!=null?`, body ${R}`:''}`);h.classList.add('p9hero');
-  h.querySelectorAll('svg').forEach(x=>x.remove());h.insertAdjacentHTML('afterbegin',p8Tide(B.got,R,window.__p9exp));h.insertAdjacentHTML('afterend',`<span class="p9key"><span><i class="t"></i>Tide ${B.got}</span><span><i class="b"></i>Body ${R==null?'–':R}</span></span>`);
+  h.querySelectorAll('svg').forEach(x=>x.remove());h.insertAdjacentHTML('afterbegin',p8Tide(B.got,R,window.__p9exp));
   const pill=h.parentNode.querySelector('.pmNorm');if(pill)pill.remove()}catch(e){console.warn('p8',e)}}
 new MutationObserver(()=>requestAnimationFrame(p8Hero)).observe(document.documentElement,{childList:true,subtree:true});
 function p8Sheet(focus){const k=p8K();const B=p8Build(k);const R=p8Ready(k);const W=p8Week(k);const left=B.it.filter(x=>x.got<x.max);
