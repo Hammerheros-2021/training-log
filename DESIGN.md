@@ -177,3 +177,6 @@ Check every change against this list before showing a preview. Add a dated line 
 - 12 Dec: Koach must read the whole day before it speaks: anything added or said (extra sessions, skips, niggles, food, sleep, days without training) changes the line. Never 'Rest day' after 2+ days off without pushing to fit something in. Advice is live and personal, not just the plan.
 - 12 Dec: a session added on a rest day replaces the Rest card (keep the rest photo and colour): type as the title, its name and time under it. No separate 'Also today' for it. Once done: 'Rest day planned, you did X instead.'
 - 12 Dec: lists that grow (supplements, favourites) show what you use lately up top, 2 across, and fold the rest; never make him delete things to keep it tidy. Every target shows beside its number, calories included.
+
+- Nutrients are never shown as if the tank empties at midnight. Judge each over how long the body holds it (day, 7 days, 4 weeks) and label the window. (12 Dec)
+- Supplement advice is food first, based on weeks not days, always gives the why, and always ends with the GP or pharmacist note. (12 Dec)

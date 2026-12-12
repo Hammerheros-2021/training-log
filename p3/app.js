@@ -1184,13 +1184,13 @@ function macroRings(t,dt){
     return `<div class="mring">${ringSVG(t[k],ref,st==='bad'&&t[k]>ref?'var(--bad)':col,74)}<div class="mrv"><b class="num">${Math.round(t[k])}</b></div><span>${lab}</span><small class="mof">of ${Math.round(ref)}${n.u==='kcal'?'':' '+n.u}</small></div>`};
   return `<div class="mrings">${one('kcal','Calories','var(--o)')}${one('protein','Protein','var(--s)')}${one('carbs','Net carbs','var(--e)')}${one('fat','Fat','var(--x)')}</div>`;
 }
-function microsHTML(t,dt,k){
+function microsHTML(t,dt,k){t=p6Tanked(t,k);
   const micros=NUTS.filter(n=>!n.macro&&n.lo);const d=D()[k]||{};const late=d.foodDone||k<iso(todayDate())||new Date().getHours()>=18;
-  const gaps=t.microN>=2?micros.map(n=>{const tg=nutTarget(n.k,dt);return {n,pct:tg.lo?t[n.k]/tg.lo:1}}).filter(x=>x.pct<.6&&!(x.n.k==='vitD'&&(p1Sun(k)||0)>=3)).sort((a,b)=>a.pct-b.pct).slice(0,4):[];
+  const gaps=t.microN>=2?micros.map(n=>{const tg=nutTarget(n.k,dt);return {n:p6Lab(n,true),pct:tg.lo?t[n.k]/tg.lo:1}}).filter(x=>x.pct<.6&&!(x.n.k==='vitD'&&(p1Sun(k)||0)>=3)).sort((a,b)=>a.pct-b.pct).slice(0,4):[];
   const fib=NUTS.find(x=>x.k==='fibre');const ftg=nutTarget('fibre',dt);if(t.microN>=2&&ftg.lo&&t.fibre<ftg.lo*.6&&gaps.length<4)gaps.push({n:fib,pct:t.fibre/ftg.lo});
   const all=NUTS.filter(n=>!n.macro);const ok=all.filter(n=>status(t[n.k],nutTarget(n.k,dt))==='ok').length;
   return `${gaps.length?`<button type="button" class="gapbar" id="gapTog" aria-expanded="${gapOpen}"><span aria-hidden="true" style="flex:none;color:var(--s)">ⓘ</span><b>${late?'Worth topping up':'Low so far'}: ${gaps.length}</b><span>${esc(gaps.map(g=>g.n.l).join(', '))}</span>${gapOpen?'▴':'▾'}</button>`:''}${gaps.length&&gapOpen?`<div class="gapbox"><div class="gh"><b>${late?'Worth topping up':'Running low so far today'}</b><small>Tap one to see which foods have it</small></div><div class="gchips">${gaps.map(g=>`<button type="button" class="gchip ${fx.gap===g.n.k?'on':''}" data-gap="${g.n.k}">${esc(g.n.l)} <i>${Math.round(g.pct*100)}%</i></button>`).join('')}</div>${fx.gap&&NUT_FOODS[fx.gap]&&gaps.some(g=>g.n.k===fx.gap)?`<div class="gfood"><b>Good sources of ${esc(NUTS.find(x=>x.k===fx.gap).l.toLowerCase())}:</b> ${esc(NUT_FOODS[fx.gap])}.</div>`:''}</div>`:''}
-  <details class="wu" style="margin:0 16px 12px"><summary>All vitamins &amp; minerals · ${t.n||suppItems(d).length?`${ok} of ${all.length} on target`:'none logged'}</summary><div class="macs" style="padding:4px 0 12px">${all.map(n=>nutBar(n,t[n.k],nutTarget(n.k,dt))).join('')}${t.n&&t.microN<t.n?`<div class="hint" style="font-size:12px;color:var(--muted)">${t.n-t.microN} item${t.n-t.microN>1?'s have':' has'} calories and macros only, so these may read low.</div>`:''}</div></details>`;
+  <details class="wu" style="margin:0 16px 12px"><summary>All vitamins &amp; minerals · ${t.n||suppItems(d).length?`${ok} of ${all.length} on target`:'none logged'}</summary><div class="macs" style="padding:4px 0 12px">${all.map(n=>nutBar(p6Lab(n),t[n.k],nutTarget(n.k,dt))).join('')}${t.n&&t.microN<t.n?`<div class="hint" style="font-size:12px;color:var(--muted)">${t.n-t.microN} item${t.n-t.microN>1?'s have':' has'} calories and macros only, so these may read low.</div>`:''}</div></details>`;
 }
 function drinksHTML(k){
   const d=D()[k]||{};const w=p3Fluid(d).t;const tgt=WATER[1]||3;const pct=Math.min(100,w/tgt*100);const today=k===iso(todayDate());const can=!sampleMode&&k<=iso(todayDate());
@@ -2724,6 +2724,7 @@ function nutBar(n,val,tg){const ref=(tg.t||tg.lo||tg.hi||1);const pct=Math.min(1
 function p1NutInfo(k){const n=NUTS.find(x=>x.k===k);if(!n)return;const dk=iso(sel);const t=foodTotals(D()[dk]||{});const tg=nutTarget(k,dayTypeFor(dk));
   p1Sheet(`<div class="kshead"><div><h2>${esc(n.l)}</h2><small class="ds">Today: ${fmtN(t[k]||0,n.u)}${n.u==='kcal'?'':' '+n.u} · target ${esc(tg.txt||'')}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
     ${NUT_WHAT[k]?`<section class="p1blk"><h3>What it does</h3><p style="margin:0">${esc(NUT_WHAT[k])}</p></section>`:''}
+    <section class="p1blk"><h3>How Keel measures it</h3><p style="margin:0">${esc(P6TXT[P6TANK[k]||1])}${P6TANK[k]?` Your average: ${fmtN(p6Avg(dk,k,P6TANK[k]).avg,n.u)} ${n.u} a day.`:''}</p></section>
     ${NUT_FOODS[k]?`<section class="p1blk"><h3>Foods that have it</h3><p style="margin:0">${esc(NUT_FOODS[k][0].toUpperCase()+NUT_FOODS[k].slice(1))}.</p></section>`:''}
     <p class="ds" style="font-size:12px;margin:0">Vitamins and minerals come mainly from food. Supplements only fill a gap.</p>`)}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-nutinfo]');if(x){e.preventDefault();p1NutInfo(x.dataset.nutinfo)}});
@@ -9889,6 +9890,53 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
   if(x=q('[data-p5si]')){e.preventDefault();e.stopImmediatePropagation();p5SuppSheet(x.dataset.p5si);return}
 },true);
 window.addEventListener('pointerdown',e=>{const x=e.target.closest&&e.target.closest('#p1Host [data-supq],#p1Host [data-supml],#p1Host [data-p5keep]');if(!x||!document.querySelector('#p1Host .p5sh'))return;const id=(x.dataset.supq||x.dataset.supml||x.dataset.p5keep||'').split(':')[0];[400,1000].forEach(t=>setTimeout(()=>{if(document.querySelector('#p1Host .p5sh'))p5SuppSheet(id)},t))},true);
+
+// ================= 84: nutrient tanks and "Worth taking" =================
+// Your body doesn't empty every night. Each nutrient is judged over how long the body holds it: daily ones on today, weekly ones (omega-3, iron, zinc...) on the last 7 days, long ones (vitamin D, B12) on 4 weeks.
+const P6TANK={omega3:7,iron:7,zinc:7,folate:7,vitA:7,selenium:7,iodine:7,vitD:28,b12:28};
+const P6TXT={1:'Your body doesn\'t hold much of this, so it\'s judged on today.',7:'Your body holds this for days to weeks, so Keel judges it on your last 7 days. One good day, like a fish dinner, carries you for the week.',28:'Your body stores this for months (B12 for years), so Keel judges it on your last 4 weeks, not one day.'};
+function p6Logged(d){return d&&((d.food||[]).length||suppItems(d).length)}
+function p6Avg(k,key,n,foodOnly){let sum=0,c=0;for(let i=0;i<n;i++){const dk=iso(addD(parse(k),-i));const d=D()[dk];if(!p6Logged(d))continue;const t=foodOnly?foodTotals({food:d.food||[]}):foodTotals(d);sum+=+t[key]||0;c++}return {avg:c?sum/c:0,n:c,sum}}
+function p6Tanked(t,k){try{if(!t||!t.n&&!t.microN)return t;const o={...t};Object.keys(P6TANK).forEach(x=>{const a=p6Avg(k,x,P6TANK[x]);if(a.n>=2)o[x]=a.avg});return o}catch(e){return t}}
+function p6Lab(n,plain){const w=P6TANK[n.k];if(!w)return n;const nl=n.k==='omega3'?'Omega-3':n.l;return {...n,l:plain?n.l:`${nl} <small class="p6tk">${w===7?'7-day avg':'4-week avg'}</small>`}}
+function p6Winter(k){const md=k.slice(5);return md>='10-31'||md<='03-17'}
+const P6RX={vitD:/vitamin ?d|\bd3\b/i,omega3:/omega|fish oil|krill|cod liver|algae oil/i,magnesium:/magnes/i,zinc:/zinc|zma/i,b12:/b12|b-12|b complex|multivit/i,iodine:/iodine|kelp|multivit/i,iron:/iron|ferr/i,selenium:/selen/i};
+function p6Covers(key){const tg=nutTarget(key,dayTypeFor(iso(todayDate())));return supps().filter(sp=>{const v=+((sp.nut||{})[key])||0;return (tg.lo&&v>=tg.lo*.3)||(P6RX[key]&&P6RX[key].test(sp.name||''))})}
+const P6DOSE={vitD:'15 µg (600 IU) a day from Halloween to St Patrick\'s Day, the Healthy Ireland advice for adults. Don\'t go over 100 µg (4,000 IU) a day.',
+  omega3:'About 1 g of EPA plus DHA on days you don\'t have oily fish. Read the EPA+DHA line on the label, not the total fish oil. Over about 5 g a day can thin the blood.',
+  magnesium:'200 to 250 mg in the evening (glycinate or citrate). More than that from tablets can upset your stomach.',
+  zinc:'10 to 15 mg a day with food. Don\'t go over 25 mg a day for long.',iodine:'Milk, yogurt and white fish usually cover it. If not, a multivitamin with 150 µg. Ask your GP first if you have a thyroid condition.',
+  b12:'A multivitamin, or 10 to 25 µg a day. Your liver stores years of it, so a short gap doesn\'t matter.',selenium:'One or two Brazil nuts a day does it. No tablet needed.',
+  iron:'Don\'t take iron without a blood test. Too much iron does harm, so talk to your GP if you feel run down.',calcium:'Food first: milk, yogurt, cheese, tinned fish with the bones. Only take a tablet if your GP says so.'};
+function p6Recs(k){const out=[],ok=[];const n28=p6Avg(k,'kcal',28,true).n;const dt=dayTypeFor(k);
+  // vitamin D: Irish winter, everyone
+  const cd=p6Covers('vitD');if(p6Winter(k)){if(cd.length)ok.push({k:'vitD',why:`${p5Short(cd[0])} covers the winter gap.`});else out.push({k:'vitD',head:'Vitamin D',why:'Ireland\'s winter sun can\'t make it. Everyone is advised to take it till St Patrick\'s Day.'})}
+  // omega-3: judged on the week of fish
+  const w=p6Avg(k,'omega3',7,true);const lo=(nutTarget('omega3',dt).lo||1);let fish=0;for(let i=0;i<7;i++){const d=D()[iso(addD(parse(k),-i))];if(d&&foodTotals({food:d.food||[]}).omega3>=.8)fish++}
+  const co=p6Covers('omega3');if(w.n>=3){const wk=w.avg*7;if(wk>=lo*7*.9)ok.push({k:'omega3',why:`${fish} fish day${fish===1?'':'s'} this week covers it${co.length?', so skip the capsule on fish days':''}.`});
+    else if(co.length)ok.push({k:'omega3',why:`${fish?`${fish} fish day${fish===1?'':'s'} plus `:''}${p5Short(co[0])} on the other days.`});
+    else out.push({k:'omega3',head:'Omega-3',why:fish?`Only ${fish} fish day this week. Aim for 2, or take fish oil on the other days.`:'No oily fish this week. Aim for 2 portions, or take fish oil.'})}
+  // the rest: short over 4 weeks of food
+  if(n28>=5)['magnesium','zinc','iodine','b12','selenium','iron','calcium'].forEach(x=>{const tg=nutTarget(x,dt);if(!tg.lo)return;const a=p6Avg(k,x,28,true);if(a.avg>=tg.lo*.7)return;const c=p6Covers(x);const nm=(NUTS.find(z=>z.k===x)||{}).l||x;
+    if(c.length)ok.push({k:x,why:`Food averages ${Math.round(a.avg/tg.lo*100)}%, ${p5Short(c[0])} fills it.`});else out.push({k:x,head:nm,why:`Food averages ${Math.round(a.avg/tg.lo*100)}% of your target over ${a.n} days.`})});
+  return {out,ok,n28}}
+function p6RecHTML(k){if(k>iso(todayDate()))return '';const r=p6Recs(k);const nm=x=>(NUTS.find(z=>z.k===x)||{}).l||x;
+  const row=(x,good)=>`<button type="button" class="p6rr${good?' ok':''}" data-p6rec="${x.k}"><span class="p6ic">${good?'✓':'+'}</span><span class="p6tx"><b>${esc(good?nm(x.k):x.head)}</b><small>${esc(x.why)}</small></span><i class="p6go" aria-hidden="true">›</i></button>`;
+  return `<div class="p6rec"><div class="p6rh"><b>Worth taking</b><small>From your last ${r.n28>=5?'4 weeks':'few days'} of food. Tap one to see why.</small></div>
+    ${r.out.length?r.out.slice(0,3).map(x=>row(x)).join(''):`<p class="ds p6none">Nothing to add right now. Your food and what you take cover you.</p>`}
+    ${r.ok.length?`<details class="p6ok"><summary>Covered <span class="num">${r.ok.length}</span>${p3Chev()}</summary>${r.ok.map(x=>row(x,true)).join('')}</details>`:''}</div>`}
+function p6RecSheet(key){const k=iso(sel);const n=NUTS.find(z=>z.k===key);if(!n)return;const tg=nutTarget(key,dayTypeFor(k));const win=P6TANK[key]||7;const a=p6Avg(k,key,Math.max(win,7),true);const a28=p6Avg(k,key,28,true);const c=p6Covers(key);
+  let fish='';if(key==='omega3'){let f=0;for(let i=0;i<7;i++){const d=D()[iso(addD(parse(k),-i))];if(d&&foodTotals({food:d.food||[]}).omega3>=.8)f++}fish=`<div class="p5row"><span class="ds">Oily fish days, last 7</span><b class="num">${f}</b></div>`}
+  p1Sheet(`<div class="kshead"><div><h2>${esc(n.l)}</h2><small class="ds">${key==='vitD'&&p6Winter(k)?'Advised for everyone in Ireland till 17 March':'Based on what you\'ve logged'}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+    <section class="p1blk"><h3>Why it matters</h3><p style="margin:0">${esc(NUT_WHAT[key]||'')}</p></section>
+    <section class="p1blk p5sh"><div class="p5row"><span class="ds">Food, last 7 days</span><b class="num">${fmtN(p6Avg(k,key,7,true).avg,n.u)} ${n.u} a day</b></div>${a28.n>7?`<div class="p5row"><span class="ds">Food, last 4 weeks</span><b class="num">${fmtN(a28.avg,n.u)} ${n.u} a day</b></div>`:''}<div class="p5row"><span class="ds">Your target</span><b class="num">${esc(tg.txt||'')}${/[a-zµ]$/i.test(tg.txt||'')?'':' '+n.u}</b></div>${fish}${c.length?`<div class="p5row"><span class="ds">You take</span><b>${esc(c.map(p5Short).join(', '))}</b></div>`:''}</section>
+    <section class="p1blk"><h3>How long it lasts in you</h3><p style="margin:0">${esc(P6TXT[P6TANK[key]||1])}</p></section>
+    ${NUT_FOODS[key]?`<section class="p1blk"><h3>Food first</h3><p style="margin:0">${esc(NUT_FOODS[key][0].toUpperCase()+NUT_FOODS[key].slice(1))}.</p></section>`:''}
+    ${P6DOSE[key]?`<section class="p1blk"><h3>If you take one</h3><p style="margin:0">${esc(P6DOSE[key])}</p></section>`:''}
+    <p class="ds" style="font-size:12px;margin:0">Check with your GP or pharmacist before starting anything new, especially if you're on medication.</p>`)}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-p6rec]');if(!x)return;e.preventDefault();p6RecSheet(x.dataset.p6rec)});
+suppHTML=(function(old){return function(k){const h=old(k);try{if(!supps().length&&!p6Logged(D()[k]))return h;const r=p6RecHTML(k);if(!r)return h;const i=h.indexOf('class="schips');if(i<0)return h+r;
+  const t=document.createElement('template');t.innerHTML=h;const host=t.content.querySelector('.schips');host.insertAdjacentHTML('afterend',r);return t.innerHTML}catch(e){console.warn('p6',e);return h}}})(suppHTML);
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}

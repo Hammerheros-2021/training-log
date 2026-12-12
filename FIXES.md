@@ -380,3 +380,9 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Headline used the whole logged text ("Pulp Christmas Games: 90 min ... wall ba done."). Now it uses the session name: "Pulp Christmas Games done."
 - Once you've trained, no "short night, keep the effort down". After 5pm, no "get protein in at every meal today".
 - Status: BUILT, not pushed.
+
+## 84. Nutrient tanks and "Worth taking" (12 Dec)
+- Each nutrient is judged over how long the body holds it. Daily: water, protein, fibre, salts, vitamin C, B vitamins. 7 days: omega-3, iron, zinc, folate, vitamin A, selenium, iodine. 4 weeks: vitamin D, B12. The vitamins list tags these "7-day avg" or "4-week avg" and colours them on that average, and the "topping up" gaps use it too.
+- Supplements get a "Worth taking" card built from 4 weeks of food. Vitamin D is advised Halloween to St Patrick's Day unless you take one. Omega-3 counts fish days this week. Others are flagged when food averages under 70% and nothing you take covers them. A "Covered" fold lists what's sorted.
+- Tap one: why it matters, your numbers, fish days, what you take, how long it lasts in you, food first, safe dose, GP note.
+- Status: BUILT, not pushed.
