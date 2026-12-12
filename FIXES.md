@@ -403,5 +403,5 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## 87. Build, Ready and Week on Today (12 Dec)
 - The big ring becomes Build: starts at 0, fills as you bank the day's points, never drops. Points depend on the day. Training: check-in 5, session 30, protein 20, meals logged 10, water 10, recovery 10, bed on time 15. Rest: check-in 5, easy movement 15, recovery 15, protein 20, meals 10, water 10, bed 25. Niggle: rehab 25, kept off it 10, bed 20, plus food and water. Extra training never adds more.
 - Bed on time is your usual wake minus 8 h 15, checked from the next morning's check-in.
-- Under the ring: Ready (this morning's old Balance score) and Week (last 7 days: 70% Build, 30% Ready). Tap either for the Build sheet with every item, what's left and both numbers.
+- v2 (12 Dec, his pick C): the ring is a rising tide. Water in the Keel colours fills the circle as the day's points are banked (gently moving), the number turns white where the water covers it. Outer ring in Keel colours is Body (this morning's old Balance score). Labels for now: TODAY and Body. No pills under it; week figure is off Today for now.
 - Status: BUILT, not pushed. Preview only.

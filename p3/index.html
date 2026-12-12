@@ -3260,6 +3260,15 @@ label.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:r
 .p8to{margin:8px 0 0;font-size:13px}
 .p8two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.p8two>div{display:flex;flex-direction:column;gap:2px}.p8two b{font-size:28px;font-weight:700}.p8two small{font-size:12px;color:var(--muted);line-height:1.35}
 .p8r.ok b,.p8r.ok .p8v{color:var(--text)!important}
+/* 87 rising tide */
+.pmHero.p9hero{width:184px!important;height:184px!important}.pmHero.p9hero .pmHv{display:none!important}
+.pmHero.p9hero svg.p9tide{width:184px!important;height:184px!important;overflow:visible}
+.p9tide .p9trk{fill:color-mix(in srgb,var(--text) 9%,transparent)}.p9tide .p9trk2{stroke:color-mix(in srgb,var(--text) 10%,transparent)}
+.p9tide .p9n{font:700 60px/1 var(--font-display,inherit);letter-spacing:-.02em}.p9tide .p9l{font:600 10px/1 inherit;letter-spacing:.2em}.p9tide .p9b{font:600 12.5px/1 inherit}
+.p9tide .p9dk text{fill:var(--text)}.p9tide .p9dk .p9l{fill:var(--muted)}.p9tide .p9wt text{fill:#fff}
+html[data-look="keel"] .p9tide .p9n{filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+@media (prefers-reduced-motion:no-preference){.p9tide .p9wv{animation:p9wave 7s linear infinite}.p9tide .p9wv2{animation:p9wave 11s linear infinite reverse}}
+@keyframes p9wave{from{transform:translateX(0)}to{transform:translateX(140px)}}
 </style>
 </head>
 <body class="kloading kiOn">

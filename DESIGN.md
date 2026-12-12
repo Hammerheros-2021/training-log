@@ -182,3 +182,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - Supplement advice is food first, based on weeks not days, always gives the why, and always ends with the GP or pharmacist note. (12 Dec)
 - Koach on Today: one headline that says the point, at most two short sentences under it, full width. Greeting goes in the small top line. Detail lives behind a tap. (12 Dec)
 - Action buttons under a card go in one slim row, never a stack of pills. (12 Dec)
+- The Today hero is Keel's signature "rising tide": water in the Keel gradient fills the circle through the day, number turns white under the water, outer ring in Keel colours. Brand colours on both. (12 Dec)
