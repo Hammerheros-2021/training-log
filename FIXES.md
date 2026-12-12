@@ -386,3 +386,12 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Supplements get a "Worth taking" card built from 4 weeks of food. Vitamin D is advised Halloween to St Patrick's Day unless you take one. Omega-3 counts fish days this week. Others are flagged when food averages under 70% and nothing you take covers them. A "Covered" fold lists what's sorted.
 - Tap one: why it matters, your numbers, fish days, what you take, how long it lasts in you, food first, safe dose, GP note.
 - Status: BUILT, not pushed.
+
+## 85. Supplements tidy, Not lately, camera, short Today Koach (12 Dec)
+- The four pills under supplements become one slim row: Add, Edit, Labels. "Which ones are worth it?" goes; Worth taking replaces it.
+- Not lately was opening empty (its tiles were wiped before being moved). Fixed, and it stays open after a redraw.
+- Adding: placeholder only ("Name and dose, e.g. creatine 5 g"), Camera button (opens the camera) and Photo button. After adding, its details sheet opens so you can check what was read. Toast is just "Added X".
+- Header line now "Tap to tick. Tap i for details."
+- Worth taking only counts supplements you've taken in the last 2 weeks; one you have but aren't taking is flagged as such.
+- Today's Koach: headline is the day's read ("Pulp Christmas Games done."), greeting moves to the small top line, body is 1 to 2 short sentences, and text runs the full width (only the top lines leave room for the mic).
+- Status: BUILT, not pushed.

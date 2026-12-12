@@ -180,3 +180,5 @@ Check every change against this list before showing a preview. Add a dated line 
 
 - Nutrients are never shown as if the tank empties at midnight. Judge each over how long the body holds it (day, 7 days, 4 weeks) and label the window. (12 Dec)
 - Supplement advice is food first, based on weeks not days, always gives the why, and always ends with the GP or pharmacist note. (12 Dec)
+- Koach on Today: one headline that says the point, at most two short sentences under it, full width. Greeting goes in the small top line. Detail lives behind a tap. (12 Dec)
+- Action buttons under a card go in one slim row, never a stack of pills. (12 Dec)

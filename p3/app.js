@@ -1222,7 +1222,7 @@ Reply with ONLY JSON: {"name":"","dose":"","nut":{}}`,photo?{images:photo}:{mode
     if(out&&out.nut&&typeof out.nut==='object')Object.keys(out.nut).forEach(k=>{if(NK.includes(k)&&isNum(out.nut[k])&&+out.nut[k]>0)s.nut[k]=+out.nut[k]})}}
   catch(e){if(!s.name){fx={...fx,supBusy:false,supMsg:foodErr(e)};render();return}}
   if(!s.name){fx={...fx,supBusy:false,supMsg:'Type the name, or try a clearer photo.'};render();return}
-  await persistMeta('supps',{list:supps().concat([s])});fx={...fx,supAdd:false,supBusy:false,supMsg:''};toast(`Added ${s.name}. It counts as taken each day unless you untick it.`,4000);render();
+  await persistMeta('supps',{list:supps().concat([s])});fx={...fx,supAdd:false,supBusy:false,supMsg:''};toast(`Added ${p5Short(s)}`);render();setTimeout(()=>{try{p5SuppSheet(s.id)}catch(e){}},400);
 }
 async function toggleSupp(id){const k=iso(sel);const d=D()[k]||{};const m=(d.suppMissed||[]).slice();const i=m.indexOf(id);if(i>=0)m.splice(i,1);else m.push(id);persistDay(k,{suppMissed:m});render()}
 async function addWater(v){const k=iso(sel);const d=D()[k]||{};const w=Math.max(0,Math.round(((+d.water||0)+v)*100)/100);persistDay(k,{water:w});render()}
@@ -9558,11 +9558,14 @@ function pmMsgText(){const now=new Date(),hr=now.getHours();const k=iso(todayDat
     const p=planFor(todayDate());if(done)bits.push('Session done, well done.');
     else if(p&&!p.pre){if(p.type==='R')bits.push('Rest day, take it easy.');else{const n=kqNigTop(k);bits.push(kqBig(k)?`${kqAt(kqBig(k))} ${kqNigStop(k)?'Rest, and get it looked at.':kqArName(k)+' today, and get it looked at.'}`:n&&n.act&&!kqNigOff(k)?`${TNAME[p.type]||'Training'} today, eased for the ${kqAreaWord(n.area)}.`:`${TNAME[p.type]||'Training'} today, keep it steady.`)}}}catch(e){}
   try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);bits.push(diff<0?`Balance is ${Math.abs(diff)}% under norm.`:diff>0?`Balance is ${diff}% over norm.`:'Balance is right on your norm.')}}catch(e){}
+  try{const R=kqDayRead(k);const sn=t=>(String(t||'').match(/[^.!?]+[.!?]+/g)||[t]).map(x=>x.trim()).filter(Boolean);const b=sn(R.body);let out=b[0]||'';if(b[1]&&(out+' '+b[1]).length<=95)out+=' '+b[1];
+    try{const G=p3Gain();if(G&&G.norm&&G.today!=null){const diff=Math.round((G.today-G.norm)/G.norm*100);if(Math.abs(diff)>=10&&out.length<80)out+=` Balance ${Math.abs(diff)}% ${diff<0?'under':'over'} norm.`}}catch(e){}
+    return {greet:R.head,eyebrow:greet.replace(/\.$/,''),body:out,time:pad(now.getHours())+':'+pad(now.getMinutes())}}catch(e){}
   return {greet,body:bits.join(' '),time:pad(now.getHours())+':'+pad(now.getMinutes())}}
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>';
 function pmMsg(){if(pmTab()!=='dashboard')return;const app=document.getElementById('app');if(!app)return;const k=app.querySelector('.p3koach');if(!k||app.querySelector('.pmMsg'))return;
   const t=pmMsgText();const m=document.createElement('section');m.className='pmMsg';m.setAttribute('aria-label','Koach');
-  m.innerHTML=`<div class="pmMsgE">Koach · ${t.time}</div><div class="pmMsgH">${esc(t.greet)}</div>${t.body?`<div class="pmMsgB">${esc(t.body)}</div>`:''}<button type="button" class="pmMsgAsk" data-kqask="" aria-label="Ask Koach">${MIC}</button>`;
+  m.innerHTML=`<div class="pmMsgE">Koach · ${t.eyebrow?esc(t.eyebrow)+' · ':''}${t.time}</div><div class="pmMsgH">${esc(t.greet)}</div>${t.body?`<div class="pmMsgB">${esc(t.body)}</div>`:''}<button type="button" class="pmMsgAsk" data-kqask="" aria-label="Ask Koach">${MIC}</button>`;
   k.parentNode.insertBefore(m,k);k.classList.add('pmGone')}
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('.pmMsg');if(!m||e.target.closest('[data-kqask]'))return;const s=document.querySelector('#app .p3koach details.p1read > summary');if(s)s.click()});
 const app0=()=>document.getElementById('app');
@@ -9862,11 +9865,11 @@ suppHTML=(function(old){return function(k){const h=old(k);const l=supps();if(l.l
     w.innerHTML=`<button type="button" class="p5tick" data-supp="${esc(sp.id)}" aria-pressed="${on}" aria-label="${on?'Taken':'Not taken'}: ${esc(p5Short(sp))}"><span class="p3schk">${on?'✓':''}</span><span class="p5nm"><b>${esc(p5Short(sp))}</b><small>${esc(sp.dose||'')}${on&&q!==1?` · ×${q}`:''}</small></span></button><button type="button" class="p5i" data-p5si="${esc(sp.id)}" aria-label="About ${esc(p5Short(sp))}">i</button>`;b.replaceWith(w)});
   const btn5=id=>host.querySelector(`[data-supp5="${CSS.escape(String(id))}"]`);
   const g1=document.createElement('div');g1.className='p5sg';usual.forEach(sp=>{const b=btn5(sp.id);if(b)g1.appendChild(b)});
-  host.innerHTML='';host.classList.add('p5shost');host.appendChild(g1);
-  if(rest.length){const dt=document.createElement('details');dt.className='p5more';if(P5S.open)dt.open=true;dt.innerHTML=`<summary data-p5more>Not lately <span class="num">${rest.length}</span>${p3Chev()}</summary>`;const g2=document.createElement('div');g2.className='p5sg';rest.forEach(sp=>{const b=btn5(sp.id);if(b)g2.appendChild(b)});dt.appendChild(g2);host.appendChild(dt)}
-  const sub=t.content.querySelector('.p3sh small, .chead .sub, .chead small');return t.innerHTML.replace('Tap each one when you take it.','Tap one when you take it. Tap i for the label, amount and water. Ones you haven\'t had lately are kept below.')}})(suppHTML);
+  const g2=document.createElement('div');g2.className='p5sg';rest.forEach(sp=>{const b=btn5(sp.id);if(b)g2.appendChild(b)});host.innerHTML='';host.classList.add('p5shost');host.appendChild(g1);
+  if(rest.length){const dt=document.createElement('details');dt.className='p5more';if(P5S.open)dt.open=true;dt.innerHTML=`<summary data-p5more>Not lately <span class="num">${rest.length}</span>${p3Chev()}</summary>`;dt.appendChild(g2);host.appendChild(dt)}
+  const sub=t.content.querySelector('.p3sh small, .chead .sub, .chead small');return t.innerHTML.replace('Tap each one when you take it.','Tap to tick. Tap i for details.')}})(suppHTML);
 const P5S={open:false};
-document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('[data-p5more]');if(!s)return;setTimeout(()=>{P5S.open=!!s.parentElement.open},0)});
+
 // 81: a session you added beforehand can be logged with what you actually did: the card (or its Also today row) has Log what you did, which opens the activity form ready for that class or session
 function p5LogAdded(k,id){const a=(p3P2()[k]||[]).find(x=>String(x.id)===String(id));if(!a)return;const nm=a.title.replace(/^class\s*-\s*/i,'');const at=a.at?fmtT(tmin(p2T(a.at))||0):'';
   sel=parse(k);tView='today';xState={...xState,open:true,msg:'',mode:/class/i.test(a.ty||a.title)?'class':'solo',text:`${nm}${at?` at ${at}`:''}: `};if(tab()!=='training')location.hash='training';render();
@@ -9901,7 +9904,8 @@ function p6Tanked(t,k){try{if(!t||!t.n&&!t.microN)return t;const o={...t};Object
 function p6Lab(n,plain){const w=P6TANK[n.k];if(!w)return n;const nl=n.k==='omega3'?'Omega-3':n.l;return {...n,l:plain?n.l:`${nl} <small class="p6tk">${w===7?'7-day avg':'4-week avg'}</small>`}}
 function p6Winter(k){const md=k.slice(5);return md>='10-31'||md<='03-17'}
 const P6RX={vitD:/vitamin ?d|\bd3\b/i,omega3:/omega|fish oil|krill|cod liver|algae oil/i,magnesium:/magnes/i,zinc:/zinc|zma/i,b12:/b12|b-12|b complex|multivit/i,iodine:/iodine|kelp|multivit/i,iron:/iron|ferr/i,selenium:/selen/i};
-function p6Covers(key){const tg=nutTarget(key,dayTypeFor(iso(todayDate())));return supps().filter(sp=>{const v=+((sp.nut||{})[key])||0;return (tg.lo&&v>=tg.lo*.3)||(P6RX[key]&&P6RX[key].test(sp.name||''))})}
+function p6Lately(sp){for(let i=0;i<14;i++){const d=D()[iso(addD(todayDate(),-i))];if(d&&p3Took(d,sp))return true}return false}
+function p6Covers(key,any){const tg=nutTarget(key,dayTypeFor(iso(todayDate())));return supps().filter(sp=>{if(!any&&!p6Lately(sp))return false;const v=+((sp.nut||{})[key])||0;return (tg.lo&&v>=tg.lo*.3)||(P6RX[key]&&P6RX[key].test(sp.name||''))})}
 const P6DOSE={vitD:'15 µg (600 IU) a day from Halloween to St Patrick\'s Day, the Healthy Ireland advice for adults. Don\'t go over 100 µg (4,000 IU) a day.',
   omega3:'About 1 g of EPA plus DHA on days you don\'t have oily fish. Read the EPA+DHA line on the label, not the total fish oil. Over about 5 g a day can thin the blood.',
   magnesium:'200 to 250 mg in the evening (glycinate or citrate). More than that from tablets can upset your stomach.',
@@ -9910,7 +9914,7 @@ const P6DOSE={vitD:'15 µg (600 IU) a day from Halloween to St Patrick\'s Day, t
   iron:'Don\'t take iron without a blood test. Too much iron does harm, so talk to your GP if you feel run down.',calcium:'Food first: milk, yogurt, cheese, tinned fish with the bones. Only take a tablet if your GP says so.'};
 function p6Recs(k){const out=[],ok=[];const n28=p6Avg(k,'kcal',28,true).n;const dt=dayTypeFor(k);
   // vitamin D: Irish winter, everyone
-  const cd=p6Covers('vitD');if(p6Winter(k)){if(cd.length)ok.push({k:'vitD',why:`${p5Short(cd[0])} covers the winter gap.`});else out.push({k:'vitD',head:'Vitamin D',why:'Ireland\'s winter sun can\'t make it. Everyone is advised to take it till St Patrick\'s Day.'})}
+  const cd=p6Covers('vitD');if(p6Winter(k)){if(cd.length)ok.push({k:'vitD',why:`${p5Short(cd[0])} covers the winter gap.`});else{const h=p6Covers('vitD',true);out.push({k:'vitD',head:'Vitamin D',why:h.length?`You have ${p5Short(h[0])} but haven't taken it lately. Advised till St Patrick's Day.`:'Irish winter sun can\'t make it. Advised for everyone till St Patrick\'s Day.'})}}
   // omega-3: judged on the week of fish
   const w=p6Avg(k,'omega3',7,true);const lo=(nutTarget('omega3',dt).lo||1);let fish=0;for(let i=0;i<7;i++){const d=D()[iso(addD(parse(k),-i))];if(d&&foodTotals({food:d.food||[]}).omega3>=.8)fish++}
   const co=p6Covers('omega3');if(w.n>=3){const wk=w.avg*7;if(wk>=lo*7*.9)ok.push({k:'omega3',why:`${fish} fish day${fish===1?'':'s'} this week covers it${co.length?', so skip the capsule on fish days':''}.`});
@@ -9937,6 +9941,25 @@ function p6RecSheet(key){const k=iso(sel);const n=NUTS.find(z=>z.k===key);if(!n)
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-p6rec]');if(!x)return;e.preventDefault();p6RecSheet(x.dataset.p6rec)});
 suppHTML=(function(old){return function(k){const h=old(k);try{if(!supps().length&&!p6Logged(D()[k]))return h;const r=p6RecHTML(k);if(!r)return h;const i=h.indexOf('class="schips');if(i<0)return h+r;
   const t=document.createElement('template');t.innerHTML=h;const host=t.content.querySelector('.schips');host.insertAdjacentHTML('afterend',r);return t.innerHTML}catch(e){console.warn('p6',e);return h}}})(suppHTML);
+
+if(!ICO.image)ICO.image='<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>';if(!ICO.sheet)ICO.sheet='<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 13h6M10 17h6M8 13h0M8 17h0"/>';
+// 85: supplements tidy: one slim row (Add, Edit, Labels) instead of four pills; Camera and Photo both work when adding; Not lately opens and stays open
+suppHTML=(function(old){return function(k){const h=old(k);try{const t=document.createElement('template');t.innerHTML=h;const C=t.content;
+  const sinfo=C.querySelector('details.sinfo');if(sinfo)sinfo.remove();
+  const add=C.querySelector('#spAdd'),ed=C.querySelector('button.linkbtn[data-supedit]'),lab=C.querySelector('button.linkbtn[data-p3sopen]');
+  if(add||ed||lab){const bar=document.createElement('div');bar.className='p6bar';
+    if(add){const b=document.createElement('button');b.type='button';b.id='spAdd';b.className='p6bb';b.innerHTML=fx.supAdd?'Cancel':`${ico('plus')}Add`;bar.appendChild(b);add.remove()}
+    if(ed){const b=document.createElement('button');b.type='button';b.dataset.supedit='';b.className='p6bb';b.innerHTML=`${ico('pencil')}Edit`;bar.appendChild(b);ed.remove()}
+    if(lab){const b=document.createElement('button');b.type='button';b.dataset.p3sopen='';b.className='p6bb';b.innerHTML=`${ico('sheet')}Labels`;bar.appendChild(b);lab.remove()}
+    const host=C.querySelector('.schips');const rec=C.querySelector('.p6rec');(rec||host)?(rec||host).insertAdjacentElement('afterend',bar):C.appendChild(bar)}
+  C.querySelectorAll('.sbtns').forEach(x=>{if(!x.textContent.trim()&&!x.querySelector('button,details'))x.remove()});
+  const w=C.querySelector('.p3swarn');if(w)w.innerHTML=w.innerHTML.replace(': nothing counted yet. Tap to fill in',': no label yet. Fill in');
+  const nm=C.querySelector('#sp-name');if(nm){nm.placeholder='Name and dose, e.g. creatine 5 g';const lb=C.querySelector('label[for="sp-name"]');if(lb)lb.classList.add('vh')}
+  const ph=C.querySelector('#spPhoto');if(ph){const l=ph.closest('label');const wrap=document.createElement('span');wrap.className='p6cams';
+    wrap.innerHTML=`<label class="p6bb p6file">${ico('camera')}Camera<input type="file" id="spPhoto" accept="image/*" capture="environment"></label><label class="p6bb p6file">${ico('image')}Photo<input type="file" id="spPhoto2" accept="image/*"></label>`;l.replaceWith(wrap)}
+  return t.innerHTML}catch(e){console.warn('p6bar',e);return h}}})(suppHTML);
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='spPhoto2'&&e.target.files&&e.target.files[0])addSupp('',e.target.files[0])});
+document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('summary[data-p5more]');if(!s)return;e.preventDefault();e.stopPropagation();const d=s.parentElement;P5S.open=!d.open;d.open=P5S.open},true);
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}
