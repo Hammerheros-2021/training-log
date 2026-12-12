@@ -307,7 +307,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 
 ## 80. Calorie target back on the ring; supplements stay manageable (Darren, 12 Dec)
 - Status: BUILT, not pushed. Preview sent 12 Dec.
-1. Food ring: under the kcal number it now says "of 2,700 kcal" (your target), like the macro bars.
+1. Food ring: under the kcal number it now shows your target, "2,700 kcal" (no "of"), like the macro bars.
 2. Supps (5 or more): the ones you've had in the last 14 days (or added in the last 14) sit up top, 2 across, most-used first, with the x1 stepper on ticked ones. The rest fold under "Not lately (N)", never deleted; tick one and it moves up next time. Edit or delete and Add stay as they were.
 
 ## 81. Log what you actually did for a session you added beforehand (Darren, 12 Dec)
