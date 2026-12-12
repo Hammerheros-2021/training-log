@@ -3205,6 +3205,21 @@ html[data-look="keellight"] #kintro.ready .kiBg{opacity:.55}
 .p5logrow{white-space:nowrap;margin-left:auto}
 .p5sg .p3srow .p3sml{grid-column:1/-1;padding-left:0!important;margin:0!important;gap:4px!important;justify-self:start;flex-basis:auto!important}.p5sg .p3sml .p3sqb{width:22px!important;height:22px!important;font-size:14px!important}.p5drop{display:inline-grid;place-items:center;color:var(--k-sky,#7FD3FF)}.p5drop .ki{width:13px;height:13px}html[data-look="keellight"] .p5drop{color:#1f7fb3}
 .p5sg .p3srow{align-content:start}
+/* 82: supplement tiles: name, tick, i */
+.p5st{position:relative;display:flex;align-items:stretch;border-radius:14px;border:1px solid var(--line);background:var(--surface);min-height:58px}.p5st.on{border-color:color-mix(in srgb,var(--k-green,#34E3A0) 55%,transparent)}
+.p5tick{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px 4px 10px 10px;border:0;background:none;color:var(--text);font:inherit;text-align:left}
+.p5tick .p3schk{flex:none}.p5nm{min-width:0;display:flex;flex-direction:column;gap:1px}.p5nm b{font-size:13.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}.p5nm small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p5i{flex:none;align-self:center;width:26px;height:26px;margin-right:8px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font:italic 600 13px Georgia,serif;display:grid;place-items:center;padding:0}
+.p5sh{padding:6px 16px 10px}.p5row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.p5row:last-child{border-bottom:0}.p5row .ds{display:flex;align-items:center;gap:6px;font-size:13.5px}.p5row .ds .ki{width:14px;height:14px;color:var(--k-sky,#7FD3FF)}
+.p5gives{padding:12px 0;border-bottom:1px solid var(--line)}.p5gives .label{display:block;margin-bottom:8px}.p5nuts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.p5nut{display:flex;flex-direction:column;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--text) 5%,transparent)}.p5nut b{font-size:14px}.p5nut small{font-size:11px;color:var(--muted)}
+.p5ren input{flex:1;max-width:180px;text-align:right;border:1px solid var(--line);border-radius:10px;background:none;color:var(--text);font:inherit;padding:7px 10px}.p5none{font-size:13px;margin:10px 0}
+#p1Host .p5take{margin-top:10px!important}
+.p5sg>*{min-width:0}.p5tick .p3schk{width:22px;height:22px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--text) 35%,transparent);display:grid;place-items:center;font-size:12px;font-weight:700;color:#0b1a12;background:none}
+.p5st.on .p5tick .p3schk{background:var(--k-green,#34E3A0);border-color:var(--k-green,#34E3A0)}
+/* 82b: tile stacks: tick and i on top, name gets the full width */
+.p5st{display:block!important;min-height:0}.p5tick{width:100%;flex-direction:column;align-items:flex-start!important;gap:6px!important;padding:10px 10px 10px!important}
+.p5tick .p3schk{width:20px;height:20px;font-size:11px}.p5i{position:absolute;top:8px;right:8px;margin:0!important;width:24px;height:24px;font-size:12px}
+.p5nm{width:100%}.p5nm b{font-size:14px!important;-webkit-line-clamp:2}.p5nm small{font-size:11.5px}
 </style>
 </head>
 <body class="kloading kiOn">
