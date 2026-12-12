@@ -314,7 +314,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Status: BUILT, not pushed. Preview sent 12 Dec.
 - Long names wrap to 2 lines instead of being cut ("Seven Seas Omega", "SiS Hydro Lemon and"); the small line is the dose only; "Mixed with 300 ml water" becomes a compact water drop with - 300 ml + under the x1 stepper, inside the tile (it ran off the edge).
 
-- v2 (12 Dec): tiles show a tick, short name and dose; tap the tile to tick it. The i button opens a sheet with full name, dose, what one (or ×N) gives you, how many today, water, short name and take/undo. Status: BUILT, not pushed.
+- v2 (12 Dec): tiles show a tick, short name and dose; tap the tile to tick it. The i button opens a sheet with full name, dose, what one (or ×N) gives you, how many today, water, short name and take/undo. Status: PUSHED (p113).
 
 ## 81. Log what you actually did for a session you added beforehand (Darren, 12 Dec)
 - Status: PUSHED 12 Dec 2026 (p112), Darren said yes after the previews.
