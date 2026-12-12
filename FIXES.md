@@ -311,7 +311,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 2. Supps (5 or more): the ones you've had in the last 14 days (or added in the last 14) sit up top, 2 across, most-used first, with the x1 stepper on ticked ones. The rest fold under "Not lately (N)", never deleted; tick one and it moves up next time. Edit or delete and Add stay as they were.
 
 ## 82. Supplement tiles tidied (Darren's screenshot, 12 Dec)
-- Status: BUILT, not pushed. Preview sent 12 Dec.
+- Status: PUSHED (p114). Preview sent 12 Dec.
 - Long names wrap to 2 lines instead of being cut ("Seven Seas Omega", "SiS Hydro Lemon and"); the small line is the dose only; "Mixed with 300 ml water" becomes a compact water drop with - 300 ml + under the x1 stepper, inside the tile (it ran off the edge).
 
 - v2 (12 Dec): tiles show a tick, short name and dose; tap the tile to tick it. The i button opens a sheet with full name, dose, what one (or ×N) gives you, how many today, water, short name and take/undo. Status: PUSHED (p113).
@@ -379,13 +379,13 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Fix: Plan's Koach never goes onto Today, and Today clears any that slip through on a slow phone.
 - Headline used the whole logged text ("Pulp Christmas Games: 90 min ... wall ba done."). Now it uses the session name: "Pulp Christmas Games done."
 - Once you've trained, no "short night, keep the effort down". After 5pm, no "get protein in at every meal today".
-- Status: BUILT, not pushed.
+- Status: PUSHED (p114).
 
 ## 84. Nutrient tanks and "Worth taking" (12 Dec)
 - Each nutrient is judged over how long the body holds it. Daily: water, protein, fibre, salts, vitamin C, B vitamins. 7 days: omega-3, iron, zinc, folate, vitamin A, selenium, iodine. 4 weeks: vitamin D, B12. The vitamins list tags these "7-day avg" or "4-week avg" and colours them on that average, and the "topping up" gaps use it too.
 - Supplements get a "Worth taking" card built from 4 weeks of food. Vitamin D is advised Halloween to St Patrick's Day unless you take one. Omega-3 counts fish days this week. Others are flagged when food averages under 70% and nothing you take covers them. A "Covered" fold lists what's sorted.
 - Tap one: why it matters, your numbers, fish days, what you take, how long it lasts in you, food first, safe dose, GP note.
-- Status: BUILT, not pushed.
+- Status: PUSHED (p114).
 
 ## 85. Supplements tidy, Not lately, camera, short Today Koach (12 Dec)
 - The four pills under supplements become one slim row: Add, Edit, Labels. "Which ones are worth it?" goes; Worth taking replaces it.
@@ -394,8 +394,8 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Header line now "Tap to tick. Tap i for details."
 - Worth taking only counts supplements you've taken in the last 2 weeks; one you have but aren't taking is flagged as such.
 - Today's Koach: headline is the day's read ("Pulp Christmas Games done."), greeting moves to the small top line, body is 1 to 2 short sentences, and text runs the full width (only the top lines leave room for the mic).
-- Status: BUILT, not pushed.
+- Status: PUSHED (p114).
 
 ## 86. Drinks fold into a slim bar on Food (12 Dec)
 - Drinks card stays above the meals but closed by default: one line with the cup, "Drinks", a water bar, "3.2/3 L" and how many drinks. Tap for the full card (Had it, favourites, today's drinks). It opens itself after you add one so Undo shows.
-- Status: BUILT, not pushed.
+- Status: PUSHED (p114).
