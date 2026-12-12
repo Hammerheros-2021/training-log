@@ -312,6 +312,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 
 ## 81. Log what you actually did for a session you added beforehand (Darren, 12 Dec)
 - Status: BUILT, not pushed. Preview sent 12 Dec.
+- Also: a session added for a day now makes it a training day for food targets straight away (was only once logged). Rest day with Pulp Christmas Games added: 2,700 kcal, 100 g carbs -> 3,150 kcal, 150 g carbs, 180 g protein, 200 g fat.
 - Added session on a rest day: "Log what you did" on the card. Added session on any other day: "Log it" on its Also today row. Both open the Did something else today form on that day, set to A class for classes, with "Hyrox class at 07:00: " typed in so you just add what you did (or photo the whiteboard). Once logged, the card reads "Rest day planned, you did X instead."
 
 ## 79. A session added on a rest day takes the rest card's place (Darren, 12 Dec)

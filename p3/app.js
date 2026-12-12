@@ -1132,11 +1132,12 @@ function dayTypeAuto(k){const d=D()[k]||{},l=L()[k],p=planFor(parse(k));const pl
   
   if(l&&(l.status==='done'||l.status==='partial'))return 'training';
   if(ex.length)return 'training';
+  try{if((p3P2()[k]||[]).some(x=>x&&x.title&&!/walk/i.test(x.ty||'')))return 'training'}catch(e){}
   if(d.trainIntent==='no'||(l&&l.status==='missed'))return 'rest';
   if(d.trainIntent==='yes'||d.trainIntent==='extra')return 'training';
   return planned?'training':'rest'}
 function dayTypeWhy(k){const d=D()[k]||{},l=L()[k],p=planFor(parse(k));
-  if((d.extras||[]).length)return 'you logged extra training';if(l&&l.status)return l.status==='missed'?'session marked missed':'session logged';
+  if((d.extras||[]).length)return 'you logged extra training';try{if((p3P2()[k]||[]).length)return 'you added a session for the day'}catch(e){}if(l&&l.status)return l.status==='missed'?'session marked missed':'session logged';
   if(d.trainIntent==='no')return 'not training today';if(d.trainIntent==='extra')return 'you said you\'d train today';return p&&p.type!=='R'&&!p.pre?'from your plan':'no session planned'}
 function intentHTML(k,f){
   const p=planFor(parse(k));const planned=!!(p&&p.type!=='R'&&!p.pre);const cur=f.trainIntent||null;
