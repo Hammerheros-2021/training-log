@@ -9830,7 +9830,7 @@ function kqDayRead(k){const t=iso(todayDate());const isT=k===t;const pl=planFor(
   if(sl!=null&&sl>0&&sl<6.5)extra.push('Short night, so keep the effort down.');const fy=isT?kqFoodYest(k):'';if(fy)extra.push(fy);
   let head,body,why;
   if(kqBig(k)&&kqNigStop(k)){why='injury';head='Rest, and get it looked at.';body=(kqNigLine(k,pl&&pl.type)||{}).t||''}
-  else if(kqTrainedOn(k)){why='done';const ex=(d.extras||[])[0];head=l&&l.status==='partial'?'Part done.':l&&(l.status==='done')?'Session done.':`${(ex&&(ex.desc||ex.kind))||'Session'} done.`;body='Nice work. Eat well and get to bed on time.'}
+  else if(kqTrainedOn(k)){why='done';const ex=(d.extras||[])[0];head=l&&l.status==='partial'?'Part done.':l&&(l.status==='done')?'Session done.':`${(ex&&(ex.desc||ex.kind))||'Session'} done.`;body=(pl&&pl.type==='R'&&!(l&&l.status)?`Rest day planned, you did ${add[0]?add[0].title.replace(/^class\s*-\s*/i,''):((ex&&(ex.desc||ex.kind))||'a session').toLowerCase()} instead. `:'')+'Nice work. Eat well and get to bed on time.'}
   else if(planSkipped(k)&&!add.length){why='skipped';head=isT?'Day off training.':'Skipped.';body=off>=2?`That's ${off+1} days without training. A 20 minute walk or an easy spin keeps you ticking over.`:'Easy walk if you feel like it, eat well and get to bed on time. The plan picks up tomorrow.'}
   else if(add.length){why='added';const a=add[0];const at=a.at?` at ${fmtT(tmin(p2T(a.at))||0)}`:'';head=`${a.title.replace(/^class\s*-\s*/i,'')}${isT?' today':''}.`;
     const ty={class:'H',run:'E',gym:'S',strength:'S',bike:'E',swim:'E',walk:'R'}[String(a.ty||'').toLowerCase()]||'H';const nl=kqNigLine(k,ty);
@@ -9839,6 +9839,14 @@ function kqDayRead(k){const t=iso(todayDate());const isT=k===t;const pl=planFor(
     else{why='rest';head=!pl||pl.pre?(isT?'Nothing planned today.':'Nothing planned.'):(isT?'Rest day.':'Rest.');body='A walk or 10 minutes of mobility is plenty.'}}
   else{why='planned';head=v&&v[1]?v[1]:(isT?'Get it in today.':'Planned.');body=(/^Rest/.test(note)?'':note)||(v&&v[2])||'';if(off>=3)body=(body?body+' ':'')+`${off} days since you trained, so build into it.`}
   return {head,body:[body].concat(extra).filter(Boolean).join(' '),why,off}}
+// 79: a session added on a rest day takes the rest card's place (same colour): Class, then its name and time under it. Once done, it says you did it instead of the rest.
+function kqRestSwap(){if(tab()!=='training')return;const m=document.querySelector('main');if(!m)return;const art=m.querySelector(':scope > article.kqA');if(!art||art.dataset.swap)return;
+  const k=iso(sel);const pl=planFor(sel);if(!pl||pl.pre||pl.type!=='R')return;const own=(p3P2()[k]||[]).filter(x=>x&&x.title);if(!own.length)return;const a=own[0];art.dataset.swap='1';
+  const nm=a.title.replace(/^class\s*-\s*/i,'');const kind=(p3K2(a.ty)||[])[1]||'Session';const at=a.at?fmtT(tmin(p2T(a.at))||0):'';const done=(D()[k]||{}).extras&&(D()[k].extras||[]).length>0;
+  const h=art.querySelector('.kqAph h2');if(h){h.textContent=kind;const w=document.createElement('div');w.className='kqAttl';h.parentNode.insertBefore(w,h);w.appendChild(h);w.insertAdjacentHTML('beforeend',`<em class="kqAsub">${esc(nm)}${at?` · ${esc(at)}`:''}</em>`)}
+  const ln=art.querySelector('.kqAln');if(ln)ln.innerHTML=done?`<span class="kqAok">${ico('check')}</span> Rest day planned, you did ${esc(nm)} instead.`:`Instead of your rest day. <button type="button" class="kqlink" data-p3rm2="${esc(k)}|${esc(a.id)}">Keep the rest</button>`;
+  art.classList.add('kqAswap');if(done){const kp=m.querySelector(':scope > .kqpm');if(kp&&kp.nextElementSibling!==art)kp.insertAdjacentElement('afterend',art)}const c=m.querySelector('.p3alsocard');if(c){const r=[...c.querySelectorAll('.p3alsor')].find(x=>x.querySelector(`[data-p3rm2="${k}|${a.id}"]`));if(r)r.remove();if(!c.querySelector('.p3alsor'))c.classList.add('kqAlsoOnly')}}
+kqPages=(function(old){return function(){const r=old.apply(this,arguments);try{kqRestSwap()}catch(e){console.warn('kqRestSwap',e)}return r}})(kqPages);
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}

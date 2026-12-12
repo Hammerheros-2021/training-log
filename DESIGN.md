@@ -175,3 +175,4 @@ Check every change against this list before showing a preview. Add a dated line 
 
 - 10 Dec: load-up uses the misty Leitrim pitch at dusk (from the "season starts in the dark" image), faded a bit, word in the sky above the posts; the keel word must be centred on its letters, not on the swoosh.
 - 12 Dec: Koach must read the whole day before it speaks: anything added or said (extra sessions, skips, niggles, food, sleep, days without training) changes the line. Never 'Rest day' after 2+ days off without pushing to fit something in. Advice is live and personal, not just the plan.
+- 12 Dec: a session added on a rest day replaces the Rest card (keep the rest photo and colour): type as the title, its name and time under it. No separate 'Also today' for it. Once done: 'Rest day planned, you did X instead.'

@@ -305,6 +305,11 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 2. All three join the daily Today rotation in both looks; Glencar is forced for Thu 10 Dec, the first day after the push.
 3. Glencar source is a small landscape shot, so it is upscaled; swap for a portrait phone shot when Darren has one.
 
+## 79. A session added on a rest day takes the rest card's place (Darren, 12 Dec)
+- Status: BUILT, not pushed. Preview sent 12 Dec.
+1. Plan Day: rest day with a session added for today: the rest card keeps its photo and colour but reads "Class" with "Pulp Christmas Games · 07:00" under it, and "Instead of your rest day. Keep the rest" (Keep the rest takes the added session off). The Also today card no longer repeats it; only Add another session stays.
+2. Once it's logged: the card moves to the top under Koach and reads "Rest day planned, you did Pulp Christmas Games instead." Koach says the same.
+
 ## 78. Koach reads the whole day before it speaks; Session tile goes to the session (Darren, 12 Dec)
 - Status: BUILT, not pushed. Preview sent 12 Dec.
 1. One set of rules (kqDayRead) for the Today and Plan headlines, checked in order: injury that says stop > already trained today (planned or added) > skipped > a session you added for today ("Also today") > rest day after 2+ days without training ("Time to get moving", fit something in) > the planned session by your balance. Then it adds a short night (<6.5 h) and yesterday's food if it came in light (kcal or protein under 70% of target).
