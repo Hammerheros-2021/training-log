@@ -9971,6 +9971,40 @@ p3FoodDrinksHTML=(function(old){return function(k){const h=old(k);if(!h||h.index
   art.classList.add('p7dc');if(open)art.classList.add('p7open');return t.innerHTML}catch(e){console.warn('p7',e);return h}}})(p3FoodDrinksHTML);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p7d]');if(!b)return;e.preventDefault();e.stopPropagation();const art=b.closest('article');const body=art&&art.querySelector('.p7body');P7D.open=!(b.getAttribute('aria-expanded')==='true');if(!P7D.open&&typeof P4D==='object')P4D.flast=null;
   b.setAttribute('aria-expanded',P7D.open);if(body){body.hidden=!P7D.open;if(!P7D.open){const j=body.querySelector('.p4just');if(j)j.remove()}}art.classList.toggle('p7open',P7D.open)},true);
+
+// ================= 87: Build (fills through the day), Ready (this morning), Week (7-day Balance) =================
+// Build starts at 0 and only goes up as you do the things that matter for the day you have. Points are set by the day: a training day weights the session, a rest day weights recovery and bed. Extra hard work never adds more.
+function p8K(){try{return iso(sampleMode&&SAMPLE?SAMPLE.now:todayDate())}catch(e){return iso(todayDate())}}
+function p8Wake(){const w=[];for(let i=0;i<14;i++){const d=D()[iso(addD(todayDate(),-i))];const m=d&&tmin(d.wake);if(m!=null)w.push(m)}w.sort((a,b)=>a-b);return w.length?w[w.length>>1]:420}
+function p8BedTarget(){let m=Math.round((p8Wake()-8*60-15)/15)*15;if(m<0)m+=1440;return m}
+function p8BedOk(t){const b=tmin(t);if(b==null)return null;const tg=p8BedTarget();let diff=b-tg;if(diff<-720)diff+=1440;if(diff>720)diff-=1440;return diff<=15}
+function p8Kind(k){const pl=planFor(parse(k));const add=(p3P2()[k]||[]).length>0;if(kqBig&&kqBig(k)&&kqNigStop&&kqNigStop(k))return 'niggle';if(add||(pl&&!pl.pre&&pl.type!=='R'&&!planSkipped(k)))return 'train';return 'rest'}
+function p8Build(k){const d=D()[k]||{};const kind=p8Kind(k);const dt=dayTypeFor(k);const it=[];const add=(id,l,max,got,hint)=>it.push({id,l,max,got:Math.max(0,Math.min(max,Math.round(got))),hint});
+  const t=foodTotals({food:d.food||[]});const pr=(nutTarget('protein',dt)||{});const pt=pr.t||pr.lo||150;
+  const meals=new Set((d.food||[]).filter(x=>!p3IsDrink(x)).map(x=>x.meal||'')).size;const f=p3Fluid(d);let wt=3;try{wt=p1WaterTarget().lo||3}catch(e){}
+  const rec=(d.recovery||[]).length;const trained=kqTrainedOn(k);const walk=(d.extras||[]).some(x=>/walk|mobil|stretch|yoga|swim|spin|easy/i.test((x.kind||'')+' '+(x.desc||'')))||(+d.steps||0)>=8000;
+  const nx=D()[iso(addD(parse(k),1))];const bed=nx?p8BedOk(nx.bed):null;const bt=fmtT(p8BedTarget());
+  add('ci','Checked in',5,ciDone(d)?5:0,'Morning check-in');
+  if(kind==='train'){add('ses','Session done',30,trained?30:0,'Get the session in');add('pro','Protein',20,t.protein/pt*20,`${Math.max(0,Math.round(pt-t.protein))} g to go`);add('food','Meals logged',10,meals/3*10,'Log each meal');add('wat','Water',10,f.t/wt*10,`${Math.max(0,Math.round((wt-f.t)*10)/10)} L to go`);add('rec','Recovery or mobility',10,rec?10:0,'10 minutes of mobility');add('bed','Bed on time',15,bed?15:0,`In bed by ${bt}`)}
+  else if(kind==='niggle'){add('ses','Rehab or mobility',25,rec||walk?25:0,'The rehab for your niggle');add('pro','Protein',20,t.protein/pt*20,`${Math.max(0,Math.round(pt-t.protein))} g to go`);add('food','Meals logged',10,meals/3*10,'Log each meal');add('wat','Water',10,f.t/wt*10,`${Math.max(0,Math.round((wt-f.t)*10)/10)} L to go`);add('rest','Kept off it',10,trained?0:10,'No hard training');add('bed','Bed on time',20,bed?20:0,`In bed by ${bt}`)}
+  else{add('mov','Easy movement',15,walk||trained?15:0,'A walk or easy spin');add('rec','Recovery or mobility',15,rec?15:0,'10 minutes of mobility');add('pro','Protein',20,t.protein/pt*20,`${Math.max(0,Math.round(pt-t.protein))} g to go`);add('food','Meals logged',10,meals/3*10,'Log each meal');add('wat','Water',10,f.t/wt*10,`${Math.max(0,Math.round((wt-f.t)*10)/10)} L to go`);add('bed','Bed on time',25,bed?25:0,`In bed by ${bt}`)}
+  const got=it.reduce((a,x)=>a+x.got,0);return {kind,it,got,bt}}
+function p8Ready(k){const d=D()[k];const r=d?readiness(d):null;return r==null?null:Math.round(r)}
+function p8Week(k){const b=[],r=[];for(let i=1;i<=7;i++){const dk=iso(addD(parse(k),-i));const d=D()[dk];if(!d||!(ciDone(d)||(d.food||[]).length||kqTrainedOn(dk)))continue;b.push(p8Build(dk).got);const x=p8Ready(dk);if(x!=null)r.push(x)}
+  if(b.length<3)return null;const ab=b.reduce((a,x)=>a+x,0)/b.length,ar=r.length?r.reduce((a,x)=>a+x,0)/r.length:ab;return {v:Math.round(ab*.7+ar*.3),n:b.length,ab:Math.round(ab),ar:Math.round(ar)}}
+function p8Hero(){try{if(tab()!=='dashboard')return;const app=document.getElementById('app');const h=app&&app.querySelector('.pmHero');if(!h||h.dataset.p8)return;const k=p8K();const B=p8Build(k);const R=p8Ready(k);const W=p8Week(k);
+  h.dataset.p8='1';h.removeAttribute('data-p3ring');h.dataset.p8build='';const v=h.querySelector('.pmHv b');if(v)v.textContent=B.got;const sm=h.querySelector('.pmHv small');if(sm)sm.textContent='Build';
+  const arc=h.querySelectorAll('circle')[1];if(arc){const C=2*Math.PI*86;arc.setAttribute('stroke-dasharray',`${(B.got/100*C).toFixed(1)} ${C.toFixed(1)}`)}
+  const pill=h.parentNode.querySelector('.pmNorm');const html=`<span class="p8pills"><button type="button" class="p8p" data-p8build><i class="r"></i>Ready <b class="num">${R==null?'–':R}</b></button><button type="button" class="p8p" data-p8week><i class="w"></i>Week <b class="num">${W?W.v:'–'}</b></button></span>`;
+  if(pill)pill.outerHTML=html;else h.insertAdjacentHTML('afterend',html)}catch(e){console.warn('p8',e)}}
+new MutationObserver(()=>requestAnimationFrame(p8Hero)).observe(document.documentElement,{childList:true,subtree:true});
+function p8Sheet(focus){const k=p8K();const B=p8Build(k);const R=p8Ready(k);const W=p8Week(k);const left=B.it.filter(x=>x.got<x.max);
+  const row=x=>`<div class="p8r${x.got>=x.max?' ok':''}"><span class="p8c">${x.got>=x.max?'✓':''}</span><span class="p8l"><b>${esc(x.l)}</b>${x.got<x.max?`<small>${esc(x.hint)}</small>`:''}</span><span class="num p8v">${x.got}<small>/${x.max}</small></span></div>`;
+  p1Sheet(`<div class="kshead"><div><h2>Build ${B.got}</h2><small class="ds">${B.kind==='train'?'Training day':B.kind==='niggle'?'Niggle day: rehab and rest count':'Rest day: recovery and bed count most'}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+    <section class="p1blk p8blk">${B.it.map(row).join('')}${left.length?`<p class="ds p8to">${100-B.got} still to bank today.</p>`:'<p class="ds p8to">All banked. Good day.</p>'}</section>
+    <section class="p1blk p8two"><div${focus==='week'?' class="on"':''}><span class="ds">Ready</span><b class="num">${R==null?'–':R}</b><small>How you are this morning, from your check-in${(D()[k]||{}).hrv?' and band':''}.</small></div><div${focus==='week'?' class="on"':''}><span class="ds">Week</span><b class="num">${W?W.v:'–'}</b><small>${W?`Last ${W.n} days: Build ${W.ab}, Ready ${W.ar}.`:'Needs 3 days logged.'} Does the week add up.</small></div></section>
+    <p class="ds" style="font-size:12px;margin:0">Build only goes up. Doing extra doesn't score more: a session counts once.</p>`)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p8build],[data-p8week]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();p8Sheet(b.dataset.p8week!=null?'week':'')},true);
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}

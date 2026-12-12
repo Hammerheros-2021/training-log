@@ -399,3 +399,9 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## 86. Drinks fold into a slim bar on Food (12 Dec)
 - Drinks card stays above the meals but closed by default: one line with the cup, "Drinks", a water bar, "3.2/3 L" and how many drinks. Tap for the full card (Had it, favourites, today's drinks). It opens itself after you add one so Undo shows.
 - Status: PUSHED (p114).
+
+## 87. Build, Ready and Week on Today (12 Dec)
+- The big ring becomes Build: starts at 0, fills as you bank the day's points, never drops. Points depend on the day. Training: check-in 5, session 30, protein 20, meals logged 10, water 10, recovery 10, bed on time 15. Rest: check-in 5, easy movement 15, recovery 15, protein 20, meals 10, water 10, bed 25. Niggle: rehab 25, kept off it 10, bed 20, plus food and water. Extra training never adds more.
+- Bed on time is your usual wake minus 8 h 15, checked from the next morning's check-in.
+- Under the ring: Ready (this morning's old Balance score) and Week (last 7 days: 70% Build, 30% Ready). Tap either for the Build sheet with every item, what's left and both numbers.
+- Status: BUILT, not pushed. Preview only.
