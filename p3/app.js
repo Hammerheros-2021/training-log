@@ -10308,4 +10308,11 @@ document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.clos
 .kqwka{width:7px;height:7px;border-radius:50%;background:var(--k-violet);display:inline-block;margin-left:2px}
 .kqwkok{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--text);color:var(--bg,#000);font-size:12px;font-weight:700}.kqwkok.part{background:color-mix(in srgb,var(--text) 30%,transparent);color:var(--text)}
 .kqwks{font-size:12px;color:var(--muted)}.kqwkedit{align-self:center;margin:6px 0 4px;font-size:14px}`;document.head.appendChild(st)})();
+
+// fix 95 Progress: Load starts closed; the resting heart-rate card leaves the top (it's manual and often skipped; the chart stays in Sleep & recovery)
+let KQLOADX=false;
+render=(function(old){return function(){old.apply(this,arguments);try{if(tab()!=='reports'||pView!=='me')return;const m=document.querySelector('main');if(!m)return;
+  const hr=m.querySelector(':scope > .p3hr');if(hr)hr.classList.add('kqhide');
+  if(!KQLOADX){const d=[...m.querySelectorAll(':scope > details.ksec')].find(x=>/LOAD/i.test((x.querySelector('summary')||{}).textContent||''));if(d){d.open=false;KQLOADX=true}}}catch(e){}}})(render);
+window.addEventListener('hashchange',()=>{if(tab()!=='reports')KQLOADX=false});
 })();
