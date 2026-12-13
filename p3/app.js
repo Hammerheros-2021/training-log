@@ -176,7 +176,7 @@ function workPrefs(){const w=meta.work;if(w&&typeof w==='object')return Object.a
 const WORK_PARTS=[['manual','Manual labour'],['desk','Desk / office'],['car','Driving'],['family','Family time']];
 function checkinSummary(saved){
   const s=readiness(saved);const [vc,vh,vt]=rVerdict(s,saved);const sh=sleepHours(saved),sg=screenGap(saved);
-  const y=D()[prevKey(saved.date)]||{};const wp=workPrefs();
+  const y=kqYHrs(prevKey(saved.date));const wp=workPrefs();
   const m=[],dd=[];
   if(sh!=null)m.push(`Sleep <b>${sh} h</b>${saved.bed?` · ${esc(saved.bed)}-${esc(saved.wake||'?')}`:''}`);
   if(isNum(saved.sleepQ))m.push(`Quality <b>${saved.sleepQ}/5</b>`);
@@ -303,7 +303,7 @@ const NUTS=[
  {k:'calcium',l:'Calcium',u:'mg',lo:1000},{k:'iron',l:'Iron',u:'mg',lo:8},{k:'zinc',l:'Zinc',u:'mg',lo:11},{k:'selenium',l:'Selenium',u:'µg',lo:55},{k:'iodine',l:'Iodine',u:'µg',lo:150},
  {k:'vitA',l:'Vitamin A',u:'µg',lo:900},{k:'vitC',l:'Vitamin C',u:'mg',lo:90,hi:200},{k:'vitD',l:'Vitamin D',u:'µg',lo:15},{k:'vitK',l:'Vitamin K',u:'µg',lo:120},
  {k:'b12',l:'Vitamin B12',u:'µg',lo:4},{k:'folate',l:'Folate',u:'µg',lo:400},{k:'choline',l:'Choline',u:'mg',lo:550},{k:'omega3',l:'Omega-3 (EPA+DHA)',u:'g',lo:1,hi:2},
- {k:'caffeine',l:'Caffeine',u:'mg',hi:400}];
+ {k:'caffeine',l:'Caffeine',u:'mg',hi:400,drink:true}];
 const NK=NUTS.map(n=>n.k), MICRO=NUTS.filter(n=>!n.macro).map(n=>n.k);
 const PLANTS_WEEK=30, WATER=[3,4];
 const p3WHit=(w,lo)=>+w>=(+lo||0)*0.925;// within 7.5% of the water target counts
@@ -398,7 +398,7 @@ function foodHTML(dIso){return foodSub()+(fView==='plan'?planHTML():fView==='kit
 function foodTodayHTML(dIso){
   const DD=D(),d=DD[dIso]||{date:dIso,food:[]};const t=foodTotals(d),dt=dayTypeFor(dIso),win=mealWindow(d),fh=fastHours(DD,dIso);
   const meal=fState.meal||(dIso===iso(todayDate())?guessMeal():'Dinner');const diaryText=fState.text!=null?fState.text:(d.diary||'');
-  const micros=NUTS.filter(n=>!n.macro);const microOk=micros.filter(n=>status(t[n.k],nutTarget(n.k,dt))==='ok').length;
+  const micros=NUTS.filter(n=>!n.macro&&!n.drink);const microOk=micros.filter(n=>status(t[n.k],nutTarget(n.k,dt))==='ok').length;
   const pw=plantsWeek(dIso),pt=plantsOn(d);const pl=planFor(parse(dIso));const pd=planDay(dIso);
   const groups=MEALS.map(m=>{const items=(d.food||[]).map((i,ix)=>({...i,ix})).filter(i=>i.meal===m);if(!items.length)return '';
     return `<div class="mgrp"><div class="mgh"><b>${m}</b><span class="num">${items.reduce((a,i)=>a+kcalOf(i),0)} kcal</span></div>${items.map(i=>`<div class="fitem"><div style="min-width:0"><div class="fn">${esc(i.name)}${i.src==='plan'?' <span class="est">plan</span>':i.est?' <span class="est">est.</span>':''}</div><div class="fq">${esc(i.qty||'')}${i.at?' · '+esc(i.at):''}</div></div><div class="fm num">${kcalOf(i)} kcal<br><span>${(+i.protein||0).toFixed(0)}p · ${(+i.carbs||0).toFixed(0)}c · ${(+i.fat||0).toFixed(0)}f</span></div><button type="button" class="x" data-del-food="${i.ix}" aria-label="Remove ${esc(i.name)}">×</button></div>`).join('')}</div>`}).join('');
@@ -1188,7 +1188,7 @@ function microsHTML(t,dt,k){t=p6Tanked(t,k);
   const micros=NUTS.filter(n=>!n.macro&&n.lo);const d=D()[k]||{};const late=d.foodDone||k<iso(todayDate())||new Date().getHours()>=18;
   const gaps=t.microN>=2?micros.map(n=>{const tg=nutTarget(n.k,dt);return {n:p6Lab(n,true),pct:tg.lo?t[n.k]/tg.lo:1}}).filter(x=>x.pct<.6&&!(x.n.k==='vitD'&&(p1Sun(k)||0)>=3)).sort((a,b)=>a.pct-b.pct).slice(0,4):[];
   const fib=NUTS.find(x=>x.k==='fibre');const ftg=nutTarget('fibre',dt);if(t.microN>=2&&ftg.lo&&t.fibre<ftg.lo*.6&&gaps.length<4)gaps.push({n:fib,pct:t.fibre/ftg.lo});
-  const all=NUTS.filter(n=>!n.macro);const ok=all.filter(n=>status(t[n.k],nutTarget(n.k,dt))==='ok').length;
+  const all=NUTS.filter(n=>!n.macro&&!n.drink);const ok=all.filter(n=>status(t[n.k],nutTarget(n.k,dt))==='ok').length;
   return `${gaps.length?`<button type="button" class="gapbar" id="gapTog" aria-expanded="${gapOpen}"><span aria-hidden="true" style="flex:none;color:var(--s)">ⓘ</span><b>${late?'Worth topping up':'Low so far'}: ${gaps.length}</b><span>${esc(gaps.map(g=>g.n.l).join(', '))}</span>${gapOpen?'▴':'▾'}</button>`:''}${gaps.length&&gapOpen?`<div class="gapbox"><div class="gh"><b>${late?'Worth topping up':'Running low so far today'}</b><small>Tap one to see which foods have it</small></div><div class="gchips">${gaps.map(g=>`<button type="button" class="gchip ${fx.gap===g.n.k?'on':''}" data-gap="${g.n.k}">${esc(g.n.l)} <i>${Math.round(g.pct*100)}%</i></button>`).join('')}</div>${fx.gap&&NUT_FOODS[fx.gap]&&gaps.some(g=>g.n.k===fx.gap)?`<div class="gfood"><b>Good sources of ${esc(NUTS.find(x=>x.k===fx.gap).l.toLowerCase())}:</b> ${esc(NUT_FOODS[fx.gap])}.</div>`:''}</div>`:''}
   <details class="wu" style="margin:0 16px 12px"><summary>All vitamins &amp; minerals · ${t.n||suppItems(d).length?`${ok} of ${all.length} on target`:'none logged'}</summary><div class="macs" style="padding:4px 0 12px">${all.map(n=>nutBar(p6Lab(n),t[n.k],nutTarget(n.k,dt))).join('')}${t.n&&t.microN<t.n?`<div class="hint" style="font-size:12px;color:var(--muted)">${t.n-t.microN} item${t.n-t.microN>1?'s have':' has'} calories and macros only, so these may read low.</div>`:''}</div></details>`;
 }
@@ -4434,13 +4434,13 @@ planHTML=(function(old){return function(){setTimeout(p3PlanSync,0);return old()}
 function sRPE(l){const r=l&&(l.rpe||l.planRpe);return l&&l.status!=='missed'&&l.dur&&r?l.dur*r:0} // done as planned with no rating: the planned effort counts
 function extrasLoad(d){return (d&&d.extras||[]).reduce((a,x)=>a+((+x.dur||0)*(+x.rpe||0)),0)}
 function dayLoad(dIso){return sRPE(L()[dIso])+extrasLoad(D()[dIso])}
-function lineChart(points,{h=150,fmtY=v=>v,invert=false,color='var(--hi)',yMin=null,yMax=null,pad=0}={}){
+function lineChart(points,{h=150,fmtY=v=>v,invert=false,color='var(--hi)',yMin=null,yMax=null,pad=0,steps=null}={}){
   if(points.length<2)return '<div class="hint">Needs at least two entries.</div>';
   const W=380,H=h,l=40,r=12,t=14,b=22;const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
   let x0=Math.min(...xs),x1=Math.max(...xs);if(x0===x1){x0-=1;x1+=1}
   let y0=yMin??Math.min(...ys)-pad,y1=yMax??Math.max(...ys)+pad;if(y0===y1){y0-=1;y1+=1}
   const X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=y=>invert?t+(y-y0)/(y1-y0)*(H-t-b):H-b-(y-y0)/(y1-y0)*(H-t-b);
-  let g='';for(let i=0;i<=3;i++){const yv=y0+(y1-y0)*i/3;g+=`<line class="grid" x1="${l}" x2="${W-r}" y1="${Y(yv)}" y2="${Y(yv)}"/><text class="ax" x="${l-6}" y="${Y(yv)+3}" text-anchor="end">${fmtY(yv)}</text>`}
+  let g='';const gv=steps||[0,1,2,3].map(i=>y0+(y1-y0)*i/3);for(const yv of gv){g+=`<line class="grid" x1="${l}" x2="${W-r}" y1="${Y(yv)}" y2="${Y(yv)}"/><text class="ax" x="${l-6}" y="${Y(yv)+3}" text-anchor="end">${fmtY(yv)}</text>`}
   const path=points.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join('');
   const base=invert?t:H-b;const area=path+`L${X(xs[xs.length-1]).toFixed(1)},${base}L${X(xs[0]).toFixed(1)},${base}Z`;const last=points[points.length-1];
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}${invert?'':`<path d="${area}" style="fill:${color};opacity:.12"/>`}<path d="${path}" style="fill:none;stroke:${color};stroke-width:2.5;stroke-linejoin:round"/>${points.length<40?points.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="2.6" style="fill:${color}"/>`).join(''):''}<circle cx="${X(last.x)}" cy="${Y(last.y)}" r="5.5" style="fill:var(--surface);stroke:${color};stroke-width:2.5"/><text class="ax kqlast" x="${Math.min(X(last.x),W-r)}" y="${Y(last.y)-13<12?Y(last.y)+20:Y(last.y)-13}" text-anchor="end" style="fill:var(--fg);font-weight:600;font-size:12px;paint-order:stroke;stroke:var(--surface,var(--bg));stroke-width:4px;stroke-linejoin:round">${fmtY(last.y)}</text><text class="ax" x="${l}" y="${H-5}">${points[0].lab||''}</text><text class="ax" x="${W-r}" y="${H-5}" text-anchor="end">${last.lab||''}</text></svg>`;
@@ -4536,7 +4536,7 @@ function sleepTimingChart(now){
   for(let i=N-1;i>=0;i--){const d=addD(now,-i),dd=DD[iso(d)],x=l+(N-1-i)*bw;const b0=tmin(dd&&dd.bed),w0=tmin(dd&&dd.wake);
     if(b0!=null&&w0!=null){const bb=norm(b0),ww=norm(w0)<=bb?norm(w0)+1440:norm(w0);const q=isNum(dd.sleepQ)?dd.sleepQ:3;
       bars+=`<rect x="${x+1.5}" y="${Y(Math.max(bb,y0))}" width="${bw-3}" height="${Math.max(2,Y(Math.min(ww,y1))-Y(Math.max(bb,y0)))}" rx="2" style="fill:var(--x);opacity:${.35+q*.13}"/>`;beds.push(bb);wakes.push(ww);
-      const sg=screenGap(dd);if(sg!=null){const so=bb-sg;bars+=`<line x1="${x+2}" x2="${x+bw-2}" y1="${Y(Math.max(so,y0))}" y2="${Y(Math.max(so,y0))}" style="stroke:var(--warn);stroke-width:2"/>`}}
+      const sg=screenGap(dd);if(sg!=null){const so=bb-sg;bars+=`<line x1="${x+2}" x2="${x+bw-2}" y1="${Y(Math.max(so,y0))}" y2="${Y(Math.max(so,y0))}" style="stroke:var(--fg);opacity:.75;stroke-width:2"/>`}}
     if(i%7===0)bars+=`<text class="ax" x="${i?x+bw/2:W-2}" y="${H-6}" text-anchor="${i?'middle':'end'}">${short(d)}</text>`}
   const sd=a=>{if(a.length<3)return null;const m=avg(a);return Math.sqrt(avg(a.map(v=>(v-m)**2)))};
   const sb=sd(beds.slice(-14)),sw=sd(wakes.slice(-14));
@@ -4570,7 +4570,7 @@ function nutritionPanels(now){
   const hit=key=>logged.filter(v=>status(v[key],nutTarget(key,v.dt))==='ok').length;
   const prot=[],fasts=[];for(let i=41;i>=0;i--){const d=addD(now,-i),dd=DD[iso(d)];if(dd&&(dd.food||[]).length)prot.push({x:d/DAY,y:foodTotals(dd).protein,lab:short(d)});const fh=fastHours(DD,iso(d));if(fh!=null)fasts.push({x:d/DAY,y:fh,lab:short(d)})}
   const withMic=logged.filter(v=>v.microN>0);
-  const gaps=NUTS.filter(n=>!n.macro).map(n=>{const a=avg(withMic.map(v=>v[n.k]))||0;const tg=nutTarget(n.k,'rest');const ref=tg.t||tg.lo||tg.hi;const pct=ref?a/ref*100:0;const st=status(a,tg);const sc=tg.lo?pct:(pct<=100?200:200-(pct-100));return {n,pct,st,sc}}).sort((x,y)=>x.sc-y.sc);
+  const gaps=NUTS.filter(n=>!n.macro&&!n.drink).map(n=>{const a=avg(withMic.map(v=>v[n.k]))||0;const tg=nutTarget(n.k,'rest');const ref=tg.t||tg.lo||tg.hi;const pct=ref?a/ref*100:0;const st=status(a,tg);const sc=tg.lo?pct:(pct<=100?200:200-(pct-100));return {n,pct,st,sc}}).sort((x,y)=>x.sc-y.sc);
   const wk=[];for(let w=5;w>=0;w--){const sun=addD(now,-((now.getDay()+6)%7)+6-w*7);const k=iso(sun>now?now:sun);wk.push({lab:short(addD(sun,-6)),n:plantsWeek(k).size})}
   const f7=fasts.slice(-7).map(p=>p.y),win=[];for(let i=0;i<14;i++){const w=mealWindow(DD[iso(addD(now,-i))]);if(w)win.push(w.last-w.first)}
   const dtc={rest:0,training:0,match:0};logged.forEach(v=>dtc[v.dt]++);
@@ -4659,11 +4659,10 @@ function viewReports(){
    W('Plan completion','',cbars+(swaps?`<div class="hint">${swaps} Friday threshold run${swaps>1?'s':''} swapped for a class.</div>`:''))+
    `<div class="sect">Sleep &amp; recovery</div>`+
    W('Balance','Daily score from sleep, how you feel, niggles and, when logged, your morning pulse against your own 2-week baseline.',lineChart(series(d=>readiness(d)),{yMin:0,yMax:100,fmtY:v=>Math.round(v),color:'var(--k-green)'}))+
-   W('Sleep timing','Each bar runs from bed to wake, last 28 nights. Darker = better quality. Orange tick = screens off.',slp.svg+slp.stats)+
-   W('Training strain','How hard each day was on your body, 0 to 21: training plus physical work. A hard day means you need more sleep that night.',lineChart(strn,{yMin:0,yMax:21,fmtY:v=>v.toFixed(1),color:'var(--h)',h:130}))+
+   W('Sleep timing','Each bar runs from bed to wake, last 28 nights. Darker = better quality. The short line above each bar = screens off.',slp.svg+slp.stats)+
+   W('Training strain','How hard each day was on your body, 0 to 21: training plus physical work. A hard day means you need more sleep that night.',lineChart(strn,{yMin:0,yMax:21,steps:[0,7,14,21],fmtY:v=>Math.round(v),color:'var(--h)',h:130}))+
    (rhr.length>1?W('Resting heart rate','Taken before you get up. 5 or more above your usual is an early sign you\'re run down.',lineChart(rhr,{pad:2,fmtY:v=>Math.round(v),color:'var(--t)',h:110})):'')+
-   W('Energy and mood','Energy, 1 flat to 5 flying.',lineChart(series('energy'),{yMin:1,yMax:5,fmtY:v=>v.toFixed(0),color:'var(--e)',h:110})+'<div class="hint">Mood, 1 low to 5 great.</div>'+lineChart(series('mood'),{yMin:1,yMax:5,fmtY:v=>v.toFixed(0),color:'var(--x)',h:110}))+
-   W('Stress and soreness','Stress, 1 calm to 5 very stressed.',lineChart(series('stress'),{yMin:1,yMax:5,fmtY:v=>v.toFixed(0),color:'var(--warn)',h:110})+'<div class="hint">Soreness, 1 fresh to 5 very sore.</div>'+lineChart(series('sore'),{yMin:1,yMax:5,fmtY:v=>v.toFixed(0),color:'var(--s)',h:110}))+
+   W('How you feel','Your morning check-in: 1 Rough, 3 OK, 5 Great.',lineChart(series(d=>{if(isNum(d.feel))return +d.feel;const v=[d.energy,d.mood,d.sleepQ].filter(isNum).map(Number);return v.length?Math.max(1,Math.min(5,Math.round(v.reduce((a,b)=>a+b,0)/v.length))):null}),{yMin:1,yMax:5,steps:[1,2,3,4,5],fmtY:v=>Math.round(v),color:'var(--x)',h:150}))+
    W('Habits','',habitGrid(now))+
    `<div class="sect">Nutrition</div>`+W('Nutrition','',nutritionPanels(now))+
    `<div class="sect">Patterns</div>`+
@@ -6309,7 +6308,6 @@ function p3FoodMode(){if(tab()!=='food'||fView!=='today')return;const app=docume
   const tot=app.querySelector('article.p1ftot');const vit=app.querySelector('details.wu');const sup=app.querySelector('details[data-ms="p1supp"]');
   const keep=new Set([app.querySelector('nav.p1nav'),app.querySelector('.kuzday'),app.querySelector('.p3ftiles'),tot,app.querySelector('a.backlink')].filter(Boolean));
   if(mode==='tot'){if(vit)vit.classList.add('p3hide');if(sup)sup.classList.add('p3hide');return}
-  [...app.children].forEach(c=>{if(!keep.has(c))c.classList.add('p3hide')});
   if(vit&&mode!=='vit')vit.classList.add('p3hide');if(sup&&mode!=='sup')sup.classList.add('p3hide');
   if(mode==='vit'&&vit){const host=document.createElement('article');host.className='card p3ftpanel';vit.parentNode.removeChild(vit);vit.style.display='';vit.open=true;host.appendChild(vit);app.appendChild(host)}
   if(mode==='sup'&&sup){sup.parentNode.removeChild(sup);sup.style.display='';sup.open=true;app.appendChild(sup)}}
@@ -6374,9 +6372,9 @@ p2HrTrends=function(){const DD=D();const end=sampleMode?SAMPLE.now:todayDate();c
 
 // Sleep from Today: open straight away, with wind-down and trends one tap away
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3ring="sleep"]');if(!b)return;e.stopImmediatePropagation();const k=iso(todayDate());
-  const card=p2SleepCard(k).replace(/<details([^>]*)>/,'<details$1 open>');
+  const card=kqSleepSheetCard(k,p2SleepCard(k).replace(/<details([^>]*)>/,'<details$1 open>'));
   p1Sheet(`<div class="kshead"><div><h2>Sleep</h2><small class="ds">Last night and your week</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>${card}
-    <div class="p3sllinks"><span class="label">Tonight</span><div class="p3slrow"><button type="button" data-prog="478">${ico('moon')}<span><b>4-7-8 wind-down</b><small>4 min breathing before bed</small></span></button><button type="button" data-prog="scan">${ico('waves')}<span><b>Body scan</b><small>Let the day go</small></span></button></div>
+    <div class="p3sllinks"><span class="label">Before bed</span><div class="p3slrow"><button type="button" data-prog="478">${ico('moon')}<span><b>4-7-8 wind-down</b><small>4 min breathing before bed</small></span></button><button type="button" data-prog="scan">${ico('waves')}<span><b>Body scan</b><small>Let the day go</small></span></button></div>
     <button type="button" class="p3pagebtn" data-p3sltr>${ico('trending-up')}<span>Sleep and recovery trends</span><span aria-hidden="true">›</span></button></div>`)},true);
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-p3sltr]')))return;p1Sheet(null);pView='me';location.hash='reports';p3OpenSec('SLEEP')});
 
@@ -6482,7 +6480,7 @@ function p3FoodDrinksHTML(k){const d=D()[k]||{};const its=(d.food||[]).map((x,ix
     <div class="p3fdrs ds num">Water ${Math.round(f.w*100)/100} L · other drinks ${f.o} L${caf?` · ${Math.round(caf)} mg caffeine`:''}${kc?` · ${Math.round(kc)} kcal`:''}</div>
     ${its.length?`<div class="p3fdrl">${its.sort((a,b)=>String(a.at||'').localeCompare(String(b.at||''))).map(x=>`<div class="p3fdri"><span class="num">${esc(x.at||x.meal||'')}</span><b>${esc(x.name)}</b><small class="num">${p3IsAlc(x)?`${+x.sd||''} std`:`${p3DrinkMl(x)} ml`}</small></div>`).join('')}</div>`:''}
     <p class="ds p3once">${ico('check')} Already inside the meal totals above, counted once.</p></article>`}
-p3FoodMode=(function(old){return function(){old();try{if(tab()!=='food'||fView!=='today'||(P3FT.open||'tot')!=='tot')return;const app=document.getElementById('app');if(!app||app.querySelector('.p3fdr'))return;
+p3FoodMode=(function(old){return function(){old();try{if(tab()!=='food'||fView!=='today')return;const app=document.getElementById('app');if(!app||app.querySelector('.p3fdr'))return;
   const h=p3FoodDrinksHTML(iso(sel));if(!h)return;const meals=app.querySelector('article.p1meals')||app.querySelector('.p1plants');if(meals)meals.insertAdjacentHTML(meals.classList.contains('p1plants')?'beforebegin':'afterend',h)}catch(e){}}})(p3FoodMode);
 
 // ================= P3 (25 Nov): fewer taps, no keyboard. Wheels, quick check-in, sets for plan strength, last time from the account, wearables =================
@@ -6717,7 +6715,6 @@ function p3PlantsRowHTML(k){const pw=plantsWeek(k),pt=plantsOn(D()[k]||{});const
 p3FoodMode=(function(old){return function(){old();try{if(tab()!=='food'||fView!=='today')return;const app=document.getElementById('app');if(!app)return;const k=iso(sel);
   const pm=app.querySelector('details.p1pm');if(pm)pm.remove();
   const nav=app.querySelector('nav.p1nav');if(nav)nav.classList.add('p3even');
-  if((P3FT.open||'tot')!=='tot')return;
   const pl=app.querySelector('.p1plants');if(pl&&!app.querySelector('.p3fpl')){pl.insertAdjacentHTML('afterend',p3PlantsRowHTML(k));pl.remove()}
   const dr=app.querySelector('.p3fdr');if(dr&&!dr.classList.contains('p3frow')){dr.insertAdjacentHTML('afterend',p3FoodDrinksHTML(k));dr.remove()}}catch(e){}}})(p3FoodMode);
 
@@ -7220,7 +7217,7 @@ document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest
 
 // ================= Weekly vitamins, minerals and fibre (Kieran's review): last 7 days against the weekly target =================
 let P3VW='day';
-function p3WeekMicros(k){const end=parse(k);let n=0;const sum={},tg={};const list=NUTS.filter(x=>!x.macro||x.k==='fibre');
+function p3WeekMicros(k){const end=parse(k);let n=0;const sum={},tg={};const list=NUTS.filter(x=>(!x.macro||x.k==='fibre')&&!x.drink);
   for(let i=0;i<7;i++){const dk=iso(addD(end,-i)),d=D()[dk]||{};const dt=dayTypeFor(dk);if((d.food||[]).length||suppItems(d).length)n++;const t=foodTotals(d);
     list.forEach(x=>{sum[x.k]=(sum[x.k]||0)+(+t[x.k]||0);const g=nutTarget(x.k,dt);const o=tg[x.k]||(tg[x.k]={lo:null,hi:null});if(g.lo!=null)o.lo=(o.lo||0)+g.lo;if(g.hi!=null)o.hi=(o.hi||0)+g.hi})}
   Object.values(tg).forEach(o=>{o.t=o.lo||o.hi;const f=v=>Math.round(v).toLocaleString('en-IE');o.txt=o.lo!=null&&o.hi!=null?`${f(o.lo)}-${f(o.hi)}`:o.lo!=null?`${f(o.lo)}+`:`max ${f(o.hi)}`});
@@ -7668,9 +7665,9 @@ p1ReadHTML=function(k){let h=_p3GRead.apply(this,arguments);try{if(!h||h.include
   h=h.replace(/(<span class="p1rht"><small>)[\s\S]*?(<\/small>)/,`$1${esc(small)}$2`);if(head)h=h.replace(/(<span class="p1rht"><small>[\s\S]*?<\/small><b>)[\s\S]*?(<\/b>)/,`$1${esc(head)}${early?' <span class="p3gearly">Early</span>':''}$2`);
   const late=new Date().getHours()>=14;const li=G.top.filter(x=>!(late&&x.L.id==='nocaf')).map(x=>`<li class="p3gli"><span><b>${esc(x.L.act())}.</b> ${early?`Worth ${Math.max(1,Math.round(x.shLo))} to ${Math.max(2,Math.round(x.shHi))}%`:`Worth ${Math.max(1,Math.round(x.share))}%`} (${x.na} ${x.L.why} against ${x.nb} without${early?', getting surer':''}).</span></li>`).join('')
     +G.locked.map(x=>`<li class="p3gli p3glock"><span><b>${esc(x.L.act())}.</b> ${x.need} more day${x.need===1?'':'s'} either way and Keel can call it.</span></li>`).join('');
-  const y=G.rows[G.rows.length-2];const why=(G.today<G.norm&&y)?(()=>{const bits=[];const d=D()[k]||{};const sh=sleepHours(d);if(sh!=null&&sh<7)bits.push(`a short night (${Math.floor(sh)}h ${Math.round((sh%1)*60)}m)`);if(y.hard)bits.push('a hard day yesterday');if(y.drinks>=2)bits.push('a few drinks');if(y.mind>=4)bits.push('a heavy work day');
+  const y=G.rows[G.rows.length-2];const why=(G.today<G.norm&&y)?(()=>{const bits=[];const d=D()[k]||{};const sh=sleepHours(d);if(sh!=null&&kqSleepWord(sh)==='a short night')bits.push(`a short night (${kqSleepFmt(sh)})`);if(y.hard)bits.push('a hard day yesterday');if(y.drinks>=2)bits.push('a few drinks');if(y.mind>=4)bits.push('a heavy work day');
     const good=G.rows.filter(r=>r.sleep!=null&&r.sleep>=7&&r.bal!=null&&r.k!==k&&(y.load==null||Math.abs((G.rows[G.rows.indexOf(r)-1]||{}).load-y.load)<=y.load*.35+50)).map(r=>r.bal);
-    return bits.length?`<li class="p3gli"><span><b>Why today's down:</b> ${esc(bits.join(' and '))}.${good.length>=3&&sh!=null&&sh<7?` After 7 hours or more you'd usually be about ${Math.round(avg(good))}.`:''}</span></li>`:''})():'';
+    return bits.length?`<li class="p3gli"><span><b>Why today's down:</b> ${esc(bits.join(' and '))}.${sh!=null&&sh<7&&kqSleep7Pts()?` 7 hours or more is usually worth ${kqSleep7Pts()} points to you.`:''}</span></li>`:''})():'';
   const plan=p3GM().plans[k];const lock=G.top.length?(plan?`<button type="button" class="linkbtn" data-p3glock>Tonight's plan is locked in ✓</button>`:`<button type="button" class="linkbtn" data-p3glock>Lock in tonight's plan ›</button>`):'';
   const prev=p3GM().plans[iso(addD(end,-1))];let back='';if(prev){const r=G.rows[G.rows.length-2];const got=(prev.ids||[]).filter(id=>{const L=P3G_LEV.find(x=>x.id===id);return L&&L.t(L.same?G.rows[G.rows.length-1]:r)===true}).length;back=`<li class="p3gli"><span><b>Last night's plan:</b> ${got} of ${(prev.ids||[]).length} done.${prev.pred&&G.today!=null?` Keel said ${Math.round(prev.pred)}, you're at ${Math.round(G.today)}.`:''}</span></li>`}
   h=h.replace(/<ul>/,`<ul>${back}${li}${why}<li class="p3gli p3ghowl"><span><button type="button" class="linkbtn" data-p3ghow>How is this worked out? ›</button></span></li>`);h=h.replace(/(<\/ul>)/,`$1${lock}`);}catch(e){console.warn('gains',e)}return h};
@@ -8664,7 +8661,7 @@ p3PaintDraw=(function(old){return function(){old.apply(this,arguments);const s=P
   const opts=P3EFF[s.cur];const tt=host.querySelector('.p3ptt');
   if(opts&&tt){const lev=p3EffGet(s.cur);const T=P3PTY.find(x=>x[0]===s.cur);const o=opts.find(x=>x[0]===lev)||opts[0];
     tt.insertAdjacentHTML('afterend',`<div class="p3pteff" style="--c:${T[3]}"><div class="p3ptel">${T[1]}: how hard?</div>${p3Switch('data-p3pteff',opts.map(x=>[x[0],x[1]]),o[0])}<small class="ds">e.g. ${o[2]}</small></div>`)}
-  host.querySelectorAll('.p3ptc2.on').forEach(c=>{const h=+c.dataset.h;const id=s.hrs[h];if(!P3EFF[id])return;const ev=s.eff[h]||p3EffGet(id);const lab=(P3EFF[id].find(x=>x[0]===ev)||[])[1]||'';c.style.setProperty('--o',P3EFFO[ev]||1);c.querySelector('small').innerHTML=`${P3PTY.find(x=>x[0]===id)[1]}<em>${lab}</em>`})}})(p3PaintDraw);
+  host.querySelectorAll('.p3ptc2.on').forEach(c=>{const h=+c.dataset.h;const id=s.hrs[h];if(!P3EFF[id])return;const ev=s.eff[h]||p3EffGet(id);const lab=(P3EFF[id].find(x=>x[0]===ev)||[])[1]||'';c.style.setProperty('--o',P3EFFO[ev]||1);c.classList.toggle('kqfade',(P3EFFO[ev]||1)<1);c.style.setProperty('--kqo',(P3EFFO[ev]||1)*100+'%');c.querySelector('small').innerHTML=`${P3PTY.find(x=>x[0]===id)[1]}<em>${lab}</em>`})}})(p3PaintDraw);
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-p3pteff]');if(!x||!P3PNT)return;e.stopImmediatePropagation();p3EffSet(P3PNT.cur,x.dataset.p3pteff);const h=document.getElementById('p1Host');const sc=h?h.scrollTop:0;p3PaintDraw();const h2=document.getElementById('p1Host');if(h2)h2.scrollTop=sc},true);
 // painting stamps the current effort on each hour (same kind, different effort overwrites rather than clears)
 document.addEventListener('pointerdown',e=>{const cell=e.target.closest&&e.target.closest('.p3ptc2');if(!cell||!P3PNT)return;const h=+cell.dataset.h;const id=P3PNT.cur;P3PNT.eff=P3PNT.eff||{};
@@ -8685,7 +8682,7 @@ p3PaintSave=(function(old){return async function(){const s=P3PNT;if(!s||!s.eff)r
 
 // --- check-in: "Yesterday" at the top, "Say it instead" and "Anything off?" gone, niggle and unwell as two matching tiles ---
 function p3YdaySum(yk){const bl=(D()[yk]||{}).blocks||[];const tot={};bl.forEach(b=>{const id=p3PtOf(b.type);if(id)tot[id]=(tot[id]||0)+p1Hrs(b)});
-  const e=Object.entries(tot).sort((a,b)=>b[1]-a[1]);if(!e.length)return '';return e.slice(0,3).map(([id,n])=>{const t=P3PTY.find(x=>x[0]===id);return `<span><i style="background:${t[3]}"></i>${t[1]} ${Math.round(n*2)/2} h</span>`}).join('')}
+  const e=Object.entries(tot).sort((a,b)=>b[1]-a[1]);if(!e.length)return '';return e.map(([id,n])=>{const t=P3PTY.find(x=>x[0]===id);return `<span><i style="background:${t[3]}"></i>${t[1]} ${Math.round(n*2)/2} h</span>`}).join('')}
 function p3CiTop(c){const yk=iso(addD(parse(c.k||iso(todayDate())),-1));const sum=p3YdaySum(yk);
   return `<button type="button" class="kqyday" data-p3paint="${yk}"><span class="kqyi">${ico('clock')}</span><span class="kqyt"><b>Yesterday</b>${sum?`<span class="kqys">${sum}</span>`:'<small>Paint your hours: farm, desk, driving, family</small>'}</span><span class="kqych">›</span></button>`}
 function p3CiBody(c){const k=c.k||iso(todayDate());const ng=((D()[k]||{}).niggles||[]).filter(n=>n&&n.area);const sk=(D()[k]||{}).sick;const skOn=sk&&sk.types&&sk.types.length&&!sk.better;
@@ -8952,7 +8949,7 @@ p3HrRow=function(c){const d=D()[c.k]||{};const bpm=(d.hr&&d.hr.bpm)||(isNum(d.rh
   return `<button type="button" class="kqyday kqhr${bpm?' on':''}" data-p2hropen="${c.k}"><span class="kqyi kqhri">${KQPULSE}</span><span class="kqyt"><b>${bpm?'Heart rate '+bpm+' bpm':'Heart rate'}</b><small>${bpm?'Logged this morning. Tap to change':'Count it now or later'}</small></span><span class="kqych">›</span></button>`};
 p3YdaySum=(function(old){return function(yk){const s=old(yk);if(s)return s;const y=D()[yk]||{};
   const m=[['farmHrs','farm'],['deskHrs','desk'],['carHrs','drive'],['familyHrs','family']].map(([f,id])=>[id,+y[f]||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
-  return m.slice(0,3).map(([id,n])=>{const t=P3PTY.find(x=>x[0]===id);return `<span><i style="background:${t[3]}"></i>${t[1]} ${Math.round(n*2)/2} h</span>`}).join('')}})(p3YdaySum);
+  return m.map(([id,n])=>{const t=P3PTY.find(x=>x[0]===id);return `<span><i style="background:${t[3]}"></i>${t[1]} ${Math.round(n*2)/2} h</span>`}).join('')}})(p3YdaySum);
 // A4: What to eat counts to the same target as the rings
 rotGapLine=function(){const rows=rotGap();if(!rows.length)return '';const sh=rows.filter(r=>r.n.macro&&r.tg.t!=null&&(r.tg.lo!=null)&&r.now<r.tg.t);
   if(!sh.length)return 'Macros on track so far';return sh.slice(0,2).map(r=>r.n.k==='kcal'?`${rotF(r.tg.t-r.now,'kcal')} kcal to go`:`${rotF(r.tg.t-r.now,r.n.u)} ${r.n.u} ${r.n.l.toLowerCase()} to go`).join(' · ')};
@@ -9386,7 +9383,6 @@ function kqFoodPage(){if(tab()!=='food'||fView!=='today')return;const m=document
     const fb=mac.querySelector('.kqfb');if(fb&&(wl||pn))fb.insertAdjacentHTML('afterend',`<div class="kqchips">${wl?`<button type="button" class="kqchip" data-p3ring="drinks">💧 ${wl} L water</button>`:''}${pn?`<button type="button" class="kqchip" data-kqplants>🌱 ${pn} plants</button>`:''}</div>`)}
   const tiles=m.querySelector(':scope > section.p3ftiles');if(tiles&&mac){tiles.classList.add('kqftc');mac.appendChild(tiles)}
   m.querySelectorAll(':scope > section.pmDay, :scope > details.p3fdr').forEach(x=>x.classList.add('kqhide'));const plt=m.querySelector(':scope > details.p3fpl');if(plt&&!plt.dataset.kqopen)plt.classList.add('kqhide');
-  if((P3FT.open||'tot')!=='tot')return; // Vitamins and Supps: the top card and their own panel only
   const fa=m.querySelector(':scope > article.factions');const meals=m.querySelector(':scope > article.p1meals');
   const pd=planDay(k);let list=meals;if(!list&&pd&&!m.querySelector('.kqml')){list=document.createElement('article');list.className='card p1meals';(fa||mac||m.lastElementChild).insertAdjacentElement('afterend',list)}
   if(list&&!list.dataset.kqml){list.dataset.kqml='1';list.classList.add('kqml');[...list.querySelectorAll(':scope > details.p1meal')].forEach(dl=>{const tm=dl.querySelector('.p2tc span:last-child, .p2tc');dl.style.order=kqMin(tm&&tm.textContent)||0});
@@ -9421,7 +9417,7 @@ document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.clos
   if(x=c('[data-kqday]')){const dd=document.querySelector(`main details.p3pday .pmeals details.pm[data-ms^="p${x.dataset.kqday}:"]`);const day=dd&&dd.closest('details.p3pday');if(day){const was=!day.classList.contains('kqhide');document.querySelectorAll('main details.p3pday').forEach(z=>{z.classList.add('kqhide');z.open=false});if(!was){day.classList.remove('kqhide');day.open=true;day.scrollIntoView({block:'start',behavior:'smooth'})}}return}
   if(x=c('[data-kqswap]')){const [k,ix]=x.dataset.kqswap.split(':');const dd=document.querySelector(`main details.pm[data-ms="p${k}:${ix}"]`);const day=dd&&dd.closest('details.p3pday');if(day){day.classList.remove('kqhide');day.open=true;dd.open=true;dd.scrollIntoView({block:'center',behavior:'smooth'})}}});
 
-function kqPages(){try{kqPlanPage()}catch(e){console.warn('kqPlanPage',e)}try{kqPatternsPage()}catch(e){console.warn('kqPat',e)}try{kqBodyGlow()}catch(e){}try{kqFoodPage()}catch(e){console.warn('kqFood',e)}try{kqMealPage()}catch(e){console.warn('kqMeal',e)}}
+function kqPages(){try{kqPlanPage()}catch(e){console.warn('kqPlanPage',e)}try{kqPatternsPage()}catch(e){console.warn('kqPat',e)}try{kqBodyGlow()}catch(e){}try{kqFoodPage()}catch(e){console.warn('kqFood',e)}try{kqFoodPanel()}catch(e){}try{kqMealPage()}catch(e){console.warn('kqMeal',e)}}
 render=(function(old){return function(){old.apply(this,arguments);kqPages()}})(render);
 (function(){let q=0;const go=()=>{const a=document.getElementById('app');if(!a){setTimeout(go,200);return}new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;kqPages()})}).observe(a,{childList:true,subtree:true})};go()})();
 
@@ -9499,7 +9495,7 @@ function pmProgress(app){const nav=app.querySelector('nav.p1nav');if(!nav||!nav.
   const me=nav.querySelector('[data-pview="me"] b');if(me)me.textContent='Overview';
   const body=nav.querySelector('[data-pview="body"]'),pat=nav.querySelector('[data-pview="patterns"]');if(body&&pat)nav.insertBefore(body,pat);
   const on=nav.querySelector('[aria-pressed="true"]');if(on&&/learn|export/.test(on.dataset.pview)){const back=document.createElement('button');back.type='button';back.className='pmSub';back.classList.add('kqbackp');back.setAttribute('data-pmgo',on.dataset.pview==='learn'?'recover':'profile');back.innerHTML=`<i>‹</i> ${on.dataset.pview==='learn'?'Recover':'You'}`;nav.parentNode.insertBefore(back,nav);nav.classList.add('pmHide')}
-  app.querySelectorAll('.tiles > .tile').forEach(t=>{const c=(t.querySelector('.cap')||{}).textContent||'';const col=/^Training/.test(c)?'--k-amber':/^Balance/.test(c)?'--k-blue':/^Plan/.test(c)?'--k-green':/^Sleep/.test(c)?'--k-violet':/^Activity/.test(c)?'--k-amber':'';if(col)t.style.setProperty('--c',`var(${col})`);t.classList.add('pmTile')})
+  app.querySelectorAll('.tiles > .tile').forEach(t=>{const c=(t.querySelector('.cap')||{}).textContent||'';const col=/^Training/.test(c)?'--k-blue':/^Balance/.test(c)?'--k-blue':/^Plan/.test(c)?'--k-green':/^Sleep/.test(c)?'--k-violet':/^Activity/.test(c)?'--k-amber':'';if(col)t.style.setProperty('--c',`var(${col})`);t.classList.add('pmTile')})
 }
 function pmProfile(app){if(app.querySelector('.pmExport')||!app.querySelector('.p3meacct,.p3fold,.setup'))return;
   const b=document.createElement('button');b.type='button';b.className='card pmExport';b.setAttribute('data-pmexport','');b.innerHTML='<span><b>Export</b><small>Your data as a PDF or Excel file</small></span><em>›</em>';
@@ -9552,7 +9548,7 @@ function pmMsgText(){const now=new Date(),hr=now.getHours();const k=iso(todayDat
   let name='';try{name=(userName()||'').split(/\s+/)[0]}catch(e){}
   const greet=(hr<12?'Morning':hr<17?'Afternoon':'Evening')+(name?' '+name:'')+'.';
   const bits=[];
-  try{const h=sleepHours(d);if(h!=null&&h>0){const r=Math.round(h*2)/2;bits.push(`${r%1?r:r.toFixed(0)} hours, ${h>=7.5?'a good night':h>=6.5?'a fair night':'a short night'}.`)}}catch(e){}
+  try{const h=sleepHours(d);if(h!=null&&h>0){const r=Math.round(h*2)/2;bits.push(`${kqSleepFmt(h,true)}, ${kqSleepWord(h)}.`)}}catch(e){}
   try{const R=kqDayRead(k);bits.push(R.head.replace(/\.$/,'')+'. '+R.body)}catch(e){}
   if(false)try{const app=document.getElementById('app');const t=app&&app.querySelector('.p3tile[data-p1tile="move"]');const done=t&&/Done/.test(t.textContent);
     const p=planFor(todayDate());if(done)bits.push('Session done, well done.');
@@ -10067,4 +10063,41 @@ document.addEventListener('click',async e=>{const q=s=>e.target.closest&&e.targe
   if(x=q('[data-p4alc]')){e.stopImmediatePropagation();const i=+x.dataset.p4alc;P4D.alc=P4D.alc===i?null:i;p1DrinksDraw();return}
   if(q('[data-alc]')){setTimeout(()=>{P4D.alc=null;if(document.querySelector('#p1Host .p4sec'))p1DrinksDraw()},600)}},true);
 document.addEventListener('change',e=>{if(e.target.id==='p4ocF'&&e.target.files&&e.target.files[0])p4OthRun(e.target.files[0])});
+
+// fix 93.15: Vitamins and Supps open under the top card; the log bar, drinks, meals and plants stay underneath
+function kqFoodPanel(){if(tab()!=='food'||fView!=='today')return;const mode=P3FT.open||'tot';if(mode==='tot')return;const m=document.querySelector('main');if(!m)return;
+  const mac=m.querySelector(':scope > article.kmac');const pn=mode==='vit'?m.querySelector(':scope > .p3ftpanel'):m.querySelector(':scope > details[data-ms="p1supp"]');
+  if(mac&&pn&&mac.nextElementSibling!==pn)mac.insertAdjacentElement('afterend',pn)}
+
+// fix 93.1: last night's sleep is one figure and one verdict everywhere (same rounding as the Sleep card)
+function kqSleepFmt(h,long){const v=(Math.round(h*10)/10).toFixed(1);return long?`${v} hours`:`${v} h`}
+function kqSleepWord(h){return h>=7.5?'a good night':h>=6.5?'a fair night':'a short night'}
+p3TmbPaint=(function(old){return function(el){old.apply(this,arguments);try{if(!el||el.dataset.p3tmb!=='ci-sleep'||!P1.ci)return;const o=P3TMB['ci-sleep'];if(!o||o.b==null)return;
+  const c=P1.ci;let m=o.b-o.a;if(m<=0)m+=1440;m-=(+c.latency||0)+(+c.wakes?(+c.awakeMin||0):0);const h=Math.max(0,Math.round(m/6)/10);
+  const v=el.querySelector('.p3tmbbig .p3tmbv');if(v&&!el.classList.contains('kqoff'))v.innerHTML=`${h.toFixed(1)}<small> h</small>`}catch(e){}}})(p3TmbPaint);
+p1CiDraw=(function(old){return function(){old.apply(this,arguments);try{const el=document.querySelector('#p1Host [data-p3tmb="ci-sleep"]');if(el)p3TmbPaint(el)}catch(e){}}})(p1CiDraw);
+
+// fix 93.3: Sleep sheet leads with last night's hours (big, violet); debt said once; a two-line tonight note
+function kqSleepSheetCard(k,h){try{const t=document.createElement('template');t.innerHTML=h;const R=t.content;const d=D()[k]||{};const sh=sleepHours(d);
+  const sm=R.querySelector('summary small');if(sm)sm.textContent=sm.textContent.replace(/\s*·\s*[\d.]+\s*h behind/,'');
+  const sb=R.querySelector('.p2sb');if(sb)sb.insertAdjacentHTML('afterbegin',sh!=null?`<div class="kqslh"><b class="num">${(Math.round(sh*10)/10).toFixed(1)}<small> h</small></b><span>slept last night, ${kqSleepWord(sh)}</span></div>`:`<div class="kqslh"><span>Last night isn't logged yet. Check in to add it.</span></div>`);
+  const tip=R.querySelector('.p2tip');if(tip){const x=tip.textContent;const wd=(x.match(/winding down at (\d{1,2}:\d{2})/)||[])[1],lo=(x.match(/lights out by (\d{1,2}:\d{2})/)||[])[1];
+    const debt=/sleep debt/.test(x);if(wd&&lo)tip.innerHTML=`<b>Tonight:</b> wind down at ${wd}, lights out by ${lo}.${debt?'<br>To clear the debt, go to bed 20-30 min earlier for a few nights.':''}`}
+  return t.innerHTML}catch(e){return h}}
+(function(){const st=document.createElement('style');st.textContent=`.kqslh{display:flex;align-items:baseline;gap:10px;margin:2px 0 12px}.kqslh b{font-size:40px;line-height:1;color:var(--k-violet);font-weight:600}.kqslh b small{font-size:18px;color:var(--k-violet)}.kqslh span{font-size:14px;color:var(--muted)}`;document.head.appendChild(st)})();
+
+// fix 93.2: what 7 hours is worth comes from one sum, the same one Patterns uses
+function kqSleep7Pts(){try{const rows=p1Series(56);rows.forEach((r,i)=>{r.prevHard=i>0?rows[i-1].hard:null});const c=p3Link(rows,r=>r.sleep==null?null:r.sleep>=7,r=>r.bal,{exp:1,thr:5,ctl:r=>!!r.prevHard});return c?Math.round(Math.abs(c.a-c.b)):null}catch(e){return null}}
+
+// fix 93.4: Koach says something different on each page, about that page (Koach's read keeps the full advice)
+rVerdict=(function(old){return function(s,d){const v=old.apply(this,arguments);try{if(!v||!v[2]||document.querySelector('#p1Host .ksheet'))return v;const t=tab();const low=/running a bit low going in/.test(v[2]),easy=/^Keep the rest of the day easy/.test(v[2]);if(!low&&!easy)return v;
+  if(t==='checkin')return [v[0],v[1],low?'Your check-in had you low this morning. An early night is the quickest way to top it back up.':'Your check-in had you middling this morning. A good night tonight sets up tomorrow.'];
+  if(t==='training')return [v[0],v[1],low?'That’s the training done for today. Tomorrow’s plan stands, and Koach will ease it if you wake up flat.':'That’s the training done. Nothing more planned today.'];}catch(e){}return v}})(rVerdict);
+
+// fix 93.6: yesterday's hours come from the painted blocks everywhere (Yesterday row, paint screen, Checked in)
+function kqYHrs(yk){const y=Object.assign({},D()[yk]||{});const bl=y.blocks||[];if(!bl.length)return y;const tot={};bl.forEach(b=>{const id=p3PtOf(b.type);if(id)tot[id]=(tot[id]||0)+p1Hrs(b)});const r=x=>Math.round(x*2)/2;
+  if(tot.farm!=null)y.farmHrs=r(tot.farm);if(tot.desk!=null)y.deskHrs=r(tot.desk);if(tot.drive!=null)y.carHrs=r(tot.drive);if(tot.family!=null)y.familyHrs=r(tot.family);return y}
+
+// fix 93.7: painted hours fade the colour, never the words, so Easy and Light hours read as clearly as the rest
+(function(){const st=document.createElement('style');st.textContent=`.p3ptc2.on{opacity:1!important;background:color-mix(in srgb,var(--c) var(--kqo,100%),var(--surface,var(--card,#16171C)))}.p3ptc2.on.kqfade{color:var(--text,var(--fg))}.p3ptc2.on.kqfade small{opacity:1!important}`;document.head.appendChild(st)})();
 })();
