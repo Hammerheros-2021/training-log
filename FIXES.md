@@ -465,7 +465,7 @@ Keel Staff
 ## 94. Keel sheet: today's names and a lean tick list (Darren, 13 Dec)
 - Tapping the Keel circle: heading "Keel 74" (was "Build"), "Training day · 26 still to bank". Bottom tiles say Charge (was Ready) and Week ("Keel 70, Charge 57"). Footer "Keel only goes up".
 - The list matches the Keel row: solid disc with the icon when done, faint ring when not, thin arc when part done. No green ticks. Hint only on what's left. Tapping a row goes to that job.
-- Status: BUILT 13 Dec, not pushed. Preview sent in light and dark.
+- Status: PUSHED 13 Dec 2026 (p119), Darren said yes after the preview.
 
 ## 95. Darren's notes, 13 Dec evening (proposal stage, nothing built)
 - Session already logged (Today > Session): drop Photos (no photos in a session). Cut the tiles to 2. Adjusted gets a corner flag like Skipped, own colour; tap shows what it was adjusted from.
