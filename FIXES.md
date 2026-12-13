@@ -421,3 +421,6 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 
 ## 91. Keel icons too close together (13 Dec)
 - The row now spans the full width with even gaps, icons a touch bigger (40 px), and each icon's whole column is the tap target. Status: PUSHED (p116).
+
+## 92. Vitamins: drop the Today / Last 7 days switch (13 Dec)
+- Each nutrient is already judged over its own window (today, 7 days or 4 weeks, fix 84), so the switch is gone. One line under the heading says so. Status: BUILT, not pushed.

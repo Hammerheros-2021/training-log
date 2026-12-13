@@ -7226,7 +7226,7 @@ function p3WeekMicros(k){const end=parse(k);let n=0;const sum={},tg={};const lis
   Object.values(tg).forEach(o=>{o.t=o.lo||o.hi;const f=v=>Math.round(v).toLocaleString('en-IE');o.txt=o.lo!=null&&o.hi!=null?`${f(o.lo)}-${f(o.hi)}`:o.lo!=null?`${f(o.lo)}+`:`max ${f(o.hi)}`});
   return {n,sum,tg,list}}
 microsHTML=(function(old){return function(t,dt,k){let h=old.apply(this,arguments);const i=h.indexOf('<details class="wu"');if(i<0)return h;
-  const seg=`<div class="p3vseg" role="group" aria-label="Show"><button type="button" data-p3vw="day" aria-pressed="${P3VW==='day'}">${k===iso(todayDate())?'Today':'This day'}</button><button type="button" data-p3vw="week" aria-pressed="${P3VW==='week'}">Last 7 days</button></div>`;
+  P3VW='day';const seg=`<p class="ds p6win">Each one is judged over how long your body holds it: today, the last 7 days or 4 weeks.</p>`;
   const how=`<p class="ds" style="font-size:12px;margin:8px 0 0"><button type="button" class="p3howl" data-howcalc>How we work out these targets</button></p>`;
   if(P3VW==='week'){const w=p3WeekMicros(k);const ok=w.list.filter(x=>status(w.sum[x.k],w.tg[x.k])==='ok').length;
     const body=`<div class="macs" style="padding:4px 0 12px"><div class="hint" style="font-size:12px;color:var(--muted);margin-bottom:6px">${w.n} of 7 days logged. Totals for the week against 7 days of targets, so one low day can be made up on another.${w.n<7?' Days with nothing logged count as zero, so these look lower than they are.':''}</div>${(()=>{P3NBW=7;try{return w.list.map(x=>nutBar(x,w.sum[x.k],w.tg[x.k])).join('')}finally{P3NBW=1}})()}${how}</div>`;
