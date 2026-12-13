@@ -3315,6 +3315,15 @@ html[data-look="keel"] .p9i small{text-shadow:0 1px 4px rgba(0,0,0,.6)}
 html[data-look="keel"] .p9i{--p9in:rgba(14,15,20,.72)}html[data-look="keellight"] .p9i{--p9in:rgba(255,255,255,.85)}
 .p9i.on .p9o svg{opacity:1;stroke:url(#p9g)}
 .p9i:not(.on) .p9o svg{opacity:.55}
+/* 89b less colour: neutral done icons with a small Keel tick; neutral tides with only a coloured waterline */
+.p9i.on .p9o{background:var(--p9in)!important;border:1.5px solid color-mix(in srgb,var(--text) 55%,transparent)!important;color:var(--text)!important}
+.p9i.on .p9o svg{stroke:currentColor!important;opacity:.95}
+.p9i.on .p9o::before{content:"";position:absolute;right:-2px;top:-2px;width:13px;height:13px;border-radius:50%;background:linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0) ;box-shadow:0 0 0 2px var(--p9in);-webkit-mask:none}
+.p9i.on .p9o::after{content:"";position:absolute;right:1.5px;top:1.5px;width:4px;height:2.2px;border-left:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:rotate(-45deg)}
+.p9i.part .p9o{background:conic-gradient(color-mix(in srgb,var(--text) 70%,transparent) calc(var(--p)*1%),color-mix(in srgb,var(--text) 15%,transparent) 0)!important}
+.pmMini.p9tile em.p9f{background:color-mix(in srgb,var(--text) 9%,transparent)!important;border-top:2px solid var(--c)!important}
+html[data-look="keellight"] .pmMini.p9tile em.p9f{background:color-mix(in srgb,var(--text) 6%,transparent)!important}
+.pmMini.p9tile .pmMl i{display:inline-block!important}
 </style>
 </head>
 <body class="kloading kiOn">

@@ -183,3 +183,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - Koach on Today: one headline that says the point, at most two short sentences under it, full width. Greeting goes in the small top line. Detail lives behind a tap. (12 Dec)
 - Action buttons under a card go in one slim row, never a stack of pills. (12 Dec)
 - The Today hero is Keel's signature "rising tide": water in the Keel gradient fills the circle through the day, number turns white under the water, outer ring in Keel colours. Brand colours on both. (12 Dec)
+- Only the + button and the Koach mic are filled with the Keel gradient. Everything else uses colour sparingly: neutral icons, a small Keel tick for done, a thin coloured line rather than a coloured fill. He finds too much colour on one screen busy. (13 Dec)
