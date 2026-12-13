@@ -10279,4 +10279,33 @@ document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.clos
 .kqAadjn{display:flex;flex-direction:column;gap:2px;margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--k-violet) 12%,transparent);font-size:14px}.kqAadjn span{color:var(--muted);font-size:13px}.kqAadjn .linkbtn{align-self:flex-start;margin-top:4px}
 .kqAst{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kqAst .kqAtime{margin-left:auto}
 .kqAadd{display:block;margin:4px 16px 14px;font-size:14px}`;document.head.appendChild(st)})();
+
+// fix 95 Plan week: the whole week on one screen. One row per day (day, session, done), ‹ › to change week, tap a day to open it.
+// The bar graph card picks the week. "Every day" goes: the Month tab is the full month.
+function kqWkMon(){const t=todayDate();const base=addD(t,-((t.getDay()+6)%7));const s=P3WK.sel?parse(P3WK.sel):t;return addD(s,-((s.getDay()+6)%7))||base}
+function kqWeekCard(){const mon=kqWkMon();const t=iso(todayDate());const pl0=planFor(addD(mon,3));const wk=pl0&&!pl0.pre?pl0.wk:null;
+  const rows=[0,1,2,3,4,5,6].map(i=>{const d=addD(mon,i),k=iso(d);const f=p3DayBits(k);const ty=f.own?'O':f.ty;const skip=!f.lg&&(D()[k]||{}).trainIntent==='no'&&f.ty!=='R';
+    const nm=ty==='R'?'Rest':f.own?'Own session':TNAME[ty]||'';const st=f.st==='done'?'<span class="kqwkok">✓</span>':f.st==='partial'?'<span class="kqwkok part">½</span>':skip?'<span class="kqwks">Skipped</span>':f.st==='none'?'<span class="kqwks">Missed</span>':'';
+    const adj=f.pl&&f.pl.adj&&f.pl.adj.was&&f.pl.adj.was!==f.pl.type?'<i class="kqwka" title="Adjusted"></i>':'';
+    return `<button type="button" class="kqwkr${k===t?' today':''}${ty==='R'?' rest':''}" data-kqwkday="${k}"><span class="kqwkd"><b>${fmtD(d,{weekday:'short'})}</b><small class="num">${d.getDate()}</small></span><span class="kqwkn"><i style="background:var(${TVAR[ty]||'--line'})"></i>${esc(nm)}${adj}</span>${st}</button>`}).join('');
+  const lab=wk?`Week ${wk}${pl0&&PHN[pl0.p]?' · '+PHN[pl0.p]:''}`:fmtD(mon,{day:'numeric',month:'short'});
+  return `<section class="card kqwk"><div class="kqwkh"><button type="button" class="x" data-kqwknav="-1" aria-label="Previous week">‹</button><div><b>${esc(lab)}</b><small class="ds">${fmtD(mon,{day:'numeric',month:'short'})} to ${fmtD(addD(mon,6),{day:'numeric',month:'short'})}</small></div><button type="button" class="x" data-kqwknav="1" aria-label="Next week">›</button></div>${rows}<button type="button" class="linkbtn kqwkedit" data-kqwkedit>Edit plan ›</button></section>`}
+kqPlanPage=(function(old){return function(){old.apply(this,arguments);try{if(tab()!=='training'||tView!=='plan')return;const m=document.querySelector('main');if(!m)return;
+  if(P3ED&&P3ED.on){const w=m.querySelector('.kqwk');if(w)w.remove();return}
+  [...m.children].forEach(c=>{if(c.matches('section.p3week2,.p3peek,.kqpeek,article.kqAx')||(c.querySelector&&c.querySelector('#xOpen')))c.classList.add('kqhide')});
+  m.querySelectorAll('[data-kqall]').forEach(b=>b.remove());
+  if(!m.querySelector('.kqwk')){const msg=m.querySelector(':scope > section.pmMsg');const h=kqWeekCard();if(msg)msg.insertAdjacentHTML('afterend',h);else m.insertAdjacentHTML('afterbegin',h)}}catch(e){console.warn('kqwk',e)}}})(kqPlanPage);
+document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-kqwknav]')){e.preventDefault();e.stopImmediatePropagation();P3WK.sel=iso(addD(kqWkMon(),7*(+x.dataset.kqwknav)));render();return}
+  if(x=c('[data-kqwkday]')){e.preventDefault();e.stopImmediatePropagation();sel=parse(x.dataset.kqwkday);P3WK.sel=x.dataset.kqwkday;tView='today';render();window.scrollTo(0,0);return}
+  if(c('[data-kqwkedit]')){e.preventDefault();e.stopImmediatePropagation();const b=document.querySelector('main [data-p3ed="on"]');if(b)b.click();return}},true);
+(function(){const st=document.createElement('style');st.textContent=`.kqwk{padding:12px 14px 8px!important;display:flex;flex-direction:column}
+.kqwkh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.kqwkh>div{flex:1;text-align:center;display:flex;flex-direction:column}.kqwkh b{font-size:17px;font-weight:600}.kqwkh small{font-size:12px}
+.kqwkr{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 4px;border:0;border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}.kqwkr:last-of-type{border-bottom:0}
+.kqwkr.today{background:color-mix(in srgb,var(--k-blue) 10%,transparent);border-radius:12px;border-bottom-color:transparent}
+.kqwkd{width:46px;display:flex;align-items:baseline;gap:5px}.kqwkd b{font-size:14px;font-weight:600}.kqwkd small{font-size:13px;color:var(--muted)}
+.kqwkn{flex:1;display:flex;align-items:center;gap:8px;font-size:15px}.kqwkn i{width:4px;height:20px;border-radius:2px;flex:none}.kqwkr.rest .kqwkn{color:var(--muted)}
+.kqwka{width:7px;height:7px;border-radius:50%;background:var(--k-violet);display:inline-block;margin-left:2px}
+.kqwkok{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--text);color:var(--bg,#000);font-size:12px;font-weight:700}.kqwkok.part{background:color-mix(in srgb,var(--text) 30%,transparent);color:var(--text)}
+.kqwks{font-size:12px;color:var(--muted)}.kqwkedit{align-self:center;margin:6px 0 4px;font-size:14px}`;document.head.appendChild(st)})();
 })();
