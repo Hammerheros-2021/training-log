@@ -10005,10 +10005,15 @@ function p8Tide(got,body,exp){const g=Math.max(0,Math.min(100,got));const lv=v=>
     <circle cx="110" cy="110" r="100" fill="none" class="p9trk2" stroke-width="10" stroke-linecap="round" stroke-dasharray="${arcL.toFixed(1)} ${C.toFixed(1)}" transform="rotate(120 110 110)"/><circle cx="110" cy="110" r="100" fill="none" stroke="url(#p9g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(bf*arcL).toFixed(1)} ${C.toFixed(1)}" transform="rotate(120 110 110)"/>
     ${body==null?'':`<text x="110" y="210" text-anchor="middle" class="p9bn">${body}</text><text x="110" y="227" text-anchor="middle" class="p9bl">${P9N[1]}</text>`}
     <g class="p9dk">${T}</g><g clip-path="url(#p9lq)" class="p9wt">${T}</g></svg>`}
+
+// Keel row: one round icon per item under the circle; lit when banked. Replaces the daily five card on Today.
+const P9I={ci:'check',ses:'dumbbell',mov:'footprints',rest:'hand-heart',pro:'egg',food:'utensils',wat:'droplet',rec:'wind',bed:'moon'};
+const P9S={ci:'Check',ses:'Session',mov:'Move',rest:'Rest',pro:'Protein',food:'Meals',wat:'Water',rec:'Recover',bed:'Bed'};
+function p9Row(B){return `<div class="p9row" role="list">${B.it.map(x=>{const on=x.got>=x.max,part=!on&&x.got>0;return `<button type="button" role="listitem" class="p9i${on?' on':part?' part':''}" data-p9do="${x.id}" aria-label="${esc(P9S[x.id]||x.l)}${on?', done':''}"><span class="p9o"${part?` style="--p:${Math.round(x.got/x.max*100)}"`:''}>${ico(P9I[x.id]||'check')}</span><small>${esc(P9S[x.id]||x.l)}</small></button>`}).join('')}</div>`}
 function p8Hero(){try{if(tab()!=='dashboard')return;const app=document.getElementById('app');const h=app&&app.querySelector('.pmHero');if(!h||h.dataset.p8)return;const k=p8K();const B=p8Build(k);const R=p8Ready(k);
   h.dataset.p8='1';h.removeAttribute('data-p3ring');h.dataset.p8build='';h.setAttribute('aria-label',`Today ${B.got} of 100${R!=null?`, body ${R}`:''}`);h.classList.add('p9hero');
   h.querySelectorAll('svg').forEach(x=>x.remove());h.insertAdjacentHTML('afterbegin',p8Tide(B.got,R,window.__p9exp));
-  const pill=h.parentNode.querySelector('.pmNorm');if(pill)pill.remove()}catch(e){console.warn('p8',e)}}
+  const pill=h.parentNode.querySelector('.pmNorm');if(pill)pill.remove();const old5=app.querySelector('section.p3l5');if(old5)old5.style.display='none';const t3=app.querySelector('section.p3tiles.p3t3');if(t3)t3.style.display='none';if(!app.querySelector('.p9row'))h.insertAdjacentHTML('afterend',p9Row(B))}catch(e){console.warn('p8',e)}}
 new MutationObserver(()=>requestAnimationFrame(p8Hero)).observe(document.documentElement,{childList:true,subtree:true});
 function p8Sheet(focus){const k=p8K();const B=p8Build(k);const R=p8Ready(k);const W=p8Week(k);const left=B.it.filter(x=>x.got<x.max);
   const row=x=>`<div class="p8r${x.got>=x.max?' ok':''}"><span class="p8c">${x.got>=x.max?'✓':''}</span><span class="p8l"><b>${esc(x.l)}</b>${x.got<x.max?`<small>${esc(x.hint)}</small>`:''}</span><span class="num p8v">${x.got}<small>/${x.max}</small></span></div>`;
