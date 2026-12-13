@@ -310,7 +310,7 @@ function viewToday(){const k=S.k,ps=sharing();if(!ps.length)return needTeam();
   const flagList=Object.values(top).sort((a,b)=>b.f.w-a.f.w);
   const flags=`<section class="card"><header><div><h2>Needs a word</h2><p>The one thing worth knowing about each player, most important first</p></div></header>
     <div class="flags">${flagList.length?flagList.slice(0,12).map(({p,f})=>{const more=flagsFor(p,k).length-1;return `<button class="flag" data-player="${esc(p.id)}"><span class="ic" style="background:color-mix(in srgb,${f.col} 15%,transparent);color:${f.col}">${ico(f.ic)}</span><span class="who"><b>${esc(p.name)} · ${esc(f.t)}</b><span>${esc(f.s)}${more>0?` · +${more} more`:''}</span></span></button>`}).join(''):`<div class="empty">${ico('check','width:28px;height:28px;color:var(--good)')}<p style="margin-top:8px">Nothing stands out. Everyone looks good to go.</p></div>`}</div></section>`;
-  let list=inf.slice();if(S.filter!=='all')list=list.filter(x=>S.filter==='none'?!x.i.ci:x.i.av===S.filter);
+  let list=inf.slice();if(S.filter!=='all')list=list.filter(x=>S.filter==='none'?!x.i.ci:S.filter==='lim'?x.i.av!=='avail':x.i.av===S.filter);
   const ord={alert:0,caution:1,good:2,none:3},aord={out:0,mod:1,avail:2};
   list.sort((a,b)=>S.sort==='name'?a.p.name.localeCompare(b.p.name):S.sort==='pos'?(a.p.pos||'zz').localeCompare(b.p.pos||'zz')||a.p.name.localeCompare(b.p.name):(aord[a.i.av]-aord[b.i.av])||(ord[a.i.st]-ord[b.i.st])||((a.i.s??999)-(b.i.s??999)));
   const tile=({p,i})=>{const [c,l]=dayLabel(p,k);const chips=[];
@@ -323,7 +323,7 @@ function viewToday(){const k=S.k,ps=sharing();if(!ps.length)return needTeam();
     return `<button class="pt ${i.ci?'':'none'}" data-player="${esc(p.id)}"><span class="bar" style="background:${c}"></span><div class="row">${ring(i.s,52,i.st)}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="ps">${esc(p.pos||'')}</div><div class="ps" style="color:${i.ci?c:'var(--muted)'};font-weight:500;margin-top:2px">${l}</div></div></div><div class="chips">${chips.join('')}</div></button>`};
   const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-val="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join('')}</div>`;
   const board=`<section class="card"><header><div><h2>Squad</h2><p>Balance from each player's morning check-in. Tap a player for their detail.</p></div></header>
-    <div class="toolbar" style="margin-bottom:14px">${seg('filter',[['all','All'],['avail','Available'],['mod','Modify'],['out','Out'],['none','No check-in']])}<span style="flex:1"></span>${seg('sort',[['status','Most at risk'],['name','Name'],['pos','Position']])}</div>
+    <div class="toolbar" style="margin-bottom:14px">${seg('filter',[['all','All'],['avail','Available'],['lim','Limited']])}<span style="flex:1"></span><button type="button" class="btn ghost sm kqsort" data-kqsort>Sort: ${({status:'Most at risk',name:'Name',pos:'Position'})[S.sort]||'Most at risk'} ▾</button></div>
     ${list.length?`<div class="board">${list.map(tile).join('')}</div>`:'<div class="empty">No one in this group.</div>'}
     <div class="legend" style="margin-top:14px"><span><i style="background:var(--good)"></i>Ready: balance 75 or more</span><span><i style="background:var(--caution)"></i>Cap the effort: 55 to 74</span><span><i style="background:var(--caution)"></i>Modify: under 55, a niggle, unwell, a restriction or a load spike</span><span><i style="background:var(--alert)"></i>Unavailable</span></div></section>`;
   return kpis+`<div class="grid g-today">${board}${flags}</div>`}
@@ -413,7 +413,7 @@ const trendArrow=(now,before,goodUp)=>{if(now==null||before==null)return '<span 
   const good=goodUp?d>0:d<0;return `<span style="color:${good?'var(--good)':'var(--caution)'}">${d>0?'▲':'▼'} ${r1(Math.abs(d))}</span>`};
 
 // ---------- S&C ----------
-const DAYL={push:['var(--good)','Ready'],normal:['var(--good)','Ready'],cap:['var(--caution)','Cap the effort'],skip:['var(--muted)','Not training'],none:['var(--faint)','No check-in']};
+const DAYL={push:['var(--good)','Ready'],normal:['var(--good)','Ready'],cap:['var(--caution)','Cap the effort'],skip:['var(--alert)','Unavailable'],none:['var(--faint)','No check-in']};
 const dayLabel=(p,k)=>{const i=dayInfo(p,k);return i.av==='out'?['var(--alert)','Unavailable']:i.av==='mod'?['var(--caution)','Modify']:DAYL[sessionCall(p,k)[0]]||DAYL.none};
 function sessionCall(p,k){const i=dayInfo(p,k),a=p.E.acwr(k),rs=activeRestr(p,k);
   if(i.rh)return ['hold',`Rehab: stage ${i.rh.stage+1} of ${i.rh.stages.length}`];
@@ -2355,3 +2355,5 @@ window.__stCoach={say:stSay,run:stRun,absent:async(pid,until,reason)=>{const r=a
   const pop=document.createElement('div');pop.className='kqmorep';rest.forEach(a=>pop.appendChild(a));t.appendChild(more);t.appendChild(pop);
   more.addEventListener('click',e=>{e.stopPropagation();pop.classList.toggle('open')});document.addEventListener('click',()=>pop.classList.remove('open'))};
   new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});addEventListener('load',fix)})();
+// fix 98.7: Squad has three filters and the sort in one small button that steps through the options
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqsort]');if(!b)return;e.preventDefault();const o=['status','name','pos'];S.sort=o[(o.indexOf(S.sort)+1)%o.length];if(!['all','avail','lim'].includes(S.filter))S.filter='all';render()});

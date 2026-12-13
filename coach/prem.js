@@ -55,8 +55,8 @@ function roster(){const r=[...document.querySelectorAll('.board .pt[data-player]
 function player(){if(route()!=='player')return;const pg=document.querySelector('main.page');if(!pg||pg.querySelector('.stPHead'))return;
   const wk=[...pg.querySelectorAll('section.card')].find(s=>/Worth knowing/.test(txt(s,'h2')));if(!wk)return;const it=wk.querySelector('b');if(!it)return;
   const sub=it.parentElement&&it.parentElement.querySelector('span,small,p');const nm=[...pg.querySelectorAll('h1,h2')].map(h=>h.textContent.trim()).find(t=>t&&!/Player|review|Worth|Balance|Sleep|Training|How they|Staff notes|Keel week|Also from|Body map/i.test(t))||'';
-  const h=document.createElement('div');h.className='stPHead stMsg';h.innerHTML=`<div class="stMsgE">${esc(nm)}</div><div class="stMsgH">${esc(it.textContent.trim().replace(/^Restriction:\s*/,'').replace(/^Absent:\s*(.+)$/,(m,r)=>'Absent ('+r.toLowerCase()+')').replace(/\.$/,''))}${sub&&/worse/i.test(sub.textContent)?', getting worse':''}.</div>`;
-  const back=pg.querySelector(':scope>.btn, :scope>button');const at=back&&back.nextSibling?back.nextSibling:pg.firstChild;pg.insertBefore(h,at);
+  const h=document.createElement('div');h.className='stPHead stMsg';h.innerHTML=`<div class="stMsgH">${esc(it.textContent.trim().replace(/^Restriction:\s*/,'').replace(/^Absent:\s*(.+)$/,(m,r)=>'Absent ('+r.toLowerCase()+')').replace(/\.$/,''))}${sub&&/worse/i.test(sub.textContent)?', getting worse':''}.</div>`;
+  const bk=pg.querySelector(':scope>a.back');if(bk){bk.classList.add('stBackTop');bk.setAttribute('aria-label','Back');pg.insertBefore(bk,pg.firstChild)}const at=bk?bk.nextSibling:pg.firstChild;pg.insertBefore(h,at);
   const slides=[...pg.querySelectorAll(':scope>*')].find(e=>/Player review slides/.test(e.textContent)&&e.textContent.length<600);if(slides)pg.appendChild(slides)}
 // phone bar: Squad, Calendar, +, Messages, Backroom
 function tabs(){const t=document.querySelector('nav.tabs');if(!t)return;

@@ -129,3 +129,6 @@ html[data-look] .bm2hero .bm2m path{fill:color-mix(in srgb,var(--mc) 55%,transpa
 html[data-look] .bm2hero .bm2m.on path{fill:var(--mc)!important;stroke:var(--text)!important}
 html[data-look] .deckbar h2{color:var(--text)!important}html[data-look] .deckbar p{color:var(--muted)!important}
 @media (max-width:680px){.stWide{display:none}}
+
+/* fix 98.7: player page Back sits top left as a round arrow (like Food), the name isn't said twice */
+a.back.stBackTop{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0!important;border-radius:50%;font-size:0!important;gap:0;margin:0 0 8px!important;background:color-mix(in srgb,var(--text) 10%,transparent)}a.back.stBackTop svg{width:16px!important;height:16px!important}
