@@ -3324,6 +3324,20 @@ html[data-look="keel"] .p9i{--p9in:rgba(14,15,20,.72)}html[data-look="keellight"
 .pmMini.p9tile em.p9f{background:color-mix(in srgb,var(--text) 9%,transparent)!important;border-top:2px solid var(--c)!important}
 html[data-look="keellight"] .pmMini.p9tile em.p9f{background:color-mix(in srgb,var(--text) 6%,transparent)!important}
 .pmMini.p9tile .pmMl i{display:inline-block!important}
+/* 89c: monochrome done icons (no ticks), one gentle blue waterline on the tiles */
+.p9i.on .p9o::before,.p9i.on .p9o::after{display:none!important;content:none!important}
+html[data-look="keel"] .p9i.on .p9o{background:#F2F3F7!important;border:0!important;color:#0E0F14!important}
+html[data-look="keellight"] .p9i.on .p9o{background:#16171D!important;border:0!important;color:#fff!important}
+.p9i.on .p9o svg{stroke:currentColor!important;opacity:1}
+.pmMini.p9tile em.p9f{background:rgba(120,165,255,.10)!important;border-top:0!important}
+html[data-look="keellight"] .pmMini.p9tile em.p9f{background:rgba(91,120,255,.07)!important}
+.pmMini.p9tile em.p9f svg{position:absolute;left:0;right:0;top:-5px;width:100%;height:6px;overflow:visible}
+.pmMini.p9tile em.p9f svg path{fill:rgba(120,165,255,.10);stroke:none}html[data-look="keellight"] .pmMini.p9tile em.p9f svg path{fill:rgba(91,120,255,.07)}
+.pmMini.p9tile em.p9f svg path.ln{fill:none;stroke:rgba(140,180,255,.55);stroke-width:1;vector-effect:non-scaling-stroke}html[data-look="keellight"] .pmMini.p9tile em.p9f svg path.ln{stroke:rgba(91,120,255,.45)}
+.p9i.part .p9o{background:color-mix(in srgb,var(--text) 6%,transparent)!important;border:1.5px solid color-mix(in srgb,var(--text) 22%,transparent)!important}
+.p9i.part .p9o::after{display:none!important}
+.p9i.part .p9o::before{content:"";position:absolute;inset:-1.5px;border-radius:50%;background:conic-gradient(color-mix(in srgb,var(--text) 85%,transparent) calc(var(--p)*1%),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px))}
+.pmMini.p9tile{min-height:80px!important}
 </style>
 </head>
 <body class="kloading kiOn">
