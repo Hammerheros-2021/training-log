@@ -488,3 +488,12 @@ Keel Staff
 - Proposals: a "Koach suggests a change ›" pill on Koach's card (Today and Plan). Tap: the change, the reason, Make the change / Keep the plan. Making it writes a normal plan adjustment (src koach, shows the Adjusted flag, undo from the day). Keep the plan hides that one. Triggers: niggle flares; two hard days plus under 6.5 h sleep; 6+ hard farm hours yesterday before a hard day; a match or big day tomorrow.
 - Patterns: Koach line is the action (e.g. "In bed by 22:30 tonight gets you the 7 hours"), the card has the number; Your best days and How balance is worked out move behind the i.
 - Status: BUILT 13 Dec, not pushed. Previews sent. Checks: nothing new except the known Koach line / Ask mic overlap now also on Month.
+
+## 97. Injuries and run-up patterns (Darren, 13 Dec) — replaces the 3-clear-days flare count in 96
+- An injury is one record (area, side, kind: pulled/tight/torn, ache or pain, joint, knock). Each time it comes back is an episode, however far apart. Episodes are niggle days broken by 7+ clear days.
+- When a new episode starts, Koach's card shows "Koach has a question about your left calf ›": same injury as before (lists past ones with dates), or something different (pick the kind), or not sure.
+- Run-ups: the 14 days before each episode against the 8 weeks before that: sleep, protein days, training load (strain), farm hours, recovery work, check-in feel. A factor shows when it was off in at least 2 run-ups and at least 60% of them.
+- Four levels, most specific first: this injury; this area (any hamstring); this kind (all muscle strains anywhere; all aches, pains and joints anywhere, e.g. back, groin, hip, neck); whole body bar knocks. Knocks stay in the history but out of run-ups.
+- Koach on Today and Plan: "Your left calf strain is back: 4th time since Jun 2025. Same run-up as before: sleep short, protein low. Time for a physio." Suggestions: back again eases the next hard run; 3rd time+ easy runs only for 2 weeks; early warning when the last 2 weeks match a pattern (2+ factors).
+- Patterns: Injuries card (each injury, times, last). Injury page: timeline, what came before it at the best level plus a wider level, with "last time" figures; under 3 run-ups it says "possible links". "+ Old injury": area, side, kind, month and year as chips.
+- Status: BUILT 13 Dec, not pushed (held with 96). Checks: nothing new.
