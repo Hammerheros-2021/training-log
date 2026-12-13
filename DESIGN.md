@@ -190,3 +190,5 @@ Check every change against this list before showing a preview. Add a dated line 
 - One mic per screen. Anywhere you add food (log, plan, kitchen) uses the same Food log bar: camera, mic with the Keel edge, third button. No new icon sets for the same job.
 - Lists of things (food in stock, items found) are high-end rows: grouped under small caps headings, name left, quantity right in muted numbers, a faint × to remove. Never rows of coloured pill chips, which look cheap.
 - Don't show a disabled main button; show it only when it can be pressed.
+- Session colours (13 Dec): Strength pink, Easy sky, Class blue, Threshold white in dark and black in light, Long clay, Own muted grey. Never green or amber for a session type.
+- Plan views: Day, Week and Month each fit on one screen. Tapping a day in Week or Month opens it in Day.
