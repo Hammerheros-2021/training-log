@@ -3290,6 +3290,21 @@ html[data-look="keel"] .p9tide .p9n{filter:drop-shadow(0 2px 8px rgba(0,0,0,.35)
 .p9row{gap:2px!important;max-width:350px!important}.p9i small{font-size:10px!important;overflow:visible!important;text-overflow:clip!important;letter-spacing:-.1px}
 #app:has(.p9row) section.p3tiles.p3t3,#app:has(.p9row) section.p3l5,main:has(.p9row) section.p3tiles.p3t3,main:has(.p9row) section.p3l5{display:none!important}
 html[data-look] #app:has(.p9row) section.p3tiles.pmRow,html[data-look] #app:has(.p9row) section.p3l5{display:none!important}
+/* 88 Today fills the screen, photo shows more */
+#appwrap:has(.p9row) #pmPhoto{height:100dvh;position:fixed;top:0}
+#appwrap:has(.p9row) #pmPhoto img{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
+#appwrap:has(.p9row) #pmPhoto i{background:linear-gradient(180deg,var(--pm-w1) 0%,var(--pm-w2) 60%,var(--bg) 100%)}
+html[data-look="keellight"] #appwrap:has(.p9row) #pmPhoto img{opacity:.9}
+html[data-look="keellight"] #appwrap:has(.p9row) #pmPhoto i{background:linear-gradient(180deg,rgba(247,247,250,.55) 0%,rgba(247,247,250,.05) 22%,rgba(247,247,250,.12) 60%,var(--bg) 100%)}
+html[data-look="keel"] #appwrap:has(.p9row) #pmPhoto i{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.08) 25%,rgba(0,0,0,.3) 65%,var(--bg) 100%)}
+.pmHero.p9hero{width:clamp(184px,31vh,250px)!important;height:clamp(196px,33vh,266px)!important;margin-top:2vh}
+.pmHero.p9hero svg.p9tide{width:100%!important;height:100%!important}
+.p9row{margin:2.4vh auto 2.6vh!important}
+html[data-look="keellight"] .p9i small{color:#2a2c36!important;text-shadow:0 0 6px rgba(255,255,255,.9)}
+html[data-look="keellight"] .p9i:not(.on):not(.part) .p9o{background:rgba(255,255,255,.7)!important;border-color:rgba(20,20,40,.18)}
+html[data-look="keellight"] .p9tide .p9bl,html[data-look="keellight"] .p9tide .p9dk .p9l{fill:#2a2c36}
+html[data-look="keellight"] .p9tide .p9trk2{stroke:rgba(255,255,255,.65)}html[data-look="keellight"] .p9tide .p9trk{fill:rgba(255,255,255,.45)}
+html[data-look="keel"] .p9i small{text-shadow:0 1px 4px rgba(0,0,0,.6)}
 </style>
 </head>
 <body class="kloading kiOn">
