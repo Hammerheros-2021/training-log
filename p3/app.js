@@ -10026,6 +10026,15 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // 90: a sheet left open (e.g. "Edit check-in" after saving) must not sit on top of the next page. Close it when the page changes, unless it was opened just now for that page.
 let P9SH=0;p1Sheet=(function(old){return function(h,...r){if(h)P9SH=Date.now();return old.call(this,h,...r)}})(p1Sheet);
 window.addEventListener('hashchange',()=>{if(Date.now()-P9SH>400){try{const host=document.getElementById('p1Host');if(host&&host.children.length)p1Sheet(null)}catch(e){}}});
+
+// Keel row taps: each icon goes straight to the job
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p9do]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const id=b.dataset.p9do;const k=p8K();
+  if(id==='ci'){p1CiOpen();return}
+  if(id==='ses'||id==='mov'){p1Sheet(null);sel=todayDate();tView='today';location.hash='training';window.scrollTo({top:0});return}
+  if(id==='rec'||id==='rest'){p1Sheet(null);location.hash='recover';return}
+  if(id==='food'||id==='pro'){p1Sheet(null);sel=todayDate();fView='today';location.hash='food';return}
+  if(id==='wat'){const d=document.querySelector('.pmMini[data-p3ring="drinks"]');if(d){d.click();return}sel=todayDate();fView='today';location.hash='food';return}
+  if(id==='bed'){toast(`Bank it tonight: in bed by ${fmtT(p8BedTarget())}. Keel ticks it from tomorrow's check-in.`,4500);return}},true);
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}
