@@ -508,4 +508,4 @@ Keel Staff
 6. Weigh in: a small trend chart, one line of words.
 7. Keel Staff: three Squad filters, sort in a small menu; player page Back top left, name once; four day labels only (no "Not training").
 8. Balance and Ready renamed to Charge everywhere.
-- Status: BUILT 13 Dec, not pushed. Previews sent. Checks: nothing new; Drinks large-text overlap now passes. batch64 updated for the new Week card.
+- Status: PUSHED 13 Dec 2026 (p123, staff c9r).
