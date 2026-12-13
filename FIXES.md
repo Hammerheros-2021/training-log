@@ -466,3 +466,14 @@ Keel Staff
 - Tapping the Keel circle: heading "Keel 74" (was "Build"), "Training day · 26 still to bank". Bottom tiles say Charge (was Ready) and Week ("Keel 70, Charge 57"). Footer "Keel only goes up".
 - The list matches the Keel row: solid disc with the icon when done, faint ring when not, thin arc when part done. No green ticks. Hint only on what's left. Tapping a row goes to that job.
 - Status: BUILT 13 Dec, not pushed. Preview sent in light and dark.
+
+## 95. Darren's notes, 13 Dec evening (proposal stage, nothing built)
+- Session already logged (Today > Session): drop Photos (no photos in a session). Cut the tiles to 2. Adjusted gets a corner flag like Skipped, own colour; tap shows what it was adjusted from.
+- Plan: Day, Week, Month need to flow. Week all on one screen, no scroll. Maybe drop the Month tab and call the "Every day" link under the bar chart "Month" instead. Proposal first.
+- Patterns "your week": too many pale menus, reads like coach talk; Koach should monitor and propose changes, not sit there permanently. Koach advice needs deeper logic than "hard day, ease the next".
+- Niggle memory: Koach should know the calf niggle has been on and off for weeks and say so like a real coach: prompt the rehab on rest days, suggest trying something else if it drags on.
+- Progress: Load section starts closed. Drop the heart-rate lying/standing detail from the front; manual and not always taken, consider replacing it until a wearable.
+- Food: too much space above where you log; check against other pages (measured 13 Dec: log bar about 590 px down at 390x844, Plan's first card about 120 px). Drinks to the bottom, below the meals.
+- Food tabs: Food in the top menu, then Log and Plan underneath.
+- Meal plan: main jobs are get suggestions or tell it what food you have (photo or dictation). Clean flow: no stacking onto old lists, clear what's selected, no drop-downs that don't match the app. Ask 1 or 2 light questions (e.g. eating out for lunch?), allow real life, not everyone cooks every meal.
+- What to eat: make the two choices clear up front, both for the rest of today: (1) tell Koach what you plan to eat and he works out the macros, (2) Koach tells you what to make from the food you have to hit the rest of today's targets.
