@@ -406,3 +406,14 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - v2 (12 Dec, his pick C): the ring is a rising tide. Water in the Keel colours fills the circle as the day's points are banked (gently moving), the number turns white where the water covers it. Outer ring in Keel colours is Body (this morning's old Balance score). Labels for now: TODAY and Body. No pills under it; week figure is off Today for now.
 - Status: BUILT, not pushed. Preview only.
 - v4 (13 Dec): names decided. Water in the middle = Keel (how well you've looked after yourself today; fills as you train, eat, drink, recover, bed on time). Outer gauge = Charge (how much your body has this morning, from sleep and check-in), number sits in the gap at the bottom. No bead, no key. Ring thicker. Dashed line shows where you'd normally be by now. Still to build: rise animation when points bank, full-screen tap view with bubbles. Not pushed.
+
+## 88. Today fills the screen (13 Dec)
+- Photo runs the full height of Today and fades late; light mode wash mostly removed so the photo shows. Keel circle bigger, page spaced to fill the screen. Darker small labels in light mode. Status: BUILT, not pushed.
+
+## 89. Calmer Keel row and tiles (13 Dec)
+- Keel row: done = solid white (dark) / solid black (light) disc with the icon, not done = faint ring with dimmed icon, part done = thin grey arc. No gradient, no ticks; the Koach mic and + stay the only gradient buttons.
+- Protein icon is now a steak, water a glass, so they don't look alike.
+- Sleep, Food, Drinks tiles: a gentle light-blue waterline sitting under the numbers, filling to the level. The only colour is the dot by the name. Status: BUILT, not pushed.
+
+## 90. Check-in sheet stuck over the Plan page (13 Dec)
+- After saving a check-in the sheet stays open as "Edit check-in". Tapping Session changed the page underneath but the sheet sat on top, so it looked stuck. Now any open sheet closes when you move page, and the tiles close it before they go. Status: BUILT, not pushed.

@@ -2118,7 +2118,7 @@ let p1MapTok=0;async function p1MapAfter(){const tok=++p1MapTok;const el=documen
 document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
   if(c('#p1X')||e.target.id==='p1Wrap'){P1.ci=null;P1.day=null;p1Sheet(null);return}
   if(x=c('[data-p1tile]')){const id=x.dataset.p1tile;
-    if(id==='ci')p1CiOpen();else if(id==='day')p1DayOpen();else if(id==='move'){if(x.classList.contains('p3tile')&&tab()==='dashboard'){sel=todayDate();tView='today';location.hash='training';window.scrollTo({top:0})}else p1MoveOpen()}
+    if(id!=='ci'&&id!=='day'&&id!=='say')p1Sheet(null);if(id==='ci')p1CiOpen();else if(id==='day')p1DayOpen();else if(id==='move'){if(x.classList.contains('p3tile')&&tab()==='dashboard'){sel=todayDate();tView='today';location.hash='training';window.scrollTo({top:0})}else p1MoveOpen()}
     else if(id==='food'){sel=todayDate();fView='today';location.hash='food'}else if(id==='rec')location.hash='recover';
     else if(id==='say'){vForce=null;openVoice()}return}
   if(x=c('[data-p1go]')){const g=x.dataset.p1go;p1Sheet(null);sel=todayDate();
@@ -10022,6 +10022,10 @@ function p8Sheet(focus){const k=p8K();const B=p8Build(k);const R=p8Ready(k);cons
     <section class="p1blk p8two"><div${focus==='week'?' class="on"':''}><span class="ds">Ready</span><b class="num">${R==null?'–':R}</b><small>How you are this morning, from your check-in${(D()[k]||{}).hrv?' and band':''}.</small></div><div${focus==='week'?' class="on"':''}><span class="ds">Week</span><b class="num">${W?W.v:'–'}</b><small>${W?`Last ${W.n} days: Build ${W.ab}, Ready ${W.ar}.`:'Needs 3 days logged.'} Does the week add up.</small></div></section>
     <p class="ds" style="font-size:12px;margin:0">Build only goes up. Doing extra doesn't score more: a session counts once.</p>`)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p8build],[data-p8week]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();p8Sheet(b.dataset.p8week!=null?'week':'')},true);
+
+// 90: a sheet left open (e.g. "Edit check-in" after saving) must not sit on top of the next page. Close it when the page changes, unless it was opened just now for that page.
+let P9SH=0;p1Sheet=(function(old){return function(h,...r){if(h)P9SH=Date.now();return old.call(this,h,...r)}})(p1Sheet);
+window.addEventListener('hashchange',()=>{if(Date.now()-P9SH>400){try{const host=document.getElementById('p1Host');if(host&&host.children.length)p1Sheet(null)}catch(e){}}});
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}
