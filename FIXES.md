@@ -420,4 +420,4 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - 87 icon taps wired (13 Dec): Check opens check-in, Session/Move go to today's session, Protein/Meals go to Food, Water opens Drinks, Recover/Rest go to Recover, Bed shows tonight's target time. Still to come: full-screen Keel view, rising water animation.
 
 ## 91. Keel icons too close together (13 Dec)
-- The row now spans the full width with even gaps, icons a touch bigger (40 px), and each icon's whole column is the tap target. Status: BUILT, not pushed.
+- The row now spans the full width with even gaps, icons a touch bigger (40 px), and each icon's whole column is the tap target. Status: PUSHED (p116).
