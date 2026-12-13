@@ -21,7 +21,7 @@ const num=s=>{const m=String(s).match(/-?\d+(\.\d+)?/);return m?+m[0]:null};
 function overview(){if(route()!=='today')return;const pg=document.querySelector('main.page');if(!pg||pg.querySelector('.stHead'))return;
   const ks=[...pg.querySelectorAll(':scope>.kpis')];const top=ks.find(k=>!k.querySelector('.hub'));const hubs=ks.find(k=>k.querySelector('.hub'));if(!top)return;
   const kp=[...top.children];const by=re=>kp.find(k=>re.test(k.textContent));
-  const ci=by(/Checked in/),bal=by(/Squad balance/),rd=by(/ready/),lim=by(/limited/),sl=by(/sleep/i);
+  const ci=by(/Checked in/),bal=by(/Squad (balance|charge)/i),rd=by(/ready/),lim=by(/limited/),sl=by(/sleep/i);
   const ciV=txt(ci,'.v');const ciN=num(ciV),ciT=num((ciV.split('/')[1]||''));
   let balV=null;try{const t=bal&&bal.querySelector('svg text');balV=t?num(t.textContent):null}catch(e){}
   const balD=txt(bal,'.d');const bd=num(balD);
@@ -54,7 +54,7 @@ function roster(){const r=[...document.querySelectorAll('.board .pt[data-player]
 // player page: the one thing worth knowing as a headline on the photo
 function player(){if(route()!=='player')return;const pg=document.querySelector('main.page');if(!pg||pg.querySelector('.stPHead'))return;
   const wk=[...pg.querySelectorAll('section.card')].find(s=>/Worth knowing/.test(txt(s,'h2')));if(!wk)return;const it=wk.querySelector('b');if(!it)return;
-  const sub=it.parentElement&&it.parentElement.querySelector('span,small,p');const nm=[...pg.querySelectorAll('h1,h2')].map(h=>h.textContent.trim()).find(t=>t&&!/Player|review|Worth|Balance|Sleep|Training|How they|Staff notes|Keel week|Also from|Body map/i.test(t))||'';
+  const sub=it.parentElement&&it.parentElement.querySelector('span,small,p');const nm=[...pg.querySelectorAll('h1,h2')].map(h=>h.textContent.trim()).find(t=>t&&!/Player|review|Worth|Balance|Charge|Sleep|Training|How they|Staff notes|Keel week|Also from|Body map/i.test(t))||'';
   const h=document.createElement('div');h.className='stPHead stMsg';h.innerHTML=`<div class="stMsgH">${esc(it.textContent.trim().replace(/^Restriction:\s*/,'').replace(/^Absent:\s*(.+)$/,(m,r)=>'Absent ('+r.toLowerCase()+')').replace(/\.$/,''))}${sub&&/worse/i.test(sub.textContent)?', getting worse':''}.</div>`;
   const bk=pg.querySelector(':scope>a.back');if(bk){bk.classList.add('stBackTop');bk.setAttribute('aria-label','Back');pg.insertBefore(bk,pg.firstChild)}const at=bk?bk.nextSibling:pg.firstChild;pg.insertBefore(h,at);
   const slides=[...pg.querySelectorAll(':scope>*')].find(e=>/Player review slides/.test(e.textContent)&&e.textContent.length<600);if(slides)pg.appendChild(slides)}
