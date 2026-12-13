@@ -10315,4 +10315,15 @@ render=(function(old){return function(){old.apply(this,arguments);try{if(tab()!=
   const hr=m.querySelector(':scope > .p3hr');if(hr)hr.classList.add('kqhide');
   if(!KQLOADX){const d=[...m.querySelectorAll(':scope > details.ksec')].find(x=>/LOAD/i.test((x.querySelector('summary')||{}).textContent||''));if(d){d.open=false;KQLOADX=true}}}catch(e){}}})(render);
 window.addEventListener('hashchange',()=>{if(tab()!=='reports')KQLOADX=false});
+
+// fix 95 Plan month: the whole month on one screen like Week. Tap a day to open it; no preview card or Add button; adjusted days get a violet dot; Koach sums up the month.
+kqPlanPage=(function(old){return function(){old.apply(this,arguments);try{if(tab()!=='training'||tView!=='month')return;const m=document.querySelector('main');if(!m)return;const c=m.querySelector(':scope > section.p3month');if(!c)return;
+  c.querySelectorAll(':scope > .p3peek, :scope > .p3also').forEach(x=>x.remove());
+  c.querySelectorAll('[data-p3mday]').forEach(b=>{b.classList.remove('sel');const p=planFor(parse(b.dataset.p3mday));if(p&&p.adj&&p.adj.was&&p.adj.was!==p.type&&!b.querySelector('.kqmadj'))b.insertAdjacentHTML('beforeend','<i class="kqmadj" aria-label="Adjusted"></i>')});
+  if(!m.querySelector(':scope > section.pmMsg')){const mo=P3MO.m||todayDate();const y=mo.getFullYear(),mm=mo.getMonth();const t=iso(todayDate());let pl=0,dn=0,left=0;
+    for(let d=new Date(y,mm,1);d.getMonth()===mm;d=addD(d,1)){const k=iso(d);const f=p3DayBits(k);if(f.ty==='R'&&!f.own)continue;if(k<=t){pl++;if(f.st==='done'||f.st==='partial')dn++}else left++}
+    const nm=fmtD(mo,{month:'long'});const head=pl?`${nm}: ${dn} of ${pl} done so far.`:`${nm}.`;const body=left?`${left} session${left===1?'':'s'} still to come this month. Tap a day to open it.`:'Tap a day to open it.';
+    kqPut(m,kqMsg('month',head,body))}}catch(e){console.warn('kqmo',e)}}})(kqPlanPage);
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('main section.p3month [data-p3mday]');if(!x)return;e.preventDefault();e.stopImmediatePropagation();sel=parse(x.dataset.p3mday);P3WK.sel=x.dataset.p3mday;tView='today';render();window.scrollTo(0,0)},true);
+(function(){const st=document.createElement('style');st.textContent=`.p3mc{position:relative}html[data-look] .kqleg i.sc{background:var(--k-pink)!important;border-radius:50%}.kqmadj{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--k-violet)}`;document.head.appendChild(st)})();
 })();
