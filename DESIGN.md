@@ -184,3 +184,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - Action buttons under a card go in one slim row, never a stack of pills. (12 Dec)
 - The Today hero is Keel's signature "rising tide": water in the Keel gradient fills the circle through the day, number turns white under the water, outer ring in Keel colours. Brand colours on both. (12 Dec)
 - Only the + button and the Koach mic are filled with the Keel gradient. Everything else uses colour sparingly: neutral icons, a small Keel tick for done, a thin coloured line rather than a coloured fill. He finds too much colour on one screen busy. (13 Dec)
+- Tap targets in a row of icons need real thumb room: spread to the full width, icons about 40 px, each column tappable. (13 Dec)

@@ -3338,6 +3338,14 @@ html[data-look="keellight"] .pmMini.p9tile em.p9f{background:rgba(91,120,255,.07
 .p9i.part .p9o::after{display:none!important}
 .p9i.part .p9o::before{content:"";position:absolute;inset:-1.5px;border-radius:50%;background:conic-gradient(color-mix(in srgb,var(--text) 85%,transparent) calc(var(--p)*1%),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px))}
 .pmMini.p9tile{min-height:80px!important}
+/* 91 Keel row: spread full width, bigger thumb targets */
+.p9row{max-width:none!important;width:100%;justify-content:space-between!important;gap:0!important;padding:0 2px}
+.p9i{flex:0 0 auto!important;width:calc((100% - 4px)/7);min-height:58px;padding:4px 0!important;-webkit-tap-highlight-color:transparent}
+.p9o{width:40px!important;height:40px!important}
+.p9o svg{width:19px!important;height:19px!important}
+.p9i:active .p9o{transform:scale(.92)}
+.p9row{width:calc(100vw - 32px)!important;max-width:420px!important;align-self:center}
+.p9i{width:calc((100% - 4px)/7)!important}
 </style>
 </head>
 <body class="kloading kiOn">
