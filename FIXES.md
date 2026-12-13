@@ -424,3 +424,38 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 
 ## 92. Vitamins: drop the Today / Last 7 days switch (13 Dec)
 - Each nutrient is already judged over its own window (today, 7 days or 4 weeks, fix 84), so the switch is gone. One line under the heading says so. Status: PUSHED (p117).
+
+## 93. Batch from the 11 Dec app review (Darren agreed 13 Dec: all 24 fixed)
+- Status: agreed, not built. Builder: preview every screen of the change in light and dark (checked first) before anything is pushed. Review was on d2a5ca5 (p110); the app is now p117, so check each item against the latest code first and say which ones are already sorted (likely 2, 5 and 16 after fixes 84, 87, 89 and 92).
+- Order: the two flow items first (15, 20), then the numbers that disagree (1, 2, 6, 16), then the rest.
+Today and Koach
+1. Last night's sleep: one figure and one verdict everywhere (Koach, Sleep card, check-in, Koach's read).
+2. What 7 hours of sleep is worth: one figure from the same sum on Koach's read and Patterns, in Keel/Charge terms now Balance is gone.
+3. Sleep sheet: last night's hours as the big violet number; sleep debt once; tonight note cut to two lines, one Tonight heading.
+4. Koach's line differs on each page (Plan, Checked in, Koach's read), each about that page.
+5. Recover gets a status like the others ("Not yet" or minutes logged), wherever that row now lives (Keel row).
+6. Yesterday row shows every kind of day, Family included, and the same hours on paint, Yesterday and Checked in.
+7. Paint the hours (dark): same text contrast on every painted hour (Desk Easy and Farm Light are too dim).
+Plan and session
+8. Week view Koach: "Sunday's sprints and long run", no shorthand.
+9. Session overview: 12px gap, Start straight under the title.
+10. Step screen: shorter name for long exercises (e.g. "RFE split squat"), B1/B2 chips on one line, Back and All sets stay on a 390 screen.
+11. Timed holds: "Mark done" is a small tinted pill with ›, not a text link.
+12. Superset rest: same wording on the overview and the step.
+Recover
+13. Moving stretches (Cat-cow etc.): "Move with your breath", not "Hold and breathe".
+14. Mobility "This week" runs Monday to Sunday, same as Plan.
+Food
+15. Flow: log bar (camera, mic, star), Drinks, meals and plants pill stay under every tab, Vitamins and Supps included.
+16. Vitamin D, Iodine etc.: say the period beside each figure everywhere.
+17. Meal plan empty state: one line, "Plan the next 3 days".
+18. Caffeine moves out of vitamins and minerals into Drinks.
+Progress
+19. 1 to 5 charts: whole numbers, every step shown (3 included); Training strain without decimals.
+20. Flow: Sleep & recovery charts How you feel (the five faces), not the old Energy, Mood, Stress, Soreness.
+21. Training this week and screens-off ticks: Session blue, not amber or orange.
+Koach chat
+22. Rectangle mic with thin Keel edge, plain send, message box sits above the bottom bar when it opens.
+Keel Staff
+23. Calendar event colours off green, red and amber (Training, Match, Meeting).
+24. Backroom menu: Testing gets its own icon (e.g. stopwatch), not S&C's pulse.
