@@ -497,3 +497,15 @@ Keel Staff
 - Koach on Today and Plan: "Your left calf strain is back: 4th time since Jun 2025. Same run-up as before: sleep short, protein low. Time for a physio." Suggestions: back again eases the next hard run; 3rd time+ easy runs only for 2 weeks; early warning when the last 2 weeks match a pattern (2+ factors).
 - Patterns: Injuries card (each injury, times, last). Injury page: timeline, what came before it at the best level plus a wider level, with "last time" figures; under 3 run-ups it says "possible links". "+ Old injury": area, side, kind, month and year as chips.
 - Status: PUSHED 13 Dec 2026 (p122).
+
+## 98. What's left of the 12 Dec review, plus Balance to Charge (Darren agreed 13 Dec evening: fix all)
+- Rechecked against p122 first: Supps pills, My food arrows, fibre decimals and the green load pill were already sorted; large-text Food pills pass.
+1. Class card (class instead of a rest day): after its time, Koach asks "Did you get to it?" (and never "Rest ."); the time on the line under the name; medium Log what you did; rest-day card hidden; one add link only.
+2. Your plan lights the week of the day you're looking at.
+3. Food: Koach doesn't say "keep the water going" once water's done (flags low carbs on a training day instead); calories with a comma (2,812); Drinks +250/+500/+750 wrap on big text.
+4. Session: C1 badge not repeated; "Walk back to recover"; "Next: Accelerations, set 2 of 6".
+5. Your goals: tinted Change pills with ›, days as Mon, Tue.
+6. Weigh in: a small trend chart, one line of words.
+7. Keel Staff: three Squad filters, sort in a small menu; player page Back top left, name once; four day labels only (no "Not training").
+8. Balance and Ready renamed to Charge everywhere.
+- Status: agreed, building. Previews in light and dark before any push.
