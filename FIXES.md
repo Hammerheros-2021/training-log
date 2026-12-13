@@ -461,3 +461,8 @@ Keel Staff
 24. Backroom menu: Testing gets its own icon (e.g. stopwatch), not S&C's pulse.
 25. (Darren, 13 Dec, from his screenshot) Sleep, Food and Drinks tiles: the water sits at the real level up the whole tile. Food and Drinks use their %. Sleep: full means no sleep debt this week; the gap at the top is the week's debt against one night's need (8 h need, 1.5 h debt = 81% full), with a small "1.5 h debt" line.
 26. (Darren, 13 Dec) Sleep sheet: when there's sleep debt, a short note that one long lie-in won't clear it; a few steady nights at your usual times do (backed by the 2019 Current Biology weekend-recovery study).
+
+## 94. Keel sheet: today's names and a lean tick list (Darren, 13 Dec)
+- Tapping the Keel circle: heading "Keel 74" (was "Build"), "Training day · 26 still to bank". Bottom tiles say Charge (was Ready) and Week ("Keel 70, Charge 57"). Footer "Keel only goes up".
+- The list matches the Keel row: solid disc with the icon when done, faint ring when not, thin arc when part done. No green ticks. Hint only on what's left. Tapping a row goes to that job.
+- Status: BUILT 13 Dec, not pushed. Preview sent in light and dark.
