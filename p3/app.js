@@ -10180,9 +10180,74 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // fix 95 Food: Log and Plan under Food; logging starts higher (one day picker, in the header); meals straight under the log bar; Drinks below the meals; the day line last
 function kqFoodOrder(){if(tab()!=='food')return;const m=document.querySelector('main');if(!m)return;
   const nav=m.querySelector(':scope > nav.p1nav');if(nav)nav.querySelectorAll('b,span,strong').forEach(x=>{if(x.childElementCount===0&&x.textContent.trim()==='Meal plan')x.textContent='Plan'});
+  if(fView==='plan'){const hd=m.querySelector(':scope > .kqplhd'),n3=m.querySelector(':scope > .kqnext3')||m.querySelector(':scope > .kqtonight');if(hd&&n3&&n3.nextElementSibling!==hd)n3.insertAdjacentElement('afterend',hd);const fl=m.querySelector(':scope > .kqpl');if(fl){[...m.children].forEach(c=>{if(c!==fl&&!c.matches('nav.p1nav,.pmBackBar,section.pmMsg'))c.classList.add('kqhide')});const b=m.querySelector(':scope > section.pmMsg');if(b){const H=b.querySelector('.pmMsgH'),B=b.querySelector('.pmMsgB');const w=KQPL.step==='eat'?['Plan the next 3 days.','Meals out stay flexible: targets and a couple of good options, not recipes.']:KQPL.got==='yes'?['Plan the next 3 days.','Snap the fridge or the shopping, or just say it. Each plan starts a fresh list.']:['Plan the next 3 days.','Two quick questions, then I build it around your training.'];if(H)H.textContent=w[0];if(B)B.textContent=w[1]}}}
   if(fView!=='today')return;const day=m.querySelector(':scope > .kuzday');if(day)day.classList.add('kqhide');
   const lb=m.querySelector(':scope > .kqlogbar'),ml=m.querySelector(':scope > article.p1meals'),dr=m.querySelector(':scope > article.p3fdr'),dl=m.querySelector(':scope > section.pmDay');
   if(ml&&lb&&lb.nextElementSibling!==ml)lb.insertAdjacentElement('afterend',ml);
   if(dr&&ml)ml.insertAdjacentElement('afterend',dr);
   if(dl){const last=dr||ml;if(last)last.insertAdjacentElement('afterend',dl)}}
+
+// fix 95 Meal plan: a clean 2-step flow. 1) Got your food in? (fresh list from photos or voice, or plan around a shop)  2) Where are you eating?  Then the plan.
+const KQPL={step:null,got:null,items:[],busy:false,msg:'',req:''};
+function kqplItemsHTML(){const L=KQPL.items;if(!L.length)return `<p class="ds kqplnone">Nothing on this list yet. Snap the fridge, cupboard or shopping bags, or say what you've got.</p>`;
+  return `<div class="kqplchips">${L.map((x,i)=>`<span class="kqplchip">${esc(x.name)}${x.qty?` <small>${esc(x.qty)}</small>`:''}<button type="button" data-kqplx="${i}" aria-label="Remove ${esc(x.name)}">×</button></span>`).join('')}</div><p class="ds kqplcount">${L.length} item${L.length===1?'':'s'}. Tap × to take one off.</p>`}
+function kqplFlowHTML(){const st=(meta.settings||{}).eatStyle||'home';const k=kitchen();const dots=n=>`<div class="kqpldots"><i class="${KQPL.step==='food'?'on':'done'}"></i><i class="${KQPL.step==='eat'?'on':''}"></i></div>`;
+  const head=`<div class="kqplh">${dots()}<small class="ds">Step ${KQPL.step==='food'?1:2} of 2</small>${plan()&&(plan().days||[]).some(d=>d.date>=iso(todayDate()))?`<button type="button" class="linkbtn" data-kqpl="cancel">Cancel</button>`:''}</div>`;
+  if(KQPL.step==='food'){
+    if(!KQPL.got)return `<section class="card kqpl">${head}<h3 class="kqplq">Have you got your food in?</h3>
+      <div class="kqplopts"><button type="button" class="kqplopt" data-kqpl="yes"><span class="kqwtei">${ico('carrot')}</span><span><b>Yes, the shop's done</b><small>Show Koach what you have</small></span><i>›</i></button>
+      <button type="button" class="kqplopt" data-kqpl="no"><span class="kqwtei">${ico('shopping-basket')}</span><span><b>Not yet</b><small>Plan it and give me a shopping list</small></span><i>›</i></button></div></section>`;
+    return `<section class="card kqpl">${head}<h3 class="kqplq">What have you got?</h3>
+      <div class="kqpladd">${sample?`<label class="kqplbtn">${ico('camera')}<span>Snap it</span><input type="file" id="kqplFile" accept="image/*" multiple hidden></label>`:''}<button type="button" class="kqplbtn" data-kqpl="say">${ico('mic')}<span>Say it</span></button>${k.length?`<button type="button" class="kqplbtn" data-kqpl="last">${ico('list')}<span>Last list (${k.length})</span></button>`:''}</div>
+      ${KQPL.say?`<div class="kqplsay"><textarea id="kqplT" rows="2" placeholder="e.g. chicken thighs, 2 dozen eggs, salmon, broccoli, peppers, rice, Greek yogurt">${esc(KQPL.sayText||'')}</textarea><div class="kqplsayb">${typeof speakBtn==='function'?speakBtn('kqplT'):''}<button type="button" class="pmPill" data-kqpl="sayadd">Add to the list ›</button></div></div>`:''}
+      ${KQPL.busy?`<div class="p3bar" aria-hidden="true"><i></i></div><p class="ds">${esc(KQPL.msg||'Reading it…')}</p>`:KQPL.msg?`<p class="ds kqplmsg">${esc(KQPL.msg)}</p>`:''}
+      ${kqplItemsHTML()}
+      <div class="kqplnav"><button type="button" class="linkbtn" data-kqpl="back">‹ Back</button><button type="button" class="kqB kqplgo" data-kqpl="next" ${KQPL.items.length&&!KQPL.busy?'':'disabled'}>Next</button></div></section>`}
+  const sg=[['home','All at home','I cook most meals'],['mixed','A mix','Some meals out, at work or the shop'],['away','Mostly out','Eating out or on the go']];
+  return `<section class="card kqpl">${head}<h3 class="kqplq">Where are you eating these 3 days?</h3>
+    <div class="kqplopts">${sg.map(([v,l,d])=>`<button type="button" class="kqplopt kqplrad" data-kqpleat="${v}" aria-pressed="${st===v}"><span class="kqplr"></span><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>
+    <label class="label kqpll" for="kqplR">Anything different? (optional)</label><textarea id="kqplR" rows="2" placeholder="e.g. lunch out Tuesday, away Wednesday night, cooking for the family on Sunday">${esc(KQPL.req||'')}</textarea>
+    <div class="kqplnav"><button type="button" class="linkbtn" data-kqpl="back2">‹ Back</button><button type="button" class="kqB kqplgo" data-kqpl="make">Make my plan</button></div></section>`}
+planHTML=(function(old){return function(){const p=plan();const has=p&&(p.days||[]).some(d=>d.date>=iso(todayDate()));
+  if(!has&&!pState.busy&&!KQPL.step){KQPL.step='food'}
+  if(KQPL.step&&!pState.busy)return kqplFlowHTML();
+  const h=old.apply(this,arguments);if(pState.busy)return h;const t=document.createElement('template');t.innerHTML=h;const top=t.content.querySelector('section.p3ph');
+  if(top){const days=(p.days||[]).filter(d=>d.date>=iso(todayDate()));const set=meta.settings||{};
+    const nt=document.createElement('section');nt.className='card kqplhd';nt.innerHTML=`<div><small class="ds">${days.length?`${fmtD(parse(days[0].date),{weekday:'short',day:'numeric'})} to ${fmtD(parse(days[days.length-1].date),{weekday:'short',day:'numeric'})} · a guide, not a rule`:''}</small></div><div class="kqplhb"><button type="button" class="pmPill" data-kqpl="new">New plan ›</button><button type="button" class="pmPill kqplset" data-kqpl="settings">${ico('clock')}<span>Train ${esc(set.trainTime||'06:30')} · fast ${+set.fastH||14} h</span></button></div>${pState.msg?`<div class="hsum" role="status">${esc(pState.msg)}</div>`:''}`;
+    KQPL.setHTML=(top.querySelector('details.p3pset .form')||{}).outerHTML||'';top.replaceWith(nt)}
+  return t.innerHTML}})(planHTML);
+function kqplParse(out){return (Array.isArray(out&&out.items)?out.items:[]).filter(x=>x&&x.name).map(x=>({name:String(x.name).slice(0,50),qty:String(x.qty||'').slice(0,30),where:kwOf(x.where)}))}
+document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-kqplx]')){KQPL.items.splice(+x.dataset.kqplx,1);render();return}
+  if(x=c('[data-kqpleat]')){e.preventDefault();e.stopImmediatePropagation();const t=$('#kqplR');if(t)KQPL.req=t.value;await persistMeta('settings',Object.assign({},meta.settings||{},{eatStyle:x.dataset.kqpleat}));render();return}
+  if(!(x=c('[data-kqpl]')))return;e.preventDefault();const v=x.dataset.kqpl;
+  if(v==='new'){KQPL.step='food';KQPL.got=null;KQPL.items=[];KQPL.msg='';KQPL.say=false;render();window.scrollTo(0,0);return}
+  if(v==='cancel'){KQPL.step=null;render();return}
+  if(v==='settings'){p1Sheet(`<div class="kshead"><div><h2>Plan settings</h2><small class="ds">Rarely need changing</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>${KQPL.setHTML||''}`);return}
+  if(v==='yes'){KQPL.got='yes';KQPL.items=[];KQPL.msg='';render();return}
+  if(v==='no'){KQPL.got='no';KQPL.step='eat';render();return}
+  if(v==='back'){KQPL.got=null;render();return}
+  if(v==='back2'){const t=$('#kqplR');if(t)KQPL.req=t.value;KQPL.step='food';if(KQPL.got==='no')KQPL.got=null;render();return}
+  if(v==='last'){KQPL.items=kitchen().map(x=>({...x}));KQPL.msg='Your last list. Take off anything that\'s gone.';render();return}
+  if(v==='say'){KQPL.say=!KQPL.say;render();setTimeout(()=>{const t=$('#kqplT');if(t)t.focus()},50);return}
+  if(v==='sayadd'){const t=$('#kqplT');const txt=(t&&t.value||'').trim();if(!txt){toast('Say or type what you have first');return}KQPL.sayText='';KQPL.busy=true;KQPL.msg='Adding that to the list…';render();
+    try{const out=await sample.json(kitchenPrompt(KQPL.items,txt));const it=kqplParse(out);if(it.length)KQPL.items=it;KQPL.msg=out&&out.summary?String(out.summary).slice(0,160):''}catch(er){KQPL.msg=foodErr(er);KQPL.sayText=txt}KQPL.busy=false;render();return}
+  if(v==='next'){await persistMeta('kitchen',{items:KQPL.items,updatedAt:new Date().toISOString()});KQPL.step='eat';render();window.scrollTo(0,0);return}
+  if(v==='make'){const t=$('#kqplR');KQPL.req=(t&&t.value||'').trim();const st=(meta.settings||{}).eatStyle||'home';
+    const note=[KQPL.got==='no'?"He hasn't done the shop yet: assume only basics at home and put everything the plan needs on the shopping list.":'',st==='mixed'?'Some meals will be eaten out, at work or from a shop: for those, give targets and two realistic options, not recipes.':st==='away'?'Most meals will be eaten out or on the go: give targets and realistic options for each, not recipes.':'',KQPL.req].filter(Boolean).join(' ');
+    KQPL.step=null;KQPL.got=null;await buildPlan(note||'');return}},true);
+document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='kqplFile'||!e.target.files||!e.target.files.length)return;const fs=[...e.target.files].slice(0,4);KQPL.busy=true;KQPL.msg=fs.length>1?`Looking at ${fs.length} photos…`:'Looking at your photo…';render();
+  try{for(const f of fs){const out=await sample.json(kitchenPrompt(KQPL.items,'This is a photo of my fridge, cupboard or shopping. Add every food you can see to the list, keep what is already there.'),{images:f});const it=kqplParse(out);if(it.length)KQPL.items=it}KQPL.msg=''}catch(er){KQPL.msg=foodErr(er)}KQPL.busy=false;render()});
+(function(){const st=document.createElement('style');st.textContent=`.kqpl{padding:18px 16px!important;display:flex;flex-direction:column;gap:12px}.kqplh{display:flex;align-items:center;gap:10px}.kqplh small{flex:1;font-size:12px}
+.kqpldots{display:flex;gap:6px}.kqpldots i{width:22px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--text) 15%,transparent)}.kqpldots i.on{background:linear-gradient(90deg,#E23D9E,#5B6CFF)}.kqpldots i.done{background:color-mix(in srgb,var(--text) 55%,transparent)}
+.kqplq{margin:4px 0 0;font-size:17px;font-weight:600}.kqplopts{display:flex;flex-direction:column;gap:10px}
+.kqplopt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:color-mix(in srgb,var(--text) 3%,transparent);color:var(--text);font:inherit;cursor:pointer}.kqplopt b{display:block;font-size:16px;font-weight:600}.kqplopt small{display:block;font-size:13px;color:var(--muted);margin-top:2px}.kqplopt>span:nth-child(2){flex:1}.kqplopt>i{font-style:normal;font-size:20px;color:var(--muted)}
+.kqplrad[aria-pressed="true"]{border-color:transparent;background:linear-gradient(var(--surface,var(--card,#16171C)),var(--surface,var(--card,#16171C))) padding-box,linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0) border-box;border:1.5px solid transparent}
+.kqplr{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid color-mix(in srgb,var(--text) 30%,transparent)}.kqplrad[aria-pressed="true"] .kqplr{border:6px solid var(--k-blue)}
+.kqpladd{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}.kqplbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;border-radius:16px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:color-mix(in srgb,var(--text) 3%,transparent);color:var(--text);font:600 13px var(--font-body,inherit);cursor:pointer}.kqplbtn svg{width:22px;height:22px}
+.kqplsay textarea,#kqplR{width:100%;min-height:80px;border-radius:14px}.kqplsayb{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}
+.kqplchips{display:flex;flex-wrap:wrap;gap:6px}.kqplchip{display:inline-flex;align-items:center;gap:4px;padding:6px 6px 6px 12px;border-radius:99px;background:color-mix(in srgb,var(--k-blue) 12%,transparent);font-size:14px}.kqplchip small{color:var(--muted)}.kqplchip button{width:24px;height:24px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:16px;cursor:pointer}
+.kqplcount,.kqplnone,.kqplmsg,.kqplnote{margin:0;font-size:13px}.kqpll{margin:4px 0 -4px}
+.kqplnav{display:flex;justify-content:space-between;align-items:center;margin-top:4px}.kqplgo{min-width:150px}.kqplgo[disabled]{opacity:.45}
+.kqplhd{padding:16px!important;display:flex;flex-direction:column;gap:10px}.kqplhd h2{margin:0}.kqplhb{display:flex;gap:8px;flex-wrap:wrap}.kqplset{display:inline-flex;align-items:center;gap:6px}.kqplset svg{width:14px;height:14px}`;document.head.appendChild(st)})();
 })();
