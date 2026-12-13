@@ -459,3 +459,4 @@ Koach chat
 Keel Staff
 23. Calendar event colours off green, red and amber (Training, Match, Meeting).
 24. Backroom menu: Testing gets its own icon (e.g. stopwatch), not S&C's pulse.
+25. (Darren, 13 Dec, from his screenshot) Sleep, Food and Drinks tiles: the water sits at the real level up the whole tile. Food and Drinks use their %. Sleep: full means no sleep debt this week; the gap at the top is the week's debt against one night's need (8 h need, 1.5 h debt = 81% full), with a small "1.5 h debt" line.
