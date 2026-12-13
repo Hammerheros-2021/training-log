@@ -426,7 +426,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Each nutrient is already judged over its own window (today, 7 days or 4 weeks, fix 84), so the switch is gone. One line under the heading says so. Status: PUSHED (p117).
 
 ## 93. Batch from the 11 Dec app review (Darren agreed 13 Dec: all 24 fixed)
-- Status: BUILT 13 Dec, not pushed. Previews sent in light and dark. Already sorted before this batch: 5 (Recover tile gone, Keel row), 16 (period tags from fix 84/92). All checks run against p117: no new failures. Waiting for Darren's yes.
+- Status: PUSHED 13 Dec 2026 (p118), Darren said yes after the light and dark previews. Already sorted before this batch: 5 (Recover tile gone, Keel row), 16 (period tags from fix 84/92). All checks run against p117: no new failures. Waiting for Darren's yes.
 - Order: the two flow items first (15, 20), then the numbers that disagree (1, 2, 6, 16), then the rest.
 Today and Koach
 1. Last night's sleep: one figure and one verdict everywhere (Koach, Sleep card, check-in, Koach's read).
@@ -460,3 +460,4 @@ Keel Staff
 23. Calendar event colours off green, red and amber (Training, Match, Meeting).
 24. Backroom menu: Testing gets its own icon (e.g. stopwatch), not S&C's pulse.
 25. (Darren, 13 Dec, from his screenshot) Sleep, Food and Drinks tiles: the water sits at the real level up the whole tile. Food and Drinks use their %. Sleep: full means no sleep debt this week; the gap at the top is the week's debt against one night's need (8 h need, 1.5 h debt = 81% full), with a small "1.5 h debt" line.
+26. (Darren, 13 Dec) Sleep sheet: when there's sleep debt, a short note that one long lie-in won't clear it; a few steady nights at your usual times do (backed by the 2019 Current Biology weekend-recovery study).
