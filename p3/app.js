@@ -9417,7 +9417,7 @@ document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.clos
   if(x=c('[data-kqday]')){const dd=document.querySelector(`main details.p3pday .pmeals details.pm[data-ms^="p${x.dataset.kqday}:"]`);const day=dd&&dd.closest('details.p3pday');if(day){const was=!day.classList.contains('kqhide');document.querySelectorAll('main details.p3pday').forEach(z=>{z.classList.add('kqhide');z.open=false});if(!was){day.classList.remove('kqhide');day.open=true;day.scrollIntoView({block:'start',behavior:'smooth'})}}return}
   if(x=c('[data-kqswap]')){const [k,ix]=x.dataset.kqswap.split(':');const dd=document.querySelector(`main details.pm[data-ms="p${k}:${ix}"]`);const day=dd&&dd.closest('details.p3pday');if(day){day.classList.remove('kqhide');day.open=true;dd.open=true;dd.scrollIntoView({block:'center',behavior:'smooth'})}}});
 
-function kqPages(){try{kqPlanPage()}catch(e){console.warn('kqPlanPage',e)}try{kqPatternsPage()}catch(e){console.warn('kqPat',e)}try{kqBodyGlow()}catch(e){}try{kqFoodPage()}catch(e){console.warn('kqFood',e)}try{kqFoodPanel()}catch(e){}try{kqMealPage()}catch(e){console.warn('kqMeal',e)}}
+function kqPages(){try{kqPlanPage()}catch(e){console.warn('kqPlanPage',e)}try{kqPatternsPage()}catch(e){console.warn('kqPat',e)}try{kqBodyGlow()}catch(e){}try{kqFoodPage()}catch(e){console.warn('kqFood',e)}try{kqFoodPanel()}catch(e){}try{kqFoodOrder()}catch(e){}try{kqMealPage()}catch(e){console.warn('kqMeal',e)}}
 render=(function(old){return function(){old.apply(this,arguments);kqPages()}})(render);
 (function(){let q=0;const go=()=>{const a=document.getElementById('app');if(!a){setTimeout(go,200);return}new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;kqPages()})}).observe(a,{childList:true,subtree:true})};go()})();
 
@@ -10159,4 +10159,30 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 .kqkv{flex:none;font-size:14px;color:var(--text)}.kqkv small{color:var(--muted)}.kqkr:not(.on) .kqkv{color:var(--muted)}
 .kqk2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.kqk2>div{border-radius:16px;background:color-mix(in srgb,var(--text) 4%,transparent);padding:12px 14px;display:flex;flex-direction:column;gap:2px}.kqk2 b{font-size:30px;line-height:1.1}.kqk2 small{font-size:12px;color:var(--muted);line-height:1.35}
 .kqkft{font-size:12px;margin:12px 0 0}`;document.head.appendChild(st)})();
+
+// fix 95 Food: What to eat opens on two clear choices, both for the rest of today
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rotfridge]');if(!b)return;if(!(ROTF.dish&&ROTF.dish.items&&ROTF.dish.items.length)&&!ROTF.busy)ROTF.step='pick'},true);
+rotFridgeSheet=(function(old){return function(){const open=!!document.querySelector('#p1Host [data-kqwte="back"]');if(!open&&!ROTF._go&&!ROTF.busy&&!(ROTF.dish&&ROTF.dish.items&&ROTF.dish.items.length))ROTF.step='pick';ROTF._go=false;if(ROTF.step!=='pick'){const r=old.apply(this,arguments);try{const h=document.getElementById('p1Host');if(h){const sm=h.querySelector('.kshead small');const gl=rotGapLine();if(sm&&!(ROTF.dish&&ROTF.dish.items&&ROTF.dish.items.length))sm.textContent=`For the rest of today${gl?': '+gl:''}. Say what food you have and Koach suggests a dish to fill the gap.`;const lk=h.querySelector('[data-rotopen].p3rotplan');if(lk)lk.outerHTML='<button type="button" class="linkbtn kqwteback" data-kqwte="back">‹ Back to the two options</button>'}}catch(e){}return r}
+  const gl=rotGapLine();
+  p1Sheet(`<div class="kshead"><div><h2>What to eat</h2><small class="ds">For the rest of today${gl?': '+esc(gl):''}.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+    <div class="kqwte"><button type="button" class="kqwtec" data-kqwte="make"><span class="kqwtei">${ico('chef-hat')}</span><span><b>Tell me what to make</b><small>From the food you have in, Koach picks a dish that hits the rest of today's targets.</small></span><i>›</i></button>
+    <button type="button" class="kqwtec" data-kqwte="have"><span class="kqwtei">${ico('utensils')}</span><span><b>I know what I'm having</b><small>Say what you're having. Koach works out the macros and where you'd finish the day.</small></span><i>›</i></button></div>`)}})(rotFridgeSheet);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqwte]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const v=b.dataset.kqwte;
+  if(v==='make'){ROTF.step=null;ROTF._go=true;rotFridgeSheet();return}
+  if(v==='back'){ROTF.step='pick';rotFridgeSheet();return}
+  if(v==='have'){ROTF.step=null;if(!ROT.busy&&!ROT.tipsBusy)ROT={busy:false,err:'',items:null,text:'',tips:null};rotSheet();return}},true);
+(function(){const st=document.createElement('style');st.textContent=`.kqwte{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.kqwtec{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:18px;border:1.5px solid transparent;background:linear-gradient(var(--surface,var(--card,#16171C)),var(--surface,var(--card,#16171C))) padding-box,linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0) border-box;color:var(--text);font:inherit;cursor:pointer}
+.kqwtec b{display:block;font-size:16px;font-weight:600;margin-bottom:3px}.kqwtec small{display:block;font-size:13px;line-height:1.4;color:var(--muted)}.kqwtec>span:nth-child(2){flex:1}.kqwtec>i{font-style:normal;font-size:20px;color:var(--muted)}
+.kqwtei{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--text) 7%,transparent)}.kqwtei svg{width:20px;height:20px}
+.kqwteback{margin-top:10px}`;document.head.appendChild(st)})();
+
+// fix 95 Food: Log and Plan under Food; logging starts higher (one day picker, in the header); meals straight under the log bar; Drinks below the meals; the day line last
+function kqFoodOrder(){if(tab()!=='food')return;const m=document.querySelector('main');if(!m)return;
+  const nav=m.querySelector(':scope > nav.p1nav');if(nav)nav.querySelectorAll('b,span,strong').forEach(x=>{if(x.childElementCount===0&&x.textContent.trim()==='Meal plan')x.textContent='Plan'});
+  if(fView!=='today')return;const day=m.querySelector(':scope > .kuzday');if(day)day.classList.add('kqhide');
+  const lb=m.querySelector(':scope > .kqlogbar'),ml=m.querySelector(':scope > article.p1meals'),dr=m.querySelector(':scope > article.p3fdr'),dl=m.querySelector(':scope > section.pmDay');
+  if(ml&&lb&&lb.nextElementSibling!==ml)lb.insertAdjacentElement('afterend',ml);
+  if(dr&&ml)ml.insertAdjacentElement('afterend',dr);
+  if(dl){const last=dr||ml;if(last)last.insertAdjacentElement('afterend',dl)}}
 })();
