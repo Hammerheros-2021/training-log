@@ -10326,4 +10326,63 @@ kqPlanPage=(function(old){return function(){old.apply(this,arguments);try{if(tab
     kqPut(m,kqMsg('month',head,body))}}catch(e){console.warn('kqmo',e)}}})(kqPlanPage);
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('main section.p3month [data-p3mday]');if(!x)return;e.preventDefault();e.stopImmediatePropagation();sel=parse(x.dataset.p3mday);P3WK.sel=x.dataset.p3mday;tView='today';render();window.scrollTo(0,0)},true);
 (function(){const st=document.createElement('style');st.textContent=`.p3mc{position:relative}html[data-look] .kqleg i.sc{background:var(--k-pink)!important;border-radius:50%}.kqmadj{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--k-violet)}`;document.head.appendChild(st)})();
+
+// ================= fix 96 (13 Dec): Koach reads the last 4 weeks, remembers niggles, and proposes plan changes you accept or skip =================
+// Niggle memory: a "flare" is a run of days with that area logged, broken by 3 or more clear days.
+function kqFlares(area,k){const t=parse(k);const on=[];for(let i=27;i>=0;i--){const d=D()[iso(addD(t,-i))];on.push(!!(d&&(d.niggles||[]).some(n=>n.area===area&&+n.pain>0)))}
+  let n=0,gap=99,last=-1;on.forEach((v,ix)=>{if(v){if(gap>=3)n++;gap=0;last=ix}else gap++});return {n,clear:last<0?99:27-last,current:last>=26}}
+function kqNigAreas(k){const t=parse(k);const s=new Set();for(let i=0;i<28;i++){const d=D()[iso(addD(t,-i))];(d&&d.niggles||[]).forEach(n=>{if(n.area&&+n.pain>0)s.add(n.area)})}return [...s]}
+function kqNigMemory(k){const pl=planFor(parse(k));const rest=!pl||pl.pre||pl.type==='R';let best=null;
+  kqNigAreas(k).forEach(a=>{const f=kqFlares(a,k);const w=kqAreaWord(a);let line=null,score=0;
+    if(f.current&&f.n>=3){line=`Your ${w} has flared ${f.n} times in 4 weeks. That's a pattern: get a physio to look at it, and keep hard running off it for 2 weeks.`;score=3}
+    else if(f.current&&f.n===2){line=`Second ${w} flare this month. Do the rehab every day this week, not just when it's sore.`;score=2}
+    else if(f.current&&rest){line=`Rest day, so it's a good day for your ${w} rehab. 10 minutes.`;score=1}
+    else if(!f.current&&f.n>=2&&f.clear>=14&&f.clear<=21){line=`Your ${w}'s held up for 2 weeks now. Back to full training, keep the rehab going twice a week.`;score=1}
+    if(line&&score>(best?best.score:0))best={area:a,line,score,f}});return best}
+kqDayRead=(function(old){return function(k){const r=old.apply(this,arguments);try{if(r.why==='injury')return r;const m=kqNigMemory(k);if(m&&!String(r.body).includes(m.line))r.body=[m.line,r.body].filter(Boolean).join(' ')}catch(e){}return r}})(kqDayRead);
+// Proposals: each one names a day, a change and the reason. Accepting writes it to the plan like any other adjustment; skipping hides it.
+function kqDismissed(){try{return (meta.kqSkip&&meta.kqSkip.ids)||[]}catch(e){return []}}
+function kqHardAhead(k,days){const out=[];for(let i=0;i<days;i++){const kk=iso(addD(parse(k),i));const p=planFor(parse(kk));if(p&&!p.pre&&HARDC.includes(p.type)&&!L()[kk]&&!planSkipped(kk)&&!(p.adj&&p.adj.src==='koach'))out.push({k:kk,p})}return out}
+function kqWasHard(kk){const l=L()[kk];const p=planFor(parse(kk));const ex=(D()[kk]||{}).extras||[];return !!((l&&l.status!=='missed'&&(+l.rpe>=7||(p&&HARDC.includes(p.type))))||ex.some(x=>+x.rpe>=7))}
+function kqProposals(){const t=iso(todayDate());const out=[];const seen=new Set();const add=x=>{x.ks=x.ks.filter(k=>!seen.has(k));if(!x.ks.length||kqDismissed().includes(x.id))return;x.ks.forEach(k=>seen.add(k));out.push(x)};
+  const dn=d=>d===t?'Today':d===iso(addD(todayDate(),1))?'Tomorrow':fmtD(parse(d),{weekday:'short',day:'numeric',month:'short'});const nm=p=>(TNAME[p.type]||'session').toLowerCase();
+  try{const m=kqNigMemory(t);if(m&&m.f.current&&m.f.n>=2){const w=kqAreaWord(m.area);
+      if(m.f.n>=3){const runs=kqHardAhead(t,14).filter(x=>['T','X'].includes(x.p.type));if(runs.length)add({id:'nig3-'+t.slice(0,7)+'-'+m.area,ks:runs.map(x=>x.k),to:'E',title:`Easy runs only for 2 weeks (${runs.length} session${runs.length===1?'':'s'})`,why:`Your ${w} has flared ${m.f.n} times in 4 weeks, and hard running keeps setting it off. Get a physio to look at it. Strength and classes stay.`,list:runs.map(x=>`${dn(x.k)}: ${nm(x.p)}`)})}
+      else{const n=kqHardAhead(t,4).filter(x=>['T','X'].includes(x.p.type))[0];if(n)add({id:'nig2-'+n.k,ks:[n.k],to:'E',title:`${dn(n.k)}: easy instead of ${nm(n.p)}`,why:`Second ${w} flare this month. One easy session gives it room to settle.`})}}}catch(e){}
+  try{const y1=iso(addD(todayDate(),-1)),y2=iso(addD(todayDate(),-2));const sl=sleepHours(D()[t]||{});if(kqWasHard(y1)&&kqWasHard(y2)&&sl!=null&&sl<6.5){const n=kqHardAhead(t,2)[0];if(n)add({id:'load-'+n.k,ks:[n.k],to:'E',title:`${dn(n.k)}: easy instead of ${nm(n.p)}`,why:`Two hard days in a row and ${(Math.round(sl*10)/10).toFixed(1)} h sleep last night. Ease off now and the next hard day counts.`})}}catch(e){}
+  try{const y=D()[iso(addD(todayDate(),-1))]||{};const fh=+kqYHrs(iso(addD(todayDate(),-1))).farmHrs||0;if(fh>=6&&+y.farm>=3){const n=kqHardAhead(t,1)[0];if(n)add({id:'farm-'+n.k,ks:[n.k],to:'E',title:`Today: easy instead of ${nm(n.p)}`,why:`${fh} hours of hard farm work yesterday is training load too. Your legs have already done a session.`})}}catch(e){}
+  try{evList().filter(e=>e.date>t&&e.date<=iso(addD(todayDate(),3))).forEach(e=>{const pre=iso(addD(parse(e.date),-1));const p=planFor(parse(pre));if(pre>=t&&p&&HARDC.includes(p.type)&&p.type!=='H'&&!L()[pre])add({id:'ev-'+pre,ks:[pre],to:'E',title:`${dn(pre)}: easy instead of ${nm(p)}`,why:`${e.name} is the next day. Go in fresh.`})})}catch(e){}
+  return out}
+async function kqAccept(ids){const L0=kqProposals().filter(x=>ids.includes(x.id));if(!L0.length)return;const cur=Object.assign({},ADJ());const now=new Date().toISOString();let n=0;
+  L0.forEach(x=>x.ks.forEach(k=>{const p=planFor(parse(k));cur[k]={type:x.to,was:p.type,src:'koach',note:x.why.split('. ')[0]+'.',at:now,prev:cur[k]||null};n++}));await persistMeta('adjust',{days:cur});toast(n===1?'Done. Undo it from that day.':`${n} sessions changed. Undo any from its day.`,3500)}
+async function kqSkipP(ids){const cur=kqDismissed().concat(ids).slice(-200);await persistMeta('kqSkip',{ids:cur})}
+function kqSugSheet(){const L0=kqProposals();if(!L0.length){p1Sheet(null);return}
+  p1Sheet(`<div class="kshead"><div><h2>Koach suggests</h2><small class="ds">From your last 4 weeks. Nothing changes unless you say so.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+    <div class="kqsugl">${L0.map(x=>`<div class="kqsug1"><b>${esc(x.title)}</b><p>${esc(x.why)}</p>${x.list?`<ul class="kqsugli">${x.list.map(y=>`<li>${esc(y)}</li>`).join('')}</ul>`:''}<div class="kqsugb"><button type="button" class="kqB" data-kqacc="${esc(x.id)}">Make the change</button><button type="button" class="linkbtn" data-kqskp="${esc(x.id)}">Keep the plan</button></div></div>`).join('')}</div>
+    ${L0.length>1?`<button type="button" class="linkbtn kqsugall" data-kqaccall>Make all ${L0.length} changes ›</button>`:''}`)}
+function kqSugPill(){try{const m=document.querySelector('main');if(!m||!['dashboard','training'].includes(tab()))return;const n=kqProposals().length;const host=m.querySelector(':scope > section.pmMsg');if(!host)return;const ex=host.querySelector('.kqsugp');
+  if(!n){if(ex)ex.remove();return}if(ex)return;host.insertAdjacentHTML('beforeend',`<button type="button" class="kqsugp" data-kqsug><i></i>Koach suggests ${n===1?'a change':n+' changes'} ›</button>`)}catch(e){}}
+kqPages=(function(old){return function(){const r=old.apply(this,arguments);kqSugPill();return r}})(kqPages);
+render=(function(old){return function(){old.apply(this,arguments);if(tab()==='dashboard')kqSugPill()}})(render);
+document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(c('[data-kqsug]')){e.preventDefault();e.stopImmediatePropagation();kqSugSheet();return}
+  if(x=c('[data-kqacc]')){e.preventDefault();e.stopImmediatePropagation();await kqAccept([x.dataset.kqacc]);kqSugSheet();render();return}
+  if(x=c('[data-kqskp]')){e.preventDefault();e.stopImmediatePropagation();await kqSkipP([x.dataset.kqskp]);kqSugSheet();render();return}
+  if(c('[data-kqaccall]')){e.preventDefault();e.stopImmediatePropagation();await kqAccept(kqProposals().map(y=>y.id));p1Sheet(null);render();return}},true);
+(function(){const st=document.createElement('style');st.textContent=`.kqsugp{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:99px;border:0;background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text);font:600 14px var(--font-body,inherit);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.kqsugp i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#E23D9E,#5B6CFF)}
+.kqsugl{display:flex;flex-direction:column;gap:12px}.kqsug1{padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--text) 4%,transparent)}.kqsug1 b{display:block;font-size:16px;font-weight:600}.kqsug1 p{margin:4px 0 12px;font-size:14px;line-height:1.45;color:var(--muted)}
+.kqsugli{margin:-4px 0 12px;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.6}.kqsugb{display:flex;align-items:center;gap:14px}.kqsugb .kqB{min-width:0;padding:0 20px}.kqsugall{display:block;margin:14px auto 0}`;document.head.appendChild(st)})();
+
+// fix 96 Patterns: leaner. Koach gives the action, the card gives the number (no saying it twice); best-days and the balance explainer go behind the i.
+kqPatternsPage=(function(old){return function(){old.apply(this,arguments);try{if(tab()!=='reports'||pView!=='patterns')return;const m=document.querySelector('main');if(!m)return;
+  const tl=m.querySelector(':scope > .kqtiles');if(tl){const kids=[...tl.children];kids.forEach(c=>{if(/BEST DAYS/i.test(c.textContent))c.classList.add('kqhide')});tl.classList.add('kqt1')}
+  const bf=m.querySelector(':scope > .p3balf');if(bf)bf.classList.add('kqhide');
+  const hits=m.querySelector(':scope > .kqhits');if(hits&&!hits.querySelector('.kqpi')){const h=hits.querySelector('h2,h3');if(h)h.insertAdjacentHTML('afterend','<button type="button" class="linkbtn kqinfo kqpi" data-kqpinfo aria-label="How this is worked out"><span>i</span></button>')}
+  const msg=m.querySelector(':scope > section.pmMsg');if(msg&&!msg.dataset.kq96){msg.dataset.kq96='1';const H=msg.querySelector('.pmMsgH'),B=msg.querySelector('.pmMsgB');const hd=H?H.textContent:'';
+    let act='';if(/sleep/i.test(hd)){let b='';try{b=p3GBed()||''}catch(e){}act=b?`In bed by ${b} tonight gets you the 7 hours.`:'Aim for 7 hours tonight.'}else if(/hard days/i.test(hd))act='Keep an easy day after every hard one.';else if(/drink/i.test(hd))act='Keep it to one or two the night before training.';else if(/coffee/i.test(hd))act='Last coffee by 2 pm.';else if(/protein/i.test(hd))act='Protein at every meal, especially after training.';
+    if(B&&act)B.textContent=act}}catch(e){}}})(kqPatternsPage);
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-kqpinfo]')))return;e.preventDefault();e.stopImmediatePropagation();const m=document.querySelector('main');
+  const bd=[...(m.querySelectorAll('.kqtiles > *')||[])].find(c=>/BEST DAYS/i.test(c.textContent));const bf=m.querySelector('.p3balf');
+  p1Sheet(`<div class="kshead"><div><h2>How patterns work</h2><small class="ds">From your own logs</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div><p class="ds" style="margin:0 0 12px">Each link compares your days side by side, with training days matched, and only shows once it holds up.</p>${bd?`<div class="kqpis">${bd.innerHTML}</div>`:''}${bf?`<div class="kqpis">${bf.innerHTML}</div>`:''}`)},true);
+(function(){const st=document.createElement('style');st.textContent=`.kqtiles.kqt1{grid-template-columns:1fr!important}.kqhits{position:relative}.kqpi{position:absolute;top:14px;right:14px}.kqpis{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--text) 4%,transparent);margin-bottom:10px}.kqpis .kqhide{display:block!important}`;document.head.appendChild(st)})();
 })();
