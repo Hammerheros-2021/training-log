@@ -20,8 +20,8 @@ with browser() as b:
     ok(a.ev(f"!logs[{T}]"),'a failed save is not shown as done');a.ev("(()=>{logsCol.doc=window.__s;return 1})()")
     goto(a,'#training',"tView='today';sel=addD(todayDate(),1);sDraft=null;");ok(not a.ev("!!document.querySelector('[data-kqlog]')"),'no Log it on a future day')
     goto(a,'#training',"tView='month';");ok(a.ev("[...document.querySelectorAll('.p3mc .kqbar:not(.rest)')].filter(x=>x.offsetHeight>=4).length>15"),'month shows its colour bars')
-    goto(a,'#training',"tView='plan';");a.pg.click('[data-kqall]');a.wait(300);a.ev("(()=>{render();return 1})()");a.wait(300)
-    ok(a.ev("(()=>{const g=document.querySelector('main > details.p3all .pgrid');return g.offsetHeight>300&&g.scrollWidth<=g.clientWidth+1&&g.getBoundingClientRect().right<=innerWidth})()"),'Every day opens the grid, it stays open and fits')
+    goto(a,'#training',"tView='plan';P3WK.sel=iso(todayDate());");a.wait(300)
+    ok(a.ev("(()=>{const w=document.querySelector('main .kqwk');return !!w&&w.querySelectorAll('.kqwkr').length===7&&w.getBoundingClientRect().right<=innerWidth})()"),'Week shows all 7 days in one card (fix 95; Every day replaced by Month)')
     goto(a,'#food',"fView='today';sel=todayDate();")
     for id,other in (('vit','details[data-ms="p1supp"]'),('sup','details.wu')):
         a.pg.click(f'[data-p3ft="{id}"]');a.wait(400);ok(a.ev("document.querySelector('.kqfb').offsetHeight>50&&document.querySelector('.p3ftiles').offsetHeight>10"),id+': top card stays')
