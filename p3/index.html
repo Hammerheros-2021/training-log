@@ -3305,6 +3305,16 @@ html[data-look="keellight"] .p9i:not(.on):not(.part) .p9o{background:rgba(255,25
 html[data-look="keellight"] .p9tide .p9bl,html[data-look="keellight"] .p9tide .p9dk .p9l{fill:#2a2c36}
 html[data-look="keellight"] .p9tide .p9trk2{stroke:rgba(255,255,255,.65)}html[data-look="keellight"] .p9tide .p9trk{fill:rgba(255,255,255,.45)}
 html[data-look="keel"] .p9i small{text-shadow:0 1px 4px rgba(0,0,0,.6)}
+/* 89 mini tides for Sleep, Food, Drinks on Today */
+.pmMini.p9tile{position:relative;overflow:hidden;min-height:74px;justify-content:flex-start}
+.pmMini.p9tile .pmBar{display:none!important}.pmMini.p9tile>*:not(em){position:relative;z-index:1}
+.pmMini.p9tile em.p9f{position:absolute;left:0;right:0;bottom:0;z-index:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 40%,transparent),color-mix(in srgb,var(--c) 14%,transparent));border-top:2px solid var(--c);transition:height .9s cubic-bezier(.2,.8,.2,1)}
+.pmMini.p9tile .pmMl i{display:none}
+/* Keel row: done = Keel-colour ring, not a filled disc, so the Koach mic stays the only filled gradient button */
+.p9i.on .p9o{background:linear-gradient(var(--p9in),var(--p9in)) padding-box,linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0) border-box!important;border:2.5px solid transparent!important;color:var(--text)!important}
+html[data-look="keel"] .p9i{--p9in:rgba(14,15,20,.72)}html[data-look="keellight"] .p9i{--p9in:rgba(255,255,255,.85)}
+.p9i.on .p9o svg{opacity:1;stroke:url(#p9g)}
+.p9i:not(.on) .p9o svg{opacity:.55}
 </style>
 </head>
 <body class="kloading kiOn">
