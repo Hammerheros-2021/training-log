@@ -10255,4 +10255,28 @@ document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='kqplFi
 .kqplcount,.kqplnone,.kqplmsg,.kqplnote{margin:0;font-size:13px}.kqpll{margin:4px 0 -4px}
 .kqplnav{display:flex;justify-content:space-between;align-items:center;margin-top:4px}.kqplgo{min-width:150px}.kqplgo[disabled]{opacity:.45}
 .kqplhd{padding:16px!important;display:flex;flex-direction:column;gap:10px}.kqplhd h2{margin:0}.kqplhb{display:flex;gap:8px;flex-wrap:wrap}.kqplset{display:inline-flex;align-items:center;gap:6px}.kqplset svg{width:14px;height:14px}`;document.head.appendChild(st)})();
+
+// fix 95 Plan day: two cards only (session + Your plan). Logged session: Edit and Exercises (no Photos), the time sits on the Done line,
+// "+ Add a session" is a quiet link in the card. Adjusted sessions get a violet corner flag; tap it for what it was changed from.
+const KQADJ={open:null};
+kqPlanPage=(function(old){return function(){old.apply(this,arguments);try{if(tab()!=='training'||tView!=='today')return;const m=document.querySelector('main');if(!m)return;const k=iso(sel);const pl=planFor(sel);
+  const art=m.querySelector(':scope > article.kqA');if(!art)return;
+  const pills=art.querySelector(':scope > .kqApills');if(pills&&!pills.dataset.kq95){pills.dataset.kq95='1';
+    pills.querySelectorAll('[data-p3dact="pho"]').forEach(b=>b.remove());
+    const tm=pills.querySelector('.p3satc');const st=art.querySelector(':scope > .kqAst');if(tm&&st){tm.classList.add('kqAtime');st.appendChild(tm)}}
+  const ax=m.querySelector(':scope > article.kqAx');
+  if(ax){const busy=!!(xState&&xState.open);const hasX=!!ax.querySelector('.meals');ax.classList.toggle('kqhide',!busy&&!hasX);
+    if(!busy&&!hasX&&!art.querySelector('.kqAadd')&&k<=iso(todayDate()))art.insertAdjacentHTML('beforeend',`<button type="button" class="linkbtn kqAadd" data-kqaddx>+ Add a session</button>`)}
+  m.querySelectorAll(':scope .adjb').forEach(a=>a.classList.add('kqhide'));
+  const a=pl&&pl.adj;const sh=art.querySelector(':scope > .shead');
+  if(a&&a.was&&a.was!==pl.type&&sh&&!sh.querySelector('.kqAadj')&&!art.classList.contains('kqAskipped')){
+    sh.insertAdjacentHTML('afterbegin',`<button type="button" class="kqAflag kqAadj" data-kqadj="${k}" aria-label="Adjusted. Tap to see what it was">${a.src==='move'?'Moved':'Adjusted'}</button>`);
+    if(KQADJ.open===k)sh.insertAdjacentHTML('afterend',`<div class="kqAadjn"><b>Was ${esc(TNAME[a.was]||'')}</b>${a.note?`<span>${esc(a.note)}</span>`:''}${k>=iso(todayDate())&&!L()[k]?`<button type="button" class="linkbtn" data-xundo="${k}">Put it back ›</button>`:''}</div>`)}}catch(e){console.warn('kq95',e)}}})(kqPlanPage);
+document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-kqadj]')){e.preventDefault();e.stopImmediatePropagation();KQADJ.open=KQADJ.open===x.dataset.kqadj?null:x.dataset.kqadj;render();return}
+  if(c('[data-kqaddx]')){e.preventDefault();e.stopImmediatePropagation();xState.open=true;xState.msg='';render();setTimeout(()=>{const ax=document.querySelector('main > article.kqAx');if(ax)ax.scrollIntoView({block:'center',behavior:'smooth'});const t=$('#x-say');if(t)t.focus()},80)}},true);
+(function(){const st=document.createElement('style');st.textContent=`article.kqA>.shead{position:relative}html[data-look] .kqAflag.kqAadj{background:var(--k-violet)!important;color:#fff!important}html[data-look="keel"] .kqAflag.kqAadj{color:#15171E!important}
+.kqAadjn{display:flex;flex-direction:column;gap:2px;margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--k-violet) 12%,transparent);font-size:14px}.kqAadjn span{color:var(--muted);font-size:13px}.kqAadjn .linkbtn{align-self:flex-start;margin-top:4px}
+.kqAst{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kqAst .kqAtime{margin-left:auto}
+.kqAadd{display:block;margin:4px 16px 14px;font-size:14px}`;document.head.appendChild(st)})();
 })();
