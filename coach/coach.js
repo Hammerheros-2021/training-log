@@ -1173,7 +1173,7 @@ function viewRecovery(){const ps=sharing();if(!ps.length)return needTeam();const
 // Tables in supabase/teams.sql (version 4). Demo squad gets made-up groups, events and messages.
 S.calW=S.calW||3;
 const HUB={missing:false,groups:[],gm:[],events:[],msgs:[],reads:{},loaded:false};
-const EV_KIND=[['training','Training','var(--k-green,var(--good))'],['match','Match','var(--alert)'],['gym','Gym / S&C','var(--blue)'],['recovery','Recovery','color-mix(in srgb,var(--blue) 55%,var(--alert))'],['meeting','Meeting','var(--caution)'],['other','Other','var(--muted)']];
+const EV_KIND=[['training','Training','var(--k-blue,var(--blue))'],['match','Match','var(--k-pink,#C2287F)'],['gym','Gym / S&C','var(--k-violet,#6E4FD0)'],['recovery','Recovery','var(--k-sky,#1C7FB8)'],['meeting','Meeting','var(--k-clay,#9A6A33)'],['other','Other','var(--muted)']];
 const evCol=k=>(EV_KIND.find(x=>x[0]===k)||EV_KIND[5])[2];
 const evLab=k=>(EV_KIND.find(x=>x[0]===k)||EV_KIND[5])[1];
 const GCOL=['#6E8F78','#4F6B8A','#9A7230','#9A5C6E','#6E5E8F','#3F7480','#8A6A48'];
@@ -2181,7 +2181,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='tDay')S.tDay=
 (function(){const st=document.createElement('style');st.textContent=`.tgrp{display:flex;flex-direction:column;gap:4px}.tavg td{background:color-mix(in srgb,var(--faint) 12%,transparent)}.ttab td.nw,.ttab .nw,.nw{white-space:nowrap}.tpct{display:block;font-size:11px;opacity:.85}.tcm .tpct{display:inline;margin-left:4px}.tcm .tpct::before{content:'('}.tcm .tpct::after{content:')'}
 .tcards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.tcard{padding:12px 14px;border:1px solid var(--line);border-radius:14px}.tch{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.tcm{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:4px}.tchist{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--muted)}.tchist b{color:var(--text);font-weight:600}@media (max-width:640px){.ttab .hm{display:none}}
 .linkish{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}`;document.head.appendChild(st)})();
-VIEWS.splice(VIEWS.findIndex(v=>v[0]==='trends'),0,['tests','Testing','load','Tools']);
+IC.timer='<circle cx="12" cy="14" r="8"/><path d="M12 10v4l2 2M10 2h4M12 2v4"/>';VIEWS.splice(VIEWS.findIndex(v=>v[0]==='trends'),0,['tests','Testing','timer','Tools']);
 
 
 // ---- voice notes: hold a short talk, it's sent as audio with the words written out underneath ----

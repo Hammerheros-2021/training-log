@@ -426,7 +426,7 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 - Each nutrient is already judged over its own window (today, 7 days or 4 weeks, fix 84), so the switch is gone. One line under the heading says so. Status: PUSHED (p117).
 
 ## 93. Batch from the 11 Dec app review (Darren agreed 13 Dec: all 24 fixed)
-- Status: agreed, not built. Builder: preview every screen of the change in light and dark (checked first) before anything is pushed. Review was on d2a5ca5 (p110); the app is now p117, so check each item against the latest code first and say which ones are already sorted (likely 2, 5 and 16 after fixes 84, 87, 89 and 92).
+- Status: BUILT 13 Dec, not pushed. Previews sent in light and dark. Already sorted before this batch: 5 (Recover tile gone, Keel row), 16 (period tags from fix 84/92). All checks run against p117: no new failures. Waiting for Darren's yes.
 - Order: the two flow items first (15, 20), then the numbers that disagree (1, 2, 6, 16), then the rest.
 Today and Koach
 1. Last night's sleep: one figure and one verdict everywhere (Koach, Sleep card, check-in, Koach's read).

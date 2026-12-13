@@ -550,9 +550,9 @@ async function checkPlanJob(){
   if(error)return 'wait';const m={};(data||[]).forEach(r=>m[r.key]=r.data);
   const job=m.planJob,raw=m.planRaw,plan=m.plan;if(m.plan)meta.plan=m.plan;
   if(raw&&job&&raw.jobAt===job.at&&!(plan&&plan.createdAt>raw.createdAt)){meta.planRaw=raw;await finishPlan(raw.out,raw.req);render();return 'done'}
-  if(job&&job.error){if(!job.seen){await persistMeta('planJob',Object.assign({},job,{seen:true}));pState={...pState,busy:false,msg:/rate|limit|overload|busy|529|429/i.test(job.error)?'The AI was too busy just then. Wait a minute, then tap Plan again.':/cut short|readable/i.test(job.error)?'The plan came back incomplete. Tap Plan to try again.':'The plan could not be made ('+job.error+'). Tap Plan to try again.'};render()}return 'failed'}
+  if(job&&job.error){if(!job.seen){await persistMeta('planJob',Object.assign({},job,{seen:true}));pState={...pState,busy:false,msg:/rate|limit|overload|busy|529|429/i.test(job.error)?'The AI was too busy just then. Wait a minute, then tap Plan 3 days again.':/cut short|readable/i.test(job.error)?'The plan came back incomplete. Tap Plan to try again.':'The plan could not be made ('+job.error+'). Tap Plan to try again.'};render()}return 'failed'}
   if(job&&!(plan&&plan.createdAt>job.at)&&Date.now()-new Date(job.at)<7*60000){if(!pState.busy){pState={...pState,busy:true,msg:'Still planning your next 3 days. It carries on even if you close the app.'};render()}return 'wait'}
-  if(job&&!(plan&&plan.createdAt>job.at)&&pState.busy){pState={...pState,busy:false,msg:'Planning took too long. Tap Plan to try again.'};render()}
+  if(job&&!(plan&&plan.createdAt>job.at)&&pState.busy){pState={...pState,busy:false,msg:'Planning took too long. Tap Plan 3 days to try again.'};render()}
   return 'idle';
 }
 function watchPlanJob(){clearTimeout(planTimer);const tick=async()=>{let st='wait';try{st=await checkPlanJob()}catch(e){}if(st==='wait')planTimer=setTimeout(tick,6000)};planTimer=setTimeout(tick,6000)}
@@ -3597,7 +3597,7 @@ async function serverPlan(prompts,req){
     pState={busy:true,req,msg:'Planning your next 3 days. Usually 1 to 3 minutes, and it carries on if you leave this page.',since:Date.now()};render();watchPlanJob();
   }catch(e){try{await lim(persistMeta('planJob',{at:jobAt,error:'not started'}),8000)}catch(x){}pState={...pState,busy:false,msg:e&&(e.name==='AbortError'||e.code==='timeout')?'Could not reach the planner just now. Check your signal and tap Plan again.':foodErr(e)};render()}}
 function watchPlanJob(){clearTimeout(planTimer);const t0=Date.now();const tick=async()=>{let st='wait';try{st=await Promise.race([checkPlanJob(),new Promise(r=>setTimeout(()=>r('wait'),15000))])}catch(e){}
-  if(st==='wait'&&Date.now()-t0>7*60000){pState={...pState,busy:false,msg:'That took too long. Tap Plan to try again.'};render();return}
+  if(st==='wait'&&Date.now()-t0>7*60000){pState={...pState,busy:false,msg:'That took too long. Tap Plan 3 days to try again.'};render();return}
   if(st==='wait')planTimer=setTimeout(tick,6000)};planTimer=setTimeout(tick,6000)}
 // ================= P3 drop 2: meal plan as day tiles, simpler "your food", picture ideas, easier bed times, one-week Plan, more Patterns =================
 function p3Hash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
@@ -3605,7 +3605,7 @@ function p3Plate(name,size){const P=[['#B5652E','#E3B04B','#5E8A4E'],['#8A3A24',
   return `<svg width="${s}" height="${s}" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="#F4EEE4"/><circle cx="100" cy="100" r="70" fill="#FBF7F0"/><circle cx="86" cy="92" r="38" fill="${P[0]}"/><circle cx="126" cy="118" r="22" fill="${P[1]}"/><circle cx="80" cy="132" r="13" fill="${P[2]}"/><circle cx="122" cy="80" r="9" fill="${P[2]}"/></svg>`}
 planHTML=function(){const p=plan();const k=kitchen();const t=iso(todayDate());const busy=!!pState.busy;const set=meta.settings||{};
   const days=p?(p.days||[]).filter(d=>d.date>=t):[];
-  const top=`<section class="card p3ph${busy?' busy':''}"><div class="p3phr"><div><h2>Meal plan</h2><small class="ds">${busy?esc(pState.msg||'Planning…'):days.length?`${fmtD(parse(days[0].date),{weekday:'short',day:'numeric'})} to ${fmtD(parse(days[days.length-1].date),{weekday:'short',day:'numeric'})} · a guide, not a rule`:'Nothing planned for the coming days'}</small></div>
+  const top=`<section class="card p3ph${busy?' busy':''}"><div class="p3phr"><div><h2>Meal plan</h2><small class="ds">${busy?esc(pState.msg||'Planning…'):days.length?`${fmtD(parse(days[0].date),{weekday:'short',day:'numeric'})} to ${fmtD(parse(days[days.length-1].date),{weekday:'short',day:'numeric'})} · a guide, not a rule`:''}</small></div>
       ${sample?`<button type="button" class="primary p3pbtn" id="pBuild" ${busy?'disabled':''}>${busy?'Planning…':days.length?'Re-plan':'Plan 3 days'}</button>`:''}</div>
     ${busy?'<div class="p3bar" aria-hidden="true"><i></i></div>':''}${!busy&&pState.msg?`<div class="hsum" role="status">${esc(pState.msg)}</div>`:''}
     <details class="p3pset"><summary>Settings · ${k.length?`${k.length} foods available`:'add your food'}</summary><div class="form">
@@ -5309,7 +5309,7 @@ function poseRow(p){return `<button type="button" class="pose" data-pose="${p.id
 function viewMobility(){
   const k=iso(todayDate());const f=todayFocus();const ids=buildRoutineCached(f,mState.mins);const regs=[...new Set(ids.flatMap(id=>P(id).regs))];
   mState.today=ids;
-  const wk=[];let wmins=0;for(let i=6;i>=0;i--){const dd=addD(todayDate(),-i),m=mobilityDone(iso(dd));const mins=m.reduce((a,x)=>a+(+x.min||0),0);wmins+=mins;wk.push({d:dd,mins})}
+  const wk=[];let wmins=0;const mon0=addD(todayDate(),-((todayDate().getDay()+6)%7));for(let i=0;i<7;i++){const dd=addD(mon0,i),m=dd>todayDate()?[]:mobilityDone(iso(dd));const mins=m.reduce((a,x)=>a+(+x.min||0),0);wmins+=mins;wk.push({d:dd,mins})}
   const area=mState.area;const lib=area?POSES.filter(p=>p.regs.includes(area)):[];
   return `<section class="mobhero"><div class="mh1"><div style="min-width:0"><span class="dl">Made for today</span><h2>${routineMins(ids)} minute loosen-out</h2><div class="whychips">${f.why.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>${kqMobBody(regs)}</div>
     <div class="field"><span class="label">Length</span><div class="seg small">${[10,15,20].map(m=>`<button type="button" data-mmins="${m}" aria-pressed="${mState.mins===m}">${m} min</button>`).join('')}</div></div>
@@ -5350,7 +5350,7 @@ function drawPlayer(){
   const s=pl.steps[pl.i],nx=pl.steps[pl.i+1];const prog=pl.i/pl.steps.length*100;const ready=pl.phase==='ready';
   $('#player').innerHTML=`<div class="plwrap"><div class="plhead"><span>${esc(pl.name)}</span><span class="num">${pl.i+1} / ${pl.steps.length}</span><button type="button" class="pli ${AUD.voice?'':'off'}" id="plVc" aria-label="Voice: ${AUD.voice?AUD.who:'off'}">🗣</button><button type="button" class="x" id="plClose" aria-label="End session">×</button></div>
     <div class="prog"><i style="width:${prog}%"></i></div>
-    <div class="plmain"><span class="dl" style="color:${ready?'var(--warn)':'var(--accent)'}">${ready?(pl.i&&pl.steps[pl.i-1].p===s.p?'Switch sides':'Get into position'):'Hold and breathe'}</span>
+    <div class="plmain"><span class="dl" style="color:${ready?'var(--warn)':'var(--accent)'}">${ready?(pl.i&&pl.steps[pl.i-1].p===s.p?'Switch sides':'Get into position'):(kqMoving(s.p)?'Move with your breath':'Hold and breathe')}</span>
       <h2>${esc(s.p.name)}${s.side?` <small>${s.side}</small>`:''}</h2>
       <div class="plring"><svg viewBox="0 0 220 220" width="220" height="220"><circle cx="110" cy="110" r="96" style="fill:none;stroke:var(--line);stroke-width:12"/><circle id="plRing" cx="110" cy="110" r="96" transform="rotate(-90 110 110)" style="fill:none;stroke:${ready?'var(--warn)':'var(--accent)'};stroke-width:12;stroke-linecap:round" stroke-dasharray="603 999"/></svg><b id="plTime" class="num">${Math.ceil(pl.left)}</b></div>
       <div class="plbody">${bodySVG(s.p.regs,140)}<ol>${s.p.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div>
@@ -8849,7 +8849,7 @@ function kqRing(label,big,sub,skip){const left=Math.max(0,Math.ceil((KQT.end-Dat
   return `<div class="kqrr"><svg viewBox="0 0 100 100" width="190" height="190" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><defs><linearGradient id="kqtG" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--fade-magenta)"/><stop offset=".5" style="stop-color:var(--fade-blue)"/><stop offset="1" style="stop-color:var(--fade-green)"/></linearGradient></defs><circle id="kqtR" cx="50" cy="50" r="44" fill="none" stroke="url(#kqtG)" stroke-width="5" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(c*left/Math.max(1,KQT.total)).toFixed(1)} ${c.toFixed(1)}"/></svg>
     <div class="kqrrt"><small>${label}</small><b id="kqtT">${left>=60?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:left}</b></div></div>${sub?`<div class="kqnext">${sub}</div>`:''}${skip?`<button type="button" class="kqlink" data-kqskip>${skip}</button>`:''}`}
 function kqOverview(S){const G=kqGroups();const cur=S[P3W.si];
-  return `<section class="kqov">${G.map((g,gi)=>`<div class="kqovg${cur&&cur.gi===gi?' on':''}"><div class="kqovh"><b>${g.pair?`Superset ${g.L}`:`${kqTag(g.idx[0])?`<i class="kqovt">${kqTag(g.idx[0])}</i> `:''}${esc(kqName(g.idx[0]))}`}</b><small>${g.pair?`${g.rounds} rounds · ${g.idx.map(i=>kqTag(i)).join(' then ')}, no rest between · rest ${esc(g.rest||'90 s')} after each round`:`${P3W.sets[g.idx[0]].length} sets · rest ${esc(g.rest||'after each set')}`}</small></div>
+  return `<section class="kqov">${G.map((g,gi)=>`<div class="kqovg${cur&&cur.gi===gi?' on':''}"><div class="kqovh"><b>${g.pair?`Superset ${g.L}`:`${kqTag(g.idx[0])?`<i class="kqovt">${kqTag(g.idx[0])}</i> `:''}${esc(kqName(g.idx[0]))}`}</b><small>${g.pair?`${g.rounds} rounds · ${g.idx.map(i=>kqTag(i)).join(' then ')}, no rest between · rest ${kqRestTxt({g,i:g.idx[0]})} after each round`:`${P3W.sets[g.idx[0]].length} sets · rest ${kqRestTxt({g,i:g.idx[0]})} after each set`}</small></div>
     ${g.idx.map(i=>{const it=P3W.items[i];const n=P3W.sets[i].length;const extra=g.pair&&n<g.rounds?` <em>· last ${g.rounds-n===1?'round':g.rounds-n+' rounds'}: ${g.idx.filter(x=>P3W.sets[x].length>n).map(kqTag).join(', ')} on its own</em>`:'';
       return `<div class="kqovx">${g.pair?`<span class="kqovn">${kqTag(i)?`<i>${kqTag(i)}</i>`:''}${esc(kqName(i))}</span>`:''}<small>${n} × ${esc(it.reps||'')}${it.load&&kqKind(i)==='weight'?' · '+esc(it.load):''}${extra}</small>
       <div class="kqovs">${P3W.sets[i].map((s,j)=>{const si=S.findIndex(z=>z.i===i&&z.j===j);return `<button type="button" class="kqovd${s.done?' on':''}${si===P3W.si?' cur':''}" data-kqgo="${si}" aria-label="${esc(kqName(i))} set ${j+1}${s.done?', done, tap to fix':''}">${s.done?(kqKind(i)==='weight'?`${+s.kg?s.kg+'×':''}${s.reps}`:kqKind(i)==='time'||/\d\s*m\b/.test(String(P3W.items[i].reps))?'✓':s.reps):j+1}</button>`}).join('')}</div></div>`}).join('')}</div>`).join('')}</section>`}
@@ -8858,7 +8858,7 @@ function kqInput(st){const i=st.i,s=P3W.sets[i][st.j],it=P3W.items[i],kind=kqKin
   const kg=`<div class="kqkg"><button type="button" data-kqkg="-2.5" aria-label="2.5 kg less">−</button><div><b>${s.kg}</b><small>kg</small></div><button type="button" data-kqkg="2.5" aria-label="2.5 kg more">+</button></div>`;
   if(kind==='time'){const secs=p3WSecs(it);const two=kqSide(it);
     if(KQT.end&&(KQT.kind==='hold'||KQT.kind==='switch'))return kqRing(KQT.kind==='switch'?'Switch sides':two?(KQT.side===1?'Left side':'Right side'):'Hold',null,'',KQT.kind==='switch'?'':'Stop');
-    return `<button type="button" class="kqB kqgo" data-kqhold="${secs}">${ico('play')} Start ${two?`left side ${secs} s`:secs>=60?Math.round(secs/60*10)/10+' min':secs+' s'}</button><small class="kqhint">${two?'Runs left, beeps to switch, then right.':'It beeps when time’s up.'}</small>${s.done?`<button type="button" class="kqlink" data-kqok>Keep it as done</button>`:`<button type="button" class="kqlink" data-kqok>Already did it? Mark done</button>`}`}
+    return `<button type="button" class="kqB kqgo" data-kqhold="${secs}">${ico('play')} Start ${two?`left side ${secs} s`:secs>=60?Math.round(secs/60*10)/10+' min':secs+' s'}</button><small class="kqhint">${two?'Runs left, beeps to switch, then right.':'It beeps when time’s up.'}</small>${s.done?`<button type="button" class="kqlink" data-kqok>Keep it as done</button>`:`<button type="button" class="pmPill kqmd" data-kqok>Already did it? Mark done ›</button>`}`}
   if(kind!=='weight'&&(/\d\s*m\b|km|build|flying/i.test(String(it.reps))||!/\d/.test(String(it.reps))))return `<button type="button" class="kqB kqgo" data-kqok>${s.done&&P3W.edit?'Save the change':'Done'}</button>`;
   const bw=kind!=='weight';
   return `${bw?`<div class="kqbw"><span class="kqpill">Bodyweight</span>${P3W.addkg&&P3W.addkg[i]?'':`<button type="button" class="kqlink" data-kqaddkg>+ Add weight</button>`}</div>${P3W.addkg&&P3W.addkg[i]?kg:''}`:kg}
@@ -8869,7 +8869,7 @@ function kqDraw(){const S=kqSteps();if(P3W.si==null||P3W.si>S.length)P3W.si=kqFi
   if(P3W.ov||!st)body=`<button type="button" class="kqB kqgo" data-kqstart>${ico('play')} ${done?'Carry on':'Start'}</button><small class="kqhint">${S.length-done} sets to go. Tap any set below to fix it.</small>${kqOverview(S)}`;
   else if(KQT.end&&KQT.kind==='rest'){const nx=S[kqFirstOpen(S)];const ls=P3W.lastSt&&S.find(z=>z.i===P3W.lastSt.i&&z.j===P3W.lastSt.j)||st;body=`<div class="kqwhere">${esc(kqWhere(ls))} done</div>${kqRing('Rest',null,nx?`Next: ${nx.g.pair&&nx.gi===st.gi?`Round ${nx.r+1} · `:''}${esc(kqStepLine(nx))}`:'',`Skip rest`)}`}
   else{const it=P3W.items[st.i];const e=(P3W.a.exercises||[]).find(z=>z.id===it.ex)||{};const after=S[P3W.si+1];
-    const tail=after?(after.gi===st.gi&&after.r===st.r?`Then ${kqTag(after.i)||'next'} straight away, no rest`:`Then rest ${kqRestSecs(st)>=120?Math.round(kqRestSecs(st)/60*10)/10+' min':kqRestSecs(st)+' s'}`):'Last one';
+    const tail=after?(after.gi===st.gi&&after.r===st.r?`Then ${kqTag(after.i)||'next'} straight away, no rest`:`Then rest ${kqRestTxt(st)}`):'Last one';
     body=`${P3W.flash?`<div class="kqflash">${esc(P3W.flash)}</div>`:''}<div class="kqwhere">${esc(kqWhere(st))}</div>
       <h3 class="kqex">${kqTag(st.i)?`<i>${kqTag(st.i)}</i>`:''}${esc(kqName(st.i))}</h3>
       <div class="kqtgt">${esc(it.reps||'')}${it.load&&kqKind(st.i)==='weight'?' · '+esc(it.load):''}${it.note?' · '+esc(it.note):''}</div>
@@ -9278,7 +9278,7 @@ function kqPlanMsg(){const t=iso(todayDate());
       const body=s?(s.changes&&s.changes.length?s.changes.join(' '):s.why||''):pf.text;return kqMsg('this week','Your week could fit better.',body+(xState.sMsg?' '+xState.sMsg:''),acts)}
     const p=planFor(todayDate());const left=kqWeekLeft(t);const hard=left.find(x=>['T','X','H'].includes(x.ty));
     const nl=kqNigLine(t,(planFor(todayDate())||{}).type);
-    const lc=n=>/^Hyrox/.test(n)?n:n.toLowerCase();return kqMsg('this week',p&&!p.pre?`Week ${p.wk}: ${({Foundation:'building the base',Build:'building up',Specific:'match-type work','Pitch-ready':'sharpening up'})[PHN[p.p]]||(PHN[p.p]||'').toLowerCase()}.`:'Your week.',(left.length?`${left.length} session${left.length>1?'s':''} left this week.${hard?` ${hard.day}'s ${lc(TNAME[hard.ty])} is the big one.`:''}`:'Week done. Rest up for the next one.')+(nl&&nl.undo==='off'?' Today’s session is eased for your niggle.':''),nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${t}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:'')}
+    const lc=n=>/^Hyrox/.test(n)?n:kqPlain(n).toLowerCase();return kqMsg('this week',p&&!p.pre?`Week ${p.wk}: ${({Foundation:'building the base',Build:'building up',Specific:'match-type work','Pitch-ready':'sharpening up'})[PHN[p.p]]||(PHN[p.p]||'').toLowerCase()}.`:'Your week.',(left.length?`${left.length} session${left.length>1?'s':''} left this week.${hard?` ${hard.day}'s ${lc(TNAME[hard.ty])} is the big one.`:''}`:'Week done. Rest up for the next one.')+(nl&&nl.undo==='off'?' Today’s session is eased for your niggle.':''),nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${t}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:'')}
   const k=iso(sel);const pl=planFor(sel);const l=L()[k];const dd=D()[k];const isT=k===t;const when=isT?'today':k<t?'':`on ${fmtD(sel,{weekday:'long'})}`;
   const done=l&&(l.status==='done'||l.status==='partial');let note=(typeof p3PlanNote==='function'?p3PlanNote(k):'')||'';
   const nl=k>=t?kqNigLine(k,pl&&pl.type):'';
@@ -9399,7 +9399,7 @@ function kqMealNext(){const p=plan();if(!p||!p.days)return null;const t=iso(toda
   for(const d of p.days){if(d.date<t)continue;for(let ix=0;ix<(d.meals||[]).length;ix++){const mm=d.meals[ix];if(/fasted|drink/i.test(mm.slot||'')||planLogged(d.date,ix))continue;if(d.date===t&&mm.time&&kqMin(mm.time)<nowM-90)continue;return {k:d.date,ix,m:mm}}}return null}
 function kqMealPage(){if(tab()!=='food'||fView!=='plan')return;const m=document.querySelector('main');if(!m)return;if(m.querySelector('.kqtonight')){m.querySelectorAll(':scope > button.pmMyFood').forEach(x=>x.classList.add('kqhide'));return}const p=plan();const nx=kqMealNext();const t=iso(todayDate());
   m.classList.add('kqmealpg');
-  if(!nx){kqPut(m,kqMsg('meal plan',p&&p.days&&p.days.length?'Your plan’s used up.':'No plan yet.','Tap Plan and I’ll plan the next 3 days around your training and what food you have.'));return}
+  if(!nx){kqPut(m,kqMsg('meal plan',p&&p.days&&p.days.length?'Your plan’s used up.':'Plan the next 3 days.','Built around your training and the food you have.'));return}
   const mm=nx.m;const isT=nx.k===t;const eve=kqMin(mm.time)>=17*60;const when=isT?(eve?'Tonight':(mm.slot||'Next')):(nx.k===iso(addD(todayDate(),1))?'Tomorrow':fmtD(parse(nx.k),{weekday:'long'}))+' · '+(mm.slot||'');
   const d=D()[t]||{};const ft=foodTotals(d);const gap=Math.round((nutTarget('protein',dayTypeFor(t)).t||0)-ft.protein);
   const pdN=(p.days||[]).find(x=>x.date>nx.k&&x.note);const closes=isT&&gap>10&&+mm.protein>=gap*.7;kqPut(m,kqMsg('meal plan',closes?`${isT&&eve?'Tonight':'This'} closes your protein gap.`:isT&&gap>10?`${gap} g protein still to go today.`:'Your plan’s on track.',`${closes?'':isT&&gap>10?'Add a yogurt or a shake to close it. ':''}Tap Ate it when it’s eaten, or Swap it if you don’t fancy it.${pdN?' '+pdN.note.charAt(0).toUpperCase()+pdN.note.slice(1).replace(/\.?$/,'.'):''}`));
@@ -10100,4 +10100,37 @@ function kqYHrs(yk){const y=Object.assign({},D()[yk]||{});const bl=y.blocks||[];
 
 // fix 93.7: painted hours fade the colour, never the words, so Easy and Light hours read as clearly as the rest
 (function(){const st=document.createElement('style');st.textContent=`.p3ptc2.on{opacity:1!important;background:color-mix(in srgb,var(--c) var(--kqo,100%),var(--surface,var(--card,#16171C)))}.p3ptc2.on.kqfade{color:var(--text,var(--fg))}.p3ptc2.on.kqfade small{opacity:1!important}`;document.head.appendChild(st)})();
+
+// fix 93.8: Koach says session names in plain words, no shorthand like "speed + long"
+function kqPlain(n){return String(n||'').replace(/^Speed \+ long( run)?$/i,'sprints and long run').replace(/\s*\+\s*/g,' and ')}
+
+// fix 93.12: rest is worded the same on the overview and on the step (same number from the same place)
+function kqRestTxt(st){const v=kqRestSecs(st);return v>=120?`${Math.round(v/60*10)/10} min`:v>=60&&v%60===0?`${v/60} min`:`${v} s`}
+
+// fix 93.9: session overview, Start sits 12px under the title (no empty progress bar or double gaps above it)
+p3WDraw=(function(old){return function(){const r=old.apply(this,arguments);try{const sh=document.querySelector('#p1Host .ksheet');if(sh){sh.classList.toggle('kqovw',!!P3W.ov);const bar=sh.querySelector(':scope > .p3wbar');if(bar){const z=/^0 of /.test(((sh.querySelector('.kshead small')||{}).textContent||''));bar.style.display=P3W.ov&&z?'none':''}}}catch(e){}return r}})(p3WDraw);
+(function(){const st=document.createElement('style');st.textContent=`.kqovw>.kqsess{padding-top:0!important;margin-top:-4px}.kqovw>.kqsess>.kqgo:first-child{margin-top:0!important}`;document.head.appendChild(st)})();
+
+// fix 93.10: on a step, long exercise names get their short form so the name stays on one line and the B1/B2 chips sit on one row
+const KQSHORT=[[/^Rear-foot elevated split squat/i,'RFE split squat'],[/^Single-leg Romanian deadlift/i,'Single-leg RDL'],[/^Romanian deadlift/i,'RDL'],[/^Nordic hamstring curl/i,'Nordic curl'],[/^Copenhagen (adductor )?plank/i,'Copenhagen plank'],[/^Bulgarian split squat/i,'Bulgarian split squat']];
+function kqShort(n){n=String(n||'');for(const [re,to] of KQSHORT)if(re.test(n))return n.replace(re,to);return n}
+p3WDraw=(function(old){return function(){const r=old.apply(this,arguments);try{if(P3W.ov)return r;const h=document.querySelector('#p1Host .kqsess');if(!h)return r;
+  h.querySelectorAll('.kqblk > span, h3.kqex').forEach(el=>{const t=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t){const v=kqShort(t.textContent.trim());if(v!==t.textContent.trim()){el.title=t.textContent.trim();t.textContent=v}}})}catch(e){}return r}})(p3WDraw);
+(function(){const st=document.createElement('style');st.textContent=`.kqblk{flex-wrap:nowrap!important}.kqblk>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;document.head.appendChild(st)})();
+
+// fix 93.13: flowing moves say "Move with your breath", held stretches keep "Hold and breathe"
+function kqMoving(p){try{const n=String(p.name||p[1]||''),c=[].concat(p.cues||p[5]||[]).join(' ');return /cat-cow|circles|rolls|swings?\b|rocks?\b|flow|inchworm|walkout|world.s greatest/i.test(n)||/^Move\b|move slowly through/i.test(c)}catch(e){return false}}
+
+// fix 93.22: Ask Koach, a rectangle Speak button with a thin Keel edge, a plain send, and the type box in view above the bar
+(function(){const st=document.createElement('style');st.textContent=`html[data-look] #p1Host:is(#p1Host):is(#p1Host) .pmAskTalk{padding:4px 0 14px}
+html[data-look] #p1Host:is(#p1Host):is(#p1Host) .pmAskTalk [data-speak]{width:auto!important;min-width:180px!important;height:52px!important;border-radius:14px!important;padding:0 22px!important;display:flex!important;align-items:center;justify-content:center;gap:10px;color:var(--text)!important;border:1.5px solid transparent!important;background:linear-gradient(var(--surface,var(--card,#16171C)),var(--surface,var(--card,#16171C))) padding-box,linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0) border-box!important;box-shadow:none!important}
+html[data-look] #p1Host:is(#p1Host):is(#p1Host) .pmAskTalk [data-speak] svg{width:20px!important;height:20px!important;color:var(--text)!important;stroke:var(--text)!important}html[data-look] #p1Host:is(#p1Host):is(#p1Host) .pmAskTalk [data-speak] svg *{stroke:var(--text)!important}html[data-look] #p1Host:is(#p1Host):is(#p1Host) .pmAskGo svg,html[data-look] #p1Host:is(#p1Host):is(#p1Host) .pmAskGo svg *{color:var(--text)!important;stroke:var(--text)!important}
+html[data-look] #p1Host:is(#p1Host):is(#p1Host) .pmAskTalk [data-speak]>span{position:static!important;transform:none!important;margin:0!important;color:var(--text)!important;-webkit-text-fill-color:var(--text)!important;font:600 15px var(--font-body,inherit)!important}
+html[data-look] #p1Host:is(#p1Host):is(#p1Host) .pmAskTalk [data-speak].on::before{border-radius:18px}
+html[data-look] #p1Host:is(#p1Host):is(#p1Host) .pmAskGo{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--text)!important;-webkit-text-fill-color:currentColor}
+html[data-look] #p1Host:is(#p1Host):is(#p1Host) .pmAskGo::before,html[data-look] #p1Host:is(#p1Host):is(#p1Host) .pmAskGo::after{display:none!important}`;document.head.appendChild(st)})();
+document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='p3askT')setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},250)});
+
+// fix 93.11: "Mark done" on timed holds is a small tinted pill with ›
+(function(){const st=document.createElement('style');st.textContent=`html[data-look] #p1Host .kqsess .pmPill.kqmd{background:color-mix(in srgb,var(--k-blue) 14%,transparent)!important;border:0!important;box-shadow:none!important;color:var(--text)!important;font:600 14px/1 var(--font-body,inherit)!important;min-height:36px;padding:0 16px!important;border-radius:99px;align-self:center}`;document.head.appendChild(st)})();
 })();
