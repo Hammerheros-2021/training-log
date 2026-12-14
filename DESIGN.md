@@ -194,3 +194,5 @@ Check every change against this list before showing a preview. Add a dated line 
 - Plan views: Day, Week and Month each fit on one screen. Tapping a day in Week or Month opens it in Day.
 - 14 Dec: no pill menus. Choices with more than three or four options are never a cloud of pill chips: use one clean row ("What woke you · Mind racing ›") that opens a short list of plain rows with a tick on the pick. Ask only what the person knows (what woke them); anything the app can read from their logs (late food, late coffee, drink) Koach works out and says in Patterns, it isn't a question.
 - (14 Dec) A target means 100%. Protein (and any target) counts as hit only at the full number, the same rule on every screen. No hidden tolerance bands that make two screens disagree.
+- (14 Dec) Previews of Today must show the live Today (the Keel circle page, #dashboard in the test setup), never the old tiles page.
+- (14 Dec) Extra cards on Today or Food are bars closed by default (like Drinks) and drop down when needed.
