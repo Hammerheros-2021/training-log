@@ -2620,7 +2620,7 @@ const P1XG=[['sleep','Sleep and check-in'],['train','Training'],['food','Food an
 function p1ExportView(){const t=iso(todayDate());if(!P1X.to)P1X.to=t;if(!P1X.from)P1X.from=iso(addD(todayDate(),-29));
   const pre=[[7,'7 days'],[30,'30 days'],[90,'90 days'],[0,'All']];
   return `<article class="card"><div class="chead"><div style="flex:1"><h2>Export your data</h2><div class="sub">Pick the dates and what to include</div></div></div><div class="form">
-    <div class="p1kms">${pre.map(([n,l])=>`<button type="button" data-p1xr="${n}">${l}</button>`).join('')}</div>
+    <div class="p1kms">${pre.map(([n,l])=>`<button type="button" data-p1xr="${n}" aria-pressed="${n>0&&P1X.to===t&&P1X.from===iso(addD(todayDate(),-(n-1)))}">${l}</button>`).join('')}</div>
     <div class="row2"><div class="field"><label class="label" for="p1xf">From</label><input id="p1xf" type="date" value="${P1X.from}" max="${t}"></div><div class="field"><label class="label" for="p1xt">To</label><input id="p1xt" type="date" value="${P1X.to}" max="${t}"></div></div>
     <div class="p1xg">${P1XG.map(([g,l])=>`<label><input type="checkbox" data-p1xg="${g}" ${P1X.groups[g]?'checked':''}> ${l}</label>`).join('')}</div>
     <div class="row2"><button type="button" class="primary p1btn" id="p1XX" ${P1X.busy?'disabled':''}>${ico('sheet')} Excel</button><button type="button" class="ghost p1btn" id="p1XP">${ico('file-text')} PDF report</button></div>
@@ -2957,7 +2957,7 @@ rVerdict=function(s,d){const k=d&&d.date;if(!k||maxPain(d)>=3)return _p1rV(s,d);
   if(s==null)return _p1rV(s,d);
   const p=planFor(parse(k)),l=L()[k];const planned=!!(p&&p.type!=='R'&&!p.pre);const ex=(d.extras||[]).length;const done=!!(l&&(l.status==='done'||l.status==='partial'));const n=(done?1:0)+ex;
   if(n){const rp=p3Replaced(k);const head=rp?`Your own session's done, in place of ${TNAME[rp.was].toLowerCase()}. Good going.`:'Training done for today. Nice work.';
-    return [s>=75?'var(--ok)':'var(--warn)',head,s>=75?'Refuel well and enjoy the rest of the day.':s>=55?`Keep the rest of the day easy${n>1?', no more training today,':''} and eat well.`:'You were running a bit low going in, so rest up, eat well and get to bed on time.']}
+    return ['var(--k99n)',head,s>=75?'Refuel well and enjoy the rest of the day.':s>=55?`Keep the rest of the day easy${n>1?', no more training today,':''} and eat well.`:'You were running a bit low going in, so rest up, eat well and get to bed on time.']}
   const nm=planned?TNAME[p.type].replace(/^(Easy|Strength|Threshold|Speed|Other|Rest)/,m=>m.toLowerCase()):'';
   if(planned){if(s>=75)return ['var(--ok)',`Good to go for your ${nm}.`,'You\'re well recovered. Enjoy it.'];
     if(s>=55)return ['var(--warn)',`Do your ${nm}, but ease off a notch.`,'Hold the effort a bit below target and skip any extras today.'];
@@ -4484,30 +4484,30 @@ function correlations(){
   const DD=D(),LL=L(),T=targets();const keys=Object.keys(DD).sort();
   const g=()=>[[],[]];const c={sleep:g(),screen:g(),sun:g(),caf:g(),meal:g(),prot:g(),fast:g(),farm:g(),sit:g(),fam:g(),ready:g()};
   keys.forEach(k=>{const d=DD[k],n=nextDay(DD,k);const sh=sleepHours(d),sg=screenGap(d);
-    if(sh!=null&&isNum(d.energy))c.sleep[sh>=7?0:1].push(+d.energy);
-    if(sg!=null&&isNum(d.sleepQ))c.screen[sg>=60?0:1].push(+d.sleepQ);
-    if(n&&isNum(n.sleepQ)){
-      if(Array.isArray(d.habits)&&dayFilled(d))c.sun[has(d,'Saw sunrise')?0:1].push(+n.sleepQ);
-      const lc=lastCaffeineOf(d);if(lc!=null||(d.food||[]).length)c.caf[lc!=null&&lc>=14*60?1:0].push(+n.sleepQ);
-      const w=mealWindow(d),bed=tmin(n.bed);if(w&&bed!=null){let gap=bed-w.last;if(gap<-600)gap+=1440;c.meal[gap<120?1:0].push(+n.sleepQ)}}
-    if(n&&isNum(n.energy)&&(d.food||[]).length)c.prot[foodTotals(d).protein>=nutTarget('protein',dayTypeFor(k)).lo?0:1].push(+n.energy);
-    {const fh=fastHours(DD,k);if(fh!=null&&isNum(d.energy))c.fast[fh>=T.fastH?0:1].push(+d.energy)}
+    if(sh!=null&&isNum(k99F(d)))c.sleep[sh>=7?0:1].push(k99F(d));
+    if(sg!=null&&isNum(k99F(d)))c.screen[sg>=60?0:1].push(k99F(d));
+    if(n&&isNum(k99F(n))){
+      if(Array.isArray(d.habits)&&dayFilled(d))c.sun[has(d,'Saw sunrise')?0:1].push(k99F(n));
+      const lc=lastCaffeineOf(d);if(lc!=null||(d.food||[]).length)c.caf[lc!=null&&lc>=14*60?1:0].push(k99F(n));
+      const w=mealWindow(d),bed=tmin(n.bed);if(w&&bed!=null){let gap=bed-w.last;if(gap<-600)gap+=1440;c.meal[gap<120?1:0].push(k99F(n))}}
+    if(n&&isNum(k99F(n))&&(d.food||[]).length)c.prot[foodTotals(d).protein>=nutTarget('protein',dayTypeFor(k)).lo?0:1].push(k99F(n));
+    {const fh=fastHours(DD,k);if(fh!=null&&isNum(k99F(d)))c.fast[fh>=T.fastH?0:1].push(k99F(d))}
     if(n&&isNum(d.farm)&&isNum(n.sore)){if(d.farm>=3)c.farm[0].push(+n.sore);else if(d.farm<=1)c.farm[1].push(+n.sore)}
     if(n&&(isNum(d.deskHrs)||isNum(d.carHrs))){const r=readiness(n);if(r!=null)c.sit[(+d.deskHrs||0)+(+d.carHrs||0)>=4?1:0].push(r)}
-    if(n&&isNum(d.familyHrs)&&isNum(n.mood))c.fam[d.familyHrs>=1?0:1].push(+n.mood);
+    if(n&&isNum(d.familyHrs)&&isNum(k99F(n)))c.fam[d.familyHrs>=1?0:1].push(k99F(n));
     const r=readiness(d),l=LL[k];if(r!=null&&l)c.ready[r>=75?0:1].push(l.status==='done'?100:l.status==='partial'?50:0);
   });
   const i0=v=>v.toFixed(0);
-  return compareRow('Energy after 7 h+ in bed vs less','7 h+',c.sleep[0],'Under 7 h',c.sleep[1],'/5',true)+
-   compareRow('Sleep quality when screens go off 60+ min before bed','60+ min',c.screen[0],'Less',c.screen[1],'/5',true)+
-   compareRow('Sleep quality the night after seeing the sunrise','Saw sunrise',c.sun[0],'Didn\'t',c.sun[1],'/5',true)+
-   compareRow('Sleep quality after caffeine past 2 pm','Before 2 pm / none',c.caf[0],'After 2 pm',c.caf[1],'/5',true)+
-   compareRow('Sleep quality after eating within 2 h of bed','2 h+ gap',c.meal[0],'Late meal',c.meal[1],'/5',true)+
-   compareRow('Next-day energy after hitting your protein target','Hit',c.prot[0],'Missed',c.prot[1],'/5',true)+
-   compareRow('Energy after reaching your overnight fast target','Target met',c.fast[0],'Shorter',c.fast[1],'/5',true)+
+  return compareRow('How you feel after 7 h+ in bed vs less','7 h+',c.sleep[0],'Under 7 h',c.sleep[1],'/5',true)+
+   compareRow('How you feel when screens go off 60+ min before bed','60+ min',c.screen[0],'Less',c.screen[1],'/5',true)+
+   compareRow('How you feel the morning after seeing the sunrise','Saw sunrise',c.sun[0],'Didn\'t',c.sun[1],'/5',true)+
+   compareRow('How you feel the morning after caffeine past 2 pm','Before 2 pm / none',c.caf[0],'After 2 pm',c.caf[1],'/5',true)+
+   compareRow('How you feel the morning after eating within 2 h of bed','2 h+ gap',c.meal[0],'Late meal',c.meal[1],'/5',true)+
+   compareRow('How you feel the next day after hitting your protein target','Hit',c.prot[0],'Missed',c.prot[1],'/5',true)+
+   compareRow('How you feel after reaching your overnight fast target','Target met',c.fast[0],'Shorter',c.fast[1],'/5',true)+
    compareRow('Next-day soreness after heavy farm days','Heavy days',c.farm[0],'Light / rest',c.farm[1],'/5',false)+
    compareRow('Next-day charge after 4 h+ sitting (desk + car)','Under 4 h',c.sit[0],'4 h+',c.sit[1],'',true,i0)+
-   compareRow('Next-morning mood after 1 h+ quality family time','1 h+',c.fam[0],'Less',c.fam[1],'/5',true)+
+   compareRow('How you feel the next morning after 1 h+ family time','1 h+',c.fam[0],'Less',c.fam[1],'/5',true)+
    compareRow('Sessions done when charge is 75+','Charge 75+',c.ready[0],'Under 75',c.ready[1],'%',true,i0);
 }
 function injuryAnalysis(){
@@ -4535,7 +4535,7 @@ function sleepTimingChart(now){
   let bars='',beds=[],wakes=[];
   for(let i=N-1;i>=0;i--){const d=addD(now,-i),dd=DD[iso(d)],x=l+(N-1-i)*bw;const b0=tmin(dd&&dd.bed),w0=tmin(dd&&dd.wake);
     if(b0!=null&&w0!=null){const bb=norm(b0),ww=norm(w0)<=bb?norm(w0)+1440:norm(w0);const q=isNum(dd.sleepQ)?dd.sleepQ:3;
-      bars+=`<rect x="${x+1.5}" y="${Y(Math.max(bb,y0))}" width="${bw-3}" height="${Math.max(2,Y(Math.min(ww,y1))-Y(Math.max(bb,y0)))}" rx="2" style="fill:var(--x);opacity:${.35+q*.13}"/>`;beds.push(bb);wakes.push(ww);
+      bars+=`<rect x="${x+1.5}" y="${Y(Math.max(bb,y0))}" width="${bw-3}" height="${Math.max(2,Y(Math.min(ww,y1))-Y(Math.max(bb,y0)))}" rx="2" style="fill:var(--k-violet);opacity:${.35+q*.13}"/>`;beds.push(bb);wakes.push(ww);
       const sg=screenGap(dd);if(sg!=null){const so=bb-sg;bars+=`<line x1="${x+2}" x2="${x+bw-2}" y1="${Y(Math.max(so,y0))}" y2="${Y(Math.max(so,y0))}" style="stroke:var(--fg);opacity:.75;stroke-width:2"/>`}}
     if(i%7===0)bars+=`<text class="ax" x="${i?x+bw/2:W-2}" y="${H-6}" text-anchor="${i?'middle':'end'}">${short(d)}</text>`}
   const sd=a=>{if(a.length<3)return null;const m=avg(a);return Math.sqrt(avg(a.map(v=>(v-m)**2)))};
@@ -4575,8 +4575,8 @@ function nutritionPanels(now){
   const f7=fasts.slice(-7).map(p=>p.y),win=[];for(let i=0;i<14;i++){const w=mealWindow(DD[iso(addD(now,-i))]);if(w)win.push(w.last-w.first)}
   const dtc={rest:0,training:0,match:0};logged.forEach(v=>dtc[v.dt]++);
   return `<div class="tests"><div><b class="num">${Math.round(hit('protein')/logged.length*100)}%</b><small>Days protein on target</small></div><div><b class="num">${Math.round(hit('carbs')/logged.length*100)}%</b><small>Days under the net-carb cap</small></div><div><b class="num" style="color:${f7.length&&avg(f7)>=T.fastH?'var(--ok)':'var(--warn)'}">${f7.length?avg(f7).toFixed(1)+'h':'-'}</b><small>Avg overnight fast, 7 days</small></div></div>
-   <div class="label">Calories per day vs that day's target (white tick; paler = off target) · ${dtc.training} training, ${dtc.rest} rest${dtc.match?`, ${dtc.match} match`:''} days</div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Calories per day">${g}${bars}</svg>
-   <div class="label">Days on target, last 28 days</div><small class="ds" style="display:block;font-size:11px;margin:2px 0 6px">On target means within 10% of the day's figure. Protein counts from 90% up, carbs up to 10% over.</small><div class="bars">${NUTS.filter(n=>n.macro).map(n=>{const p=Math.round(hit(n.k)/logged.length*100);return `<div class="bar" style="--c:${({kcal:'var(--o)',protein:'var(--s)',carbs:'var(--e)',fat:'var(--x)',fibre:'var(--farm)'})[n.k]||'var(--k-blue)'}"><span>${n.l}</span><div class="tr"><div class="fl" style="width:${p}%"></div></div><span class="pct num">${p}%</span></div>`}).join('')}</div>
+   <div class="label">Calories per day against target · ${dtc.training} training, ${dtc.rest} rest${dtc.match?`, ${dtc.match} match`:''} days</div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Calories per day">${g}${bars}</svg>
+   <div class="label">Days on target, last 28 days</div><small class="ds" style="display:block;font-size:11px;margin:2px 0 6px">On target means within 10% of the day's figure. Protein counts from 90% up, carbs up to 10% over.</small><div class="bars">${NUTS.filter(n=>n.macro).map(n=>{const p=Math.round(hit(n.k)/logged.length*100);return `<div class="bar" style="--c:${({kcal:'var(--k-sky)',protein:'var(--k-pink)',carbs:'var(--k-green)',fat:'var(--k-blue)',fibre:'var(--farm)'})[n.k]||'var(--k-blue)'}"><span>${n.l}</span><div class="tr"><div class="fl" style="width:${p}%"></div></div><span class="pct num">${p}%</span></div>`}).join('')}</div>
    <div class="label">Protein per day (g) · 175-180 target</div>${lineChart(prot,{pad:10,fmtY:v=>Math.round(v),color:'var(--s)',h:120})}
    <div class="label">Vitamins &amp; minerals, average vs target · biggest gaps first</div>${withMic.length?`<div class="bars">${gaps.map(x=>`<div class="bar" style="--c:${SC[x.st]}"><span>${x.n.l}</span><div class="tr"><div class="fl" style="width:${Math.min(100,x.pct)}%"></div></div><span class="pct num">${Math.round(x.pct)}%</span></div>`).join('')}</div>`:'<div class="hint">Use the diary or photos to get vitamin and mineral estimates.</div>'}
    <div class="label">Different plants per week · target ${PLANTS_WEEK}</div><div class="bars">${wk.map(w=>`<div class="bar" style="--c:${w.n>=PLANTS_WEEK?'var(--ok)':w.n>=20?'var(--warn)':'var(--bad)'}"><span>wk of ${w.lab}</span><div class="tr"><div class="fl" style="width:${Math.min(100,w.n/PLANTS_WEEK*100)}%"></div></div><span class="pct num">${w.n}</span></div>`).join('')}</div>
@@ -4654,7 +4654,7 @@ function viewReports(){
   const W=(title,hint,body)=>`<section class="panel"><h3>${title}</h3>${hint?`<div class="hint">${hint}</div>`:''}${body}</section>`;
   return toggle+tiles+planStickHTML()+
    `<div class="sect">Load</div>`+
-   W(`Training load vs ${WORK.toLowerCase()}`,`Bars: minutes × effort per week, by session type (club and extra sessions in teal). Dashed line: hours of ${WORK.toLowerCase()}.`,weeklyChart(wkNow)+`<div class="legend">${['S','E','H','T','X','O'].map(k=>`<span style="--c:var(${TVAR[k]})"><i></i>${TNAME[k]}</span>`).join('')}<span style="--c:var(--farm)"><i></i>${WORK} hours</span></div>`)+
+   W(`Training load vs ${WORK.toLowerCase()}`,`Bars: how hard each week was, by session type. Dashed line: hours of ${WORK.toLowerCase()}.`,weeklyChart(wkNow)+`<div class="legend">${['S','E','H','T','X','O'].map(k=>`<span style="--c:var(${TVAR[k]})"><i></i>${TNAME[k]}</span>`).join('')}<span style="--c:var(--farm)"><i></i>${WORK} hours</span></div>`)+
    W('How you spend your days','Average hours per day, by week, including sleep and training.',timeUseChart(now))+
    W('Plan completion','',cbars+(swaps?`<div class="hint">${swaps} Friday threshold run${swaps>1?'s':''} swapped for a class.</div>`:''))+
    `<div class="sect">Sleep &amp; recovery</div>`+
@@ -6166,7 +6166,7 @@ viewBody=function(){
     <div class="bm2sum"><span style="--c:${BM2_C.neg}">${n('neg')} ${BM_W.neg.toLowerCase()}</span><span style="--c:${BM2_C.light}">${n('light')} ${BM_W.light.toLowerCase()}</span><span style="--c:${BM2_C.ok}">${n('ok')} ${BM_W.ok.toLowerCase()}</span></div>
     <div class="bm2figs">${bm2Fig(BM2_F,col,'Front',dim)}${bm2Fig(BM2_B,col,'Back',dim)}</div>${card}${short}</section>
     <details class="panel bm2list" ${bmS.listOpen?'open':''}><summary><h3>${bmS.lvl===1?'All areas':'All muscles'}</h3><small>weakest first</small></summary>${list}${untag}</details>
-    <details class="panel bm2more"><summary><h3>Charge</h3><small>push, pull, front, back</small></summary>${bal}${single}</details>
+    <details class="panel bm2more"><summary><h3>Balance</h3><small>push, pull, front, back</small></summary>${bal}${single}</details>
     <details class="panel bm2more"><summary><h3>Movement patterns</h3><small>times a week</small></summary>${pats}</details>
     <details class="panel bm2more"><summary><h3>Judged on</h3><small>all-round plus ${goals.length?goals.map(g=>BM_G[g].l).join(', '):'nothing else'}</small></summary><div class="bmgoals">${Object.entries(BM_G).map(([k,g])=>`<button type="button" data-bmgoal="${k}" aria-pressed="${goals.includes(k)}">${g.l}</button>`).join('')}</div></details>
     ${sampleMode?'':`<div class="bm2ex"><button type="button" class="linkbtn" id="sampleBtn">See an example</button></div>`}`};
@@ -7203,7 +7203,7 @@ function howSheet(){const sx=p3Sex();const col=sx==='f'?1:0;const who=sx==='f'?'
   p1Sheet(`<div class="kshead"><div><h2>How we work it out</h2><small class="ds">Where your food targets come from</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
   ${team?`<div class="hwnote">Your targets are set by <b>${esc(team)}</b>. The method below is how Keel sets them for everyone else, and the reference values still apply.</div>`:''}
   <section class="hw"><h3>Calories</h3><p>Keel starts from the energy your body burns at rest, using your age, sex, height and weight, then adds your daily activity, including the work you do. That gives a rest day figure.</p>
-  <p>Training days add what a session costs, and match days add a bit more again. For fat loss Keel takes off about 300-500 kcal a day; for putting on muscle it adds about 200-400 kcal.</p>
+  <p>Training days and match days add what the session or match costs. For fat loss Keel takes off about 300-500 kcal a day; for putting on muscle it adds about 200-400 kcal.</p>
   <div class="hwt"><div><b class="num">${R.kcal.toLocaleString('en-IE')}</b><small>Rest day</small></div><div><b class="num">${T.kcal.toLocaleString('en-IE')}</b><small>Training day</small></div><div><b class="num">${M.kcal.toLocaleString('en-IE')}</b><small>Match day</small></div></div>
   <p class="ds">On track means within 10% of the day's figure. Calorie counts from food photos and labels are rarely closer than that.</p></section>
   <section class="hw"><h3>Protein, carbs and fat</h3><p><b>Protein:</b> 1.6-2.2 g per kg of body weight, the range sports nutrition bodies use for people who train. It's the same every day, as repair goes on whether you train or not. Counts as on track from 90% up.</p>
@@ -7667,9 +7667,9 @@ p1ReadHTML=function(k){let h=_p3GRead.apply(this,arguments);try{if(!h||h.include
   if(!G.norm||G.today==null)return h;const diff=Math.round((G.today-G.norm)/G.norm*100);
   const small=`Koach · Charge ${Math.round(G.today)}, ${diff<0?Math.abs(diff)+'% under':diff>0?diff+'% over':'right on'} your norm`;
   const early=G.stage==='early';const pct=early?`${G.tmrLo} to ${Math.max(G.tmrLo+1,G.tmrHi)}%`:`${G.tmr}%`;
-  const head=!G.top.length?null:diff<0?`Get ${pct} back by tomorrow.`:`Worth another ${pct} tomorrow.`;
+  const head=!G.top.length?null:`${G.top[0].L.act()} and you start tomorrow fresher.`;
   h=h.replace(/(<span class="p1rht"><small>)[\s\S]*?(<\/small>)/,`$1${esc(small)}$2`);if(head)h=h.replace(/(<span class="p1rht"><small>[\s\S]*?<\/small><b>)[\s\S]*?(<\/b>)/,`$1${esc(head)}${early?' <span class="p3gearly">Early</span>':''}$2`);
-  const late=new Date().getHours()>=14;const li=G.top.filter(x=>!(late&&x.L.id==='nocaf')).map(x=>`<li class="p3gli"><span><b>${esc(x.L.act())}.</b> ${early?`Worth ${Math.max(1,Math.round(x.shLo))} to ${Math.max(2,Math.round(x.shHi))}%`:`Worth ${Math.max(1,Math.round(x.share))}%`} (${x.na} ${x.L.why} against ${x.nb} without${early?', getting surer':''}).</span></li>`).join('')
+  const late=new Date().getHours()>=14;const li=G.top.filter(x=>!(late&&x.L.id==='nocaf')).map(x=>`<li class="p3gli"><span><b>${esc(x.L.act())}.</b> Your Charge is higher after it (${x.na} ${x.L.why} against ${x.nb} without${early?', getting surer':''}).</span></li>`).join('')
     +G.locked.map(x=>`<li class="p3gli p3glock"><span><b>${esc(x.L.act())}.</b> ${x.need} more day${x.need===1?'':'s'} either way and Keel can call it.</span></li>`).join('');
   const y=G.rows[G.rows.length-2];const why=(G.today<G.norm&&y)?(()=>{const bits=[];const d=D()[k]||{};const sh=sleepHours(d);if(sh!=null&&kqSleepWord(sh)==='a short night')bits.push(`a short night (${kqSleepFmt(sh)})`);if(y.hard)bits.push('a hard day yesterday');if(y.drinks>=2)bits.push('a few drinks');if(y.mind>=4)bits.push('a heavy work day');
     const good=G.rows.filter(r=>r.sleep!=null&&r.sleep>=7&&r.bal!=null&&r.k!==k&&(y.load==null||Math.abs((G.rows[G.rows.indexOf(r)-1]||{}).load-y.load)<=y.load*.35+50)).map(r=>r.bal);
@@ -9290,7 +9290,7 @@ function kqPlanMsg(){const t=iso(todayDate());
   const nl=k>=t?kqNigLine(k,pl&&pl.type):'';
   let head,body=note;
   if(k>=t||(!done&&kqAdded(k).length)){const R=kqDayRead(k);head=R.head;body=R.body}
-  else if(done){head=l.status==='partial'?'Part done.':'Session done.';if(!body&&dd&&readiness(dd)!=null){const v=rVerdict(readiness(dd),dd);body=v[2]||''}if(!body)body='Nice work. Eat well and get to bed on time.'}
+  else if(done){head=l.status==='partial'?'Part done.':'Session done.';if(!body)body=k99NextUp(k)}
   else if(!pl||pl.pre){head=isT?'Nothing planned today.':'Nothing planned.';}
   else if(pl.type==='R'){head=isT?'Rest day.':`Rest${when?' '+when:''}.`;if(!body)body='A walk or 10 minutes of mobility is plenty.'}
   else if(planSkipped(k)){head=isT?'Day off training.':'Skipped.';body='Easy walk if you feel like it, eat well and get to bed on time. The plan picks up tomorrow.'}
@@ -10463,7 +10463,7 @@ kqSugPill=(function(old){return function(){old.apply(this,arguments);try{const m
   if(!e){if(ex)ex.remove();return}if(ex)return;const w=`${e.side?e.side.toLowerCase()+' ':''}${kqAreaWord(e.area)}`;host.insertAdjacentHTML('beforeend',`<button type="button" class="kqsugp kqinjp" data-kqinjq><i></i>Koach has a question about your ${esc(w)} ›</button>`)}catch(err){}}})(kqSugPill);
 // ---- Patterns: Injuries card, injury page, old injuries ----
 function kqInjCard(){const L0=kqInj();const rows=L0.map(x=>{const ep=kqInjEps(x.id);const last=ep[ep.length-1];return `<button type="button" class="kqinjr" data-kqinjopen="${x.id}"><span><b>${esc((x.side?x.side+' ':'')+kqAreaWord(x.area))}</b><small>${esc(KQKIND[x.kind][0])}</small></span><span class="kqinjn"><b class="num">${ep.length}</b><small>${ep.length===1?'time':'times'}${last?' · last '+fmtD(parse(last.start),{month:'short',year:'2-digit'}):''}</small></span><i>›</i></button>`}).join('');
-  return `<section class="card kqinj"><div class="kqinjh"><h2>Injuries</h2><button type="button" class="pmPill" data-kqinjold>+ Old injury</button></div>${rows||'<p class="ds" style="margin:6px 0 4px">Nothing logged yet. Add any old injuries so Koach can spot patterns from the start.</p>'}</section>`}
+  return `<section class="card kqinj"><div class="kqinjh"><h2>Injuries</h2><button type="button" class="pmPill" data-kqinjold>+ Old injury</button></div>${rows||k99NigRows()||'<p class="ds" style="margin:6px 0 4px">Nothing logged yet. Add any old injuries so Koach can spot patterns from the start.</p>'}</section>`}
 function kqInjPage(id){const x=kqInj().find(y=>y.id===id);if(!x)return;const ep=kqInjEps(x.id);const p=kqBestPattern(x);const w=`${x.side?x.side+' ':''}${kqAreaWord(x.area)}`;const wide=x.kind==='knock'?null:(()=>{for(const [l,lab] of [['kind',`All your ${KQKIND[x.kind][1].toLowerCase()}`],['body','Everything you\'ve had, bar knocks']]){if(p&&l===p.level)continue;const q=kqPattern(kqLevelEps(l,x));if(q&&q.facts.length&&(!p||q.n>p.n))return {...q,label:lab}}return null})();const blk=q=>`<div class="kqinjpat"><span class="ds">${esc(q.label)} · ${q.n} run-ups compared</span>${q.facts.map(f=>`<div class="kqinjf"><span><b>${esc(f.l)}</b>${q.last&&q.last.off[f.f]?`<small class="kqinjfd">Last time: ${esc(q.last.off[f.f])}</small>`:''}</span><small>${f.n} of ${q.n}</small></div>`).join('')}</div>`;
   const tl=`<div class="kqinjtl">${ep.map(e=>`<div><i></i><b>${fmtD(parse(e.start),{day:e.old?undefined:'numeric',month:'short',year:'numeric'})}</b><small>${e.old?'Before Keel':e.end&&e.end!==e.start?Math.round((parse(e.end)-parse(e.start))/DAY)+1+' days':'1 day'}</small></div>`).join('')}</div>`;
   const pat=x.kind==='knock'?'<p class="ds">Knocks come from contact, not from sleep or food, so they stay out of the run-up patterns.</p>':p?`${blk(p)}${wide?blk(wide):''}<p class="ds" style="font-size:13px">${p.n<3?'Possible links: only '+p.n+' times so far, so it firms up as you log more.':'Seen most times. Worth acting on.'}</p>`:'<p class="ds">Koach needs two run-ups with a few days logged in each before he can show a pattern. Old injuries from before Keel count in the history but have no run-up.</p>';
@@ -10538,4 +10538,29 @@ function k99DayTot(d){const tot={};((d||{}).blocks||[]).forEach(b=>{const id=p3P
 p3YdaySum=function(yk){const e=Object.entries(k99DayTot(D()[yk])).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!e.length)return '';
   return e.map(([id,n])=>{const t=P3PTY.find(x=>x[0]===id);return t?`<span><i style="background:${t[3]}"></i>${t[1]} ${Math.round(n*2)/2} h</span>`:''}).join('')};
 p3PaintTot=(function(old){return function(){const t=old();const s=P3PNT;if(!s||!s.was)return t;K99ONE.forEach(([f,id])=>{const w=s.was[f];if(w&&w[0]!=null&&kqPntN(s,[id])===w[1]&&t[id])t[id]=+w[0]});return t}})(p3PaintTot);
+// 8. Good news never sits in an amber "watch it" box: a neutral card with a small Keel tick
+(function(){const st=document.createElement('style');st.textContent=`:root{--k99n:var(--line,#363B41)}.rpill[style*="--k99n"] span b::before,.cisum[style*="--k99n"] b:first-child::before{content:'✓ ';color:var(--fade-blue,#8C98FF)}`;document.head.appendChild(st)})();
+// 14. Patterns > Injuries lists the niggles you've logged (with a nudge to say if it's an injury) rather than "Nothing logged yet"
+function k99NigRows(){let by={};try{by=kqNigDays()}catch(e){return ''}const cut=iso(addD(todayDate(),-56));
+  const rows=Object.entries(by).map(([key,ds])=>{const [area,side]=key.split('|');const last=ds[ds.length-1];return {area,side,last,n:ds.length}}).filter(x=>x.last>=cut).sort((a,b)=>b.last.localeCompare(a.last));
+  if(!rows.length)return '';return rows.map(x=>`<div class="kqinjr k99nig"><span><b>${esc((x.side?x.side+' ':'')+kqAreaWord(x.area))}</b><small>Niggle · last ${fmtD(parse(x.last),{day:'numeric',month:'short'})}</small></span><span class="kqinjn"><b class="num">${x.n}</b><small>${x.n===1?'day':'days'}</small></span></div>`).join('')+'<p class="ds" style="margin:6px 0 4px">If one of these is an injury, add it with + Old injury so Koach tracks it.</p>'}
+// 19. Move your plan: when tomorrow is already Monday, don't also offer the Monday after
+p3MoveOpen=(function(old){return function(){const r=old.apply(this,arguments);try{const t=todayDate();if(addD(t,1).getDay()===1){const lim=iso(addD(t,7));document.querySelectorAll('#p1Host [data-p3first]').forEach(b=>{if(b.dataset.p3first>lim)b.remove()})}}catch(e){}return r}})(p3MoveOpen);
+// 16. Patterns compare How you feel (the five faces), falling back to the old energy, mood and sleep answers on older days
+function k99F(d){if(!d)return null;if(isNum(d.feel))return +d.feel;const v=[d.energy,d.mood,d.sleepQ].filter(isNum).map(Number);return v.length?Math.round(v.reduce((a,x)=>a+x,0)/v.length*10)/10:null}
+// 6. Today fills the screen down to the bottom bar: the Keel circle, row and tiles share the space, no empty photo strip
+(function(){const st=document.createElement('style');st.textContent=`main.view:has(> .pmRings){display:flex;flex-direction:column;min-height:calc(100dvh - 52px - 65px - env(safe-area-inset-bottom,0px) - 14px)}main.view:has(> .pmRings) > .pmRings{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px}`;document.head.appendChild(st)})();
+// 9 and 21. My food: one back arrow (to Meal plan) and one name; the add bar matches Food's: camera, mic, type
+kitchenHTML=(function(old){return function(){let h=old.apply(this,arguments);
+  h=h.replace('<h2>Your food</h2><div class="sub">What you have in</div>','<h2>What you have in</h2>').replace('<h2>Your food</h2>','<h2>What you have in</h2>');
+  h=h.replace(/(<button type="button" class="p3kbtn kqmicb" id="p3kType"[\s\S]*?<\/button>)/,`$1<button type="button" class="p3kbtn" id="k99Type" aria-label="Type what you have in">${ico('keyboard')}</button>`);return h}})(kitchenHTML);
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#k99Type')))return;kState.open=true;render();setTimeout(()=>{const t=document.getElementById('k-say');if(t)t.focus()},60)});
+render=(function(old){return function(){const r=old.apply(this,arguments);try{if(location.hash==='#food'&&fView==='kitchen'){const sub=document.querySelector('main .pmSub.kqbackp[data-fview="plan"]');const bar=document.querySelector('main .pmBackBar');
+  if(sub&&bar){sub.remove();const b=bar.querySelector('button');if(b){b.removeAttribute('data-pmgo');b.setAttribute('data-fview','plan');b.setAttribute('aria-label','Back to Meal plan')}const t=bar.querySelector('b');if(t)t.textContent='My food';}}document.body.toggleAttribute('data-k99kit',location.hash==='#food'&&fView==='kitchen')}catch(e){}return r}})(render);
+(function(){const st=document.createElement('style');st.textContent=`html[data-look] body main#app article.card.p3kit div.p3ka.p3ka{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}html[data-look] body main#app article.card.p3kit div.p3ka.p3ka>*{width:auto!important;min-width:0!important;grid-column:auto!important}html[data-look] body main .p3kit .p3ka .p3kbtn span:not(.ki){display:none}html[data-look] body[data-k99kit] main#app.view nav.p1nav.p3navc.p3navc{display:none!important}`;document.head.appendChild(st)})();
+// 12. Recover > Already did something?: calm neutral tiles and icons, each kind's colour only as a thin line at the bottom
+(function(){const st=document.createElement('style');st.textContent=`html[data-look] main#app .rqgrid > button[data-rpick]{background:var(--surface,#15171E)!important;border:1px solid var(--line,#262935)!important;border-bottom:2px solid var(--rc,var(--line))!important;color:var(--fg,inherit)!important;box-shadow:none!important}html[data-look] main#app .rqgrid > button[data-rpick] .ki,html[data-look] main#app .rqgrid > button[data-rpick] svg{color:var(--fg,currentColor)!important;stroke:currentColor}html[data-look] main#app .rqgrid > button[data-rpick][aria-pressed="true"],html[data-look] main#app .rqgrid > button[data-rpick].on{border-color:var(--rc)!important}`;document.head.appendChild(st)})();
+// 11. Plan's Koach talks about the plan (what's next), not the same line as Today
+function k99NextUp(k){try{for(let i=1;i<=7;i++){const d=addD(parse(k),i);const p=planFor(d);if(!p||p.pre)continue;if(p.type==='R')continue;const t=iso(todayDate());const dk=iso(d);
+  const when=dk===iso(addD(todayDate(),1))?'tomorrow':dk===t?'today':fmtD(d,{weekday:'long'});return `Next up: ${(TNAME[p.type]||'a session').toLowerCase().replace('hyrox','Hyrox')} ${when}.`}}catch(e){}return 'Nothing else planned this week.'}
 })();
