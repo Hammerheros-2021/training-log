@@ -509,3 +509,42 @@ Keel Staff
 7. Keel Staff: three Squad filters, sort in a small menu; player page Back top left, name once; four day labels only (no "Not training").
 8. Balance and Ready renamed to Charge everywhere.
 - Status: PUSHED 13 Dec 2026 (p123, staff c9r).
+
+## 99. Batch from the 13 Dec app review (Darren agreed 14 Dec: all 21, plus the 9 still open). Not built
+- Order: the numbers that disagree first, then the rest. Previews in light and dark before any push.
+1. Session: every lift starts at the last weight lifted (Plan log or session), else the planned load, never 0 kg (trap-bar deadlift, calf raise holding a dumbbell). Add a check to the journey walk that fails if a lift done before starts at 0.
+2. Bedtime: one sum (p3GBed, usual wake time less sleep need) used by the Keel sheet, Sleep sheet, Koach's read and Patterns. The Keel row's "Bed on time" uses the same figure.
+3. Week tile: one weekly Charge figure, same as Progress and Patterns. The big number (the week's blend) is dropped.
+4. Family hours (and every kind): read from the painted blocks everywhere (paint, Yesterday row, Checked in).
+5. Food Koach: "covered" only at target, else "11 g protein to go".
+6. Today: fill the empty photo strip above the bottom bar (fix 88 intent).
+7. Koach's read: plain words, no "Worth 15%" or "Worth 8%".
+8. Checked in: good news in a neutral card with a small Keel tick, not amber.
+9. My food add bar: camera, mic, third button, same as the Food log bar.
+10. Match day calories: see 100 (event fuelling); until then fix the sentence.
+11. Plan Day Koach: a line about the plan (what's next), not Today's line.
+12. Recover "Already did something?": neutral tiles, colour only as a thin line (fold into the Recover rework in 100).
+13. Progress: Food's macro colours on Days on target; Sleep timing bars violet, darker for better nights.
+14. Patterns Injuries card lists logged niggles (lower back 3 Dec).
+15. Body map muscle card back to "Balance: push, pull, front, back" (Darren 14 Dec).
+16. Overview > Patterns compares How you feel, not Energy and Sleep quality.
+17. Calories chart: "target tick", short title, detail behind the i.
+18. Export: 30 days picked by default.
+19. Move your plan: "Next Monday", or drop it when tomorrow is Monday.
+20. Keel Staff injury status (Darren 14 Dec): an injury is never a full stop. A 5/10 is Modify, not Unavailable: no running, other recovery, strength or bike instead. Where the player is in it matters: a new or inflamed injury stays off running; in a rehab phase and improving, a return-to-run step can be offered. Niall Dolan (calf 3) also Modify.
+21. Still open from earlier reviews, rolled in: Koach 6 v Squad 5 count; player page tabs off the edge; "Planned." with nothing under it; Made for today changes each open; "teal" in Activity line; Koach's read extra links; Checked in still lists Energy, Mood, Stress, Soreness; two back arrows on My food; "3150 kcal" and "2700" without commas.
+
+## 100. Darren's notes, 14 Dec morning (proposal stage, nothing built)
+Glitches (fix in the next batch):
+- Food: Next shop and Recipes buttons glitch; My food opens an old Meal plan page that shouldn't exist.
+- Progress keeps jumping to a Learn topic when tapped.
+- Big + sheet: Check in, Weigh in, Feeling unwell aren't centred.
+Proposals for Darren:
+- + sheet: Check in, Weigh in, Feeling unwell as proper tiles (the Keel row circles under the number aren't obvious as buttons), so + is the go-to place.
+- Sleep check-in: Woke in the night No / Once / A few times; if woken, "Awake for about" and "What kept you up" tags (mind racing, work, ate late, kids, animals or calving, toilet, too hot, pain, caffeine, alcohol, don't know). Slept = in bed less time awake. Late meal, caffeine and alcohol filled from the logs where we have them. Patterns link causes to sleep. Band fills awake time later.
+- Event fuelling: any event with a time (match, 5K, 10K, Hyrox) gets a fuelling timeline: day before, pre-event meal, small top-up, after. Early events (soon after waking) move the main pre-meal to the night before. Applies to ordinary sessions too: Koach and the meal plan follow the session time (Darren trains first thing, so lunch never fuels his session; code: meal plan note hard-codes lunch / pre-training).
+- Food Koach before the first meal: no "175 g still to go" at 6 am; a first-meal line instead.
+- Meal plan: on Log, a compressed one-line-per-day menu, tap to open and edit; Plan view labels Breakfast, Lunch, Dinner, Snack clearly; 3, 5 or 7 days; shopping list for the whole span as a Keel-branded PDF to share (WhatsApp). "Train 6:30 · fast 12 h" pill reworded or dropped.
+- Recipes: proper library with images, macros pre-filled, cook it then add it to a meal in one tap. Darren to pick: own Keel library vs paid API.
+- Recover: Learn as an icon up top; better flow; more sessions on every tab (more breathing types, mindfulness, Pilates incl. a calm bedtime Pilates, static stretching, movement); intensity tag so tough yoga isn't offered just before bed.
+- Mobility loop: classes and follow-alongs (yoga, Pilates) count on the Body map by area; Koach builds a tailored 10 to 20 min session from the areas missed over 1 to 2 weeks, rotating so everything is covered.
