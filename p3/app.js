@@ -9983,7 +9983,7 @@ function p8BedTarget(){let m=Math.round((p8Wake()-8*60-15)/15)*15;if(m<0)m+=1440
 function p8BedOk(t){const b=tmin(t);if(b==null)return null;const tg=p8BedTarget();let diff=b-tg;if(diff<-720)diff+=1440;if(diff>720)diff-=1440;return diff<=15}
 function p8Kind(k){const pl=planFor(parse(k));const add=(p3P2()[k]||[]).length>0;if(kqBig&&kqBig(k)&&kqNigStop&&kqNigStop(k))return 'niggle';if(add||(pl&&!pl.pre&&pl.type!=='R'&&!planSkipped(k)))return 'train';return 'rest'}
 function p8Build(k){const d=D()[k]||{};const kind=p8Kind(k);const dt=dayTypeFor(k);const it=[];const add=(id,l,max,got,hint)=>it.push({id,l,max,got:Math.max(0,Math.min(max,Math.round(got))),hint});
-  const t=foodTotals({food:d.food||[]});const pr=(nutTarget('protein',dt)||{});const pt=pr.lo||pr.t||150;
+  const t=foodTotals(Object.assign({date:k},d));const pr=(nutTarget('protein',dt)||{});const pt=pr.t||pr.lo||150;
   const meals=new Set((d.food||[]).filter(x=>!p3IsDrink(x)).map(x=>x.meal||'')).size;const f=p3Fluid(d);let wt=3;try{wt=p1WaterTarget(k).lo||3}catch(e){}
   const rec=k104Rec(d);const trained=kqTrainedOn(k);const walk=(d.extras||[]).some(x=>/walk|mobil|stretch|yoga|swim|spin|easy/i.test((x.kind||'')+' '+(x.desc||'')))||(+d.steps||0)>=8000;
   const nx=D()[iso(addD(parse(k),1))];const bed=nx?p8BedOk(nx.bed):null;const bt=fmtT(p8BedTarget());
