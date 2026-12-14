@@ -563,3 +563,11 @@ Proposals for Darren:
 3. Sleep check-in: Woke No/Once/More; if woken, the check-in gains ONE row, What happened (Darren 14 Dec: keep the check-in clean). It opens its own screen: say it (Koach fills it in) or tap Woke by (one pick), Kept awake by (one pick, incl. Nothing), Awake for (15, 30, 60, 120 min). All optional. Late food, coffee and drink are never asked; Koach reads them from the log. Slept = in bed less awake. Woke and fell-asleep answers now saved (they weren't). Patterns: What wakes you card (8 weeks) with Koach's line when late food or late coffee came before most broken nights.
 4. Food: meal plan Koach doesn't count protein to go before the first meal, or when the rest of today's plan covers it; training-day note follows the session time (early session: last night's dinner fuels it, breakfast refuels); settings pill reads "Training at 07:00 · 14 h overnight fast".
 - Checks: all pass bar the known list.
+
+## 102. Meal plan menu, labels, 3/5/7 days, shopping list PDF (Darren's 14 Dec notes, point 5)
+- Status: BUILT 14 Dec (p126), committed, NOT pushed. Built on top of 101.
+- Log: today's planned meals in one compact "Today's menu" inside the meals card: label and time, name on one line, Ate it; tap a meal to open macros, How to make it and Swap.
+- Plan: Next N days lists each meal on its own line under its label (Breakfast, Lunch, Before training, Snack, Dinner).
+- Plan length: 3, 5 or 7 days (switch under New plan; most people shop once a week). Shopping list cap raised to 80.
+- Shopping list: plain rows grouped by where they are in the shop (fruit and veg, meat and fish, dairy and eggs, bread and grains, cupboard), tick to strike off. "Share the list as a PDF": Keel-branded A4, grouped, tick boxes, dates; opens the phone's share sheet (WhatsApp etc.), downloads on a computer.
+- Old Recipes and Next shop buttons stay off (101) until the recipe library (103).
