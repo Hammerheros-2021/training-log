@@ -10613,4 +10613,5 @@ function k101FuelNote(meals,k){const set=meta.settings||{};let tt=null;try{tt=tm
   if(!before)return `Training day at ${fmtT(tt)}: last night’s dinner fuels it, ${after?String(after.slot||'the next meal').toLowerCase()+' refuels after':'eat well after'}.`;
   return `Training day at ${fmtT(tt)}: ${String(before.slot||'the meal before').toLowerCase()} fuels it${after?', '+String(after.slot||'the next meal').toLowerCase()+' refuels after':''}.`}
 planHTML=(function(old){return function(){let h=old.apply(this,arguments);try{const p=plan();(p&&p.days||[]).forEach(d=>{if(d.note&&/fuels the session\./.test(d.note)){const n=k101FuelNote(d.meals,d.date);h=h.split(esc(d.note)).join(esc(n)).split(d.note).join(n)}})}catch(e){}return h}})(planHTML);
+render=(function(old){return function(){const r=old.apply(this,arguments);try{const c=document.querySelector('main#app > .k101sw'),w=document.querySelector('main#app > .p3wk');if(c&&w&&w.nextElementSibling!==c)w.after(c)}catch(e){}return r}})(render);
 })();
