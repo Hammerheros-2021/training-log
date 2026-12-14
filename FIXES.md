@@ -609,3 +609,10 @@ Proposals for Darren:
 - Round 2 (Darren 20:33/20:54): rebuilt on the live Today. Fuelling is a bar closed by default (like Drinks): event, next step, start time; drops down to the timeline. Under the tiles on Today; beside Drinks on Food.
 - Events in: team players get the coach's fixtures (with start time) automatically; anyone can add one from the + button (new Event tile: what, day, start time; More opens the full Big day form) or tell Koach ("Match Sunday at 2" adds it). Coach's fixture wins on the same day.
 - Status now p132.
+
+## 106. Recover rework (Darren's 14 Dec notes)
+- Status: BUILT 14 Dec (p133), committed, NOT pushed.
+- Learn is a book icon top right of Recover; the Learn link at the bottom is gone.
+- "Right now" under the header: 3 sessions picked by time of day and how close bed is (last 2.5 h before bed: calm bedtime ones only).
+- Every session tagged Calm, Easy or Moderate, plus Bedtime where it suits bed. In the last 2.5 h before bed, Moderate and daytime ones fade with "Better earlier in the day".
+- New group Pilates & yoga (Yoga flow moved in). 11 new sessions: Steady breathing, Belly breathing, Energising breath; Mindfulness, Sleep wind-down, Pre-match focus; Morning mobility, Upper body stretch; Pilates core, Bedtime Pilates, Bedtime yoga. 24 in all (was 13).

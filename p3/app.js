@@ -1425,7 +1425,7 @@ async function rpLog(feel){const pr=PL.pr,mins=PL.mins;const k=iso(todayDate());
   const fields={recovery:(d.recovery||[]).concat([{kind:pr.name,min:mins,at:fmtT(now.getHours()*60+now.getMinutes()),feel:feel||null,prog:pr.id}])};if(habit&&HABITS.includes(habit))fields.habits=[...new Set((d.habits||[]).concat([habit]))];
   if(!sampleMode)persistDay(k,fields);rpClose();toast(`${pr.name} logged: ${mins} min`);render()}
 function viewRecover(){const k=iso(todayDate());let n=0,mins=0,feel=[];for(let i=0;i<7;i++){const x=D()[iso(addD(todayDate(),-i))];(x&&x.recovery||[]).forEach(r=>{n++;mins+=+r.min||0;if(r.feel)feel.push(+r.feel)})}
-  const cats=['Breathe','Mind','Move','Hot & cold'];
+  const cats=['Breathe','Mind','Move','Pilates & yoga','Hot & cold'];
   return `<section class="rhero"><div><h2>Recover</h2><p>Recovery is where your body adapts and your head clears. A few calm minutes lower stress, improve sleep and leave you more patient with the people around you.</p></div>
     <div class="rstats"><span><b class="num">${n}</b>sessions this week</span><span><b class="num">${mins}</b>minutes</span><span><b class="num">${feel.length?avg(feel).toFixed(1):'–'}</b>feel after, out of 5</span></div></section>
   ${typeof viewMobility==='function'?`<a class="rprog" href="#mobility" style="--rc:var(--k-green)"><span class="ric" aria-hidden="true">🧘</span><span class="rt"><b>Mobility follow-along</b><small>Made for today from your training and niggles</small></span><span class="rgo" aria-hidden="true">▶</span></a>`:''}
@@ -1608,7 +1608,7 @@ const LEARN=[
   ['For your head','Walking outdoors, especially in green spaces or by water, lifts mood and eases stress. Daylight early in the day helps you sleep.'],
   ['For recovery','An easy walk the day after a hard session gets blood moving and eases sore legs better than lying still.'],
   ['Try this week','Add a 10-minute walk after your biggest meal each day, and log it in Recover.']],q:['A short walk after meals mainly helps…',['Blood sugar','Grip strength','Flexibility'],0]},
- {id:'pilates',ic:'🤸',cat:'Movement',t:'Pilates and your core',s:[
+ {id:'pilates',ic:'🧘',cat:'Movement',t:'Pilates and your core',s:[
   ['What it is','Slow, controlled exercises for your deep core, hips and posture muscles, done with careful breathing.'],
   ['Why it helps','A strong, controlled core protects your back and helps you run, turn, kick and lift better.'],
   ['For field sports and runners','Better control around your hips and pelvis may take some strain off your hamstrings and groin, two of the most common problem areas in GAA and running.'],
@@ -1918,7 +1918,7 @@ function injuryBanner(){const j=activeInjury();if(!j)return '';const ld=j.load==
   const rehab=j.rehabFrom?` Rehab starts ${fmtD(parse(j.rehabFrom),{weekday:'short',day:'numeric',month:'short'})}.`:'';
   return `<div class="kinj"><span class="kpic">${ico('heart-pulse')}</span><div><b>Injury: ${esc(j.area)}${j.side&&j.side!=='Both'&&j.side!=='-'?' ('+esc(j.side.toLowerCase())+')':''}</b><small>${ld} until ${fmtD(j.end,{weekday:'short',day:'numeric',month:'short'})}.${rehab} ${j.load==='0'?'Swap sessions for walks, mobility and rehab.':j.load==='50'?'Keep sessions shorter and easier: roughly half the time and effort.':''}</small></div></div>`}
 // colours for recovery types
-const RCC={'Breathe':'var(--k-sky)','Mind':'var(--k-violet)','Move':'var(--k-green)','Hot & cold':'var(--k-amber)','Food':'var(--k-green)','Recovery':'var(--k-pink)','Lifestyle':'var(--k-amber)','Movement':'var(--k-sky)','Sleep':'var(--k-violet)'};
+const RCC={'Breathe':'var(--k-sky)','Mind':'var(--k-violet)','Move':'var(--k-green)','Pilates & yoga':'var(--k-pink)','Hot & cold':'var(--k-amber)','Food':'var(--k-green)','Recovery':'var(--k-pink)','Lifestyle':'var(--k-amber)','Movement':'var(--k-sky)','Sleep':'var(--k-violet)'};
 const RQC={'Walk':'var(--k-green)','Easy cycle':'var(--k-green)','Swim':'var(--k-sky)','Sea swim':'var(--k-sky)','Ice bath':'var(--k-sky)','Sauna':'var(--k-amber)','Hot tub':'var(--k-amber)','Loosen-out':'var(--k-green)','Stretch / yoga':'var(--k-violet)','Foam roll':'var(--k-pink)','Massage':'var(--k-pink)','Nap':'var(--k-violet)'};
 let CMPI=0;const CMPC=['var(--k-blue)','var(--k-green)','var(--k-pink)','var(--k-amber)','var(--k-violet)','var(--k-sky)','var(--k-clay)'];
 
@@ -10897,5 +10897,83 @@ voicePrompt=(function(old){return function(){const r=old.apply(this,arguments);r
 (function(){const st=document.createElement('style');st.textContent=`.k105bar .k105ri{width:28px;height:28px;flex:0 0 auto}.k105bar .k105ri svg{width:15px;height:15px}.k105bt{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left;line-height:1.2}.k105bt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k105bt small{font-size:12px;color:var(--muted,#9095A3);font-weight:400}
 html[data-look] main#app .k105bar .p7bar{display:flex;align-items:center;gap:10px}.k105bb{padding:4px 16px 8px}.k105bb .k105g:first-child{margin-top:4px}
 main#app > .k105bar{margin-top:10px}.k101lg:has([data-k106new]){grid-template-columns:repeat(4,1fr)!important;gap:8px!important}.k101lg:has([data-k106new]) .pmLt b{font-size:12.5px;line-height:1.2;text-align:center}.k106save{width:100%;justify-content:center;min-height:50px;font-size:16px!important;font-weight:600!important}.k106more{align-self:center}.k106tip{text-align:center;margin:0;font-size:13px}`;document.head.appendChild(st)})();
+
+
+// ================= 14 Dec (fix 106): Recover rework =================
+// Learn is an icon up top; "Right now" picks 3 sessions for the time of day and how close bed is; every session has an effort tag
+// (Calm, Easy, Moderate) and bedtime-friendly ones say so; tough ones are never offered in the last 2 hours before bed.
+// New sessions: coherent and belly breathing, energising breath, mindfulness, sleep wind-down, pre-match focus,
+// morning mobility, upper-body stretch, Pilates core, bedtime Pilates, bedtime yoga. Yoga flow moves to Pilates & yoga.
+(function(){const y=PROGS.find(p=>p.id==='yoga');if(y)y.cat='Pilates & yoga'})();
+PROGS.push(
+ {id:'coherent',ic:'🌊',name:'Steady breathing',cat:'Breathe',mind:'Evens out a racing head',body:'Settles your heart rhythm',
+  lens:[['3 min',3],['5 min',5],['10 min',10]],def:1,prep:['Sit or lie comfortably.','Breathe through your nose, slow and quiet.'],
+  intro:'Welcome to steady breathing. Breathe in for five and out for five, smooth and even, with no pauses. Six breaths a minute is a calm, steady rhythm for your body. I\'ll guide the first few, then tones keep the pace.',
+  steps:v=>BRS(v*60,[['in',5,'Breathe in'],['out',5,'Breathe out']])},
+ {id:'belly',ic:'🫁',name:'Belly breathing',cat:'Breathe',mind:'Lets the day go',body:'Relaxes your stomach and shoulders',
+  lens:[['3 min',3],['5 min',5],['8 min',8]],def:1,prep:['Lie on your back, one hand on your chest, one on your belly.','Let the belly hand rise, the chest hand stay still.'],
+  intro:'Welcome to belly breathing. Breathe in through your nose for four and feel your belly rise under your hand. Breathe out for six and let it fall. The longer breath out is what relaxes you. Let\'s begin.',
+  steps:v=>BRS(v*60,[['in',4,'Breathe in, belly rises'],['out',6,'Breathe out, belly falls']])},
+ {id:'wake',ic:'✨',name:'Energising breath',cat:'Breathe',mind:'Wakes you up without coffee',body:'Gets blood moving',
+  lens:[['2 min',2],['3 min',3],['5 min',5]],def:1,prep:['Sit tall or stand.','Not before bed, and not while driving or in water.','Stop and breathe normally if you feel light-headed.'],
+  intro:'Welcome to energising breath. Breathe in briskly through your nose for two, and out through your mouth for two, keeping it lively but relaxed. Every so often we\'ll slow down for a few calm breaths. Stop any time you feel light-headed.',
+  steps:v=>{const out=[];const n=Math.max(2,Math.round(v*60/60));for(let i=0;i<n;i++){out.push(...BRS(40,[['in',2,'Quick breath in'],['out',2,'Breathe out']]).map(x=>Object.assign(x,{round:i+1,of:n})));out.push({k:'out',s:20,t:'Slow breaths',c:'Breathe slowly and normally.',round:i+1,of:n})}return out}},
+ {id:'mindful',ic:'🥑',name:'Mindfulness',cat:'Mind',mind:'Quiet ten minutes for your head',body:'Lowers tension',
+  lens:[['5 min',5],['10 min',10],['15 min',15]],def:1,prep:['Sit somewhere quiet, back upright but relaxed.','Eyes closed or resting on the floor.'],
+  intro:'Welcome to mindfulness. We\'ll rest your attention on your breath. Your mind will wander, that\'s what minds do. Each time you notice, gently bring it back. That noticing is the whole practice.',
+  steps:v=>EVEN([['Settle','Notice where you are sitting and the weight of your body.'],['Breath','Feel the air at your nose, cool in, warm out.'],['Count','Count each breath out, one to ten, then start again.'],['Sounds','Let sounds come and go without naming them.'],['Thoughts','When a thought comes, notice it, then come back to the breath.'],['Whole body','Feel your whole body breathing.'],['Finish','Take three deeper breaths and open your eyes.']],v*60)},
+ {id:'winddown',ic:'🌙',name:'Sleep wind-down',cat:'Mind',mind:'Puts the day to bed',body:'Slows your breathing for sleep',
+  lens:[['5 min',5],['10 min',10],['15 min',15]],def:1,prep:['In bed, lights off, phone face down after you press start.','Headphones or low volume.'],
+  intro:'Welcome to your sleep wind-down. We\'ll slow your breathing, soften your body and let today go. If you fall asleep before the end, that\'s perfect.',
+  steps:v=>EVEN([['Slow down','Breathe in for four, out for six. Let your body sink into the bed.'],['Today','Think of one thing that went well today. Let it sit for a moment.'],['Tomorrow','Anything for tomorrow is written down or can wait. Let it go.'],['Face and jaw','Soften your forehead, eyes and jaw.'],['Shoulders and arms','Let your shoulders drop and your arms go heavy.'],['Legs','Let your legs go heavy and warm.'],['Drift','Just breathe. Nothing else to do.']],v*60)},
+ {id:'focus',ic:'🎯',name:'Pre-match focus',cat:'Mind',mind:'Calm and sharp before a game',body:'Settles the nerves in your stomach',
+  lens:[['5 min',5],['8 min',8]],def:0,prep:['A quiet spot: the car or a corner of the dressing room.','Before the warm-up.'],
+  intro:'Welcome to pre-match focus. A few slow breaths to settle, then you\'ll picture yourself playing well. Nerves are normal, they mean you\'re ready.',
+  steps:v=>EVEN([['Settle','Breathe in for four, out for six, three times.'],['Your first job','Picture your first few minutes: first touch, first tackle, first run. See it go well.'],['Your strengths','Think of two things you do well. See yourself doing them today.'],['Setbacks','Picture a mistake, then your next action straight after. Reset and go.'],['Energy','A few quicker breaths. Feel ready.']],v*60)},
+ {id:'morning',ic:'☀',name:'Morning mobility',cat:'Move',mind:'Starts the day right',body:'Loosens hips, back and ankles after sleep',
+  lens:[['5 min',5],['8 min',8],['12 min',12]],def:1,prep:['A bit of floor space.','Slow and easy: you\'re stiff first thing.'],
+  intro:'Welcome to morning mobility. Easy movements to wake up your hips, back and ankles. Move with your breath and keep it gentle.',
+  steps:v=>EVEN([['Cat-cow','On hands and knees, round your back up, then let it sink. Move with your breath.'],['World\'s greatest stretch, right','Lunge, right hand down, twist and reach up.'],['World\'s greatest stretch, left','Lunge, left hand down, twist and reach up.'],['Hip circles','Hands on hips, big slow circles each way.'],['Deep squat hold','Sink into a squat, elbows pushing knees out.'],['Thoracic rotations','On hands and knees, hand behind your head, rotate up. Switch halfway.'],['Ankle rocks','Half-kneeling, push your front knee over your toes. Switch halfway.'],['Arm circles','Big slow circles back, then forward.']],v*60)},
+ {id:'upper',ic:'💆',name:'Upper body stretch',cat:'Move',mind:'Lets go of a long day\'s tension',body:'Neck, shoulders, chest and back',
+  lens:[['5 min',5],['8 min',8],['10 min',10]],def:1,prep:['Sit or stand.','Mild tension, never pain. Hold and breathe.'],
+  intro:'Welcome to your upper body stretch. We\'ll hold stretches for your neck, shoulders, chest and back. Ease into each one, then breathe slowly and let it relax a little more each breath out.',
+  steps:v=>EVEN([['Neck side stretch','Ear towards your shoulder, opposite hand reaching down. Switch halfway.'],['Upper back','Hug yourself, round your back and breathe into it.'],['Chest, doorway','Forearm on a door frame, step through gently. Switch halfway.'],['Cross-body shoulder','Pull one arm across your chest. Switch halfway.'],['Triceps','Hand down your back, gentle push on the elbow. Switch halfway.'],['Seated twist','Sit tall, turn to one side, hand on the opposite knee. Switch halfway.'],['Child\'s pose, side reach','Kneel, sit back, walk your hands to one side. Switch halfway.']],v*60)},
+ {id:'pilates',ic:'🧘',name:'Pilates core',cat:'Pilates & yoga',mind:'Focus on control, not speed',body:'Deep core, glutes and back strength',
+  lens:[['10 min',10],['15 min',15],['20 min',20]],def:1,prep:['A mat.','Slow and controlled. Breathe out on the effort.','Lower back stays heavy on the mat.'],
+  intro:'Welcome to Pilates core. Slow, controlled moves for your deep core, glutes and back. Breathe out on the hard part of each move and keep your lower back heavy on the mat.',
+  steps:v=>EVEN([['Set up','On your back, knees bent. Breathe out and gently draw your belly in.'],['Pelvic curl','Peel your spine up one bone at a time, then roll down.'],['Hundred, knees bent','Head up, arms pumping, breathe in for five, out for five.'],['Toe taps','Knees over hips, lower one foot to tap the floor, then the other.'],['Single-leg stretch','Head up, pull one knee in, the other leg long. Switch smoothly.'],['Dead bug','Opposite arm and leg lower slowly, back stays flat.'],['Side-lying leg lift','Lift the top leg slowly, toes forward. Switch halfway.'],['Clam','On your side, knees bent, open the top knee. Switch halfway.'],['Swimming','On your front, lift opposite arm and leg, small and steady.'],['Rest','Child\'s pose. Breathe into your back.']],v*60)},
+ {id:'bedpilates',ic:'🌙',name:'Bedtime Pilates',cat:'Pilates & yoga',mind:'Slows you down for sleep',body:'Eases your back and hips',
+  lens:[['8 min',8],['12 min',12],['15 min',15]],def:1,prep:['On a mat or on the bed.','Everything slow, small and easy.'],
+  intro:'Welcome to bedtime Pilates. Small, slow movements to ease your back and hips and slow you down for sleep. No effort tonight, just breathe and move gently.',
+  steps:v=>EVEN([['Rest on your back','Knees bent, feet flat. Long breaths out.'],['Pelvic tilts','Gently rock your pelvis, flattening and arching your lower back. Move with your breath.'],['Knee sways','Let both knees drop slowly side to side.'],['Leg slides','Slide one heel away along the floor, then back. Switch.'],['Knee hugs','Hug both knees in, rock gently.'],['Cat-cow','On hands and knees, round up, then let it sink. Move with your breath.'],['Child\'s pose','Sit back on your heels, arms long, forehead down.'],['Legs up the wall','Lie with your legs up a wall or headboard. Breathe.']],v*60)},
+ {id:'bedyoga',ic:'🕉',name:'Bedtime yoga',cat:'Pilates & yoga',mind:'Quiet, long holds to switch off',body:'Hips, back and hamstrings',
+  lens:[['8 min',8],['12 min',12],['16 min',16]],def:1,prep:['A mat, a pillow and dim light.','Long, easy holds. No effort.'],
+  intro:'Welcome to bedtime yoga. Long, gentle holds to let your body settle. Rest into each shape and let your breath slow down.',
+  steps:v=>EVEN([['Child\'s pose','Knees wide, arms forward, forehead down.'],['Butterfly','Seated, soles of the feet together, fold forward gently.'],['Sphinx','On your front, propped on your forearms.'],['Supine twist, right','On your back, knees over to the right.'],['Supine twist, left','Knees over to the left.'],['Happy baby','On your back, hold your feet, rock gently.'],['Legs up the wall','Legs up a wall, arms by your side.'],['Final rest','Lie flat, eyes closed, just breathe.']],v*60)});
+const K107L={box:'calm',sigh:'calm','478':'calm',coherent:'calm',belly:'calm',wake:'moderate',scan:'calm',nap:'calm',mindful:'calm',winddown:'calm',focus:'easy',
+  loosen:'easy',stretch:'calm',walk:'easy',morning:'easy',upper:'calm',pregame:'easy',yoga:'moderate',pilates:'moderate',bedpilates:'calm',bedyoga:'calm',contrast:'moderate',ice:'moderate',sauna:'easy'};
+const K107BED=new Set(['478','coherent','belly','scan','winddown','stretch','upper','bedpilates','bedyoga','sigh','box']);
+const K107NOTBED=new Set(['wake','yoga','pilates','contrast','ice','nap','walk','morning','focus','pregame']);
+function k107Now(){const h=new Date().getHours()*60+new Date().getMinutes();let bed=22*60+30;try{bed=p8BedTarget()}catch(e){}let toBed=bed-h;if(toBed<-120)toBed+=1440;
+  if(toBed<=150)return {why:'Close to bed: calm ones only.',ids:['winddown','bedpilates','478']};
+  if(h<11*60)return {why:'Good ways to start the day.',ids:['morning','box','wake']};
+  if(h<15*60)return {why:'A reset for the middle of the day.',ids:['sigh','nap','walk']};
+  if(h<19*60)return {why:'After work or training.',ids:['loosen','pilates','sauna']};
+  return {why:'Winding down for the evening.',ids:['stretch','bedyoga','coherent']}}
+function k107Tag(id){const l=K107L[id];if(!l)return '';return `<span class="k107tag k107${l}">${l==='calm'?'Calm':l==='easy'?'Easy':'Moderate'}</span>${K107BED.has(id)?'<span class="k107tag k107bed">Bedtime</span>':''}`}
+viewRecover=(function(old){return function(){let h=old.apply(this,arguments);try{
+  h=h.replace(/<button type="button" class="ghost learnlink"[^>]*>[\s\S]*?<\/button>/,'');
+  const n=k107Now();const rows=n.ids.map(id=>PROGS.find(p=>p.id===id)).filter(Boolean).map(p=>`<button type="button" class="rprog k107r" data-prog="${p.id}" style="--rc:${RCC[p.cat]||'var(--k-blue)'}"><span class="ric" aria-hidden="true">${p.ic}</span><span class="rt"><b>${esc(p.name)}</b><small>${esc(p.lens[p.def||0][0])} · ${esc(p.mind)}</small></span><span class="rgo" aria-hidden="true">▶</span></button>`).join('');
+  const blk=`<section class="k107now"><div class="k107nh"><b>Right now</b><small>${esc(n.why)}</small></div>${rows}</section>`;
+  const i=h.indexOf('class="rhero"');const j=i>=0?h.indexOf('</section>',i):-1;if(j>=0)h=h.slice(0,j+10)+blk+h.slice(j+10);else h=blk+h}catch(e){console.warn('k107',e)}return h}})(viewRecover);
+render=(function(old){return function(){const r=old.apply(this,arguments);try{if(tab()==='recover'){const m=document.querySelector('main#app');
+  m.querySelectorAll('.rprog[data-prog]').forEach(b=>{if(b.querySelector('.k107tag'))return;const sm=b.querySelector('.rt small');if(sm)sm.insertAdjacentHTML('afterend',`<span class="k107tags">${k107Tag(b.dataset.prog)}</span>`)});
+  const bar=m.querySelector('.pmBackBar');if(bar&&!bar.querySelector('[data-k107learn]'))bar.insertAdjacentHTML('beforeend',`<button type="button" class="k107learn" data-learn-cat="Recovery" data-k107learn aria-label="Learn about recovery">${ico('book-open')}<span>Learn</span></button>`);
+  const late=k107Now().ids.includes('winddown');if(late)m.querySelectorAll('.rcat .rprog[data-prog]').forEach(b=>{if(K107NOTBED.has(b.dataset.prog))b.classList.add('k107late')})}}catch(e){console.warn('k107r',e)}return r}})(render);
+(function(){const st=document.createElement('style');st.textContent=`.k107now{margin:12px 0;display:grid;gap:8px}.k107nh{display:flex;align-items:baseline;gap:8px;padding:0 4px}.k107nh b{font-size:16px;font-weight:600}.k107nh small{font-size:13px;color:var(--muted,#9095A3)}
+.k107tags{display:flex;gap:6px;margin-top:4px}.k107tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--text) 8%,transparent);color:color-mix(in srgb,var(--text) 70%,transparent)}
+.k107tag.k107moderate{background:color-mix(in srgb,var(--k-amber,#F5B342) 18%,transparent);color:var(--text)}.k107tag.k107bed{background:color-mix(in srgb,var(--k-violet,#8B7CF6) 18%,transparent);color:var(--text)}
+.rprog.k107late{opacity:.45}.rprog.k107late .k107tags::after{content:'Better earlier in the day';font-size:11px;color:var(--muted,#9095A3);align-self:center}
+.pmBackBar{position:relative}.k107learn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}.k107learn svg{width:18px;height:18px}.k107learn > span:not(.ki){display:none}.k107learn .ki{display:contents}`;document.head.appendChild(st)})();
 
 })();
