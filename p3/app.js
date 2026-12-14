@@ -10714,7 +10714,7 @@ rotSheet=(function(old){return function(){const r=old.apply(this,arguments);try{
 .k103key{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted,#9095A3);margin-bottom:6px}.k103key i{display:inline-block;width:10px;height:4px;border-radius:2px;background:currentColor;margin-right:5px;vertical-align:middle}.k103key i.d{opacity:.4}`;document.head.appendChild(st)})();
 
 // ================= 14 Dec (fix 102, round 2): meal plan folds into a bar like Drinks; no Swap; meal icons; plan tools at the top; My food beside New plan =================
-const K104IC=m=>{const l=K102SL(m);return ico(l==='Breakfast'?'egg-fried':l==='Lunch'?'salad':l==='Dinner'?'utensils':l==='Before training'?'dumbbell':l==='Snack'?'apple':'circle')};
+const K104IC=m=>{const l=K102SL(m);return ico(l==='Breakfast'?'egg-fried':l==='Lunch'?'salad':l==='Dinner'?'utensils':l==='Before training'?'apple':l==='Snack'?'apple':'circle')};
 const K104={open:false};
 k102Menu=function(){const p=typeof plan==='function'?plan():null;if(!p)return '';const t=iso(todayDate());const sk=iso(typeof sel!=='undefined'&&sel?sel:todayDate());const dd=(p.days||[]).find(x=>x.date===sk);if(!dd||!(dd.meals||[]).length)return '';
   const all=dd.meals.map((m,ix)=>({m,ix,done:planLogged(sk,ix)}));const left=all.filter(r=>!r.done);const pct=all.length?(all.length-left.length)/all.length*100:0;
@@ -10731,7 +10731,7 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{
     const set=hd&&hd.querySelector('.kqplset > span:not(.ki)');if(set)set.textContent='Meal times';
     const hb=hd&&hd.querySelector('.kqplhb');if(hb&&!hb.querySelector('[data-k104food]')){const np=hb.querySelector('[data-kqpl="new"]');if(np)np.insertAdjacentHTML('afterend',`<button type="button" class="pmPill" data-fview="kitchen" data-k104food>${ico('leafy-green')}<span>My food</span></button>`)}
     m&&m.querySelectorAll(':scope > .kqtiles3, :scope > .pmMyFood').forEach(x=>x.remove());
-    if(n3&&!n3.querySelector('.k104key')){const h=n3.querySelector('h2');if(h)h.insertAdjacentHTML('afterend',`<div class="k104key">${[['egg-fried','Breakfast'],['salad','Lunch'],['dumbbell','Training'],['apple','Snack'],['utensils','Dinner']].map(([i,l])=>`<span>${ico(i)}${l}</span>`).join('')}</div>`)}}
+    if(n3&&!n3.querySelector('.k104key')){const h=n3.querySelector('h2');if(h)h.insertAdjacentHTML('afterend',`<div class="k104key">${[['egg-fried','Breakfast'],['salad','Lunch'],['apple','Snack'],['utensils','Dinner']].map(([i,l])=>`<span>${ico(i)}${l}</span>`).join('')}</div>`)}}
 }catch(e){console.warn('k104',e)}return r}})(render);
 (function(){const st=document.createElement('style');st.textContent=`[data-p3swap]{display:none!important}
 html[data-look] main#app .k104menu .k104b{padding:0 0 4px}.k104menu .k102r{border-top:1px solid var(--line,rgba(128,128,128,.18))}.k104menu .k102m{display:flex!important;align-items:center;gap:10px;min-width:0}.k104i{flex:0 0 auto;color:var(--muted,#9095A3)}.k104i svg,.k104ic svg,.k104key svg{width:16px;height:16px}.k104menu .k102n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.k104t{color:var(--muted,#9095A3);font-size:12px;flex:0 0 auto}.k104none{margin:10px 16px;color:var(--muted,#9095A3);font-size:13px}
