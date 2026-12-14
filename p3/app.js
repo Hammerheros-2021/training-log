@@ -5350,7 +5350,7 @@ function nextPhase(){
 function drawPlayerTime(){const t=$('#plTime');if(t)t.textContent=Math.ceil(pl.left);const r=$('#plRing');if(r){const s=pl.steps[pl.i];const tot=pl.phase==='ready'?7:s.p.hold;r.setAttribute('stroke-dasharray',`${(2*Math.PI*96*Math.max(0,pl.left)/tot).toFixed(1)} 999`)}}
 function drawPlayer(){
   const s=pl.steps[pl.i],nx=pl.steps[pl.i+1];const prog=pl.i/pl.steps.length*100;const ready=pl.phase==='ready';
-  $('#player').innerHTML=`<div class="plwrap"><div class="plhead"><span>${esc(pl.name)}</span><span class="num">${pl.i+1} / ${pl.steps.length}</span><button type="button" class="pli ${AUD.voice?'':'off'}" id="plVc" aria-label="Voice: ${AUD.voice?AUD.who:'off'}">🗣</button><button type="button" class="x" id="plClose" aria-label="End session">×</button></div>
+  $('#player').innerHTML=`<div class="plwrap"><div class="plhead"><span>${esc(pl.name)}</span><span class="num">${k109N(pl)}</span><button type="button" class="pli ${AUD.voice?'':'off'}" id="plVc" aria-label="Voice: ${AUD.voice?AUD.who:'off'}">🗣</button><button type="button" class="x" id="plClose" aria-label="End session">×</button></div>
     <div class="prog"><i style="width:${prog}%"></i></div>
     <div class="plmain"><span class="dl" style="color:${ready?'var(--warn)':'var(--accent)'}">${ready?(pl.i&&pl.steps[pl.i-1].p===s.p?'Switch sides':'Get into position'):(kqMoving(s.p)?'Move with your breath':'Hold and breathe')}</span>
       <h2>${esc(s.p.name)}${s.side?` <small>${s.side}</small>`:''}</h2>
@@ -11002,5 +11002,10 @@ todayFocus=(function(old){return function(){const f=old.apply(this,arguments);tr
   const nm=miss.map(x=>REG_LABEL[x.r].toLowerCase());f.why.push(`Missed lately: ${nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]:nm[0]}`)}}catch(e){console.warn('k108',e)}return f}})(todayFocus);
 
 render=(function(old){return function(){const r=old.apply(this,arguments);try{if(tab()==='recover'){const a=document.querySelector('main#app a.rprog[href="#mobility"] .rt small');if(a&&!a.dataset.k108){const f=todayFocus();const m=f.why.find(x=>/^Missed lately/.test(x));a.textContent=m?`Made for today. ${m}.`:'Made for today from your training and niggles';a.dataset.k108=1}}}catch(e){}return r}})(render);
+
+
+// ================= 14 Dec (fix 108): follow-along counts stretches, not sides =================
+// "Made for today" says 13 stretches; the player said 1 / 18 because each side was a step. Now it counts stretches (left and right are one).
+function k109N(pl){const seen=[];for(let j=0;j<=pl.i&&j<pl.steps.length;j++){const p=pl.steps[j].p;if(seen[seen.length-1]!==p)seen.push(p)}const all=[];pl.steps.forEach(x=>{if(all[all.length-1]!==x.p)all.push(x.p)});return `${seen.length} / ${all.length}`}
 
 })();
