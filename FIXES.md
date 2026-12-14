@@ -592,8 +592,9 @@ Proposals for Darren:
 - To do: photos for the other 20 (Darren via ChatGPT).
 
 ## 104. Today ticks not matching (Darren, 14 Dec evening: protein met but not ticked on the Keel button)
-- Status: BUILT 14 Dec (p129), committed, NOT pushed (sits on top of 103).
-- Real cause: the Keel button summed protein from food only (foodTotals({food})), so supplements ticked as taken (whey etc.) never counted, while Food's total includes them. Now uses the same total as Food. Target stays 100%.
+- Status: BUILT 14 Dec (p130), committed, NOT pushed (sits on top of 103).
+- Real cause: the Keel button summed protein from food only (foodTotals({food})), so supplements ticked as taken (whey etc.) never counted, while Food's total includes them. Now uses the same total as Food.
+- Darren's decision (19:35): protein counts as hit at 100% of target everywhere. Food's "On target" band was 90% (nutTarget lo), and Patterns, the daily-five protein tick and the weekly protein count also used 90%; all now 100%. The daily-five tick also counts supplements now.
 - Recovery or mobility (Keel button) and the Recover tile on Today now tick for a breathing or recover session or a Pilates, yoga, stretch, mobility, sauna or cold class (were recovery sessions only; the Recover tile never ticked).
 - Water uses that day's water target.
 - Checked: Check in, Session, Meals (3 different meals, drinks excluded), Water all tick correctly. Bed on time can only tick once tomorrow's check-in records the bedtime; the hint now says so.

@@ -352,7 +352,7 @@ function dayTypeFor(k){return dayTypeAuto(k)}
 function trainTimeFor(k){const d=D()[k];return (d&&d.trainTime)||(meta.settings&&meta.settings.trainTime)||(PROFILE&&PROFILE.plan&&PROFILE.plan.trainTime)||'06:30'}
 function nutTarget(k,dt){const T=DAYT[dt];const n=NUTS.find(x=>x.k===k);
   if(k==='kcal')return {lo:Math.round(T.kcal*.9),hi:Math.round(T.kcal*1.1),t:T.kcal,txt:`${T.kcal}`};
-  if(k==='protein')return {lo:Math.round(T.protein*.9),t:T.protein,txt:`${T.protein} g`};
+  if(k==='protein')return {lo:T.protein,t:T.protein,txt:`${T.protein} g`};
   if(k==='carbs')return {hi:Math.round(T.carbs*1.1),t:T.carbs,txt:`up to ${T.carbs} g`};
   if(k==='fat')return {lo:Math.round(T.fat*.9),hi:Math.round(T.fat*1.1),t:T.fat,txt:`${T.fat} g`};
   return {lo:n.lo,hi:n.hi,t:n.lo||n.hi,txt:n.lo&&n.hi?`${n.lo}-${n.hi} ${n.u}`:n.lo?`${n.lo} ${n.u}`:`max ${n.hi} ${n.u}`};
@@ -2596,7 +2596,7 @@ function progSub(){return p1Nav('data-pview',pView,[['me','trending-up','Progres
 function p1Series(n){const DD=D(),LL=L();const end=sampleMode?SAMPLE.now:todayDate();const out=[];
   for(let i=n-1;i>=0;i--){const k=iso(addD(end,-i)),d=DD[k]||{},l=LL[k];const nk=iso(addD(end,-i+1));const ft=foodTotals(d);const pt=nutTarget('protein',dayTypeFor(k));
     out.push({k,d,bal:readiness(d),next:readiness(DD[nk]),nextSore:isNum((DD[nk]||{}).sore)?+DD[nk].sore:null,sleep:sleepHours(d),nextSleep:sleepHours(DD[nk]),load:dayLoadAll(k),hard:p1Hard(k),
-      mind:(d.blocks||[]).filter(b=>b.mind==='tough').reduce((a,b)=>a+p1Hrs(b),0)||(+d.mindHrs||0),lateCaf:!!p1LateCaf(k),drinks:(d.food||[]).reduce((a,x)=>a+stdDrinks(x),0),food:(d.food||[]).length,protOk:(d.food||[]).length?ft.protein>=(pt.t||pt.lo||0)*.9:null,pain:maxPain(d),screen:screenGap(d)})}return out}
+      mind:(d.blocks||[]).filter(b=>b.mind==='tough').reduce((a,b)=>a+p1Hrs(b),0)||(+d.mindHrs||0),lateCaf:!!p1LateCaf(k),drinks:(d.food||[]).reduce((a,x)=>a+stdDrinks(x),0),food:(d.food||[]).length,protOk:(d.food||[]).length?ft.protein>=(pt.t||pt.lo||0):null,pain:maxPain(d),screen:screenGap(d)})}return out}
 function p1Cmp(rows,test,val,min){const a=rows.filter(r=>test(r)===true&&val(r)!=null).map(val),b=rows.filter(r=>test(r)===false&&val(r)!=null).map(val);if(a.length<min||b.length<min)return null;return {a:avg(a),b:avg(b),na:a.length,nb:b.length}}
 function p1Patterns(){const rows=p1Series(56);const have=rows.filter(r=>r.bal!=null).length;const out=[];
   const add=(c,fmt,thr)=>{if(c&&Math.abs(c.a-c.b)>=thr)out.push({...fmt(c),w:Math.abs(c.a-c.b)/thr})};
@@ -6829,7 +6829,7 @@ p3Log5=(function(old){return function(k){const base=old(k);const d=D()[k]||{};co
   return p3L5Ids().map(id=>{if(by[id])return by[id];try{
     if(id==='bed')return mk(id,habDone('bed',k),'data-p1tile="ci"');
     if(id==='nodrink')return mk(id,habDone('nodrink',k)||!(d.food||[]).some(x=>x.src==='alcohol')&&k<iso(todayDate()),'data-p3l5t="nodrink"');
-    if(id==='protein'){const t=nutTarget('protein',dayTypeFor(k)).t||0;return mk(id,t>0&&foodTotals(d).protein>=t*.9,'data-p3ring="food"')}
+    if(id==='protein'){const t=nutTarget('protein',dayTypeFor(k)).t||0;return mk(id,t>0&&foodTotals(Object.assign({date:k},d)).protein>=t,'data-p3ring="food"')}
     if(id==='plants')return mk(id,plantsOn(d).size>=5,'data-p3ring="food"');
     if(id==='supps'){const l=supps();return mk(id,l.length>0&&l.every(s=>p3Took(d,s)),'data-p3ring="food"')}
     if(id==='recover')return mk(id,(d.recovery||[]).length>0,'data-p1tile="rec"')}catch(e){}return mk(id,false,'')})}})(p3Log5);
@@ -10408,7 +10408,7 @@ function kqInjEps(id){const inj=kqInj().find(x=>x.id===id);if(!inj)return [];con
 function kqOpenEp(){const t=iso(todayDate());return kqEpisodes().filter(e=>!e.inj&&(parse(t)-parse(e.end))/DAY<=2).slice(-1)[0]||null}
 // ---- run-up: the 14 days before a start date against the 8 weeks before that ----
 function kqDayM(k){const d=D()[k];if(!d)return null;const ft=foodTotals(d);const pt=nutTarget('protein',dayTypeFor(k));const mob=mobilityDone(k).reduce((a,x)=>a+(+x.min||0),0);
-  return {sleep:sleepHours(d),prot:(d.food||[]).length?(ft.protein>=(pt.t||pt.lo||0)*.9?1:0):null,load:strain(k),farm:isNum(d.farmHrs)?+d.farmHrs:null,mob,feel:isNum(d.feel)?+d.feel:null}}
+  return {sleep:sleepHours(d),prot:(d.food||[]).length?(ft.protein>=(pt.t||pt.lo||0)?1:0):null,load:strain(k),farm:isNum(d.farmHrs)?+d.farmHrs:null,mob,feel:isNum(d.feel)?+d.feel:null}}
 function kqWin(end,days){const o={sleep:[],prot:[],load:[],farm:[],mob:[],feel:[]};let n=0;for(let i=1;i<=days;i++){const m=kqDayM(iso(addD(parse(end),-i)));if(!m)continue;n++;Object.keys(o).forEach(f=>{if(m[f]!=null&&!isNaN(m[f]))o[f].push(+m[f])})}const a=x=>x.length?x.reduce((p,q)=>p+q,0)/x.length:null;
   return {n,sleep:a(o.sleep),prot:a(o.prot),load:a(o.load),farm:a(o.farm),mob:o.mob.length?o.mob.reduce((p,q)=>p+q,0)/days*7:null,feel:a(o.feel)}}
 const KQRF=[['sleep','Sleep short',(r,b)=>r.sleep!=null&&b.sleep!=null&&r.sleep<=b.sleep-.4,(r,b)=>`${r.sleep.toFixed(1)} h a night (normal ${b.sleep.toFixed(1)})`],
