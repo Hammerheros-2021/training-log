@@ -192,9 +192,9 @@ function checkinSummary(saved){
   (saved.flags||[]).forEach(f=>m.push(`<span style="color:var(--bad)">${esc(f)}</span>`));if(intentChip(saved))m.push(`<b>${intentChip(saved)}</b>`);
   const stn=strain(prevKey(saved.date));if(stn!=null)dd.push(`Strain <b>${stn}</b> / 21`);
   if(wp.manual&&isNum(y.farm))dd.push(`Manual labour <b>${FARM[y.farm]}</b>${isNum(y.farmHrs)?` · ${y.farmHrs} h`:''}`);
-  if(wp.desk&&isNum(y.deskHrs))dd.push(`Desk <b>${y.deskHrs} h</b>`);
-  if(wp.car&&isNum(y.carHrs))dd.push(`Driving <b>${y.carHrs} h</b>`);
-  if(wp.family&&isNum(y.familyHrs))dd.push(`Family time <b>${y.familyHrs} h</b>`);
+  if(wp.desk&&isNum(y.deskHrs)&&+y.deskHrs>0)dd.push(`Desk <b>${y.deskHrs} h</b>`);
+  if(wp.car&&isNum(y.carHrs)&&+y.carHrs>0)dd.push(`Driving <b>${y.carHrs} h</b>`);
+  if(wp.family&&isNum(y.familyHrs)&&+y.familyHrs>0)dd.push(`Family time <b>${y.familyHrs} h</b>`);
   if(isNum(y.steps))dd.push(`Steps <b>${(+y.steps).toLocaleString('en-IE')}</b>`);
   (y.habits||[]).forEach(h=>dd.push(esc(h)));
   (y.extras||[]).forEach(x=>dd.push(`${esc(x.kind)} <b>${x.dur||'?'}'</b>`));
@@ -4576,7 +4576,7 @@ function nutritionPanels(now){
   const f7=fasts.slice(-7).map(p=>p.y),win=[];for(let i=0;i<14;i++){const w=mealWindow(DD[iso(addD(now,-i))]);if(w)win.push(w.last-w.first)}
   const dtc={rest:0,training:0,match:0};logged.forEach(v=>dtc[v.dt]++);
   return `<div class="tests"><div><b class="num">${Math.round(hit('protein')/logged.length*100)}%</b><small>Days protein on target</small></div><div><b class="num">${Math.round(hit('carbs')/logged.length*100)}%</b><small>Days under the net-carb cap</small></div><div><b class="num" style="color:${f7.length&&avg(f7)>=T.fastH?'var(--ok)':'var(--warn)'}">${f7.length?avg(f7).toFixed(1)+'h':'-'}</b><small>Avg overnight fast, 7 days</small></div></div>
-   <div class="label">Calories per day against target · ${dtc.training} training, ${dtc.rest} rest${dtc.match?`, ${dtc.match} match`:''} days</div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Calories per day">${g}${bars}</svg>
+   <div class="label">Calories against target</div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Calories per day">${g}${bars}</svg>
    <div class="label">Days on target, last 28 days</div><small class="ds" style="display:block;font-size:11px;margin:2px 0 6px">On target means within 10% of the day's figure. Protein counts from 90% up, carbs up to 10% over.</small><div class="bars">${NUTS.filter(n=>n.macro).map(n=>{const p=Math.round(hit(n.k)/logged.length*100);return `<div class="bar" style="--c:${({kcal:'var(--k-sky)',protein:'var(--k-pink)',carbs:'var(--k-green)',fat:'var(--k-blue)',fibre:'var(--farm)'})[n.k]||'var(--k-blue)'}"><span>${n.l}</span><div class="tr"><div class="fl" style="width:${p}%"></div></div><span class="pct num">${p}%</span></div>`}).join('')}</div>
    <div class="label">Protein per day (g) · 175-180 target</div>${lineChart(prot,{pad:10,fmtY:v=>Math.round(v),color:'var(--s)',h:120})}
    <div class="label">Vitamins &amp; minerals, average vs target · biggest gaps first</div>${withMic.length?`<div class="bars">${gaps.map(x=>`<div class="bar" style="--c:${SC[x.st]}"><span>${x.n.l}</span><div class="tr"><div class="fl" style="width:${Math.min(100,x.pct)}%"></div></div><span class="pct num">${Math.round(x.pct)}%</span></div>`).join('')}</div>`:'<div class="hint">Use the diary or photos to get vitamin and mineral estimates.</div>'}
@@ -9290,7 +9290,7 @@ function kqPlanMsg(){const t=iso(todayDate());
   const done=l&&(l.status==='done'||l.status==='partial');let note=(typeof p3PlanNote==='function'?p3PlanNote(k):'')||'';
   const nl=k>=t?kqNigLine(k,pl&&pl.type):'';
   let head,body=note;
-  if(k>=t||(!done&&kqAdded(k).length)){const R=kqDayRead(k);head=R.head;body=R.body}
+  if(k>=t||(!done&&kqAdded(k).length)){const R=kqDayRead(k);head=R.head;body=R.body}if(done&&k===t)body=k99NextUp(k);
   else if(done){head=l.status==='partial'?'Part done.':'Session done.';if(!body)body=k99NextUp(k)}
   else if(!pl||pl.pre){head=isT?'Nothing planned today.':'Nothing planned.';}
   else if(pl.type==='R'){head=isT?'Rest day.':`Rest${when?' '+when:''}.`;if(!body)body='A walk or 10 minutes of mobility is plenty.'}
@@ -10572,4 +10572,6 @@ buildRoutineCached=(function(old){return function(f,mins){const key='k99mft:'+is
 // 21. Calories over 999 always carry a comma (3,150 kcal), wherever they're written
 (function(){const re=/\b(\d)(\d{3})(\s?kcal)\b/g;const fix=n=>{if(n.nodeType===3){if(re.test(n.nodeValue)){re.lastIndex=0;n.nodeValue=n.nodeValue.replace(re,'$1,$2$3')}re.lastIndex=0;return}if(n.nodeType===1&&!/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.tagName)){const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(/\d{4}\s?kcal/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(re,'$1,$2$3')}}};
   try{new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(fix);if(m.type==='characterData')fix(m.target)})}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})();
+// 1b. A lift eased for a niggle starts lighter than last time (about 80%, to the nearest 2.5 kg), so the number matches what Koach says
+kqFillKg=function(){if(!P3W.on||!P3W.items)return;P3W.items.forEach((it,i)=>{let k;try{k=kqKind(i)}catch(e){return}if(k!=='weight')return;const full=p3WKg(it.load,it.ex);if(!full)return;const kg=it.kqlight?Math.max(2.5,Math.round(full*.8/2.5)*2.5):full;(P3W.sets[i]||[]).forEach(s=>{if(!s.done&&(!(+s.kg)||(it.kqlight&&+s.kg===full)))s.kg=kg})})};
 })();

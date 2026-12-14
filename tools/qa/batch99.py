@@ -21,4 +21,4 @@ with browser() as b:
     ok(a.js("document.querySelectorAll('main .pmSub.kqbackp').length")==0,'My food: one back arrow')
     ok(a.js("document.querySelectorAll('main .p3ka > *').length")==3,'My food: camera, mic and type')
     ok(not a.errors,'no page errors '+str(a.errors[:2]))
-sys.exit(1 if fails else 0)
+print(f"{len(fails)} fail(s)");sys.exit(1 if fails else 0)

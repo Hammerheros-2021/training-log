@@ -510,7 +510,8 @@ Keel Staff
 8. Balance and Ready renamed to Charge everywhere.
 - Status: PUSHED 13 Dec 2026 (p123, staff c9r).
 
-## 99. Batch from the 13 Dec app review (Darren agreed 14 Dec: all 21, plus the 9 still open). Not built
+## 99. Batch from the 13 Dec app review (Darren agreed 14 Dec: all 21, plus the 9 still open)
+- Status: BUILT 14 Dec (p124, staff c9s/s5), committed, NOT pushed. Previews in both looks sent to Darren: https://claude.ai/artifact/DSHxZop31EdiLurGeEPjTK . Extras found while previewing: a lift eased for a niggle starts at about 80% of last time; kinds with 0 h left off Checked in; shorter calories title. Checks: all pass bar known items (Ask mic at 360 light, picks not blue, large text, faint Recover temperatures, batch67 'Today says the same' was failing before this batch). Not done: player's '1 / 18' step count on Made for today (routine itself now fixed for the day).
 - Order: the numbers that disagree first, then the rest. Previews in light and dark before any push.
 1. Session: every lift starts at the last weight lifted (Plan log or session), else the planned load, never 0 kg (trap-bar deadlift, calf raise holding a dumbbell). Add a check to the journey walk that fails if a lift done before starts at 0.
 2. Bedtime (Darren confirmed 14 Dec): one sum (p3GBed, usual wake time less sleep need) used by the Keel sheet, Sleep sheet, Koach's read and Patterns. The Keel row's "Bed on time" uses the same figure.
