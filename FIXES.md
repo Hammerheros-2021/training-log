@@ -513,8 +513,8 @@ Keel Staff
 ## 99. Batch from the 13 Dec app review (Darren agreed 14 Dec: all 21, plus the 9 still open). Not built
 - Order: the numbers that disagree first, then the rest. Previews in light and dark before any push.
 1. Session: every lift starts at the last weight lifted (Plan log or session), else the planned load, never 0 kg (trap-bar deadlift, calf raise holding a dumbbell). Add a check to the journey walk that fails if a lift done before starts at 0.
-2. Bedtime: one sum (p3GBed, usual wake time less sleep need) used by the Keel sheet, Sleep sheet, Koach's read and Patterns. The Keel row's "Bed on time" uses the same figure.
-3. Week tile: one weekly Charge figure, same as Progress and Patterns. The big number (the week's blend) is dropped.
+2. Bedtime (Darren confirmed 14 Dec): one sum (p3GBed, usual wake time less sleep need) used by the Keel sheet, Sleep sheet, Koach's read and Patterns. The Keel row's "Bed on time" uses the same figure.
+3. Week tile: one weekly Charge figure, same as Progress and Patterns. The big number (the week's blend, 66) is dropped (Darren confirmed 14 Dec).
 4. Family hours (and every kind): read from the painted blocks everywhere (paint, Yesterday row, Checked in).
 5. Food Koach: "covered" only at target, else "11 g protein to go".
 6. Today: fill the empty photo strip above the bottom bar (fix 88 intent).
@@ -535,6 +535,7 @@ Keel Staff
 21. Still open from earlier reviews, rolled in: Koach 6 v Squad 5 count; player page tabs off the edge; "Planned." with nothing under it; Made for today changes each open; "teal" in Activity line; Koach's read extra links; Checked in still lists Energy, Mood, Stress, Soreness; two back arrows on My food; "3150 kcal" and "2700" without commas.
 
 ## 100. Darren's notes, 14 Dec morning (proposal stage, nothing built)
+- Order agreed 14 Dec: build 99 first, then the glitches and the sleep check-in (previews in light and dark), then event fuelling, meal plan and shopping PDF, Recover, mobility loop as separate batches.
 Glitches (fix in the next batch):
 - Food: Next shop and Recipes buttons glitch; My food opens an old Meal plan page that shouldn't exist.
 - Progress keeps jumping to a Learn topic when tapped.
@@ -545,6 +546,6 @@ Proposals for Darren:
 - Event fuelling: any event with a time (match, 5K, 10K, Hyrox) gets a fuelling timeline: day before, pre-event meal, small top-up, after. Early events (soon after waking) move the main pre-meal to the night before. Applies to ordinary sessions too: Koach and the meal plan follow the session time (Darren trains first thing, so lunch never fuels his session; code: meal plan note hard-codes lunch / pre-training).
 - Food Koach before the first meal: no "175 g still to go" at 6 am; a first-meal line instead.
 - Meal plan: on Log, a compressed one-line-per-day menu, tap to open and edit; Plan view labels Breakfast, Lunch, Dinner, Snack clearly; 3, 5 or 7 days; shopping list for the whole span as a Keel-branded PDF to share (WhatsApp). "Train 6:30 · fast 12 h" pill reworded or dropped.
-- Recipes: proper library with images, macros pre-filled, cook it then add it to a meal in one tap. Darren to pick: own Keel library vs paid API.
+- Recipes: DECIDED 14 Dec, our own Keel library (no paid API). Must look good visually from day one: proper photo per recipe, macros pre-filled, cook it then add it to a meal in one tap.
 - Recover: Learn as an icon up top; better flow; more sessions on every tab (more breathing types, mindfulness, Pilates incl. a calm bedtime Pilates, static stretching, movement); intensity tag so tough yoga isn't offered just before bed.
 - Mobility loop: classes and follow-alongs (yoga, Pilates) count on the Body map by area; Koach builds a tailored 10 to 20 min session from the areas missed over 1 to 2 weeks, rotating so everything is covered.
