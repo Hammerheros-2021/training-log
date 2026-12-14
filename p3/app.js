@@ -4848,8 +4848,9 @@ function bmCalc(){
     if(dd.wk&&Array.isArray(dd.wk.tasks)){if(dd.wk.tasks.length){const sess={};p3JbkBM(dd.wk,(m,f,src)=>credit(sess,m,f,src),pat);flush(sess)}}
     else if(isNum(dd.farm)&&dd.farm>=3){const sess={};credit(sess,BM_FARM,dd.farm>=4?1:.7,'Heavy farm days');flush(sess);pat.carry+=.5}
     const h=dd.habits||[],rec=(dd.recovery||[]).map(r=>r.kind);
+    {const dm=k108BmDay(dd);if(Object.keys(dm).length)Object.keys(dm).forEach(m=>{if(m in mob)mob[m]+=dm[m]});else{
     if(h.includes('Mobility / stretch')||rec.includes('Loosen-out'))MOBILITY.forEach(([nm])=>BM_MOB.forEach(([re,ms])=>{if(re.test(nm))ms.forEach(m=>mob[m]+=1/ms.length*1.5)}));
-    if(h.includes('Yoga / pilates')||rec.includes('Stretch / yoga'))BM_MOBALL.forEach(m=>mob[m]+=.5)}
+    if(h.includes('Yoga / pilates')||rec.includes('Stretch / yoga'))BM_MOBALL.forEach(m=>mob[m]+=.5)}}}
   const goals=bmGoals();
   const rows=BM_M.map(([k,nm,rg,base])=>{let t=base,why='All-round';goals.forEach(g=>{const v=BM_G[g]&&BM_G[g].t[k];if(v&&v>t){t=v;why=BM_G[g].l}});
     const pw=hits[k]/wks,r=pw/t;const st=r<.4?'neg':r<.8?'light':'ok';
@@ -10975,5 +10976,31 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{if
 .k107tag.k107moderate{background:color-mix(in srgb,var(--k-amber,#F5B342) 18%,transparent);color:var(--text)}.k107tag.k107bed{background:color-mix(in srgb,var(--k-violet,#8B7CF6) 18%,transparent);color:var(--text)}
 .rprog.k107late{opacity:.45}.rprog.k107late .k107tags::after{content:'Better earlier in the day';font-size:11px;color:var(--muted,#9095A3);align-self:center}
 .pmBackBar{position:relative}.k107learn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}.k107learn svg{width:18px;height:18px}.k107learn > span:not(.ki){display:none}.k107learn .ki{display:contents}`;document.head.appendChild(st)})();
+
+
+// ================= 14 Dec (fix 107): mobility loop =================
+// Every stretch, mobility, yoga or Pilates session now counts on the Body map by area: follow-alongs (their stretches),
+// Recover sessions (their areas), and classes logged as extras or "Already did something". Koach's Made for today
+// session then leans on the areas missed over the last 2 weeks, so over time everything gets covered.
+const K108PA={loosen:['neck','shoulders','upperback','hipflexors','glutes','hamstrings','calves'],stretch:['hamstrings','quads','hipflexors','glutes','lowerback','chest','calves','groin'],
+  yoga:['hamstrings','hipflexors','upperback','shoulders','core','glutes','calves'],pilates:['core','glutes','lowerback','hipflexors'],bedpilates:['lowerback','hipflexors','glutes','upperback'],
+  bedyoga:['hipflexors','groin','lowerback','hamstrings','glutes'],morning:['upperback','hipflexors','glutes','ankles','groin','shoulders'],upper:['neck','shoulders','chest','upperback'],
+  pregame:['hipflexors','hamstrings','groin','calves','glutes'],foam:['quads','hamstrings','calves','glutes','upperback']};
+const K108BM={neck:['upback'],shoulders:['delts','cuff'],chest:['chest'],upperback:['upback','lats'],lowerback:['lowback'],core:['abs','obliques'],hipflexors:['hipflex'],glutes:['glutes','gmed'],
+  groin:['adductors'],quads:['quads'],hamstrings:['hams'],knees:['quads'],calves:['calves'],ankles:['calves','shins']};
+function k108Regs(dd){const c={};const add=(rs,n)=>(rs||[]).forEach(r=>{c[r]=Math.max(c[r]||0,0)+(n||1)});if(!dd)return c;
+  (dd.mobility||[]).forEach(m=>add(m.regs,1));
+  (dd.recovery||[]).forEach(r=>{if(r.prog&&K108PA[r.prog])add(K108PA[r.prog],1);else{const k=String(r.kind||'');if(/pilates/i.test(k))add(K108PA.pilates,1);else if(/yoga/i.test(k))add(K108PA.yoga,1);else if(/loosen/i.test(k))add(K108PA.loosen,1);else if(/stretch/i.test(k))add(K108PA.stretch,1);else if(/foam/i.test(k))add(K108PA.foam,.7)}});
+  (dd.extras||[]).forEach(x=>{const t=(x.kind||'')+' '+(x.desc||'');if(/pilates/i.test(t))add(K108PA.pilates,1);else if(/yoga/i.test(t))add(K108PA.yoga,1);else if(/stretch|mobil/i.test(t))add(K108PA.stretch,1)});
+  Object.keys(c).forEach(r=>c[r]=Math.min(c[r],2));return c}
+function k108BmDay(dd){const c=k108Regs(dd);const o={};Object.keys(c).forEach(r=>(K108BM[r]||[]).forEach(m=>{o[m]=Math.max(o[m]||0,c[r])}));return o}
+function k108Missed(days){days=days||14;const last={},cnt={};Object.keys(REG_LABEL).forEach(r=>{cnt[r]=0;last[r]=null});
+  for(let i=0;i<days;i++){const k=iso(addD(todayDate(),-i));const c=k108Regs(D()[k]);Object.keys(c).forEach(r=>{if(r in cnt){cnt[r]+=c[r];if(last[r]==null)last[r]=i}})}
+  const skip=new Set(['knees']);return Object.keys(cnt).filter(r=>!skip.has(r)&&cnt[r]<2).sort((a,b)=>cnt[a]-cnt[b]||((last[b]==null?99:last[b])-(last[a]==null?99:last[a]))).map(r=>({r,n:cnt[r],last:last[r]}))}
+todayFocus=(function(old){return function(){const f=old.apply(this,arguments);try{const miss=k108Missed(14).filter(x=>!f.avoid.has(x.r)).slice(0,3);if(miss.length){
+  if(f.why.length===1&&f.why[0]==='general full-body'){f.w={};f.why=[]}miss.forEach(x=>f.w[x.r]=(f.w[x.r]||0)+2);
+  const nm=miss.map(x=>REG_LABEL[x.r].toLowerCase());f.why.push(`Missed lately: ${nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]:nm[0]}`)}}catch(e){console.warn('k108',e)}return f}})(todayFocus);
+
+render=(function(old){return function(){const r=old.apply(this,arguments);try{if(tab()==='recover'){const a=document.querySelector('main#app a.rprog[href="#mobility"] .rt small');if(a&&!a.dataset.k108){const f=todayFocus();const m=f.why.find(x=>/^Missed lately/.test(x));a.textContent=m?`Made for today. ${m}.`:'Made for today from your training and niggles';a.dataset.k108=1}}}catch(e){}return r}})(render);
 
 })();
