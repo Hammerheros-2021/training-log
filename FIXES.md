@@ -590,3 +590,10 @@ Proposals for Darren:
 - How to make it on a planned meal opens the Keel recipe when the plan used one by name; planner told to keep guide names exact.
 - Planner bug fixed: drinks no longer offered as a meal (removed from the guide, and any coffee/tea "meal" under 200 kcal is dropped).
 - To do: photos for the other 20 (Darren via ChatGPT).
+
+## 104. Today ticks not matching (Darren, 14 Dec evening: protein met but not ticked on the Keel button)
+- Status: BUILT 14 Dec (p129), committed, NOT pushed (sits on top of 103).
+- Protein on the Keel button / Keel row now ticks at 90% of target, the same "On target" rule Food uses everywhere else (was 100%).
+- Recovery or mobility (Keel button) and the Recover tile on Today now tick for a breathing or recover session or a Pilates, yoga, stretch, mobility, sauna or cold class (were recovery sessions only; the Recover tile never ticked).
+- Water uses that day's water target.
+- Checked: Check in, Session, Meals (3 different meals, drinks excluded), Water all tick correctly. Bed on time can only tick once tomorrow's check-in records the bedtime; the hint now says so.
