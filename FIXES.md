@@ -573,3 +573,10 @@ Proposals for Darren:
 - Old Recipes and Next shop buttons stay off (101) until the recipe library (103).
 - Preview: https://claude.ai/artifact/QK7iuW94d6CvVJmQsx4uhx . Checks: all pass bar the known list.
 - Found while previewing, for 103: the meal planner can pick a saved drink favourite as a meal ("Lunch: 2 cappuccinos and 2 teas"). The recipe library replaces that pool.
+
+### Fix 102, round 2 (14 Dec, after Darren's review) — BUILT, not pushed (p127)
+- Today Food tile counts food only (calories, protein, carbs, fat averaged); coffee alone = 0%, "Nothing yet".
+- What to eat: main macros as rings (calories Keel gradient; protein pink, net carbs green, fat blue), vitamins as bars below.
+- Log: meal plan folds into a "Meal plan" bar like Drinks (logged/planned count), above logged food, closed by default. Rows: icon, meal, time, Ate it. Tap for macros and How to make it.
+- Swap removed everywhere (and from Koach's line). If you eat something else, log it.
+- Plan: meal icons instead of slot labels, one-line key. Tools card moved above the days; "a guide, not a rule" dropped; training/fast pill renamed Meal times; My food is a pill beside New plan (the lone tile at the bottom is gone).
