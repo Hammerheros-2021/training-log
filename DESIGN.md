@@ -192,3 +192,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - Don't show a disabled main button; show it only when it can be pressed.
 - Session colours (13 Dec): Strength pink, Easy sky, Class blue, Threshold white in dark and black in light, Long clay, Own muted grey. Never green or amber for a session type.
 - Plan views: Day, Week and Month each fit on one screen. Tapping a day in Week or Month opens it in Day.
+- 14 Dec: no pill menus. Choices with more than three or four options are never a cloud of pill chips: use one clean row ("What woke you · Mind racing ›") that opens a short list of plain rows with a tick on the pick. Ask only what the person knows (what woke them); anything the app can read from their logs (late food, late coffee, drink) Koach works out and says in Patterns, it isn't a question.
