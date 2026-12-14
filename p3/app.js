@@ -509,7 +509,7 @@ async function buildPlan(reqArg){
   const now=new Date(),t=todayDate();const start=now.getHours()>=12||(days[iso(t)]&&(days[iso(t)].food||[]).length)?addD(t,1):t;
   const tt=(meta.settings&&meta.settings.trainTime)||'06:30';
   const dlist=k102Days().map(i=>{const d=addD(start,i),k=iso(d),pl=planFor(d),dt=dayTypeFor(k);const T=DAYT[dt];
-    return {date:k,weekday:fmtD(d,{weekday:'long'}),dayType:dt,session:pl&&pl.type!=='R'&&dt!=='rest'?`${TNAME[pl.type]} at ${trainTimeFor(k)}${FASTED()?', fasted':''}`:(dt==='match'?'Match day':'Rest'),targets:{kcal:T.kcal,protein_g:T.protein,net_carbs_max_g:T.carbs,fat_g:T.fat,fibre_g:'30-40'}}});
+    return {date:k,weekday:fmtD(d,{weekday:'long'}),dayType:dt,session:pl&&pl.type!=='R'&&dt!=='rest'?`${TNAME[pl.type]} at ${trainTimeFor(k)}${FASTED()?', fasted':''}`:(dt==='match'?k105Sess(k):'Rest'+k105Eve(k)),targets:{kcal:T.kcal,protein_g:T.protein,net_carbs_max_g:T.carbs,fat_g:T.fat,fibre_g:'30-40'}}});
   const recent=[];for(let i=1;i<=7;i++){const d=D()[iso(addD(t,-i))];(d&&d.food||[]).forEach(x=>{if(kcalOf(x)>150)recent.push(x.name)})}
   pState.busy=true;pState.msg='Planning your next 3 days around your food and targets. This can take up to 2 minutes.';render();
   const mk=dl=>`You are planning meals for ${ABOUT}. Nutrition approach: ${APPROACH}. Plan this day (the other days are planned separately, so vary the meals):
@@ -4091,7 +4091,7 @@ function p3LocalPlan(dlist){const L=p3Lib();const kit=kitchen().map(x=>String(x.
   return {days,shopping:[...need.values()].slice(0,80)}}
 buildPlan=async function(reqArg){const req=(typeof reqArg==='string'?reqArg:($('#p-req')&&$('#p-req').value||'')).trim();pState.req=req;if(typeof reqArg!=='string'){try{await saveEatNote()}catch(e){}}
   clearTimeout(planTimer);const now=new Date(),t=todayDate();const start=now.getHours()>=12||(days[iso(t)]&&(days[iso(t)].food||[]).length)?addD(t,1):t;
-  const dlist=k102Days().map(i=>{const d=addD(start,i),k=iso(d),pl=planFor(d),dt=dayTypeFor(k);const T=DAYT[dt];return {date:k,dayType:dt,session:pl&&pl.type!=='R'&&dt!=='rest'?`${TNAME[pl.type]} at ${trainTimeFor(k)}`:(dt==='match'?'Match day':'Rest'),targets:{kcal:T.kcal,protein_g:T.protein,net_carbs_max_g:T.carbs,fat_g:T.fat}}});
+  const dlist=k102Days().map(i=>{const d=addD(start,i),k=iso(d),pl=planFor(d),dt=dayTypeFor(k);const T=DAYT[dt];return {date:k,dayType:dt,session:pl&&pl.type!=='R'&&dt!=='rest'?`${TNAME[pl.type]} at ${trainTimeFor(k)}`:(dt==='match'?k105Sess(k):'Rest'+k105Eve(k)),targets:{kcal:T.kcal,protein_g:T.protein,net_carbs_max_g:T.carbs,fat_g:T.fat}}});
   pState={busy:true,req,msg:'Planning…'};render();
   try{const out=p3LocalPlan(dlist);await finishPlan(out,req);pState={busy:false,req:'',msg:`Planned ${out.days.length} days${out.shopping.length?` with ${out.shopping.length} things to buy`:''}. Tap a meal to see the recipe, or swap it.`}}
   catch(e){pState={busy:false,req,msg:'Could not plan just now: '+String(e&&e.message||e).slice(0,100)}}render();p3Enrich()};
@@ -4423,7 +4423,7 @@ p1NutInfo=(function(old){return function(k){old(k);const host=document.querySele
 // ================= P3: meal plan follows the training plan =================
 function p3FitsDay(m,dl){const n=String(m.name||'').toLowerCase();const train=dl.session&&!/^rest$/i.test(dl.session);
   if(/post.?(game|match)|match.?day|pre.?match/.test(n))return dl.dayType==='match';if(/post.?(training|run|session)|pre.?(training|session)/.test(n))return !!train;return true}
-function p3PlanDayFor(k){const d=parse(k),pl=planFor(d),dt=dayTypeFor(k);const T=DAYT[dt];return {date:k,dayType:dt,session:pl&&pl.type!=='R'&&dt!=='rest'?`${TNAME[pl.type]} at ${trainTimeFor(k)}`:(dt==='match'?'Match day':'Rest'),targets:{kcal:T.kcal,protein_g:T.protein,net_carbs_max_g:T.carbs,fat_g:T.fat}}}
+function p3PlanDayFor(k){const d=parse(k),pl=planFor(d),dt=dayTypeFor(k);const T=DAYT[dt];return {date:k,dayType:dt,session:pl&&pl.type!=='R'&&dt!=='rest'?`${TNAME[pl.type]} at ${trainTimeFor(k)}`:(dt==='match'?k105Sess(k):'Rest'+k105Eve(k)),targets:{kcal:T.kcal,protein_g:T.protein,net_carbs_max_g:T.carbs,fat_g:T.fat}}}
 let P3PSYNC=0;
 async function p3PlanSync(){const p=meta.plan;if(!p||!p.days||sampleMode||P3PSYNC)return;const today=iso(todayDate());
   const stale=p.days.filter(pd=>pd.date>today||(pd.date===today&&!(D()[today]&&(D()[today].food||[]).length))).map(pd=>{const want=p3PlanDayFor(pd.date);const sess=want.session&&!/^rest$/i.test(want.session)?want.session:'Rest';return (pd.dayType!==want.dayType||String(pd.session||'Rest')!==sess||(pd.meals||[]).some(m=>!p3FitsDay(m,want)))?want:null}).filter(Boolean);
@@ -10816,5 +10816,53 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{if
 // Protein counts as met at 90% of target (same as Food's On target). Recovery counts a breathing or recover session, or a Pilates, yoga, stretch or mobility class.
 function k104Rec(d){d=d||{};return (d.recovery||[]).length>0||(d.extras||[]).some(x=>/mobil|stretch|yoga|pilates|breath|recover|foam|sauna|ice bath|cold/i.test((x.kind||'')+' '+(x.desc||'')))}
 p3Tiles=(function(old){return function(){let h=old.apply(this,arguments);try{const d=D()[iso(todayDate())]||{};if(k104Rec(d))h=h.replace(/<button type="button" class="p1tile p3tile( done)?" data-p1tile="rec">[\s\S]*?<\/button>/,`<button type="button" class="p1tile p3tile done" data-p1tile="rec"><span class="p1ti">${ico('check')}</span><span class="p3tlab"><b>Recover</b><small>Done</small></span></button>`)}catch(e){}return h}})(p3Tiles);
+
+
+// ================= 14 Dec (fix 105): event fuelling =================
+ICO.flag='<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>';
+// Any event with a start time (a Big day, or a team match with a throw-in time) gets a fuelling timeline built from the time:
+// the evening before, pre-event meal 3 to 4 h out, top-up 60 to 90 min out, last solid 45 min out, recovery within an hour after, dinner.
+// Early starts (before 10:30) move the main pre-event meal to the night before and keep the morning light.
+function k105Dur(e){const n=(e.name||'')+' '+(e.kind||'');if(/marathon/i.test(n)&&!/half/i.test(n))return 240;if(/half/i.test(n))return 120;if(/10\s?k/i.test(n))return 60;if(/5\s?k|parkrun/i.test(n))return 30;if(/match|gaa|football|hurling|soccer|rugby/i.test(n))return 75;if(/hyrox/i.test(n))return 90;return 90}
+function k105Ev(k){const out=[];try{evList().filter(e=>e.date===k&&e.time).forEach(e=>out.push({name:e.name,time:String(e.time).slice(0,5),kind:e.kind||'',gels:!!e.gels}))}catch(x){}
+  try{((MYT.d&&MYT.d.events)||[]).filter(e=>e.day===k&&e.kind==='match'&&e.start_time).forEach(e=>out.push({name:e.title||'Match',time:String(e.start_time).slice(0,5),kind:'Football or GAA match',gels:false}))}catch(x){}
+  out.sort((a,b)=>a.time.localeCompare(b.time));const e=out[0];if(!e)return null;e.dur=k105Dur(e);e.S=tmin(e.time);e.early=e.S!=null&&e.S<630;return e.S==null?null:e}
+const k105T=m=>fmtT(((Math.round(m/5)*5)%1440+1440)%1440);
+function k105Steps(e){const S=e.S,E=S+e.dur,st=[];
+  if(e.early){st.push({eve:1,t:19*60,l:'Dinner: your main pre-event meal',s:'Carb-rich: rice, potatoes or pasta with protein and veg. Nothing new.',rid:'lamb-rice'});st.push({eve:1,t:21*60+30,l:'Bed early',s:'Kit and food packed tonight.'});
+    st.push({t:Math.max(S-120,6*60),l:'Light breakfast',s:'Banana, rice cakes and honey. Easy to digest.',rid:'pregame-topup'})}
+  else{st.push({eve:1,t:19*60,l:'Dinner',s:'Normal dinner with a bit more starch than a rest day.'});
+    st.push({t:S-210,l:'Pre-event meal',s:'Oats, banana and eggs, 3 to 4 hours before.',rid:'pregame-breakfast'});st.push({t:S-75,l:'Top-up',s:'Banana and rice cakes with honey.',rid:'pregame-topup'})}
+  st.push({t:S-45,l:'Last solid food',s:'Sips of water from here.'});
+  st.push({t:S,l:e.name,s:e.dur>=75?(e.gels?'Water, and a gel or sports drink at breaks.':'Water at breaks.'):'',ev:1});
+  const dn=Math.max(E+180,18*60+30);if(dn<=22*60){st.push({t:E+30,l:'Recovery plate',s:'Protein and carbs within an hour of finishing.',rid:'postgame-plate'});st.push({t:dn,l:'Dinner',s:'Protein, potatoes or rice and veg.',rid:'postgame-dinner'})}
+  else st.push({t:E+30,l:'Recovery meal',s:'Protein and carbs within an hour, then bed. This is your dinner.',rid:'postgame-dinner'});return st}
+function k105Sess(k){const e=k105Ev(k);if(!e)return 'Match day';const st=k105Steps(e).filter(x=>!x.eve&&!x.ev&&x.rid);return `${e.name} at ${e.time} (about ${e.dur} min). Time the meals around it: ${st.map(x=>x.l.toLowerCase()+' at '+k105T(x.t)).join(', ')}${e.early?'. Early start: breakfast stays light':''}`}
+function k105Eve(k){try{const e=k105Ev(iso(addD(parse(k),1)));if(!e)return '';return e.early?`. Tomorrow ${e.name} at ${e.time}, an early start: tonight's dinner is the main pre-event meal, carb-rich (rice, potatoes or pasta)`:`. Tomorrow ${e.name} at ${e.time}: normal dinner with a bit more starch`}catch(x){return ''}}
+function k105For(){const t=iso(todayDate());const e=k105Ev(t);if(e)return {k:t,e,eve:false};const tm=iso(addD(todayDate(),1));const e2=k105Ev(tm);if(e2)return {k:tm,e:e2,eve:true};return null}
+function k105Card(compact){const f=k105For();if(!f)return '';const {e,eve}=f;const now=new Date().getHours()*60+new Date().getMinutes();
+  const st=k105Steps(e).filter(x=>eve?x.eve||true:!x.eve);let nextI=-1;if(!eve){nextI=st.findIndex(x=>x.t+20>=now);if(nextI<0)nextI=st.length}else nextI=st.findIndex(x=>x.eve&&x.t+20>=now);
+  const when=eve?`Tomorrow at ${e.time}`:`Today at ${e.time}`;const sub=e.early?(eve?'Early start, so tonight’s dinner is the big one.':'Early start: keep breakfast light.'):(eve?'Normal dinner tonight, the main meal is tomorrow.':'Main meal 3 to 4 hours before.');
+  if(compact){const nx=st[nextI]||st[0];return `<button type="button" class="card k105row" data-k105open><span class="k105ri">${ico('flag')}</span><span class="k105rt"><b>Fuel for ${esc(e.name)}</b><small>${nextI>=0&&st[nextI]?`Next: ${esc(nx.l)} at ${k105T(nx.t)}`:!eve?'All done. Rest well tonight.':sub}</small></span><em>${ico('chevron-right')}</em></button>`}
+  const row=(x,i)=>`<li class="k105s${i===nextI?' on':''}${x.ev?' ev':''}${i<nextI?' past':''}"><span class="num k105t">${x.eve&&!eve?'Eve ':''}${k105T(x.t)}</span><span class="k105d" aria-hidden="true"></span><span class="k105c">${x.rid?`<button type="button" class="k105l" data-k103open-id="${x.rid}"><b>${esc(x.l)}</b>${ico('chevron-right')}</button>`:`<b>${esc(x.l)}</b>`}${x.s?`<small>${esc(x.s)}</small>`:''}</span></li>`;
+  const eveRows=st.filter(x=>x.eve),dayRows=st.filter(x=>!x.eve);let i0=0;
+  const block=(title,rows)=>rows.length?`<div class="k105g"><span class="label">${title}</span><ol>${rows.map(x=>row(x,st.indexOf(x))).join('')}</ol></div>`:'';
+  return `<article class="card k105"><div class="k105h"><span class="k105ri">${ico('flag')}</span><div><h2>Fuel for ${esc(e.name)}</h2><small class="ds">${when} · ${esc(sub)}</small></div></div>${block(eve?'Tonight':'Last night',eveRows)}${block(eve?'Tomorrow':'Today',dayRows)}</article>`}
+document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-k103open-id]')){e.preventDefault();e.stopPropagation();K103.tab='all';k103Open(x.dataset.k103openId);return}
+  if(c('[data-k105open]')){e.preventDefault();p1Sheet(`<div class="kshead"><div><h2>Event fuelling</h2></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>${k105Card(false)}`);return}},true);
+render=(function(old){return function(){const r=old.apply(this,arguments);try{const m=document.querySelector('main#app');if(m&&!m.querySelector('.k105,.k105row')){
+  if(location.hash==='#food'&&fView!=='plan'&&fView!=='kitchen'){const h=k105Card(false);if(h){const top=[...m.children].find(c=>/What to eat/.test(c.textContent||''));if(top)top.insertAdjacentHTML('afterend',h);else{const pm=m.querySelector('.p1meals');if(pm)pm.insertAdjacentHTML('beforebegin',h)}}}
+  else if((!location.hash||location.hash==='#'||location.hash==='#today'||location.hash==='#dashboard')){const h=k105Card(true);if(h){const t=m.querySelector('.p3tiles');if(t)t.insertAdjacentHTML('afterend',h)}}}}catch(e){console.warn('k105',e)}return r}})(render);
+(function(){const st=document.createElement('style');st.textContent=`.k105{padding:16px}.k105h{display:flex;gap:12px;align-items:center;margin-bottom:6px}.k105h h2{margin:0;font-size:18px}.k105ri{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0)}.k105ri svg{width:18px;height:18px}
+.k105g{margin-top:10px}.k105g ol{list-style:none;margin:6px 0 0;padding:0}.k105s{display:grid;grid-template-columns:58px 18px 1fr;align-items:start;min-height:44px}
+.k105t{font-size:13px;color:var(--muted,#9095A3);padding-top:2px}.k105s.on .k105t{color:var(--text);font-weight:600}
+.k105d{position:relative;align-self:stretch}.k105d::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--text) 12%,transparent)}.k105s:last-child .k105d::before{bottom:auto;height:10px}.k105s:first-child .k105d::before{top:8px}
+.k105d::after{content:'';position:absolute;left:4px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--bg,#000);border:2px solid color-mix(in srgb,var(--text) 35%,transparent)}
+.k105s.on .k105d::after{border:0;width:12px;height:12px;left:3px;background:linear-gradient(135deg,#E23D9E,#5B6CFF)}.k105s.ev .k105d::after{border-color:#34E3A0;background:#34E3A0}.k105s.past{opacity:.5}
+.k105c{display:flex;flex-direction:column;gap:2px;padding:0 0 12px 6px;min-width:0}.k105c b{font-size:15px;font-weight:600}.k105c small{font-size:12.5px;color:var(--muted,#9095A3);line-height:1.35}
+.k105l{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left}.k105l svg{width:14px;height:14px;color:var(--muted,#9095A3)}
+.k105row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;color:inherit;font:inherit;border:1px solid transparent;margin-top:10px}.k105rt{flex:1;display:flex;flex-direction:column;gap:2px}.k105rt b{font-size:15px;font-weight:600}.k105rt small{font-size:12.5px;color:var(--muted,#9095A3)}.k105row em svg{width:16px;height:16px;color:var(--muted,#9095A3)}
+#p1Host .k105{padding:0;background:none;border:0;box-shadow:none}#p1Host .k105 .k105h{display:none}`;document.head.appendChild(st)})();
 
 })();

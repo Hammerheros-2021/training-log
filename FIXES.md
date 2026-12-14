@@ -598,3 +598,11 @@ Proposals for Darren:
 - Recovery or mobility (Keel button) and the Recover tile on Today now tick for a breathing or recover session or a Pilates, yoga, stretch, mobility, sauna or cold class (were recovery sessions only; the Recover tile never ticked).
 - Water uses that day's water target.
 - Checked: Check in, Session, Meals (3 different meals, drinks excluded), Water all tick correctly. Bed on time can only tick once tomorrow's check-in records the bedtime; the hint now says so.
+
+## 105. Event fuelling (Darren's 14 Dec notes)
+- Status: BUILT 14 Dec (p131), committed, NOT pushed. Preview: see fix 105 preview card.
+- Any Big day with a start time, or a team match with a start time, gets a timeline from the start time and length (match 75 min, Hyrox 90, 5K 30, 10K 60, half 120, marathon 240).
+- Normal start: dinner the evening before with a bit more starch; pre-event meal 3.5 h out; top-up 75 min out; last solid 45 min out; event; recovery plate within the hour; dinner (not after 22:00: a late event makes the recovery meal the dinner).
+- Early start (before 10:30): the evening-before dinner is the main pre-event meal (carb-rich), bed early, light breakfast 2 h out.
+- Shown as a card on Food (Log) under the summary, the day before and on the day; one row on Today ("Next: … at …") that opens the timeline. Next step lit, past steps fade. Steps with a Keel recipe open it.
+- Meal planner: match days now say the event, start time and meal times; the day before an event says what tonight's dinner should be.
