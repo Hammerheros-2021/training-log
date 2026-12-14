@@ -611,7 +611,7 @@ Proposals for Darren:
 - Status now p132.
 
 ## 106. Recover rework (Darren's 14 Dec notes)
-- Status: BUILT 14 Dec (p133), committed, NOT pushed.
+- Status: PUSHED 14 Dec (p133). Darren: we will see how the sessions feel once he uses them; tune from his feedback.
 - Learn is a book icon top right of Recover; the Learn link at the bottom is gone.
 - "Right now" under the header: 3 sessions picked by time of day and how close bed is (last 2.5 h before bed: calm bedtime ones only).
 - Every session tagged Calm, Easy or Moderate, plus Bedtime where it suits bed. In the last 2.5 h before bed, Moderate and daytime ones fade with "Better earlier in the day".
