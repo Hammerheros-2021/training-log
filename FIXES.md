@@ -600,7 +600,7 @@ Proposals for Darren:
 - Checked: Check in, Session, Meals (3 different meals, drinks excluded), Water all tick correctly. Bed on time can only tick once tomorrow's check-in records the bedtime; the hint now says so.
 
 ## 105. Event fuelling (Darren's 14 Dec notes)
-- Status: BUILT 14 Dec (p131), committed, NOT pushed. Preview: see fix 105 preview card.
+- Status: PUSHED 14 Dec (p132). Preview: see fix 105 preview card.
 - Any Big day with a start time, or a team match with a start time, gets a timeline from the start time and length (match 75 min, Hyrox 90, 5K 30, 10K 60, half 120, marathon 240).
 - Normal start: dinner the evening before with a bit more starch; pre-event meal 3.5 h out; top-up 75 min out; last solid 45 min out; event; recovery plate within the hour; dinner (not after 22:00: a late event makes the recovery meal the dinner).
 - Early start (before 10:30): the evening-before dinner is the main pre-event meal (carb-rich), bed early, light breakfast 2 h out.
