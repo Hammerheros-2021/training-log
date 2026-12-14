@@ -557,7 +557,7 @@ Proposals for Darren:
 - Mobility loop: classes and follow-alongs (yoga, Pilates) count on the Body map by area; Koach builds a tailored 10 to 20 min session from the areas missed over 1 to 2 weeks, rotating so everything is covered.
 
 ## 101. Darren's 14 Dec notes, points 1 to 4 (from 100)
-- Status: BUILT 14 Dec (p125), committed, NOT pushed. Previews in both looks: https://claude.ai/artifact/WkQMpk3DWnyQ94uDx8YbAz
+- Status: PUSHED 14 Dec (p127, with 102). Previews in both looks: https://claude.ai/artifact/WkQMpk3DWnyQ94uDx8YbAz
 1. Glitches: Progress tab always opens Progress (it stuck on a Learn topic after Recover's Learn link). Meal plan's old Recipes and Next shop buttons hidden until the recipe library and shopping PDF replace them. My food route sorted in 99 (one back arrow, to Meal plan).
 2. + sheet: Check in, Weigh in, Feeling unwell are tiles under the six.
 3. Sleep check-in: Woke No/Once/More; if woken, the check-in gains ONE row, What happened (Darren 14 Dec: keep the check-in clean). It opens its own screen: say it (Koach fills it in) or tap Woke by (one pick), Kept awake by (one pick, incl. Nothing), Awake for (15, 30, 60, 120 min). All optional. Late food, coffee and drink are never asked; Koach reads them from the log. Slept = in bed less awake. Woke and fell-asleep answers now saved (they weren't). Patterns: What wakes you card (8 weeks) with Koach's line when late food or late coffee came before most broken nights.
@@ -565,7 +565,7 @@ Proposals for Darren:
 - Checks: all pass bar the known list.
 
 ## 102. Meal plan menu, labels, 3/5/7 days, shopping list PDF (Darren's 14 Dec notes, point 5)
-- Status: BUILT 14 Dec (p126), committed, NOT pushed. Built on top of 101.
+- Status: PUSHED 14 Dec (p127, with 101).
 - Log: today's planned meals in one compact "Today's menu" inside the meals card: label and time, name on one line, Ate it; tap a meal to open macros, How to make it and Swap.
 - Plan: Next N days lists each meal on its own line under its label (Breakfast, Lunch, Before training, Snack, Dinner).
 - Plan length: 3, 5 or 7 days (switch under New plan; most people shop once a week). Shopping list cap raised to 80.
@@ -574,7 +574,7 @@ Proposals for Darren:
 - Preview: https://claude.ai/artifact/QK7iuW94d6CvVJmQsx4uhx . Checks: all pass bar the known list.
 - Found while previewing, for 103: the meal planner can pick a saved drink favourite as a meal ("Lunch: 2 cappuccinos and 2 teas"). The recipe library replaces that pool.
 
-### Fix 102, round 2 (14 Dec, after Darren's review) — BUILT, not pushed (p127)
+### Fix 102, round 2 (14 Dec, after Darren's review) — PUSHED 14 Dec (p127, with 101)
 - Today Food tile counts food only (calories, protein, carbs, fat averaged); coffee alone = 0%, "Nothing yet".
 - What to eat: main macros as rings (calories Keel gradient; protein pink, net carbs green, fat blue), vitamins as bars below.
 - Log: meal plan folds into a "Meal plan" bar like Drinks (logged/planned count), above logged food, closed by default. Rows: icon, meal, time, Ate it. Tap for macros and How to make it.
