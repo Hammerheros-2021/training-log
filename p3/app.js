@@ -840,7 +840,7 @@ async function runVoice(){
   try{const out=await sample.json(prompt);const done=await applyVoice(out||{});
     vState.busy=false;closeVoice();dDraft=null;sDraft=null;dEdit=false;if(!(meta.flags&&meta.flags.voice))persistMeta('flags',Object.assign({},meta.flags||{},{voice:true}));
     toast((out&&out.summary?String(out.summary).slice(0,140):done.length?'Filled in '+done.join(', '):'Nothing to fill in'),4500);
-    if(out&&out.plan!=null&&typeof out.plan==='string'){fView='plan';location.hash='food';buildPlan(out.plan);return}
+    if(out&&out.event&&out.event.date&&out.event.time){try{await k106Save({name:String(out.event.name||'Event'),date:String(out.event.date).slice(0,10),time:String(out.event.time).slice(0,5)},true)}catch(e){}}if(out&&out.plan!=null&&typeof out.plan==='string'){fView='plan';location.hash='food';buildPlan(out.plan);return}
     if(tab()==='checkin'&&done.includes('check-in'))location.hash='dashboard';else render();
   }catch(e){vState.busy=false;const m=$('#v-msg');if(m)m.textContent=foodErr(e);const g=$('#vGo');if(g){g.disabled=false;g.textContent='Fill it in'}}
 }
@@ -3559,7 +3559,7 @@ async function runVoice(){
   try{const out=await sample.json(voicePrompt(text)+(vm==='@kitchen'?'\nThey are telling you what food is in the house. Update "kitchen" only: none of it has been eaten, so "food" is null.':vm?`\nThey picked ${vm} before saying this: use "meal":"${vm}" for every food item unless they name another meal.`:''));if(vm==='@kitchen'&&out)out.food=null;const done=await applyVoice(out||{});p3Done(id);
     dDraft=null;sDraft=null;dEdit=false;if(!(meta.flags&&meta.flags.voice))persistMeta('flags',Object.assign({},meta.flags||{},{voice:true}));
     toast((out&&out.summary?String(out.summary).slice(0,140):done.length?'Logged '+done.join(', '):'Nothing to fill in'),4000);
-    if(out&&out.plan!=null&&typeof out.plan==='string'){fView='plan';location.hash='food';buildPlan(out.plan);return}
+    if(out&&out.event&&out.event.date&&out.event.time){try{await k106Save({name:String(out.event.name||'Event'),date:String(out.event.date).slice(0,10),time:String(out.event.time).slice(0,5)},true)}catch(e){}}if(out&&out.plan!=null&&typeof out.plan==='string'){fView='plan';location.hash='food';buildPlan(out.plan);return}
     render();if(P1F.open&&document.querySelector('#p1Host .p1fsh'))p1FoodSheet();
   }catch(e){const p=P3P.find(x=>x.id===id);if(p){p.err=foodErr(e)+' You said: '+p.text}p3Pend()}}
 async function parseFoodPhoto(file){
@@ -10825,8 +10825,8 @@ ICO.flag='<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.0
 // Early starts (before 10:30) move the main pre-event meal to the night before and keep the morning light.
 function k105Dur(e){const n=(e.name||'')+' '+(e.kind||'');if(/marathon/i.test(n)&&!/half/i.test(n))return 240;if(/half/i.test(n))return 120;if(/10\s?k/i.test(n))return 60;if(/5\s?k|parkrun/i.test(n))return 30;if(/match|gaa|football|hurling|soccer|rugby/i.test(n))return 75;if(/hyrox/i.test(n))return 90;return 90}
 function k105Ev(k){const out=[];try{evList().filter(e=>e.date===k&&e.time).forEach(e=>out.push({name:e.name,time:String(e.time).slice(0,5),kind:e.kind||'',gels:!!e.gels}))}catch(x){}
-  try{((MYT.d&&MYT.d.events)||[]).filter(e=>e.day===k&&e.kind==='match'&&e.start_time).forEach(e=>out.push({name:e.title||'Match',time:String(e.start_time).slice(0,5),kind:'Football or GAA match',gels:false}))}catch(x){}
-  out.sort((a,b)=>a.time.localeCompare(b.time));const e=out[0];if(!e)return null;e.dur=k105Dur(e);e.S=tmin(e.time);e.early=e.S!=null&&e.S<630;return e.S==null?null:e}
+  try{((MYT.d&&MYT.d.events)||[]).filter(e=>e.day===k&&e.kind==='match'&&e.start_time).forEach(e=>out.push({name:e.title||'Match',time:String(e.start_time).slice(0,5),kind:'Football or GAA match',gels:false,team:1}))}catch(x){}
+  out.sort((a,b)=>(a.team?0:1)-(b.team?0:1)||a.time.localeCompare(b.time));const e=out[0];if(!e)return null;e.dur=k105Dur(e);e.S=tmin(e.time);e.early=e.S!=null&&e.S<630;return e.S==null?null:e}
 const k105T=m=>fmtT(((Math.round(m/5)*5)%1440+1440)%1440);
 function k105Steps(e){const S=e.S,E=S+e.dur,st=[];
   if(e.early){st.push({eve:1,t:19*60,l:'Dinner: your main pre-event meal',s:'Carb-rich: rice, potatoes or pasta with protein and veg. Nothing new.',rid:'lamb-rice'});st.push({eve:1,t:21*60+30,l:'Bed early',s:'Kit and food packed tonight.'});
@@ -10864,5 +10864,38 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{co
 .k105l{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left}.k105l svg{width:14px;height:14px;color:var(--muted,#9095A3)}
 .k105row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;color:inherit;font:inherit;border:1px solid transparent;margin-top:10px}.k105rt{flex:1;display:flex;flex-direction:column;gap:2px}.k105rt b{font-size:15px;font-weight:600}.k105rt small{font-size:12.5px;color:var(--muted,#9095A3)}.k105row em svg{width:16px;height:16px;color:var(--muted,#9095A3)}
 #p1Host .k105{padding:0;background:none;border:0;box-shadow:none}#p1Host .k105 .k105h{display:none}`;document.head.appendChild(st)})();
+
+
+// ================= 14 Dec (fix 105 round 2): fuel bar closed by default, live Today, quick add, tell Koach =================
+const K105={open:false};
+function k105Bar(){const f=k105For();if(!f)return '';const {e,eve}=f;const now=new Date().getHours()*60+new Date().getMinutes();const st=k105Steps(e).filter(x=>eve?true:!x.eve);
+  let ni=eve?st.findIndex(x=>x.eve&&x.t+20>=now):st.findIndex(x=>x.t+20>=now);const nx=ni>=0?st[ni]:null;
+  const sub=nx?`${nx.eve&&eve?'Tonight':'Next'}: ${nx.l.replace(/:.*/,'')} ${k105T(nx.t)}`:eve?`Tomorrow ${e.time}`:'All done';
+  return `<article class="card p3fdr p4fdr p7dc k105bar${K105.open?' p7open':''}"><button type="button" class="p7bar" data-k105tog aria-expanded="${K105.open}"><span class="mico k105ri" aria-hidden="true">${ico('flag')}</span><span class="k105bt"><b>${esc(e.name)}</b><small>${esc(sub)}</small></span><span class="num p7v">${eve?'Tmrw ':''}${esc(e.time)}</span><span class="p7ch" aria-hidden="true">${p3Chev()}</span></button><div class="p7body k105bb"${K105.open?'':' hidden'}>${k105Card(false).replace(/<div class="k105h">[\s\S]*?<\/div><\/div>/,'')}</div></article>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-k105tog]');if(!b)return;e.preventDefault();e.stopPropagation();K105.open=!K105.open;render()},true);
+render=(function(old){return function(){const r=old.apply(this,arguments);try{const m=document.querySelector('main#app');if(!m)return r;m.querySelectorAll(':scope > .k105, :scope > .k105row').forEach(x=>x.remove());
+  if(!m.querySelector('.k105bar')){const h=k105Bar();if(h){
+    if(location.hash==='#food'&&fView!=='plan'&&fView!=='kitchen'){const top=[...m.children].find(c=>/What to eat/.test(c.textContent||''));if(top)top.insertAdjacentHTML('afterend',h)}
+    else if(!location.hash||location.hash==='#'||location.hash==='#today'||location.hash==='#dashboard'){const t=m.querySelector(':scope > .pmRow')||m.querySelector(':scope > .p3tiles');if(t)t.insertAdjacentHTML('afterend',h)}}}}catch(e){console.warn('k105b',e)}return r}})(render);
+function k106Kind(n){n=String(n||'');return /hyrox/i.test(n)?'Hyrox':/match|league|cup|final|gaa|football|hurling|soccer|rugby|game/i.test(n)?'Football or GAA match':/\d+\s?k\b|race|marathon|parkrun|run/i.test(n)?'Running race':/cycle|sportive|bike/i.test(n)?'Cycling event':/swim|triathlon/i.test(n)?'Swim or triathlon':'Other'}
+async function k106Save(v,quiet){const list=((meta.events&&meta.events.list)||[]).slice();const ex=list.find(x=>x.date===v.date&&String(x.name).toLowerCase()===String(v.name).toLowerCase());
+  if(ex){ex.time=v.time}else list.push({id:'e'+Date.now().toString(36),name:v.name,kind:k106Kind(v.name),date:v.date,time:v.time,travel:'no',gels:false});
+  await persistMeta('events',{list});if(!quiet){p1Sheet(null);toast(`Added ${v.name}. The fuel plan shows the day before.`)}render()}
+const K106={name:'',date:'',time:''};
+function k106Form(){const t=iso(todayDate());p1Sheet(`<div class="kshead"><div><h2>Add an event</h2><small class="ds">A match, race or Hyrox. Keel times your food around it.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+  <div class="form k106f" style="padding:0;gap:12px"><div class="field"><label class="label" for="k106n">What is it?</label><input id="k106n" data-k106="name" value="${esc(K106.name)}" placeholder="e.g. League match, 10K, Hyrox"></div>
+  <div class="row2"><div class="field"><label class="label" for="k106d">Day</label><input id="k106d" type="date" data-k106="date" min="${t}" value="${esc(K106.date)}"></div><div class="field"><label class="label" for="k106t">Start time</label><input id="k106t" type="time" data-k106="time" value="${esc(K106.time)}"></div></div>
+  <button type="button" class="p3nwb rot k106save" data-k106save>Add event</button><button type="button" class="linkbtn k106more" data-k106more>More details, travel and a full race plan</button>
+  <p class="ds k106tip">Or just tell Koach: “Match Sunday at 2”.</p></div>`)}
+document.addEventListener('input',e=>{const x=e.target.closest&&e.target.closest('[data-k106]');if(x)K106[x.dataset.k106]=x.value},true);
+document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);
+  if(c('[data-k106new]')){e.preventDefault();e.stopImmediatePropagation();Object.assign(K106,{name:'',date:'',time:''});k106Form();return}
+  if(c('[data-k106save]')){if(!K106.name.trim()||!K106.date||!K106.time){toast('Add what it is, the day and the start time');return}await k106Save({name:K106.name.trim(),date:K106.date,time:K106.time});return}
+  if(c('[data-k106more]')){P1E={name:K106.name,date:K106.date,time:K106.time,kind:k106Kind(K106.name),travel:'no',gels:false};p1EvForm();return}},true);
+p1Sheet=(function(old){return function(){const r=old.apply(this,arguments);try{const g=document.querySelector('#p1Host .k101lg');if(g&&!g.querySelector('[data-k106new]')){const sk=g.querySelector('[data-pmlog="sick"]');const h=`<button type="button" class="pmLt" data-k106new style="--c:var(--k-green)"><span class="pmLi">${ico('flag')}</span><b>Event</b></button>`;if(sk)sk.insertAdjacentHTML('beforebegin',h);else g.insertAdjacentHTML('beforeend',h)}}catch(e){}return r}})(p1Sheet);
+voicePrompt=(function(old){return function(){const r=old.apply(this,arguments);return r.replace('Reply with ONLY JSON: {"checkin":{},','If they mention an upcoming match, race, Hyrox or other event with a day and start time, add "event":{"name":"short name, e.g. League match v Drumkeerin","date":"YYYY-MM-DD","time":"HH:MM"}; otherwise "event":null.\nReply with ONLY JSON: {"event":null,"checkin":{},')}})(voicePrompt);
+(function(){const st=document.createElement('style');st.textContent=`.k105bar .k105ri{width:28px;height:28px;flex:0 0 auto}.k105bar .k105ri svg{width:15px;height:15px}.k105bt{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left;line-height:1.2}.k105bt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k105bt small{font-size:12px;color:var(--muted,#9095A3);font-weight:400}
+html[data-look] main#app .k105bar .p7bar{display:flex;align-items:center;gap:10px}.k105bb{padding:4px 16px 8px}.k105bb .k105g:first-child{margin-top:4px}
+main#app > .k105bar{margin-top:10px}.k101lg:has([data-k106new]){grid-template-columns:repeat(4,1fr)!important;gap:8px!important}.k101lg:has([data-k106new]) .pmLt b{font-size:12.5px;line-height:1.2;text-align:center}.k106save{width:100%;justify-content:center;min-height:50px;font-size:16px!important;font-weight:600!important}.k106more{align-self:center}.k106tip{text-align:center;margin:0;font-size:13px}`;document.head.appendChild(st)})();
 
 })();

@@ -606,3 +606,6 @@ Proposals for Darren:
 - Early start (before 10:30): the evening-before dinner is the main pre-event meal (carb-rich), bed early, light breakfast 2 h out.
 - Shown as a card on Food (Log) under the summary, the day before and on the day; one row on Today ("Next: … at …") that opens the timeline. Next step lit, past steps fade. Steps with a Keel recipe open it.
 - Meal planner: match days now say the event, start time and meal times; the day before an event says what tonight's dinner should be.
+- Round 2 (Darren 20:33/20:54): rebuilt on the live Today. Fuelling is a bar closed by default (like Drinks): event, next step, start time; drops down to the timeline. Under the tiles on Today; beside Drinks on Food.
+- Events in: team players get the coach's fixtures (with start time) automatically; anyone can add one from the + button (new Event tile: what, day, start time; More opens the full Big day form) or tell Koach ("Match Sunday at 2" adds it). Coach's fixture wins on the same day.
+- Status now p132.
