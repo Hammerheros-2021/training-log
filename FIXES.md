@@ -627,7 +627,7 @@ Proposals for Darren:
 - The player counts stretches, not sides: "1 / 13" to match Made for today's 13 stretches (was "1 / 18"). Left and right of the same stretch share a number.
 
 ## 109. Swap a planned session for another type (Darren, 14 Dec 21:36)
-- Status: PROPOSED, not built.
+- Status: BUILT 14 Dec (p136), committed, NOT pushed. Built as a new session type B = Easy cycle (same minutes and core as the easy run), a Cycle/Run button beside Postpone and Move, and Easy cycle in Edit plan's Change to. Swim, row and walk swaps not built yet.
 - Need: tomorrow's plan is Easy run plus core; he wants it as a cycle plus core. The plan types (strength, easy run, Hyrox, threshold, speed, rest, other) have no bike, and there's no simple swap.
 - Build: a Swap on any planned session (Easy run to easy cycle, swim, row or brisk walk at the same effort and minutes; the core part stays). Shows as Adjusted, "was Easy run". Also by telling Koach ("swap tomorrow's run for a cycle").
 - Linked up: Body map credits the bike (quads, glutes, calves) and the core, not running; training load, Keel ticks, Koach's lines and the meal plan treat it as the same easy session.

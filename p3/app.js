@@ -720,7 +720,7 @@ function viewPlan(){
     h+=`<div class="wkl" style="--pc:${PHC[p]}"><b>W${w}</b><small>${short(mon)}</small>${DELOAD[w]?`<span class="dl">${w===12?'TEST':'DELOAD'}</span>`:''}</div>`;
     for(let i=0;i<7;i++){const d=addD(mon,i),pl=planFor(d),k=pl.type,l=LL[iso(d)],col=l&&l.type==='H'&&k==='T'?'H':k;
       let lab={S:'Str',E:'Easy',H:'Class',T:THRMIN[w-1]?'Thr':'Test',X:'Spd',R:''}[k],v='';
-      if(k==='E')v=EASY[w-1]+"'";if(k==='T')v=THRMIN[w-1]?THR[w-1].split(' /')[0]:'5 km';if(k==='X')v=LONG[w-1]+"'";
+      if(k==='E'||k==='B')v=EASY[w-1]+"'";if(k==='T')v=THRMIN[w-1]?THR[w-1].split(' /')[0]:'5 km';if(k==='X')v=LONG[w-1]+"'";
       if(col==='H'&&k==='T'){lab='Class';v='swap'}
       const own=!l&&!pl.pre&&((DD[iso(d)]||{}).extras||[]).length&&(k==='R'||(DD[iso(d)]||{}).trainIntent==='no');let cls='pc';if(own){lab='Own';v='';cls+=' done own'}else if(k==='R')cls+=' rest';else if(pl.pre)cls+=' pre';else if(l)cls+=l.status==='done'?' done':l.status==='partial'?' part':' miss';
       if(iso(d)===td)cls+=' today';const rs=readiness(DD[iso(d)]);
@@ -2888,7 +2888,7 @@ function p1Intensity(k){const d=D()[k]||{},l=L()[k],p=planFor(parse(k));const ex
   const easyRx=/walk|easy|yoga|stretch|mobility|pilates|recovery|swim easy|cycle easy|stroll/i;
   if(l&&(l.status==='done'||l.status==='partial')){const r=+l.rpe||0,du=+l.dur||0;if(r&&r<=4)return 'light';if(r>=8&&du>=90)return 'very';return 'normal'}
   if(ex.length){const mx=Math.max(...ex.map(x=>+x.rpe||0));const du=ex.reduce((a,x)=>a+(+x.dur||0),0);if((mx&&mx<=4)||ex.every(x=>easyRx.test((x.kind||'')+' '+(x.desc||''))&&!(+x.rpe>5)))return 'light';if(mx>=8&&du>=90)return 'very';return 'normal'}
-  if(p&&p.type==='E')return 'light';return 'normal'}
+  if(p&&(p.type==='E'||p.type==='B'))return 'light';return 'normal'}
 const _p1dayType=dayTypeFor;
 dayTypeFor=function(k){p1DT();const ev=p1EventOn(k);if(ev)return 'match';const b=_p1dayType(k);if(b!=='training')return b;const i=p1Intensity(k);return i==='light'?'light':i==='very'?'match':'training'};
 const _p1why=dayTypeWhy;
@@ -4639,7 +4639,7 @@ function viewReports(){
     <div class="tile"><div class="big num">${comp}<small>%</small></div><div class="cap">Plan done</div></div>
     <div class="tile"><div class="big num">${sl7.length?avg(sl7).toFixed(1):'-'}<small>h</small></div><div class="cap">Sleep a night${debt>0.2?`, ${debt} h short this week`:''}</div></div>
     <div class="tile"><div class="big num">${(()=>{let m=0;const mon=addD(START,(wkNow-1)*7);for(let i=0;i<7;i++){const k=iso(addD(mon,i)),l=LL[k];if(l&&l.status!=='missed')m+=+l.dur||0;((DD[k]||{}).extras||[]).forEach(x=>{m+=+x.dur||0})}return Math.round(m/6)/10})()}<small>h</small></div><div class="cap">Training this week</div></div></div>`;
-  const byType={S:[0,0],E:[0,0],H:[0,0],T:[0,0],X:[0,0]};planned.forEach(x=>{const k=x.p.type;byType[k][1]++;const l=LL[iso(x.d)];if(l&&l.status!=='missed')byType[k][0]+=l.status==='done'?1:.5});
+  const byType={S:[0,0],E:[0,0],B:[0,0],H:[0,0],T:[0,0],X:[0,0]};planned.forEach(x=>{const k=x.p.type;byType[k][1]++;const l=LL[iso(x.d)];if(l&&l.status!=='missed')byType[k][0]+=l.status==='done'?1:.5});
   const swaps=entries.filter(e=>e.slot==='T'&&e.type==='H'&&e.status!=='missed').length;
   const cbars=Object.entries(byType).map(([k,[a,b]])=>{const pc=b?Math.round(a/b*100):0;return `<div class="bar" style="--c:var(${TVAR[k]})"><span>${TNAME[k]}</span><div class="tr"><div class="fl" style="width:${pc}%"></div></div><span class="pct num">${b?pc+'%':'-'}</span></div>`}).join('');
   const series=f=>{const out=[];for(let i=P3RG.d-1;i>=0;i--){const d=addD(now,-i),dd=DD[iso(d)];if(!dd)continue;const v=typeof f==='function'?f(dd):dd[f];if(isNum(v))out.push({x:d/DAY,y:+v,lab:short(d)})}return out};
@@ -4816,6 +4816,7 @@ function bmItems(l){const out=[];const p=Math.max(0,Math.min(3,Math.floor(((l.wk
   if(l.around){(KQAR[l.around]||[]).forEach(e=>add(e[1]));return out}
   if(t==='S')STRENGTH.forEach(e=>add(Array.isArray(e.nm)?e.nm[p]:e.nm));
   else if(t==='E'){out.push({run:1,src:'Easy runs'});CORE.forEach(e=>add(e[0]))}
+  else if(t==='B'){add('Easy cycle (bike)',null,1,'Easy cycles');CORE.forEach(e=>add(e[0]))}
   else if(t==='T')out.push({run:1,src:'Threshold runs'});
   else if(t==='X'){SPEED.forEach(e=>add(e.nm));out.push({run:1.2,src:'Long runs'})}
   else if(t==='H'){const it=(l.hyrox&&l.hyrox.items)||[];if(it.length)it.forEach(x=>add(x.name||x.category||'',x.regions,1,x.name||x.category));else out.push({mix:BM_G.hyrox.t,src:'Hyrox class (no board scanned)',f:.35})}
@@ -5279,7 +5280,7 @@ const ROUTINES=[
  ['recovery','Full-body recovery','A longer session for rest days.',['catcow','child','needle','ninety','pigeon','couch','hamstrap','calf','doorway','twist','breath']]
 ].map(([id,name,desc,ids])=>({id,name,desc,poses:ids}));
 const AREA_REGS={'Hamstring':['hamstrings'],'Groin / adductor':['groin'],'Quad':['quads'],'Calf / Achilles':['calves','ankles'],'Knee':['quads','hamstrings','calves'],'Ankle':['ankles','calves'],'Foot':['ankles','calves'],'Hip / glute':['glutes','hipflexors'],'Lower back':['lowerback','hipflexors','glutes'],'Shoulder':['shoulders','chest','upperback'],'Neck / upper back':['neck','upperback'],'Other':[]};
-const TYPE_REGS={S:['glutes','hamstrings','hipflexors','upperback'],E:['calves','hamstrings','hipflexors'],T:['calves','hamstrings','quads','hipflexors'],X:['hamstrings','groin','hipflexors','calves'],H:['hipflexors','upperback','quads','calves'],R:['lowerback','hipflexors','upperback']};
+const TYPE_REGS={S:['glutes','hamstrings','hipflexors','upperback'],E:['calves','hamstrings','hipflexors'],B:['quads','glutes','hipflexors'],T:['calves','hamstrings','quads','hipflexors'],X:['hamstrings','groin','hipflexors','calves'],H:['hipflexors','upperback','quads','calves'],R:['lowerback','hipflexors','upperback']};
 const stepSecs=p=>p.hold*(p.sides?2:1)+8;
 function routineMins(ids){return Math.round(ids.map(P).reduce((a,p)=>a+stepSecs(p),0)/60)}
 let mState={mins:15,area:null};
@@ -6573,7 +6574,7 @@ p1CiFields=(function(old){return function(c){const f=old(c);
 p1CiSave=(function(old){return async function(){const c=P1.ci;if(c&&c.quick&&(!c.feel||!c.sleepSet)){toast(!c.sleepSet?'Set your sleep times first':'Pick how you feel first');return}return old.apply(this,arguments)}})(p1CiSave);
 
 // ---- session log: one tap "Done as planned", and one feedback question at a time ----
-function p3PlanMin(pl){if(!pl)return 45;const wi=pl.wk-1;const t=pl.type;if(t==='E')return (+EASY[wi]||30)+15;if(t==='S')return 60;if(t==='T')return 50;if(t==='X')return 70;if(t==='H')return 60;return 45}
+function p3PlanMin(pl){if(!pl)return 45;const wi=pl.wk-1;const t=pl.type;if(t==='E'||t==='B')return (+EASY[wi]||30)+15;if(t==='S')return 60;if(t==='T')return 50;if(t==='X')return 70;if(t==='H')return 60;return 45}
 // one tap saves it. Planned minutes and effort stand in until you say otherwise; the slider after is optional
 let P3DAPB=false;
 async function p3LogPut(k,doc){const was=logs[k];logs[k]=doc;if(!logsCol)return true;try{await logsCol.doc(k).set(doc);return true}catch(e){if(was)logs[k]=was;else delete logs[k];toast(e&&e.code==='quota_exceeded'?'Storage is full. Not saved.':'Could not save. Try again.',4000);return false}}
@@ -11007,5 +11008,22 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{if
 // ================= 14 Dec (fix 108): follow-along counts stretches, not sides =================
 // "Made for today" says 13 stretches; the player said 1 / 18 because each side was a step. Now it counts stretches (left and right are one).
 function k109N(pl){const seen=[];for(let j=0;j<=pl.i&&j<pl.steps.length;j++){const p=pl.steps[j].p;if(seen[seen.length-1]!==p)seen.push(p)}const all=[];pl.steps.forEach(x=>{if(all[all.length-1]!==x.p)all.push(x.p)});return `${seen.length} / ${all.length}`}
+
+
+// ================= 14 Dec (fix 109): Easy cycle as a session type, one-tap swap =================
+// B = Easy cycle: same easy effort and minutes as the easy run, same core block after. Plan, Today, Koach, meal plan and
+// Keel all see it by name; the Body map credits the bike (quads, glutes, calves) and the core, not running.
+TNAME.B='Easy cycle';TVAR.B='--e';
+sessionHTML=(function(old){return function(d,pl){if(!pl||pl.type!=='B')return old.apply(this,arguments);let h=old.call(this,d,Object.assign({},pl,{type:'E'}));
+  return h.split('Easy, you can chat the whole way. It should feel too slow.').join('Easy spin, you can chat the whole way. Light gear, legs turning over.').split('Easy run').join('Easy cycle').replace(/conversational, then/,'easy spin, then')}})(sessionHTML);
+sessionBrief=(function(old){return function(d,p){if(p&&p.type==='B'){const wi=p.wk-1;return `${TNAME.B}: ${EASY[wi]} min easy`}return old.apply(this,arguments)}})(sessionBrief);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-k109swap]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.k109swap;const to=b.dataset.to;
+  if(to==='E'){await undoAdjust(k);return}const ap=await applyAdjust([{date:k,type:'B',note:'Swapped the run for a cycle'}],'swap');if(ap.length){toast('Swapped to an easy cycle. Core stays the same.');render()}},true);
+render=(function(old){return function(){const r=old.apply(this,arguments);try{if(tab()==='training'){const m=document.querySelector('main#app');const k=iso(sel);if(!m||k<iso(todayDate())||L()[k])return r;const pl=planFor(sel);if(!pl||(pl.type!=='E'&&pl.type!=='B'))return r;
+  const art=m.querySelector(':scope > article.kqA')||m.querySelector('article.kqA');if(art&&!m.querySelector('[data-k109swap]')){const back=pl.type==='B'&&pl.adj&&pl.adj.was==='E';
+    if(pl.type==='E'||back){const mv=[...art.querySelectorAll('button')].find(x=>/^\s*.?\s*Move\s*$/.test(x.textContent||''))||[...m.querySelectorAll('button')].find(x=>/^\s*.?\s*Move\s*$/.test(x.textContent||''));
+      const h=`<button type="button" class="${mv?mv.className:'ghost'} k109sw" data-k109swap="${k}" data-to="${pl.type==='E'?'B':'E'}">${ico('bike')}<span>${pl.type==='E'?'Cycle':'Run'}</span></button>`;
+      if(mv)mv.insertAdjacentHTML('afterend',h);else art.insertAdjacentHTML('beforeend',h)}}}}catch(x){console.warn('k109',x)}return r}})(render);
+(function(){const st=document.createElement('style');st.textContent=`.k109sw{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:nowrap}*:has(> .k109sw){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}*:has(> .k109sw) > button{width:100%!important;min-width:0!important;padding-left:6px!important;padding-right:6px!important}.k109sw svg{width:16px;height:16px}`;document.head.appendChild(st)})();
 
 })();
