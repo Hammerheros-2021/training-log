@@ -571,3 +571,5 @@ Proposals for Darren:
 - Plan length: 3, 5 or 7 days (switch under New plan; most people shop once a week). Shopping list cap raised to 80.
 - Shopping list: plain rows grouped by where they are in the shop (fruit and veg, meat and fish, dairy and eggs, bread and grains, cupboard), tick to strike off. "Share the list as a PDF": Keel-branded A4, grouped, tick boxes, dates; opens the phone's share sheet (WhatsApp etc.), downloads on a computer.
 - Old Recipes and Next shop buttons stay off (101) until the recipe library (103).
+- Preview: https://claude.ai/artifact/QK7iuW94d6CvVJmQsx4uhx . Checks: all pass bar the known list.
+- Found while previewing, for 103: the meal planner can pick a saved drink favourite as a meal ("Lunch: 2 cappuccinos and 2 teas"). The recipe library replaces that pool.
