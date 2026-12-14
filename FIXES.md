@@ -582,7 +582,7 @@ Proposals for Darren:
 - Plan: meal icons instead of slot labels, one-line key. Tools card moved above the days; "a guide, not a rule" dropped; training/fast pill renamed Meal times; My food is a pill beside New plan (the lone tile at the bottom is gone).
 
 ## 103. Keel recipe library (Darren's 14 Dec notes, recipes)
-- Status: BUILT 14 Dec (p128), committed, NOT pushed. Preview: https://claude.ai/artifact/B5F7WqrFVmC6sNknPN5Am8
+- Status: PUSHED 14 Dec (p130, with 104). Preview: https://claude.ai/artifact/B5F7WqrFVmC6sNknPN5Am8
 - p3/recipes.js: 23 Keel recipes from the meal guide (LIB), same macros, ingredients for one, 1 to 4 steps each. Photos for omelette, chicken bowl, salmon; the rest get a Keel colour block with the meal icon until photos come.
 - Recipes button on Plan beside My food. List: For you (6 picks for the next meal, by day type and protein left), All, Saved (heart).
 - Recipe page: photo, four rings (calories in the Keel gradient, what it adds to today), ingredients, steps folded, style B button "Add to <meal>" (next meal the recipe suits), Change opens a plain list. Logs with full macros.
@@ -592,7 +592,7 @@ Proposals for Darren:
 - To do: photos for the other 20 (Darren via ChatGPT).
 
 ## 104. Today ticks not matching (Darren, 14 Dec evening: protein met but not ticked on the Keel button)
-- Status: BUILT 14 Dec (p130), committed, NOT pushed (sits on top of 103).
+- Status: PUSHED 14 Dec (p130, with 103).
 - Real cause: the Keel button summed protein from food only (foodTotals({food})), so supplements ticked as taken (whey etc.) never counted, while Food's total includes them. Now uses the same total as Food.
 - Darren's decision (19:35): protein counts as hit at 100% of target everywhere. Food's "On target" band was 90% (nutTarget lo), and Patterns, the daily-five protein tick and the weekly protein count also used 90%; all now 100%. The daily-five tick also counts supplements now.
 - Recovery or mobility (Keel button) and the Recover tile on Today now tick for a breathing or recover session or a Pilates, yoga, stretch, mobility, sauna or cold class (were recovery sessions only; the Recover tile never ticked).
