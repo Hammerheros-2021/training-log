@@ -112,7 +112,7 @@ function dayInfo(p,k){
   const d=p.D[k];const ci=checkedIn(d);const s=ci?p.E.bal(k):null;
   const nig=latest(p,k,3,x=>x.niggles&&x.niggles.length);const sick=latest(p,k,2,x=>(x.sick&&x.sick.on)||has(x,'Sick / run down'));
   const pain=nig?maxPain(nig.d):0;const sev=sick?(sick.d.sick&&sick.d.sick.sev)||'mild':null;
-  const rs=activeRestr(p,k);const rh=typeof rehabOf==='function'?rehabOf(p.id):null;let av='avail';if(pain>=5||sev==='bad'||(rh&&rh.stage<Math.max(1,rh.stages.length-2)))av='out';else if(pain>=3||(nig&&strainN(nig.d))||sick||rs.length||rh||(s!=null&&s<55)||(p.E&&p.E.acwr(k)>1.5))av='mod';
+  const rs=activeRestr(p,k);const rh=typeof rehabOf==='function'?rehabOf(p.id):null;let av='avail';if(sev==='bad')av='out';else if(pain>=3||(nig&&strainN(nig.d))||sick||rs.length||rh||(s!=null&&s<55)||(p.E&&p.E.acwr(k)>1.5))av='mod';
   const st=s==null?'none':s>=75?'good':s>=55?'caution':'alert';
   return {d,ci,s,st,pain,nig,sick:sick?{k:sick.k,sev}:null,av,rs,rh,sleep:ci?sleepHours(d):null}})());
 }
@@ -393,7 +393,7 @@ function viewAvail(){const ps=sharing();if(!ps.length)return needTeam();const k=
      <div style="display:flex;flex-direction:column;gap:8px"><div class="lbar" style="height:8px" ${tipAttr(`<b>${esc(nm)}</b>${a.days} days with this niggle across the squad in 4 weeks`)}><i style="width:${a.days/mxd*100}%;background:var(--caution)"></i></div>
      <div style="display:flex;gap:6px;flex-wrap:wrap">${Object.values(a.who).map(w=>`<button class="chip ${w.max>=5?'alert':w.max>=3?'caution':''}" data-player="${esc(w.p.id)}">${esc(w.p.name)} · worst ${w.max}/10</button>`).join('')}</div></div></div>`).join(''):'<div class="empty">No niggles logged in the last 4 weeks.</div>';
   return `<div class="av">${col('avail')}${col('mod')}${col('out')}</div>
-   <div class="legend"><span>Unavailable: pain 5/10 or more, or badly unwell.</span><span>Modify: a niggle of 3–4/10, feeling unwell, a restriction, a load spike, or charge under 55.</span><span>Niggles and sickness carry over for 3 days if a player skips the check-in.</span></div>
+   <div class="legend"><span>Unavailable: badly unwell. An injury is never a full stop: 5/10 or more is Modify, no running, train around it.</span><span>Modify: a niggle of 3–4/10, feeling unwell, a restriction, a load spike, or charge under 55.</span><span>Niggles and sickness carry over for 3 days if a player skips the check-in.</span></div>
    <section class="card"><header><div><h2>Niggles by body area</h2><p>Last 4 weeks. Patterns here are worth a word with the physio.</p></div></header>${body}</section>`}
 
 // ================= backroom hubs =================
@@ -419,6 +419,7 @@ function sessionCall(p,k){const i=dayInfo(p,k),a=p.E.acwr(k),rs=activeRestr(p,k)
   if(i.rh)return ['hold',`Rehab: stage ${i.rh.stage+1} of ${i.rh.stages.length}`];
   if(i.av==='out')return ['hold',i.pain>=8?`${worstN(i.nig.d).area} ${i.pain}/10 · get it seen first`:i.pain>=5?`${worstN(i.nig.d).area} ${i.pain}/10 · train around it`:'Unavailable'];
   if(rs.length)return ['hold','Restriction: '+rs[0].body];
+  if(i.pain>=5)return ['hold',`${worstN(i.nig.d).area} ${i.pain}/10 · no running, train around it`];
   if(i.pain>=3)return ['hold',`${worstN(i.nig.d).area} ${i.pain}/10`];
   if(i.nig&&strainN(i.nig.d))return ['hold',`${strainN(i.nig.d).area} ${strainN(i.nig.d).pain}/10`];
   if(i.sick)return ['hold','Unwell'];

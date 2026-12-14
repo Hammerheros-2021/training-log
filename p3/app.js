@@ -179,13 +179,14 @@ function checkinSummary(saved){
   const y=kqYHrs(prevKey(saved.date));const wp=workPrefs();
   const m=[],dd=[];
   if(sh!=null)m.push(`Sleep <b>${sh} h</b>${saved.bed?` · ${esc(saved.bed)}-${esc(saved.wake||'?')}`:''}`);
-  if(isNum(saved.sleepQ))m.push(`Quality <b>${saved.sleepQ}/5</b>`);
+  const k99fl=isNum(saved.feel);if(k99fl)m.push(`How you feel <b>${['Rough','Low','OK','Good','Great'][Math.max(1,Math.min(5,Math.round(+saved.feel)))-1]}</b>`);
+  if(!k99fl&&isNum(saved.sleepQ))m.push(`Quality <b>${saved.sleepQ}/5</b>`);
   if(sg!=null)m.push(`Screens off <b>${sg} min</b> before bed`);
-  if(isNum(saved.energy))m.push(`Energy <b>${saved.energy}/5</b>`);
-  if(isNum(saved.mood))m.push(`Mood <b>${saved.mood}/5</b>`);
-  if(isNum(saved.stress))m.push(`Stress <b>${saved.stress}/5</b>`);
-  if(isNum(saved.sore))m.push(`Soreness <b>${saved.sore}/5</b>`);
-  if(isNum(saved.rhr))m.push(`Pulse <b>${saved.rhr}</b>`);
+  if(!k99fl&&isNum(saved.energy))m.push(`Energy <b>${saved.energy}/5</b>`);
+  if(!k99fl&&isNum(saved.mood))m.push(`Mood <b>${saved.mood}/5</b>`);
+  if(!k99fl&&isNum(saved.stress))m.push(`Stress <b>${saved.stress}/5</b>`);
+  if(!k99fl&&isNum(saved.sore))m.push(`Soreness <b>${saved.sore}/5</b>`);
+  if(isNum(saved.rhr))m.push(`Heart rate <b>${saved.rhr} bpm</b>`);
   const need=sleepNeed(saved.date),debt=sleepDebt(saved.date);if(need)m.push(`Sleep need <b>${need} h</b>${debt>0.2?` · debt <b style="color:${debt>=3?'var(--bad)':'var(--warn)'}">${debt} h</b> this week`:''}`);
   (saved.niggles||[]).forEach(n=>m.push(`<span style="color:${+n.pain>=5?'var(--bad)':+n.pain>=3?'var(--warn)':'inherit'}">${esc(n.side&&n.side!=='Both'?n.side+' ':'')}${esc(n.area)} <b>${n.pain}/10</b></span>`));
   (saved.flags||[]).forEach(f=>m.push(`<span style="color:var(--bad)">${esc(f)}</span>`));if(intentChip(saved))m.push(`<b>${intentChip(saved)}</b>`);
@@ -9848,7 +9849,7 @@ function kqDayRead(k){const t=iso(todayDate());const isT=k===t;const pl=planFor(
     body=[pl&&!pl.pre&&pl.type!=='R'&&!planSkipped(k)?`On top of your ${lc(TNAME[pl.type]||'session')}${at}.`:at?`At${at.replace(' at','')}.`:'',off>=2?`Good to get moving after ${off} days off.`:'',nl&&nl.t?nl.t:(v&&/Stop|Modify|Rest|Back off|cap/.test(v[1]||'')?v[1]+' '+(v[2]||''):'')].filter(Boolean).join(' ')}
   else if(!pl||pl.pre||pl.type==='R'){if(off>=2){why='daysoff';head='Time to get moving.';body=`${off} days without training. Fit something in today: 30 minutes easy, a class, or the mobility routine.${kqNigTop(k)?` Keep it off the ${kqAreaWord(kqNigTop(k).area)}.`:''}`}
     else{why='rest';head=!pl||pl.pre?(isT?'Nothing planned today.':'Nothing planned.'):(isT?'Rest day.':'Rest.');body='A walk or 10 minutes of mobility is plenty.'}}
-  else{why='planned';head=v&&v[1]?v[1]:(isT?'Get it in today.':'Planned.');body=(/^Rest/.test(note)?'':note)||(v&&v[2])||'';if(off>=3)body=(body?body+' ':'')+`${off} days since you trained, so build into it.`}
+  else{why='planned';head=v&&v[1]?v[1]:(isT?'Get it in today.':'Planned.');body=(/^Rest/.test(note)?'':note)||(v&&v[2])||(isT?'':`${TNAME[pl.type]||'Session'} ${fmtD(parse(k),{weekday:'long'})}. Eat well the day before and get to bed on time.`);if(off>=3)body=(body?body+' ':'')+`${off} days since you trained, so build into it.`}
   return {head,body:[body].concat(extra).filter(Boolean).join(' '),why,off}}
 // 79: a session added on a rest day takes the rest card's place (same colour): Class, then its name and time under it. Once done, it says you did it instead of the rest.
 function kqRestSwap(){if(tab()!=='training')return;const m=document.querySelector('main');if(!m)return;const art=m.querySelector(':scope > article.kqA');if(!art||art.dataset.swap)return;
@@ -10563,4 +10564,12 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{if
 // 11. Plan's Koach talks about the plan (what's next), not the same line as Today
 function k99NextUp(k){try{for(let i=1;i<=7;i++){const d=addD(parse(k),i);const p=planFor(d);if(!p||p.pre)continue;if(p.type==='R')continue;const t=iso(todayDate());const dk=iso(d);
   const when=dk===iso(addD(todayDate(),1))?'tomorrow':dk===t?'today':fmtD(d,{weekday:'long'});return `Next up: ${(TNAME[p.type]||'a session').toLowerCase().replace('hyrox','Hyrox')} ${when}.`}}catch(e){}return 'Nothing else planned this week.'}
+// 21. Made for today stays the same all day (it rebuilt every time the day's figures moved)
+buildRoutineCached=(function(old){return function(f,mins){const key='k99mft:'+iso(todayDate())+':'+mins+':'+[...(f.avoid||[])].join();try{const c=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(c)&&c.length)return c}catch(e){}
+  const ids=old(f,mins);try{Object.keys(localStorage).filter(x=>x.startsWith('k99mft:')&&!x.startsWith('k99mft:'+iso(todayDate()))).forEach(x=>localStorage.removeItem(x));localStorage.setItem(key,JSON.stringify(ids))}catch(e){}return ids}})(buildRoutineCached);
+// 21. Koach's read stays short: no Feeling unwell or Lock in links inside it (both live elsewhere)
+(function(){const st=document.createElement('style');st.textContent=`.p1read [data-p1sickgo],.p1read [data-p3glock]{display:none!important}`;document.head.appendChild(st)})();
+// 21. Calories over 999 always carry a comma (3,150 kcal), wherever they're written
+(function(){const re=/\b(\d)(\d{3})(\s?kcal)\b/g;const fix=n=>{if(n.nodeType===3){if(re.test(n.nodeValue)){re.lastIndex=0;n.nodeValue=n.nodeValue.replace(re,'$1,$2$3')}re.lastIndex=0;return}if(n.nodeType===1&&!/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.tagName)){const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(/\d{4}\s?kcal/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(re,'$1,$2$3')}}};
+  try{new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(fix);if(m.type==='characterData')fix(m.target)})}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})();
 })();

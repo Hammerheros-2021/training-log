@@ -9,6 +9,7 @@ CHECKS=[('Programme adds up','node',['programme_check.cjs']),('Strength session 
  ('Batch 66: staff counts and plain words','python3',['batch66.py']),
  ('Batch 67: niggle rule and how to mend it','python3',['batch67.py']),
  ('Batch 68: log bar, meal picker, self update','python3',['batch68.py']),
+ ('Batch 99: start weights, one bedtime, one weekly Charge, Today fills, My food','python3',['batch99.py']),
  ('Nothing logged gets wiped','python3',['logged_safe.py']),('Journeys and saving','python3',['journeys.py']),('Every screen looks right','python3',['screen_check.py']+(['--quick'] if '--quick' in sys.argv else [])),
  ('Every button works','python3',['tap_walk.py']),('Awkward dates and times','python3',['dates.py'])]
 os.makedirs(Q+'/out',exist_ok=True);rows=[];bad=0
