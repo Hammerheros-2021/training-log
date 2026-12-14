@@ -618,6 +618,6 @@ Proposals for Darren:
 - New group Pilates & yoga (Yoga flow moved in). 11 new sessions: Steady breathing, Belly breathing, Energising breath; Mindfulness, Sleep wind-down, Pre-match focus; Morning mobility, Upper body stretch; Pilates core, Bedtime Pilates, Bedtime yoga. 24 in all (was 13).
 
 ## 107. Mobility loop (Darren's 14 Dec notes)
-- Status: BUILT 14 Dec (p134), committed, NOT pushed.
+- Status: PUSHED 14 Dec (p134).
 - Body map (Mobility) counts by area from: follow-alongs (their stretches' areas), Recover sessions (areas per session: Loosen-out, Stretch, Yoga flow, Pilates core, Bedtime Pilates, Bedtime yoga, Morning mobility, Upper body stretch, Pre-game loosen), and classes in extras or "Already did something" (Pilates, yoga, stretch, foam roll). Old rough credit only used when a day has no detail.
 - Koach's Made for today follow-along adds the 3 areas least covered in the last 14 days (fewer than 2 sessions), so it rotates; sore spots still left out. Chip "Missed lately: …"; the Recover row says the same. Lengths stay 10, 15, 20 min.
