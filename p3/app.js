@@ -516,7 +516,7 @@ async function buildPlan(reqArg){
 ${JSON.stringify(dl)}
 Their rules:
 ${RULES}
-Their meal guide (use these first, adapt portions to hit targets, swap ingredients for what is in stock): ${LIB.map(x=>`${x[0]} [${x[1]}] ${x[2]} kcal ${x[3]}p ${x[4]}f ${x[5]}c ${x[6]}fibre: ${x[7]}`).join(' | ')}
+Their meal guide (use these first and keep their exact names, adapt portions to hit targets, swap ingredients for what is in stock): ${LIB.filter(x=>x[1]!=='drinks').map(x=>`${x[0]} [${x[1]}] ${x[2]} kcal ${x[3]}p ${x[4]}f ${x[5]}c ${x[6]}fibre: ${x[7]}`).join(' | ')}
 Kitchen stock right now: ${kitchen().length?kitchen().map(x=>`${x.name}${x.qty?` (${x.qty})`:''} [${x.where}]`).join(', '):'unknown, assume a normal Irish kitchen and put key items on the shopping list'}.
 Meals eaten in the last week (vary from these): ${[...new Set(recent)].slice(0,25).join(', ')||'none logged'}.
 Plants eaten so far this week: ${plantsWeek(iso(t)).size} of 30, so favour new plants.
@@ -10738,5 +10738,77 @@ html[data-look] main#app .k104menu .k104b{padding:0 0 4px}.k104menu .k102r{borde
 html[data-look] main#app .kqnext3 .k102ml i.k104ic{width:22px;vertical-align:-3px;color:var(--muted,#9095A3)}.k104key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted,#9095A3);margin:-2px 0 8px}.k104key span{display:inline-flex;align-items:center;gap:4px}.k104key svg{width:13px;height:13px}
 html[data-look] main#app .k104menu .k102r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}html[data-look] main#app .k104menu .k102m{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px;min-height:48px}html[data-look] main#app .k104menu .k102d{grid-column:1/-1}.k104key{flex-wrap:nowrap!important;gap:4px 10px!important}
 [data-k104food]{display:inline-flex;align-items:center;gap:6px}[data-k104food] svg{width:14px;height:14px}`;document.head.appendChild(st)})();
+
+
+// ================= 14 Dec (fix 103): Keel recipe library =================
+// Our own recipes (p3/recipes.js). List: For you / All / Saved. Recipe page: photo, four rings (what it adds to today), ingredients, steps folded, Add to <next meal>.
+const KR=()=>(window.KREC||[]);const K103={tab:'you',id:null,pick:false,meal:null};
+const k103Saved=()=>((meta.settings||{}).recSaved||[]);
+function k103Next(){const k=iso(todayDate());const eaten=new Set((D()[k]&&D()[k].food||[]).filter(x=>!p3IsDrink(x)).map(x=>x.meal));const h=new Date().getHours()+new Date().getMinutes()/60;
+  const order=[['Breakfast',10.5],['Lunch',15],['Snack',17.5],['Dinner',24]];for(const [m,end] of order){if(h<end&&!eaten.has(m))return m}return h<17.5?'Snack':'Dinner'}
+function k103DayOk(r,dt){return r.day==='any'||r.day===dt||(r.day==='training'&&dt==='match')}
+function k103ForYou(){const k=iso(todayDate());const dt=dayTypeFor(k);const nm=k103Next();const ft=foodTotals(D()[k]||{});const g=(nutTarget('protein',dt)||{});const left=Math.max(0,(g.t||g.lo||0)-(+ft.protein||0));
+  return KR().filter(r=>!r.treat&&k103DayOk(r,dt)&&r.day!=='match'||(dt==='match'&&r.day==='match')).filter(r=>!r.treat).map(r=>({r,s:(r.m.includes(nm)?0:100)+Math.abs(r.protein-Math.min(left,60))/2+(r.img?0:3)})).sort((a,b)=>a.s-b.s).slice(0,6).map(x=>x.r)}
+function k103Img(r,cls){const ic=r.m[0]==='Breakfast'?'egg-fried':r.m[0]==='Snack'?'apple':r.m[0]==='Lunch'?'salad':'utensils';
+  return r.img?`<div class="${cls}" style="background-image:url('/p3/img/recipes/${r.img}')"></div>`:`<div class="${cls} k103ph">${ico(ic)}</div>`}
+function k103Dots(r){return `<span class="k103dots"><span><i style="background:var(--k-pink)"></i>${r.protein} g</span><span><i style="background:var(--k-green)"></i>${r.carbs} g</span><span><i style="background:var(--k-blue)"></i>${r.fat} g</span></span>`}
+function k103Line(r){const k=iso(todayDate());const dt=dayTypeFor(k);const ft=foodTotals(D()[k]||{});const tg=key=>{const g=nutTarget(key,dt)||{};return g.t||g.hi||g.lo||0};const eatN=(D()[k]&&D()[k].food||[]).filter(x=>!p3IsDrink(x)).length;
+  const kl=tg('kcal')-(+ft.kcal||0);if(r.kcal>kl+150)return `This would put you about ${Math.round(r.kcal-kl).toLocaleString('en-IE')} kcal over today’s target.`;
+  if(!eatN)return '';const pl=tg('protein')-(+ft.protein||0);if(pl>20&&r.protein>=pl*.6)return r.protein>=pl?`Covers the ${Math.round(pl)} g protein you’ve left today.`:`Covers most of the ${Math.round(pl)} g protein you’ve left today.`;
+  const cl=tg('carbs')-(+ft.carbs||0);if(dt!=='rest'&&cl>tg('carbs')*.6&&r.carbs>=30)return 'Good carbs for a training day: you’re low so far.';return ''}
+function k103Row(r){const sv=k103Saved().includes(r.id);return `<button type="button" class="k103row" data-k103r="${r.id}">${k103Img(r,'k103th')}<span class="k103rt"><b>${esc(r.n)}</b><small>${esc(r.m[0])} · ${r.min} min${sv?' · Saved':''}</small>${k103Dots(r)}</span><em>${ico('chevron-right')}</em></button>`}
+function k103List(){const t=K103.tab;const all=KR().filter(r=>!r.treat||t!=='you');const list=t==='you'?k103ForYou():t==='saved'?all.filter(r=>k103Saved().includes(r.id)):all;
+  return `<div class="kshead"><div><h2>Recipes</h2><small class="ds">${t==='you'?`Picked for your ${k103Next().toLowerCase()} today.`:t==='saved'?'Your saved recipes.':`${all.length} Keel recipes.`}</small></div><button type="button" class="x" data-k103x aria-label="Close">${ico('x')}</button></div>
+  <div class="seg k103seg" role="group">${[['you','For you'],['all','All'],['saved','Saved']].map(([v,l])=>`<button type="button" data-k103tab="${v}" aria-pressed="${t===v}">${l}</button>`).join('')}</div>
+  <div class="k103list">${list.length?list.map(k103Row).join(''):'<p class="ds k103empty">Nothing saved yet. Tap the heart on a recipe to keep it here.</p>'}</div>`}
+function k103Meal(r){if(K103.meal)return K103.meal;const n=k103Next();return r.m.includes(n)?n:r.m[0]}
+function k103Page(r){const meal=k103Meal(r);const sv=k103Saved().includes(r.id);const line=k103Line(r);const add={kcal:r.kcal,protein:r.protein,carbs:r.carbs,fat:r.fat};
+  return `<div class="k103hero">${k103Img(r,'k103hi')}<button type="button" class="k103bk" data-k103back aria-label="Back to recipes">${ico('chevron-right')}</button><button type="button" class="k103sv" data-k103save="${r.id}" aria-pressed="${sv}" aria-label="${sv?'Saved':'Save'}"><svg viewBox="0 0 24 24" fill="${sv?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button></div>
+  <div class="k103body"><h2>${esc(r.n)}</h2><small class="ds">${esc(r.m.join(' or '))} · ${r.min} min · ${r.kcal.toLocaleString('en-IE')} kcal</small>
+  ${k103Rings(add)}${line?`<p class="k103ko"><b>Koach</b> ${esc(line)}</p>`:''}
+  <span class="label">Ingredients, for one</span><ul class="k103ing">${r.ing.map(([q,n])=>`<li><b>${esc(q)}</b> ${esc(n)}</li>`).join('')}</ul>
+  <details class="k103st"><summary><span>How to make it</span><small>${r.steps.length} steps</small>${p3Chev()}</summary><ol>${r.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>
+  <div class="k103act"><button type="button" class="p3nwb rot k103add" data-k103add="${r.id}">${ico('plus')}<span>Add to ${meal.toLowerCase()}</span></button><button type="button" class="k103chg" data-k103pick aria-expanded="${K103.pick}">Change</button></div>
+  ${K103.pick?`<div class="k103meals">${['Breakfast','Lunch','Snack','Dinner'].map(m=>`<button type="button" data-k103meal="${m}"${m===meal?' aria-current="true"':''}><span>${m}</span>${m===meal?ico('check'):''}</button>`).join('')}</div>`:''}</div>`}
+function k103Open(id){if(id!==undefined){K103.id=id;K103.pick=false;K103.meal=null}const r=K103.id&&KR().find(x=>x.id===K103.id);p1Sheet(`<div class="k103">${r?k103Page(r):k103List()}</div>`)}
+async function k103Add(id){const r=KR().find(x=>x.id===id);if(!r)return;const k=iso(todayDate());const meal=k103Meal(r);
+  const it={name:r.n,qty:'1 serving',meal,at:p1Now(),est:true,src:'recipe',rid:r.id};NK.forEach(x=>it[x]=+r[x]||0);it.kcal=r.kcal;it.protein=r.protein;it.carbs=r.carbs;it.fat=r.fat;it.fibre=r.fibre;
+  await addFood([it],k);p1Sheet('');toast(`Added to ${meal.toLowerCase()}`);render()}
+document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-k103open]')){e.preventDefault();K103.tab='you';k103Open(null);return}
+  if(!c('.k103'))return;
+  if(c('[data-k103x]')){p1Sheet('');return}
+  if(x=c('[data-k103tab]')){K103.tab=x.dataset.k103tab;k103Open();return}
+  if(x=c('[data-k103r]')){k103Open(x.dataset.k103r);const h=document.querySelector('#p1Wrap');if(h)h.scrollTop=0;return}
+  if(c('[data-k103back]')){k103Open(null);return}
+  if(x=c('[data-k103save]')){const a=k103Saved().slice();const i=a.indexOf(x.dataset.k103save);if(i<0)a.push(x.dataset.k103save);else a.splice(i,1);await persistMeta('settings',Object.assign({},meta.settings||{},{recSaved:a}));k103Open();return}
+  if(c('[data-k103pick]')){K103.pick=!K103.pick;k103Open();return}
+  if(x=c('[data-k103meal]')){K103.meal=x.dataset.k103meal;K103.pick=false;k103Open();return}
+  if(x=c('[data-k103add]')){x.disabled=true;await k103Add(x.dataset.k103add);return}});
+// How to make it on a planned meal opens the Keel recipe when the plan used one
+function k103Match(name){const n=String(name||'').toLowerCase().trim();return KR().find(r=>r.n.toLowerCase()===n)||null}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-recipe]');if(!b)return;const ref=b.dataset.recipe;const pd=planDay(ref.slice(0,10));const m=pd&&pd.meals[+ref.slice(11)];const r=m&&k103Match(m.name);if(!r)return;e.preventDefault();e.stopImmediatePropagation();K103.tab='all';k103Open(r.id)},true);
+// planner: never a drink as a meal
+finishPlan=(function(old){return function(out,req){try{(out&&out.days||[]).forEach(d=>{if(Array.isArray(d.meals))d.meals=d.meals.filter(m=>!(m&&/cappuccino|latte|\bteas?\b|coffee|americano/i.test(m.name||'')&&(+m.kcal||0)<200))})}catch(e){}return old.apply(this,arguments)}})(finishPlan);
+// entry: Recipes beside My food on Plan
+render=(function(old){return function(){const r=old.apply(this,arguments);try{if(location.hash==='#food'&&fView==='plan'){const hb=document.querySelector('main#app .kqplhd .kqplhb');if(hb&&!hb.querySelector('[data-k103open]')){const mf=hb.querySelector('[data-k104food]');(mf||hb.firstElementChild).insertAdjacentHTML('afterend',`<button type="button" class="pmPill k104pill" data-k103open>${ico('book-open')}<span>Recipes</span></button>`)}}}catch(e){}return r}})(render);
+(function(){const st=document.createElement('style');st.textContent=`.k104pill{display:inline-flex;align-items:center;gap:6px}.k104pill svg{width:14px;height:14px}
+.k103 .kshead{margin-bottom:10px}.k103seg{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:12px}.k103list{display:grid;gap:8px}
+.k103row{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border-radius:16px;border:1px solid var(--line,rgba(128,128,128,.2));background:var(--card,transparent);color:inherit;font:inherit;text-align:left}
+.k103th{flex:0 0 64px;width:64px;height:64px;border-radius:12px;background-size:cover;background-position:center}
+.k103ph{display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#2a3346,#41316b 55%,#1f5a5b)}.k103ph svg{width:26px;height:26px;opacity:.9}
+.k103rt{flex:1;min-width:0;display:grid;gap:3px}.k103rt b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k103rt small{color:var(--muted,#9095A3);font-size:12px}
+.k103row em{color:var(--muted,#9095A3)}.k103row em svg{width:16px;height:16px}
+.k103dots{display:flex;gap:10px;font-size:12px;color:var(--muted,#9095A3)}.k103dots i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.k103hero{position:relative;margin:-16px -16px 0}.k103hi{height:220px;background-size:cover;background-position:center;border-radius:22px 22px 0 0}.k103hi.k103ph svg{width:56px;height:56px}
+.k103hero::after{content:'';position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(transparent,var(--sheet-bg,rgba(0,0,0,.35)));pointer-events:none}
+.k103bk,.k103sv{position:absolute;top:12px;width:40px;height:40px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;backdrop-filter:blur(6px)}.k103bk{left:12px}.k103bk svg{transform:rotate(180deg);width:18px;height:18px}.k103sv{right:12px}.k103sv svg{width:18px;height:18px}.k103sv[aria-pressed=true]{color:#ff6b9d}
+.k103body{padding-top:14px}.k103body h2{margin:0 0 2px;font-size:22px}.k103body .k103rings{margin:14px 0 6px}
+.k103ko{margin:10px 0 4px;font-size:14px;line-height:1.4}.k103ko b{font-weight:600;margin-right:4px}
+.k103ing{list-style:none;padding:0;margin:6px 0 12px;display:grid;gap:6px}.k103ing li{font-size:15px}.k103ing b{display:inline-block;min-width:74px;font-weight:600}
+.k103st{border-top:1px solid var(--line,rgba(128,128,128,.2));border-bottom:1px solid var(--line,rgba(128,128,128,.2));margin-bottom:14px}.k103st summary{display:flex;align-items:center;gap:8px;padding:12px 0;list-style:none;cursor:pointer;font-weight:600}.k103st summary::-webkit-details-marker{display:none}.k103st summary small{flex:1;font-weight:400;color:var(--muted,#9095A3)}.k103st[open] summary .p3chev,.k103st[open] summary svg{transform:rotate(180deg)}.k103st ol{margin:0 0 12px;padding-left:20px;display:grid;gap:8px;line-height:1.45}
+.k103act{display:flex;gap:8px;align-items:center}.k103add{flex:1;justify-content:center;min-height:50px;font-size:16px!important;font-weight:600!important;gap:8px}.k103add svg{width:18px;height:18px}.k103chg{border:0;background:none;color:var(--muted,#9095A3);font:inherit;padding:12px 6px;text-decoration:underline}
+.k103meals{display:grid;margin-top:8px;border-radius:14px;border:1px solid var(--line,rgba(128,128,128,.2));overflow:hidden}.k103meals button{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:0;border-top:1px solid var(--line,rgba(128,128,128,.15));background:none;color:inherit;font:inherit;text-align:left}.k103meals button:first-child{border-top:0}.k103meals svg{width:16px;height:16px}
+.k103empty{padding:20px 4px}`;document.head.appendChild(st)})();
 
 })();

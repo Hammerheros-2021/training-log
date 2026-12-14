@@ -580,3 +580,13 @@ Proposals for Darren:
 - Log: meal plan folds into a "Meal plan" bar like Drinks (logged/planned count), above logged food, closed by default. Rows: icon, meal, time, Ate it. Tap for macros and How to make it.
 - Swap removed everywhere (and from Koach's line). If you eat something else, log it.
 - Plan: meal icons instead of slot labels, one-line key. Tools card moved above the days; "a guide, not a rule" dropped; training/fast pill renamed Meal times; My food is a pill beside New plan (the lone tile at the bottom is gone).
+
+## 103. Keel recipe library (Darren's 14 Dec notes, recipes)
+- Status: BUILT 14 Dec (p128), committed, NOT pushed. Preview: https://claude.ai/artifact/B5F7WqrFVmC6sNknPN5Am8
+- p3/recipes.js: 23 Keel recipes from the meal guide (LIB), same macros, ingredients for one, 1 to 4 steps each. Photos for omelette, chicken bowl, salmon; the rest get a Keel colour block with the meal icon until photos come.
+- Recipes button on Plan beside My food. List: For you (6 picks for the next meal, by day type and protein left), All, Saved (heart).
+- Recipe page: photo, four rings (calories in the Keel gradient, what it adds to today), ingredients, steps folded, style B button "Add to <meal>" (next meal the recipe suits), Change opens a plain list. Logs with full macros.
+- Koach line only when it earns it: over today's calories, covers most of the protein left (not before the first meal), or carbs on a training day when low.
+- How to make it on a planned meal opens the Keel recipe when the plan used one by name; planner told to keep guide names exact.
+- Planner bug fixed: drinks no longer offered as a meal (removed from the guide, and any coffee/tea "meal" under 200 kcal is dropped).
+- To do: photos for the other 20 (Darren via ChatGPT).
