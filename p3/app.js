@@ -9374,7 +9374,7 @@ function kqFoodMsg(k){const d=D()[k]||{};const ft=foodTotals(d);const dt=dayType
   const gotS=[...document.querySelectorAll('main details.p1meal')].map(x=>String(x.dataset.ms||'').replace(/^meal/,'').toLowerCase());const next=pd?(pd.meals||[]).map((m,ix)=>({m,ix})).find(x=>!/fasted|drink/i.test(x.m.slot||'')&&!planLogged(k,x.ix)&&!gotS.some(g=>g&&String(x.m.slot||'').toLowerCase().includes(g))&&(!isT||!x.m.time||(+x.m.time.slice(0,2)*60+ +x.m.time.slice(3,5))>=nowM-90)):null;
   const gap=Math.round(pt-ft.protein);const lbl=isT?'food':fmtD(parse(k),{weekday:'short',day:'numeric',month:'short'});
   if(!ft.n)return kqMsg(lbl,isT?'Nothing logged yet.':'Nothing logged.',next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. Tap it when it’s eaten.`:'Snap your first plate, or say what you had.');
-  if(gap>15)return kqMsg(lbl,`${gap} g protein to go.`,next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. ${Math.round(+next.m.protein||0)>=gap*.7?'It closes the gap. ':''}Tap it when it’s eaten.`:((D()[k]||{}).food||[]).some(f=>f&&/dinner/i.test(f.meal||''))?(gap<=25?'Greek yoghurt, milk or a couple of eggs gets you there.':'A protein snack before bed closes some of it.'):'A chicken, fish or beef dinner gets you there.');
+  if(gap>0)return kqMsg(lbl,`${gap} g protein to go.`,next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. ${Math.round(+next.m.protein||0)>=gap*.7?'It closes the gap. ':''}Tap it when it’s eaten.`:((D()[k]||{}).food||[]).some(f=>f&&/dinner/i.test(f.meal||''))?(gap<=15?'A glass of milk or a yoghurt gets you there.':gap<=25?'Greek yoghurt, milk or a couple of eggs gets you there.':'A protein snack before bed closes some of it.'):'A chicken, fish or beef dinner gets you there.');
   const over=kt&&ft.kcal>kt*1.12;return kqMsg(lbl,'Protein’s covered.',over?`You’re ${Math.round(ft.kcal-kt)} kcal over today. Keep the rest light.`:next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. Tap it when it’s eaten.`:kqFoodTail(k))}
 function kqFRing(v,t){const r=48,C=2*Math.PI*r,d=t?Math.min(1,v/t)*C:C*.75;return `<svg viewBox="0 0 120 120" width="116" height="116" aria-hidden="true"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--pm-tick,var(--line))" stroke-width="11"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#kqGG)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg>`}
 function kqFoodBanner(k){const d=D()[k]||{};const ft=foodTotals(d);const dt=dayTypeFor(k);const kt=nutTarget('kcal',dt).t||0;
@@ -10153,7 +10153,7 @@ p8Sheet=function(focus){const k=p8K();const B=p8Build(k);const R=p8Ready(k);cons
   const row=x=>{const on=x.got>=x.max,part=!on&&x.got>0;return `<button type="button" class="kqkr${on?' on':part?' part':''}" data-p9do="${x.id}"><span class="kqkd"${part?` style="--p:${Math.round(x.got/x.max*100)}"`:''}>${ico(P9I[x.id]||'check')}</span><span class="kqkl"><b>${esc(x.l)}</b>${on?'':`<small>${esc(x.hint)}</small>`}</span><span class="num kqkv">${x.got}<small>/${x.max}</small></span></button>`};
   p1Sheet(`<div class="kshead"><div><h2>Keel ${B.got}</h2><small class="ds">${B.kind==='train'?'Training day':B.kind==='niggle'?'Niggle day':'Rest day'} · ${left>0?`${left} still to bank`:'all banked, good day'}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
     <section class="kqkl1">${B.it.map(row).join('')}</section>
-    <section class="kqk2"><div${focus==='week'?'':' class="on"'}><span class="ds">Charge</span><b class="num">${R==null?'–':R}</b><small>How much your body has this morning, from your check-in${(D()[k]||{}).hrv?' and band':''}.</small></div><div${focus==='week'?' class="on"':''}><span class="ds">Week</span><b class="num">${W?W.v:'–'}</b><small>${W?`Last ${W.n} days: Keel ${W.ab}, Charge ${W.ar}.`:'Needs 3 days logged.'}</small></div></section>
+    <section class="kqk2"><div${focus==='week'?'':' class="on"'}><span class="ds">Charge</span><b class="num">${R==null?'–':R}</b><small>How much your body has this morning, from your check-in${(D()[k]||{}).hrv?' and band':''}.</small></div><div${focus==='week'?' class="on"':''}><span class="ds">Week</span><b class="num">${W?W.ar:'–'}</b><small>${W?`Charge, last 7 days. Keel ${W.ab} a day.`:'Needs 3 days logged.'}</small></div></section>
     <p class="ds kqkft">Keel only goes up. Doing extra doesn’t score more: a session counts once.</p>`)};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#p1Host .kqkr[data-p9do]');if(!b)return;try{p1Sheet(null)}catch(x){}},true);
 (function(){const st=document.createElement('style');st.textContent=`.kqkl1{display:flex;flex-direction:column;border-radius:18px;background:color-mix(in srgb,var(--text) 4%,transparent);padding:4px 12px}
@@ -10516,4 +10516,26 @@ kqPlanPage=(function(old){return function(){old.apply(this,arguments);try{if(tab
   const also=m.querySelector(':scope > section.p3alsocard.kqAlsoOnly');if(also&&art.querySelector('.kqAadd'))also.classList.add('kqhide');
   if(also&&!art.querySelector('.kqAadd')){also.classList.add('kqhide');art.insertAdjacentHTML('beforeend',`<button type="button" class="linkbtn kqAadd" data-kqaddx>+ Add a session</button>`)}}catch(e){}}})(kqPlanPage);
 (function(){const st=document.createElement('style');st.textContent=`html[data-look] .kqAswap .kqAsub{background:none!important;padding:0!important;box-shadow:none!important;border:0!important}.kqAsubt{display:block;font-size:.9em;color:#fff!important;opacity:.9;margin-top:2px}html[data-look] #app article.kqA.kqAswap button.p5logadd.primary,html[data-look] article.kqAswap .kqB,html[data-look] article.kqAswap button.primary{width:auto!important;max-width:240px!important;flex:0 0 auto!important;padding:0 28px!important;min-width:200px;align-self:center;margin-left:auto;margin-right:auto;display:flex}`;document.head.appendChild(st)})();
+
+// ================= 14 Dec (fix 99): batch from the 13 Dec app review =================
+// 1. Every lift starts at the last weight lifted anywhere (step-by-step sets, Plan log top sets tb/ss), else the planned load. Never 0 kg.
+function k99LogKg(id){const sl=String(id||'').replace(/^p:/,'');const f=KEYLIFTS[0]&&p3Slug(KEYLIFTS[0])===sl?'tb':KEYLIFTS[1]&&sl.indexOf(p3Slug(KEYLIFTS[1]))>=0?'ss':null;if(!f)return null;
+  let best=null;try{Object.values(L()||{}).forEach(l=>{if(l&&+l[f]>0&&l.status!=='missed'&&(!best||l.date>best.d))best={d:l.date,kg:+l[f]}})}catch(e){}return best}
+function k99DbDefault(load){return /\b(DB|dumbbell|KB|kettlebell)/i.test(String(load||''))?10:0}
+p3WKg=(function(old){return function(load,id){let a=null;try{const l=p3WLast(id);if(l&&+l.kg>0)a={d:l.day||'',kg:+l.kg}}catch(e){}
+  const b=(()=>{const x=kqLastKg(id);return x?{d:'',kg:x}:null})(),c=k99LogKg(id);
+  const pick=[a,c].filter(Boolean).sort((x,y)=>String(y.d).localeCompare(String(x.d)))[0]||b;if(pick&&pick.kg>0)return pick.kg;
+  const v=old(load,id);return v>0?v:k99DbDefault(load)}})(p3WKg);
+// 2. Bedtime: one sum everywhere (p2Sleep: usual wake time less sleep need, debt and hard days). The Keel row and sheet used a fixed 8 h, so said 22:15 against 22:30.
+p8BedTarget=(function(old){return function(){try{const k=iso(sampleMode?SAMPLE.now:todayDate());const b=tmin(p2Sleep(k).bed);if(b!=null)return ((b%1440)+1440)%1440}catch(e){}return old()}})(p8BedTarget);
+// 3. Week tile: the weekly Charge is the same figure as Progress and Patterns (last 7 days including today); the blended number (66) is gone.
+p8Week=(function(old){return function(k){const w=old(k);if(!w)return w;try{const r=[];for(let i=0;i<7;i++){const x=readiness(D()[iso(addD(parse(k),-i))]);if(x!=null)r.push(x)}if(r.length)w.ar=Math.round(r.reduce((a,x)=>a+x,0)/r.length)}catch(e){}return w}})(p8Week);
+// 4. Hours of the day: one figure everywhere. The saved figure (a logged half hour is kept unless repainted) shows on paint, the Yesterday row and Checked in alike.
+const K99ONE=[['deskHrs','desk'],['carHrs','drive'],['familyHrs','family']];
+function k99DayTot(d){const tot={};((d||{}).blocks||[]).forEach(b=>{const id=p3PtOf(b.type);if(id)tot[id]=(tot[id]||0)+p1Hrs(b)});
+  K99ONE.forEach(([f,id])=>{if(d&&d[f]!=null&&d[f]!==''&&isNum(+d[f])){if(+d[f]>0)tot[id]=+d[f];else delete tot[id]}});
+  if(!(d||{}).blocks||!d.blocks.length){if(+((d||{}).farmHrs)>0)tot.farm=+d.farmHrs}return tot}
+p3YdaySum=function(yk){const e=Object.entries(k99DayTot(D()[yk])).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!e.length)return '';
+  return e.map(([id,n])=>{const t=P3PTY.find(x=>x[0]===id);return t?`<span><i style="background:${t[3]}"></i>${t[1]} ${Math.round(n*2)/2} h</span>`:''}).join('')};
+p3PaintTot=(function(old){return function(){const t=old();const s=P3PNT;if(!s||!s.was)return t;K99ONE.forEach(([f,id])=>{const w=s.was[f];if(w&&w[0]!=null&&kqPntN(s,[id])===w[1]&&t[id])t[id]=+w[0]});return t}})(p3PaintTot);
 })();
