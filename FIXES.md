@@ -511,7 +511,7 @@ Keel Staff
 - Status: PUSHED 13 Dec 2026 (p123, staff c9r).
 
 ## 99. Batch from the 13 Dec app review (Darren agreed 14 Dec: all 21, plus the 9 still open)
-- Status: BUILT 14 Dec (p124, staff c9s/s5), committed, NOT pushed. Previews in both looks sent to Darren: https://claude.ai/artifact/DSHxZop31EdiLurGeEPjTK . Extras found while previewing: a lift eased for a niggle starts at about 80% of last time; kinds with 0 h left off Checked in; shorter calories title. Checks: all pass bar known items (Ask mic at 360 light, picks not blue, large text, faint Recover temperatures, batch67 'Today says the same' was failing before this batch). Not done: player's '1 / 18' step count on Made for today (routine itself now fixed for the day).
+- Status: PUSHED 14 Dec 2026 (p124, staff c9s/s5) after Darren saw the previews and said yes. Previews in both looks sent to Darren: https://claude.ai/artifact/DSHxZop31EdiLurGeEPjTK . Extras found while previewing: a lift eased for a niggle starts at about 80% of last time; kinds with 0 h left off Checked in; shorter calories title. Checks: all pass bar known items (Ask mic at 360 light, picks not blue, large text, faint Recover temperatures, batch67 'Today says the same' was failing before this batch). Not done: player's '1 / 18' step count on Made for today (routine itself now fixed for the day).
 - Order: the numbers that disagree first, then the rest. Previews in light and dark before any push.
 1. Session: every lift starts at the last weight lifted (Plan log or session), else the planned load, never 0 kg (trap-bar deadlift, calf raise holding a dumbbell). Add a check to the journey walk that fails if a lift done before starts at 0.
 2. Bedtime (Darren confirmed 14 Dec): one sum (p3GBed, usual wake time less sleep need) used by the Keel sheet, Sleep sheet, Koach's read and Patterns. The Keel row's "Bed on time" uses the same figure.
@@ -555,3 +555,11 @@ Proposals for Darren:
   - Photos: one moody look, real food in steel, glass or ceramic, no plastic. Runway out of credits 14 Dec; Darren's own photos or ChatGPT images in the meantime.
 - Recover: Learn as an icon up top; better flow; more sessions on every tab (more breathing types, mindfulness, Pilates incl. a calm bedtime Pilates, static stretching, movement); intensity tag so tough yoga isn't offered just before bed.
 - Mobility loop: classes and follow-alongs (yoga, Pilates) count on the Body map by area; Koach builds a tailored 10 to 20 min session from the areas missed over 1 to 2 weeks, rotating so everything is covered.
+
+## 101. Darren's 14 Dec notes, points 1 to 4 (from 100)
+- Status: BUILT 14 Dec (p125), committed, NOT pushed. Previews in both looks: https://claude.ai/artifact/WkQMpk3DWnyQ94uDx8YbAz
+1. Glitches: Progress tab always opens Progress (it stuck on a Learn topic after Recover's Learn link). Meal plan's old Recipes and Next shop buttons hidden until the recipe library and shopping PDF replace them. My food route sorted in 99 (one back arrow, to Meal plan).
+2. + sheet: Check in, Weigh in, Feeling unwell are tiles under the six.
+3. Sleep check-in: Woke No/Once/More; if woken, Awake for about (15, 30, 60, 120 min) and What kept you up (multi-pick; Ate late and Coffee after 2 tick themselves from the food log). Slept = in bed less awake. Woke and fell-asleep answers now saved (they weren't). Patterns: What breaks your sleep card (8 weeks).
+4. Food: meal plan Koach doesn't count protein to go before the first meal, or when the rest of today's plan covers it; training-day note follows the session time (early session: last night's dinner fuels it, breakfast refuels); settings pill reads "Training at 07:00 · 14 h overnight fast".
+- Checks: all pass bar the known list.
