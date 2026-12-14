@@ -547,5 +547,10 @@ Proposals for Darren:
 - Food Koach before the first meal: no "175 g still to go" at 6 am; a first-meal line instead.
 - Meal plan: on Log, a compressed one-line-per-day menu, tap to open and edit; Plan view labels Breakfast, Lunch, Dinner, Snack clearly; 3, 5 or 7 days; shopping list for the whole span as a Keel-branded PDF to share (WhatsApp). "Train 6:30 · fast 12 h" pill reworded or dropped.
 - Recipes: DECIDED 14 Dec, our own Keel library (no paid API). Must look good visually from day one: proper photo per recipe, macros pre-filled, cook it then add it to a meal in one tap.
+  - Look agreed 14 Dec (mockup in chat): list with For you / All / Saved, photo, name, meal and time, macro dots; recipe page with photo header, four rings, ingredients per person, steps folded, main button.
+  - Calories ring in the Keel gradient (as on Food), protein, carbs, fat in their own colours.
+  - Koach line only when it earns its place: the recipe covers most of what's left of a target, fills a gap (e.g. low carbs on a training day), or would push you over (say so). Otherwise no line. Never shown before the first meal as "still to go".
+  - Main button is the app's style B (gradient edge, soft glow). Label follows the next meal not yet logged by time of day ("Add to dinner"), tap to pick another meal.
+  - Photos: one moody look, real food in steel, glass or ceramic, no plastic. Runway out of credits 14 Dec; Darren's own photos or ChatGPT images in the meantime.
 - Recover: Learn as an icon up top; better flow; more sessions on every tab (more breathing types, mindfulness, Pilates incl. a calm bedtime Pilates, static stretching, movement); intensity tag so tough yoga isn't offered just before bed.
 - Mobility loop: classes and follow-alongs (yoga, Pilates) count on the Body map by area; Koach builds a tailored 10 to 20 min session from the areas missed over 1 to 2 weeks, rotating so everything is covered.
