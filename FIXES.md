@@ -686,3 +686,10 @@ Proposals for Darren:
 - Not done: Photos button on a finished session (removed earlier, not brought back); picks in day tabs and ranges stay as switches (DESIGN: switches have a grey track with a solid pick); meal plan settings, staff Messages and Test result, split squat buttons, All sets ticks, Nordic reps not checked.
 - Fix 117 (same photo in both looks) in the same build.
 
+
+## 119. Keel score is unfair on sick days and doesn't scale (raised 15 Dec, pushed 15 Dec, p146)
+- Found: a sick day still counts as a training day, so the session holds 30 points and the best possible is 70. Rest days are fine (session swaps to easy movement). No way to say "couldn't train today". Each day type is written out by hand, so adding a part such as mindfulness means rewriting them all.
+- Proposal (Keel score proposal page): one table of seven parts (Check-in, Move, Fuel, Water, Recover, Mind, Sleep), weights per day type (training, rest, sick, niggle, life got in the way, match), always out of 100; Move swaps to suit the day. Waiting on Darren's four calls.
+- Darren's calls 15 Dec: Mind its own part (tap goes to Recover); life got in the way capped at twice a week (Mon to Sun); points split as proposed; match day asked about (built in, explained).
+- Built: p8Kind adds sick, life and match; p8Build is one weight table (K126W), seven parts, always 100; Fuel = 70% protein + 30% meals; Mind = breathing and calm sessions; Life got in the way line on today's session card with Undo.
+- Logo: app icon = option 1 (the Today circle, no k). Wordmark = option 5 (the word keel with the Today circle faded behind the k) in the header, gate, sign-in, load-up (circle fades in, water rises) and Keel Staff. Pushed 15 Dec, p146 / coach c9x.
