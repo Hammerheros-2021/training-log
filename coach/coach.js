@@ -110,7 +110,7 @@ const worstN=d=>(d&&d.niggles||[]).slice().sort((a,b)=>b.pain-a.pain)[0];
 function dayInfo(p,k){
   return p._di[k]||(p._di[k]=(()=>{
   const d=p.D[k];const ci=checkedIn(d);const s=ci?p.E.bal(k):null;
-  const nig=latest(p,k,3,x=>x.niggles&&x.niggles.length);const sick=latest(p,k,2,x=>(x.sick&&x.sick.on)||has(x,'Sick / run down'));
+  const nig=latest(p,k,3,x=>x.niggles&&x.niggles.length);const sick=latest(p,k,2,x=>(x.sick&&(x.sick.on||(x.sick.types&&x.sick.types.length&&!x.sick.better)))||has(x,'Sick / run down'));
   const pain=nig?maxPain(nig.d):0;const sev=sick?(sick.d.sick&&sick.d.sick.sev)||'mild':null;
   const rs=activeRestr(p,k);const rh=typeof rehabOf==='function'?rehabOf(p.id):null;let av='avail';if(sev==='bad')av='out';else if(pain>=3||(nig&&strainN(nig.d))||sick||rs.length||rh||(s!=null&&s<55)||(p.E&&p.E.acwr(k)>1.5))av='mod';
   const st=s==null?'none':s>=75?'good':s>=55?'caution':'alert';
@@ -1577,7 +1577,7 @@ buildDemo=(function(old){return function(){const out=old();const R=rng(777);cons
       if((ix===2||ix===8)&&R()<.4)d.mobility=[{name:ix===2?'Hamstring floss':'Calf stretch',min:10}];
       if(ix%4===0&&R()<.3)d.mobility=(d.mobility||[]).concat([{name:'Couch stretch and 90/90',min:12}])});
     const d0=p.D[T];if(d0&&(ix===7||ix===13)){d0.trainIntent='no';tp.days[T]='skip'}
-    const i0=d0?(d0.trainIntent==='no'?['Skipping today, as you said.','Easy walk if you feel like it, eat well and bed on time.']:(maxPain(d0)>=3||(d0.sick&&d0.sick.on)?['Easy does it today.','Nothing hard until that settles. Talk to the physio.']:['Good to go for your session.','You\'re well recovered. Enjoy it.'])):null;if(i0)tp.koach=i0;
+    const i0=d0?(d0.trainIntent==='no'?['Skipping today, as you said.','Easy walk if you feel like it, eat well and bed on time.']:(maxPain(d0)>=3||(d0.sick&&(d0.sick.on||(d0.sick.types&&d0.sick.types.length&&!d0.sick.better)))?['Easy does it today.','Nothing hard until that settles. Talk to the physio.']:['Good to go for your session.','You\'re well recovered. Enjoy it.'])):null;if(i0)tp.koach=i0;
     p.TP=tp;p._di={};p.E=engine(p.D,p.L)});
   return out}})(buildDemo);
 // ---------- small helpers ----------

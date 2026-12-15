@@ -11026,4 +11026,45 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{if
       if(mv)mv.insertAdjacentHTML('afterend',h);else art.insertAdjacentHTML('beforeend',h)}}}}catch(x){console.warn('k109',x)}return r}})(render);
 (function(){const st=document.createElement('style');st.textContent=`.k109sw{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:nowrap}*:has(> .k109sw){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}*:has(> .k109sw) > button{width:100%!important;min-width:0!important;padding-left:6px!important;padding-right:6px!important}.k109sw svg{width:16px;height:16px}`;document.head.appendChild(st)})();
 
+
+// ================= 15 Dec (fix 111): sick comes first on Today; paint the hours starts from sleep, the session and naps =================
+// 1. Sick outranks a niggle. Today's headline, Koach's words under it and the Plan note all say rest, and the niggle gets a line, not the day.
+function k111Sick(k){try{const d=D()[k]||{};return !!(d.sick&&d.sick.types&&d.sick.types.length&&!d.sick.better)}catch(e){return false}}
+function k111SickBody(k){let b='You\'re not well, so no training today. Rest, and keep eating and drinking little and often.';
+  try{const d=D()[k]||{};const n=typeof kqNigTop==='function'?kqNigTop(k):null;const mp=maxPain(d);if(n||mp>=3){const w=n?kqAreaWord(n.area):'niggle';b+=mp>=5?` Get the ${w} looked at too.`:` The rest will do the ${w} good too.`}}catch(e){}return b}
+rVerdict=(function(old){return function(s,d){try{const k=d&&d.date;if(k&&k111Sick(k)&&!kqTrainedOn(k))return ['var(--bad)','Look after yourself today.',k111SickBody(k)]}catch(e){}return old.apply(this,arguments)}})(rVerdict);
+kqDayRead=(function(old){return function(k){const r=old.apply(this,arguments);try{if(!k111Sick(k)||kqTrainedOn(k))return r;return {...r,why:'sick',head:'Look after yourself today.',body:k111SickBody(k)}}catch(e){}return r}})(kqDayRead);
+p3PlanNote=(function(old){return function(k){try{if(k111Sick(k)&&!kqTrainedOn(k))return 'You\'re not well today. Rest, and pick the plan up when you\'re better.'}catch(e){}return old.apply(this,arguments)}})(p3PlanNote);
+// 2. Asleep is a kind of hour. Sleep has its own Keel violet. It marks the time; it adds no work.
+P3PTY.splice(6,0,['sleep','Asleep','Asleep','#B9A0FF','none']);
+p3PaintDraw=(function(old){return function(){old.apply(this,arguments);const s=P3PNT;const tt=document.querySelector('#p1Host .p3ptt');if(!s||!tt||s.more||tt.querySelector('[data-p3pt="sleep"]'))return;const m=tt.querySelector('[data-p3ptmore]');if(m)m.insertAdjacentHTML('beforebegin',`<button type="button" data-p3pt="sleep" aria-pressed="${s.cur==='sleep'}" style="--c:#B9A0FF"><i></i>Asleep</button>`)}})(p3PaintDraw);
+// the Yesterday row on the check-in counts the day's work, not the sleep
+k99DayTot=(function(old){return function(d){const t=old.apply(this,arguments);delete t.sleep;return t}})(k99DayTot);
+// 3. Paint the hours starts from what you already told Keel: bed and wake times (tonight's bed from the check-in you're doing), the session at the time you logged, sessions you added, naps.
+//    Hours you painted before are never touched. Work hours from the check-in then fill what's left.
+function k111Ov(a,z,h){if(a==null||z==null)return 0;const s=h*60,e=s+60;return Math.max(0,Math.min(e,z)-Math.max(s,a))}
+function k111Derived(k){const out={};const d=D()[k]||{};const nk=iso(addD(parse(k),1));const nd=D()[nk]||{};
+  const put=(h,id)=>{if(P3PTH.includes(h)&&!out[h])out[h]=id};
+  // training first: the session at its logged time, then anything added or logged as extra
+  try{const l=L()[k];const at=typeof p3SessAt==='function'?p3SessAt(k):null;if(l&&['done','partial'].includes(l.status)&&at&&at.src==='set'){const a=tmin(at.t);const z=a+(+l.dur||60);P3PTH.forEach(h=>{if(k111Ov(a,z,h)>=30)put(h,'train')})}}catch(e){}
+  try{(d.extras||[]).forEach(x=>{const t=p2T(x.at||x.time);if(!t)return;const a=tmin(t),z=a+(+x.dur||+x.min||60);P3PTH.forEach(h=>{if(k111Ov(a,z,h)>=30)put(h,'train')})})}catch(e){}
+  try{if((d.extras||[]).length)kqAdded(k).forEach(x=>{const t=p2T(x.at);if(!t)return;const a=tmin(t),z=a+(+x.dur||+x.min||60);P3PTH.forEach(h=>{if(k111Ov(a,z,h)>=30)put(h,'train')})})}catch(e){}
+  // naps from Recover: the hour the nap sits in
+  try{(d.recovery||[]).forEach(x=>{if(!/nap/i.test((x.kind||'')+' '+(x.prog||'')))return;const t=p2T(x.at);if(!t)return;const a=tmin(t),mid=a+Math.round((+x.min||20)/2);put(Math.floor(mid/60),'sleep')})}catch(e){}
+  // the morning: asleep until you woke
+  try{const w=tmin(p2T(d.wake));if(w!=null){let b=tmin(p2T(d.bed));if(b==null||b>w)b=0;P3PTH.forEach(h=>{if(k111Ov(b,w,h)>=30)put(h,'sleep')})}}catch(e){}
+  // the evening: asleep from the bed time you gave at the next morning's check-in (still open, or saved)
+  try{const c=(typeof P1!=='undefined'&&P1.ci&&P1.ci.k===nk)?P1.ci:null;let b=tmin(p2T((c&&c.bed)||nd.bed));if(b!=null){if(b<12*60)b+=1440;P3PTH.forEach(h=>{if(k111Ov(b,b+600,h)>=30)put(h,'sleep')})}}catch(e){}
+  return out}
+p3PaintOpen=(function(old){return function(k,back){old.apply(this,arguments);const s=P3PNT;if(!s)return;try{const d=D()[k]||{};
+  // the hours that came from what you painted and saved before
+  const saved={};(d.blocks||[]).forEach(b=>{const a=tmin(b.from),z=tmin(b.to);if(a==null||z==null||!p3PtOf(b.type))return;P3PTH.forEach(h=>{if(k111Ov(a,z<a?z+1440:z,h)>=30)saved[h]=1})});
+  const der=k111Derived(k);let add=0;
+  // undo the work-hours guesses, lay down what we know, then put the work hours back in the hours that are left
+  P3PTH.forEach(h=>{if(!saved[h]){delete s.hrs[h];if(s.eff)delete s.eff[h]}});
+  P3PTH.forEach(h=>{if(!saved[h]&&der[h]){s.hrs[h]=der[h];add++}});
+  const free=P3PTH.filter(h=>h>=8).concat([7,6,5]).filter(h=>!s.hrs[h]);s.eff=s.eff||{};
+  KQPNG.forEach(([f,ids,id])=>{let n=Math.round((+d[f]||0)-kqPntN(s,ids));while(n-->0&&free.length){const h=free.shift();s.hrs[h]=id;add++;if(P3EFF[id])s.eff[h]=id==='farm'?(['easy','easy','steady','hard','hard'][+d.farm]||'steady'):id==='desk'?'easy':p3EffGet(id)}});
+  s.was={};KQPNG.forEach(([f,ids])=>{s.was[f]=[isNum(d[f])?+d[f]:null,kqPntN(s,ids)]});s.wasFarm=isNum(d.farm)?+d.farm:null;s.wasSig=kqPntSig(s);s.filled=add>0;p3PaintDraw()}catch(e){console.warn('k111',e)}}})(p3PaintOpen);
+
 })();
