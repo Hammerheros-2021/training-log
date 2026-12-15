@@ -633,7 +633,8 @@ Proposals for Darren:
 - Linked up: Body map credits the bike (quads, glutes, calves) and the core, not running; training load, Keel ticks, Koach's lines and the meal plan treat it as the same easy session.
 
 ## 110. Edit a session (Darren, 14 Dec 21:49)
-- Status: PROPOSED, next up.
+- Status: BUILT 15 Dec (p138, staff c9u), committed, NOT pushed.
+- Edit button (beside Postpone and Move) on easy and strength sessions not yet logged, today or later; replaces the 109 Cycle button. Sheet: activity (run E, cycle B, swim P, row Q, walk W; new types P, Q, W), minutes before the core block, exercises (change dose, remove, add from a list or your own). Activity change uses the plan adjust (Adjusted, Put back). Minutes and exercises saved per day in meta.sessEdits and used by the session card, sessionBrief, the step-by-step workout, the Body map (swim, row, walk credits added), load minutes, Koach and the coach dashboard names. "Put it back to the plan" clears both.
 - Open any planned session and edit it: main activity (run, cycle, swim, row, walk), minutes, and add or remove exercises in the core or strength block. Body map, Koach, load and Keel work from what the session actually holds. The Cycle swap (109) becomes one option inside it.
 
 ## 111. Sick comes first on Today; paint the hours fills sleep, session and naps (Darren, 15 Dec 06:42)

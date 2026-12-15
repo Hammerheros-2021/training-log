@@ -1558,9 +1558,9 @@ const BM2_B=[
  ['hams','<path d="M68,228 C66,246 68,266 74,284 C80,292 90,292 94,286 C96,268 97,248 96,230 C88,232 76,232 68,228 Z"/>'],
  ['calves','<path d="M73,312 C69,326 70,342 75,356 C80,364 88,362 90,354 C92,340 91,326 88,314 C83,308 77,308 73,312 Z"/>']];
 
-const TSH={S:'Str',E:'Easy',H:'Class',T:'Thr',X:'Long',R:'Rest',O:'Own',skip:'Skip'};
+const TSH={S:'Str',E:'Easy',B:'Bike',P:'Swim',Q:'Row',W:'Walk',H:'Class',T:'Thr',X:'Long',R:'Rest',O:'Own',skip:'Skip'};
 const TCOL={S:'var(--k-pink,#E23D9E)',E:'var(--k-green,#14B87A)',H:'var(--k-blue,#5B6CFF)',T:'var(--k-amber,#E8913A)',X:'var(--k-violet,#8B5CF6)',R:'var(--line)',O:'var(--k-green,#14B87A)',skip:'var(--line)'};
-const TNM={S:'Strength',E:'Easy run',H:'Hyrox class',T:'Threshold',X:'Speed + long',R:'Rest',O:'Own session',skip:'Skipping'};
+const TNM={S:'Strength',E:'Easy run',B:'Easy cycle',P:'Easy swim',Q:'Easy row',W:'Brisk walk',H:'Hyrox class',T:'Threshold',X:'Speed + long',R:'Rest',O:'Own session',skip:'Skipping'};
 const tag=t=>t?`<i class="ktag" style="--c:${TCOL[t]||'var(--line)'}">${TSH[t]||t}</i>`:'';
 // ---------- demo: give the made-up squad the new data too ----------
 buildDemo=(function(old){return function(){const out=old();const R=rng(777);const T=todayK();
