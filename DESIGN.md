@@ -196,3 +196,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - (14 Dec) A target means 100%. Protein (and any target) counts as hit only at the full number, the same rule on every screen. No hidden tolerance bands that make two screens disagree.
 - (14 Dec) Previews of Today must show the live Today (the Keel circle page, #dashboard in the test setup), never the old tiles page.
 - (14 Dec) Extra cards on Today or Food are bars closed by default (like Drinks) and drop down when needed.
+- (15 Dec) Recipe photos show only what's in the recipe: nothing extra on top or on the side (no garnish, nuts or sides that aren't ingredients).
