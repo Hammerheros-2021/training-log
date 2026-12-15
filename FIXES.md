@@ -268,6 +268,9 @@ Darren notes glitches as he uses the app. Each one is fixed and tested here, com
 ## 69. Batch from the 8 Dec app review (Darren agreed 9 Dec)
 - Status: agreed, not built. Previews of every screen in light and dark before any push. Check each item against the latest code first (review was on b432c2f).
 - First: no. 1, then the rest of the broken ones, then the looks, flow and wording.
+- Re-checked 15 Dec on p140 (sample data, 390 and 360, both looks). Still open: 1 (Edit/Exercises on a done session flip the card to Not started; Photos button gone), 2 (future Start starts straight away, saved under the future date), 3, 4, 5 (Edit plan at 327-407 px on a 360 phone), 6 (mic and Ask go to GPS). From 7: Start/Open solid black; Set time uses the phone clock box; part-done card says Done · 30 min; 16-week grid 35'/Thr/Spd/Str and old key; Sleep sheet "last coffee"; Balance sheet Morning pulse and Sick / run down; 5 min calming sighs says about 6 min; Food patterns headings jammed; dead strip under closed Progress sections; staff Add note solid, Squad trends says hover, staff tables scroll sideways. Sorted since: past/future day wording, Speed shorthand, coach note wording, Koach overview, loosen-out title, food i, box padding, Edit plan day size, Mindset tab, Niall status, deadlift start weight. Not checked (sample can't reach): meal plan settings and rounded eggs, staff Messages and Test result boxes, split squat buttons, All sets ticks, Nordic reps, get-ready choices.
+- Old automatic-check items still open 15 Dec: picks not blue (check-in day tabs and day chips, meal tabs, Progress range, Body map filters, follow-along length, Export range); Other day cut off; large text date pill and Body map Custom; Recover temperatures 1.7:1 in light; Child's pose sheet no close; Drop it not style B; "Training done for today" faint on Checked in. Ask Koach overlap at 360 is a false alarm (boxes touch, text doesn't).
+- 15 Dec, found while checking: the fix 114 Food safeguard pulled you back to Food (and could reload) if you tapped elsewhere within half a second. Fixed locally (cancels on any later tap or hash change); goes with the next push.
 1. Finished session in Plan: Edit, Photos and Exercises open the form or the photo picker straight away. The card stays on Done; it never goes back to "Not started" or shows Start.
 2. Future days: Start on a session for a later day asks "Doing it today?". Yes moves the session to today straight away, before the first set, so it is saved under today's date. If the app reloads or you get logged out mid-session, it picks up on today, not on the old date. No: nothing starts. (Fix 64 only blocked Log it.)
 3. You: "Change answers and rebuild my plan" gets a Back arrow.
@@ -656,3 +659,15 @@ Proposals for Darren:
 - Status: PUSHED 15 Dec (p140).
 - Could not reproduce on sample data (every route to Food worked). Safeguard: 500 ms after a Food tap, if Food isn't on screen the app re-renders Food; 600 ms later, if still not, it reloads onto #food. Covers a stuck hash (already #food but Today showing) and a render that throws once; both tested.
 - Problem log: app errors, failed renders and Food misses are kept on the phone (localStorage kerr, last 20). You page shows "App problems noted on this phone (n)" only when there are some; sheet with Copy and Clear. Ask Darren to copy them to George next time something sticks.
+
+## 115. Check-in wipes the sickness you just logged (found 15 Dec, not built)
+- Darren logged himself unwell (worse than yesterday) and an Achilles niggle in this morning's check-in. Koach then said get the session in and mind the Achilles. Nothing about being sick.
+- Cause, reproduced: "Feeling unwell" opens its own sheet, which saves the sickness. But the check-in itself still thinks you're well, so pressing Done saves "not sick" over it (sick: null). Koach only sees the niggle.
+- Also: sickness doesn't carry to the next day any more (the old "Still unwell?" question was dropped in the check-in redesign), and before Done the Plan page can say "Get it in today." over "You're not well, so no training today".
+- Fix: Done never clears sickness unless you tap "I'm feeling better"; the Unwell button and the check-in share one record; yesterday's sickness carries until "Better today"; Koach's headline and line always agree.
+
+## 116. Calf and Achilles as separate injuries (asked 15 Dec, not built)
+- Darren: a calf and an Achilles injury are not the same thing; each needs its own pick and its own advice.
+- Split "Calf / Achilles" into Calf and Achilles everywhere: the injury picker and body map in the check-in, Koach's lines, session swaps, How to mend it, Recover stretches, and Keel Staff physio and rehab plans.
+- Achilles gets its own advice (e.g. no sprints, jumps or hills, calf raises held rather than bounced); calf keeps the current advice.
+- Old entries saved as "Calf / Achilles" stay as they are in history; new ones pick one.

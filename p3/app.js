@@ -9300,7 +9300,7 @@ function kqPlanMsg(){const t=iso(todayDate());
   else if(!pl||pl.pre){head=isT?'Nothing planned today.':'Nothing planned.';}
   else if(pl.type==='R'){head=isT?'Rest day.':`Rest${when?' '+when:''}.`;if(!body)body='A walk or 10 minutes of mobility is plenty.'}
   else if(planSkipped(k)){head=isT?'Day off training.':'Skipped.';body='Easy walk if you feel like it, eat well and get to bed on time. The plan picks up tomorrow.'}
-  else{const v=dd&&readiness(dd)!=null?rVerdict(readiness(dd),dd):null;head=v&&v[1]?v[1]:(isT?'Get it in today.':'Planned.');if(!body)body=v&&v[2]||''}
+  else{const v=dd&&readiness(dd)!=null?rVerdict(readiness(dd),dd):null;head=v&&v[1]?v[1]:(head||(isT?'Get it in today.':'Planned.'));if(!body)body=v&&v[2]||''}
   const big=nl&&nl.t&&kqBig(k);const care=isT&&nl&&nl.t?`<button type="button" class="pmPill" data-kqcare="${esc((kqBig(k)||kqNigTop(k)).area)}">How to mend it ›</button>`:'';
   return kqMsg(isT?'today':fmtD(sel,{weekday:'short',day:'numeric',month:'short'}),big?kqArHead(k):head,body,care+(nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:''))}
 const KQPH={S:'moor',E:'stream',T:'lakerain',X:'waterfall',H:'embers',R:'window',O:'spruce'};
@@ -9854,7 +9854,7 @@ function kqDayRead(k){const t=iso(todayDate());const isT=k===t;const pl=planFor(
     body=[pl&&!pl.pre&&pl.type!=='R'&&!planSkipped(k)?`On top of your ${lc(TNAME[pl.type]||'session')}${at}.`:at?`At${at.replace(' at','')}.`:'',off>=2?`Good to get moving after ${off} days off.`:'',nl&&nl.t?nl.t:(v&&/Stop|Modify|Rest|Back off|cap/.test(v[1]||'')?v[1]+' '+(v[2]||''):'')].filter(Boolean).join(' ')}
   else if(!pl||pl.pre||pl.type==='R'){if(off>=2){why='daysoff';head='Time to get moving.';body=`${off} days without training. Fit something in today: 30 minutes easy, a class, or the mobility routine.${kqNigTop(k)?` Keep it off the ${kqAreaWord(kqNigTop(k).area)}.`:''}`}
     else{why='rest';head=!pl||pl.pre?(isT?'Nothing planned today.':'Nothing planned.'):(isT?'Rest day.':'Rest.');body='A walk or 10 minutes of mobility is plenty.'}}
-  else{why='planned';head=v&&v[1]?v[1]:(isT?'Get it in today.':'Planned.');body=(/^Rest/.test(note)?'':note)||(v&&v[2])||(isT?'':`${TNAME[pl.type]||'Session'} ${fmtD(parse(k),{weekday:'long'})}. Eat well the day before and get to bed on time.`);if(off>=3)body=(body?body+' ':'')+`${off} days since you trained, so build into it.`}
+  else{why='planned';head=v&&v[1]?v[1]:(head||(isT?'Get it in today.':'Planned.'));body=(/^Rest/.test(note)?'':note)||(v&&v[2])||(isT?'':`${TNAME[pl.type]||'Session'} ${fmtD(parse(k),{weekday:'long'})}. Eat well the day before and get to bed on time.`);if(off>=3)body=(body?body+' ':'')+`${off} days since you trained, so build into it.`}
   return {head,body:[body].concat(extra).filter(Boolean).join(' '),why,off}}
 // 79: a session added on a rest day takes the rest card's place (same colour): Class, then its name and time under it. Once done, it says you did it instead of the rest.
 function kqRestSwap(){if(tab()!=='training')return;const m=document.querySelector('main');if(!m)return;const art=m.querySelector(':scope > article.kqA');if(!art||art.dataset.swap)return;
@@ -10477,7 +10477,7 @@ function kqInjPage(id){const x=kqInj().find(y=>y.id===id);if(!x)return;const ep=
     <span class="label">Each time</span>${tl}<span class="label" style="margin-top:14px;display:block">What came before it</span>${pat}`)}
 function kqInjOldSheet(){const yr=new Date().getFullYear();const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const ch=(at,list,on)=>list.map(([v,l])=>`<button type="button" ${at}="${esc(v)}" aria-pressed="${v===on}">${esc(l)}</button>`).join('');
   p1Sheet(`<div class="kshead"><div><h2>An old injury</h2><small class="ds">Roughly is fine</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
-    <div class="form kqinjold"><div class="field"><span class="label">Where</span><div class="kqchipg">${ch('data-kqoa',AREAS.filter(a=>a!=='Other').map(a=>[a,a.split(' / ')[0]]),'Calf / Achilles')}</div></div>
+    <div class="form kqinjold"><div class="field"><span class="label">Where</span><div class="kqchipg">${ch('data-kqoa',AREAS.filter(a=>a!=='Other').map(a=>[a,a.split(' / ')[0]]),'Calf')}</div></div>
     <div class="field"><span class="label">Side</span><div class="p3swx">${ch('data-kqos',[['Left','Left'],['Right','Right'],['Both','Both']],'Left')}</div></div>
     <div class="field"><span class="label">What sort</span><div class="kqchipg">${ch('data-kqok',Object.entries(KQKIND).map(([k,v])=>[k,v[0]]),'strain')}</div></div>
     <div class="field"><span class="label">When, roughly</span><div class="kqchipg kq6">${ch('data-kqom',months.map((m,i)=>[String(i+1).padStart(2,'0'),m]),String(new Date().getMonth()+1).padStart(2,'0'))}</div><div class="kqchipg kq6" style="margin-top:8px">${ch('data-kqoy',[0,1,2,3,4,5].map(n=>[String(yr-n),String(yr-n)]),String(yr-1))}</div></div>
@@ -10486,7 +10486,7 @@ document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.targe
   if(x=c('[data-kqinjopen]')){e.preventDefault();e.stopImmediatePropagation();kqInjPage(x.dataset.kqinjopen);return}
   if(c('[data-kqinjold]')){e.preventDefault();e.stopImmediatePropagation();kqInjOldSheet();return}
   if(x=c('[data-kqos],[data-kqok],[data-kqoa],[data-kqom],[data-kqoy]')){if(!c('.kqinjold'))return;e.preventDefault();e.stopImmediatePropagation();const at=['kqos','kqok','kqoa','kqom','kqoy'].map(a=>'data-'+a).find(a=>x.hasAttribute(a));x.parentNode.querySelectorAll(`[${at}]`).forEach(b=>b.setAttribute('aria-pressed',b===x));return}
-  if(c('[data-kqosave]')){e.preventDefault();e.stopImmediatePropagation();const h=document.querySelector('#p1Host');const area=(h.querySelector('[data-kqoa][aria-pressed="true"]')||{}).dataset.kqoa||'Calf / Achilles';const side=(h.querySelector('[data-kqos][aria-pressed="true"]')||{}).dataset.kqos||'';const kind=(h.querySelector('[data-kqok][aria-pressed="true"]')||{}).dataset.kqok||'strain';const ym=((h.querySelector('[data-kqoy][aria-pressed="true"]')||{}).dataset.kqoy||'')+'-'+((h.querySelector('[data-kqom][aria-pressed="true"]')||{}).dataset.kqom||'01');
+  if(c('[data-kqosave]')){e.preventDefault();e.stopImmediatePropagation();const h=document.querySelector('#p1Host');const area=(h.querySelector('[data-kqoa][aria-pressed="true"]')||{}).dataset.kqoa||'Calf';const side=(h.querySelector('[data-kqos][aria-pressed="true"]')||{}).dataset.kqos||'';const kind=(h.querySelector('[data-kqok][aria-pressed="true"]')||{}).dataset.kqok||'strain';const ym=((h.querySelector('[data-kqoy][aria-pressed="true"]')||{}).dataset.kqoy||'')+'-'+((h.querySelector('[data-kqom][aria-pressed="true"]')||{}).dataset.kqom||'01');
     const list=kqInj().slice();const ex=list.find(y=>y.area===area&&(y.side||'')===(side==='Both'?'':side)&&y.kind===kind);if(ex){ex.old=(ex.old||[]).concat([{ym}])}else list.push({id:'inj'+Date.now().toString(36),area,side:side==='Both'?'':side,kind,created:iso(todayDate()),old:[{ym}]});
     await kqInjSave(list,null);p1Sheet(null);render();toast('Added to your history');return}},true);
 kqPatternsPage=(function(old){return function(){old.apply(this,arguments);try{if(tab()!=='reports'||pView!=='patterns')return;const m=document.querySelector('main');if(!m||m.querySelector('.kqinj'))return;const ref=m.querySelector(':scope > .kqtiles')||m.querySelector(':scope > .p3wk');if(ref)ref.insertAdjacentHTML('afterend',kqInjCard());else m.insertAdjacentHTML('beforeend',kqInjCard())}catch(e){}}})(kqPatternsPage);
@@ -11174,10 +11174,11 @@ function k114Log(msg,src){try{const a=JSON.parse(localStorage.getItem(K114K)||'[
 window.addEventListener('error',e=>k114Log(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno+(e.error&&e.error.stack?' '+e.error.stack.split('\n').slice(1,3).join(' | '):'')));
 window.addEventListener('unhandledrejection',e=>k114Log('Promise: '+((e.reason&&(e.reason.message||e.reason))||''),e.reason&&e.reason.stack?e.reason.stack.split('\n').slice(1,3).join(' | '):''));
 render=(function(old){return function(){try{const r=old.apply(this,arguments);document.body.dataset.k114=tab();return r}catch(e){k114Log('render: '+(e.message||e),e.stack?e.stack.split('\n').slice(1,3).join(' | '):'');throw e}}})(render);
-window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3ring="food"]');if(!b)return;
-  setTimeout(()=>{if(document.body.dataset.k114==='food')return;k114Log('Food did not open after a tap','was '+document.body.dataset.k114);
+window.addEventListener('click',e=>{window.__k114c=Date.now()},false);window.addEventListener('hashchange',()=>{if(!/food/.test(location.hash))window.__k114c=Date.now()});
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3ring="food"]');if(!b)return;const t0=Date.now();
+  setTimeout(()=>{if(document.body.dataset.k114==='food'||(window.__k114c||0)>t0+20||!/^#?(food|dashboard|today)?$/.test(location.hash))return;k114Log('Food did not open after a tap','was '+document.body.dataset.k114);
     try{fView='today';sel=todayDate();if(location.hash!=='#food')location.hash='food';render();window.scrollTo(0,0)}catch(x){}
-    setTimeout(()=>{if(document.body.dataset.k114!=='food'){k114Log('Food still not open, reloading','');location.replace(location.pathname+'#food');location.reload()}},600)},500)},true);
+    setTimeout(()=>{if(document.body.dataset.k114!=='food'&&!((window.__k114c||0)>t0+520)){k114Log('Food still not open, reloading','');location.replace(location.pathname+'#food');location.reload()}},600)},500)},true);
 render=(function(old){return function(){const r=old.apply(this,arguments);try{if(tab()==='profile'){const m=document.querySelector('main#app');let n=0;try{n=JSON.parse(localStorage.getItem(K114K)||'[]').length}catch(e){}
   if(m&&n&&!m.querySelector('[data-k114open]'))m.insertAdjacentHTML('beforeend',`<button type="button" class="linkbtn k114link" data-k114open>App problems noted on this phone (${n})</button>`)}}catch(e){}return r}})(render);
 document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);
@@ -11186,5 +11187,39 @@ document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.targe
   if(c('[data-k114copy]')){let a=[];try{a=JSON.parse(localStorage.getItem(K114K)||'[]')}catch(x){}try{await navigator.clipboard.writeText(a.map(x=>`${x.t} ${x.h} ${x.v} | ${x.m} | ${x.s}`).join('\n'));toast('Copied')}catch(x){toast('Couldn\'t copy. Take a screenshot instead.')}return}
   if(c('[data-k114clear]')){try{localStorage.removeItem(K114K)}catch(x){}p1Sheet(null);render();return}},true);
 (function(){const st=document.createElement('style');st.textContent=`.k114link{display:block;margin:18px auto 8px;font-size:13px;color:var(--muted,#9095A3)}.k114pre{white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.4;max-height:50vh;overflow:auto;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--text) 6%,transparent)}.k114b{display:flex;gap:12px;align-items:center;margin-top:12px}.k114b .p3nwb{flex:1;justify-content:center;min-height:50px;font-size:16px!important;font-weight:600!important}`;document.head.appendChild(st)})();
+
+// ================= 15 Dec (fix 115): sickness you log sticks. Done in the check-in no longer wipes it, it carries to the next day until you're better =================
+// The "Feeling unwell" sheet saves the sickness, but the check-in kept its own empty copy and saved "not sick" over it on Done.
+p1CiFields=(function(old){return function(c){const f=old.apply(this,arguments);try{const sv=(D()[c.k]||{}).sick;const cs=c&&c.sick;
+  if(sv&&((sv.types&&sv.types.length)||sv.better))f.sick=cs&&cs.better&&!sv.better?{...sv,better:true}:sv}catch(e){}return f}})(p1CiFields);
+// carries on: if you were unwell on your last check-in and haven't said you're better, today starts unwell too
+function k115Carry(){try{const k=iso(todayDate());const d=D()[k];if(d&&d.sick)return;
+  for(let i=1;i<=7;i++){const x=iso(addD(todayDate(),-i));const dx=D()[x];if(!dx)continue;const s=dx.sick;
+    if(!s){if(dx.bed||dx.wake||dx.energy||dx.savedAt)return;continue}
+    if(s.types&&s.types.length&&!s.better){const sick={types:s.types.slice(),sev:s.sev||'mild',meds:(s.meds||[]).slice(),since:s.since||x,carried:true};days[k]={...(days[k]||{date:k}),sick};persistDay(k,{sick})}
+    return}}catch(e){}}
+render=(function(old){return function(){k115Carry();return old.apply(this,arguments)}})(render);
+// one tap to say you're better, right in the check-in
+p1CiDraw=(function(old){return function(){old.apply(this,arguments);try{const c=P1.ci;const h=document.getElementById('p1Host');if(!c||!h)return;const b=h.querySelector('[data-kqsick]');if(!b||h.querySelector('[data-k115better]'))return;
+  const sk=(D()[c.k]||{}).sick;if(!(sk&&sk.types&&sk.types.length&&!sk.better))return;const since=sk.since&&sk.since<c.k?` since ${fmtD(parse(sk.since),{weekday:'long'})}`:'';
+  b.parentElement.insertAdjacentHTML('afterend',`<div class="k115r"><span>Unwell${esc(since)}.</span><button type="button" class="k115b" data-k115better>I'm better today</button></div>`)}catch(e){}}})(p1CiDraw);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-k115better]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  const k=(P1.ci&&P1.ci.k)||iso(todayDate());const cur=(D()[k]||{}).sick||{};const sick={...cur,better:true};days[k]={...(days[k]||{date:k}),sick};if(P1.ci)P1.ci.sick={types:[],better:true,since:cur.since||k,meds:[]};
+  try{await persistDay(k,{sick})}catch(x){}toast('Good to hear');p1CiDraw();render()},true);
+// sick days: the niggle line says rest too, and no "keep the session as planned" button
+kqNigLine=(function(old){return function(k,type){try{if(k111Sick(k)&&!kqTrainedOn(k)&&!kqBig(k)&&kqNigTop(k))return {t:k111SickBody(k)}}catch(e){}return old.apply(this,arguments)}})(kqNigLine);
+(()=>{const st=document.createElement('style');st.textContent=`.k115r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--bad,#d33) 10%,transparent)}.k115r span{font-size:14px;font-weight:600}.k115b{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--accent,#3b6cf6);background:transparent;color:var(--text);font-size:14px;font-weight:600}`;document.head.appendChild(st)})();
+
+// ================= 15 Dec (fix 116): calf and Achilles are separate injuries =================
+// Old entries saved as "Calf / Achilles" keep working; new ones pick Calf or Achilles.
+(()=>{const i=AREAS.indexOf('Calf / Achilles');if(i>=0)AREAS.splice(i,1,'Calf','Achilles')})();
+P3BP_AREA.calves='Calf';P3BP_AREA.achilles='Achilles';
+AREA_REGS['Calf']=['calves'];AREA_REGS['Achilles']=['calves','ankles'];
+KQAVP['Calf']=['wgs'];KQAVP['Achilles']=['wgs','calf','soleus','kneewall'];
+KQNIGR['Calf']=[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, heels stay down. Power without loading the calf.','they load the calf hard',''],[/calf raise/i,'watch','','','','Slow, both legs if it bites. Stop if it goes past 3.','','Calf raises slow, stop if it goes past 3.']];
+KQNIGR['Achilles']=[[/pogo|hurdle hop|bound|skip|jump/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, heels stay down. Power without bouncing on the Achilles.','bouncing loads the Achilles hard',''],[/calf raise/i,'watch','','','','Slow holds, halfway up, 3 seconds up and 3 down. No bouncing at the bottom.','','Calf raises slow and held, no bouncing.']];
+KQCARE['Calf']={s:['Keep the foot up when you\'re sitting.','Move the ankle up and down, slow and easy. 10 at a time, a few times a day.'],b:['Two-leg calf raises, slow up and slow down. 3 × 12, once a day.','Easy walking or a light bike.'],n:['Don\'t stretch it hard for the first few days.','No sprints, hills or jumps.'],r:'Jog when you can do 15 slow single-leg calf raises with no pain.'};
+KQCARE['Achilles']={s:['Keep moving gently. Full rest leaves a tendon weaker.','Hold a two-leg calf raise halfway up. 5 × 45 s, once a day. A mild ache is fine if it\'s settled by the next morning.'],b:['Slow calf raises, 3 seconds up and 3 down, both legs then one. 3 × 12.','Walk on the flat, in shoes with a bit of a heel.','Check it first thing each morning. Stiffer than the day before? Do less that day.'],n:['Don\'t hang your heel off a step or lean into stretches.','No hills, jumps, sprints or barefoot work.'],r:'Jog when single-leg calf raises and hopping on the spot don\'t hurt, and it\'s no stiffer the next morning.'};
+kqAreaWord=(function(old){return function(a){return a==='Achilles'?'Achilles':a==='Calf'?'calf':old.apply(this,arguments)}})(kqAreaWord);
 
 })();

@@ -215,7 +215,7 @@ function buildDemo(){
       const post=yd===6?1:yd===5||yd===1||yd===3?.4:0;let sl=cl(sb0+rnd(-.9,.7)-(dow===5?.3:0),4.5,9.5),e=eb-post*.6+rnd(-.8,.8),m=3.4+rnd(-.9,.9),st=stb+rnd(-.8,1),so=1.4+post*1.4+rnd(-.5,.7);
       let nig=null,sick=null,sev=null;
       if(ix===2&&i<=3){nig={area:'Hamstring',side:'Left',pain:[5,4,3,2][i]};so+=1}
-      if(ix===8&&i<=1)nig={area:'Calf / Achilles',side:'Right',pain:3};
+      if(ix===8&&i<=1)nig={area:'Calf',side:'Right',pain:3};
       if(ix===16&&i>=20&&i<=26)nig={area:'Ankle',side:'Left',pain:[2,3,4,4,3,2,2][i-20]};
       if(ix===6&&i<=1){sick=true;sev=i===0?'bad':'moderate';e-=1.6;m-=1}
       if(ix===14&&i<=5){sl=rnd(4.8,5.8);e-=1.2;m-=.4}
@@ -1044,7 +1044,7 @@ document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.targe
 
 // ================= Physio: staged rehab plans sent to the player's app =================
 const RH={plans:[],logs:[],missing:false};
-const RH_AREAS=['Hamstring','Calf / Achilles','Ankle','Groin / adductor','Knee','Quad','Lower back','Shoulder','Other'];
+const RH_AREAS=['Hamstring','Calf','Achilles','Ankle','Groin / adductor','Knee','Quad','Lower back','Shoulder','Other'];
 const RH_STAGES=[['Protect and settle','Calm it down and keep moving without pain.','Walking and daily life pain-free; pain 2/10 or less at rest.'],
   ['Rebuild strength','Load the area progressively.','Full range of movement; strength close to the other side.'],
   ['Running','Back on the grass with straight-line running.','Jogging and strides pain-free, building to about 85% speed.'],
@@ -1056,6 +1056,8 @@ const RH_ITEMS={Hamstring:[[['Isometric bridge hold','4','30 s','Daily'],['Easy 
   'Groin / adductor':[[['Adductor squeeze hold','5','30 s','Daily'],['Easy spin bike','1','15 min','Daily']],[['Copenhagen plank','3','20 s each side','3 times a week'],['Lateral lunge','3','8 each side','3 times a week']],[['Run progression','1','6 × 60 m at 60–80%','Every second day'],['Side shuffles','3','20 m','Every second day']],[['Kicking progression','1','15 min','3 times a week'],['Cutting drills','4','5 each side','3 times a week']],[['Full training','1','Session','As planned']]],
   Knee:[[['Wall sit hold','5','30 s','Daily'],['Easy spin bike','1','15 min','Daily']],[['Step-up','3','10 each side','3 times a week'],['Split squat','3','8 each side','3 times a week']],[['Run progression','1','6 × 60 m at 60–80%','Every second day'],['Landing drills','3','6','Every second day']],[['Cutting drills','4','5 each side','3 times a week'],['Hopping and bounding','3','10','3 times a week']],[['Full training','1','Session','As planned']]],
   'Lower back':[[['Dead bug','3','8 each side','Daily'],['Bird dog','3','8 each side','Daily']],[['Hip hinge drill','3','10','3 times a week'],['Pallof press','3','10 each side','3 times a week']],[['Run progression','1','6 × 60 m at 60–80%','Every second day']],[['Med ball rotational throw','3','6 each side','3 times a week']],[['Full training','1','Session','As planned']]]};
+RH_ITEMS.Calf=RH_ITEMS['Calf / Achilles'];
+RH_ITEMS.Achilles=[[['Isometric calf raise hold','5','45 s','Daily'],['Easy spin bike','1','15 min','Daily']],[['Slow calf raise, 3 s up, 3 s down','3','12','Daily'],['Single-leg slow calf raise','3','10 each side','Every second day']],[['Bent-knee calf raise','3','12','Every second day'],['Run progression on the flat','1','6 × 60 m at 60–80%','Every second day']],[['Pogo hops','3','20','Every second day'],['Accelerations','6','20 m','3 times a week']],[['Full training','1','Session','As planned']]];
 RH_ITEMS.Quad=RH_ITEMS.Knee;RH_ITEMS.Shoulder=[[['Band external rotation','3','15','Daily'],['Scapular push-up','3','12','Daily']],[['Landmine press','3','10','3 times a week'],['Single-arm dumbbell row','3','10 each side','3 times a week']],[['Tackle bag progression','1','10 min','3 times a week']],[['Contact drills','1','15 min','3 times a week']],[['Full training','1','Session','As planned']]];RH_ITEMS.Other=RH_ITEMS.Knee;
 function rhTemplate(area){const it=RH_ITEMS[area]||RH_ITEMS.Other;return RH_STAGES.map(([name,goal,criteria],i)=>({name,goal,criteria,items:(it[i]||[]).map(([n,sets,reps,freq])=>{const ex=SC.ex.find(e=>e.name.toLowerCase()===n.toLowerCase());return {ex:ex?ex.id:null,name:n,sets,reps,freq,note:''}})}))}
 async function loadRehab(t){RH.missing=false;if(t.team_id===DEMO_ID){Object.assign(RH,buildDemoRehab());return}
@@ -1140,7 +1142,7 @@ document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.targe
 function buildDemoRehab(){const now=new Date().toISOString();const plans=[],logs=[];const T=todayK();const R=rng(91);
   const mk=(ix,area,side,since,stage,target)=>{const p=players()[ix];if(!p)return;const r={id:'rh'+ix,team_id:DEMO_ID,player_id:p.id,area,side,injured_on:addK(T,-since),target_day:addK(T,target),stages:rhTemplate(area),stage,pain_rule:'Some discomfort is fine. Stop and tell the physio if pain goes above 3/10 or is worse the next morning.',note:null,status:'active',created_by_name:'Aoife (physio)',created_at:now,updated_at:now};plans.push(r);
     for(let i=since-1;i>=1;i--){if(R()<.15)continue;const k=addK(T,-i);logs.push({id:'rl'+ix+i,plan_id:r.id,team_id:DEMO_ID,player_id:p.id,day:k,stage:Math.min(stage,Math.floor((since-i)/Math.max(1,since/(stage+1)))),done:R()>.1,pain:Math.max(0,Math.round(4-(since-i)*(4/since)+R()*1.5))})}};
-  mk(2,'Hamstring','Left',4,0,18);mk(16,'Ankle','Left',25,3,4);mk(8,'Calf / Achilles','Right',2,0,10);
+  mk(2,'Hamstring','Left',4,0,18);mk(16,'Ankle','Left',25,3,4);mk(8,'Calf','Right',2,0,10);
   return {plans,logs:logs.sort((a,b)=>b.day.localeCompare(a.day)),missing:false}}
 
 // ================= Recovery: is the squad recovering as hard as it trains? =================
