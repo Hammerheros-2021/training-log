@@ -643,3 +643,7 @@ Proposals for Darren:
 - Coach dashboard only saw sickness from the old sick.on flag, so current check-ins never showed. Now reads the current sick format too.
 - Paint the hours: new Asleep (Sleep violet). Yesterday opens filled from what's logged: asleep before your wake time, asleep from the bed time you just put in at this morning's check-in (or saved), the session at its logged time and length as Training, extra sessions with a time, naps from Recover. Work hours from the check-in then fill what's left. Hours you painted before are never touched. Asleep doesn't count in the Yesterday row's work hours.
 - Not tested on Darren's real data (cloud run, sample data only). Quick QA: no new failures; batch67 "Today says the same" and the screen-check overlaps were failing before this change.
+
+## 112. Recipe photos (Darren's 20 ChatGPT photos, 15 Dec)
+- Status: BUILT 15 Dec (recipes.js r2), committed, NOT pushed. All 23 recipes have a photo (resized to 900 px JPG in p3/img/recipes).
+- Farm Fry Plate photo shows sausages, toast, potatoes and tomatoes; the recipe is eggs, rashers, mushrooms, avocado and spinach. Redo it. The stir-fry photo has peanuts on top that aren't in the recipe.
