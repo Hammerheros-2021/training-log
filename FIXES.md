@@ -693,3 +693,8 @@ Proposals for Darren:
 - Darren's calls 15 Dec: Mind its own part (tap goes to Recover); life got in the way capped at twice a week (Mon to Sun); points split as proposed; match day asked about (built in, explained).
 - Built: p8Kind adds sick, life and match; p8Build is one weight table (K126W), seven parts, always 100; Fuel = 70% protein + 30% meals; Mind = breathing and calm sessions; Life got in the way line on today's session card with Undo.
 - Logo: app icon = option 1 (the Today circle, no k). Wordmark = option 5 (the word keel with the Today circle faded behind the k) in the header, gate, sign-in, load-up (circle fades in, water rises) and Keel Staff. Pushed 15 Dec, p146 / coach c9x.
+
+## 120. Recipes get their own page (15 Dec, not pushed)
+- Darren 15 Dec: no recipe card (option A) on Food. Go with B (photo grid), a Recipes button beside What to eat that stands out (same style, not that colour), and a dedicated recipe page that's really nice.
+- Built p147: Recipes pill beside What to eat (warm amber-to-pink edge). #recipes: Food back link, search, filters that wrap (For you, Saved, Breakfast, Lunch, Dinner, Snacks, Under 15 min), best pick for the next meal as a wide tile, then a two-across photo grid. #recipes/<id>: photo with the name on it, four quick facts, what it adds to today, Koach, ingredients, method open, sticky Add bar with Change meal. Add goes back to Food with it logged. Plan's Recipes pill and event fuelling steps now open these pages.
+- Checks: batch68, 99, 65, journeys, first_paint pass; batch67 known fail only. Preview page published. Waiting on Darren.

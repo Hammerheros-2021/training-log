@@ -11343,4 +11343,105 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   const life=w==='yes';days[k]={...(days[k]||{date:k}),life};try{await persistDay(k,{life})}catch(x){}p1Sheet(null);toast(life?'Swapped. 10 minutes of anything counts today':'Back to the planned session');render()},true);
 (()=>{const st=document.createElement('style');st.textContent=`.k126l{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line,rgba(127,127,127,.25));font-size:14px;color:var(--text-muted,#9095A3)}.k126l .kqlink{font-weight:600;white-space:nowrap}`;document.head.appendChild(st)})();
 
+// ================= 15 Dec (fix 120): Recipes get their own page =================
+// A Recipes button sits beside What to eat on Food (same pill, warm amber-to-pink edge). It opens #recipes: a photo grid
+// with filters that wrap (no sideways scrolling), search, and the best pick for your next meal on top. Tapping a recipe
+// opens #recipes/<id>: full photo with the name on it, what it adds to today, Koach, ingredients, method, Add bar.
+// Every older way in (Plan's Recipes pill, event fuelling steps, How to make it) now lands on these pages.
+const K127={f:'you',q:''};
+const k127Id=()=>{const m=location.hash.match(/^#recipes\/([\w-]+)/);return m?m[1]:null};
+const k127On=()=>/^#recipes(\/|$)/.test(location.hash);
+tab=(function(old){return function(){return k127On()?'food':old.apply(this,arguments)}})(tab);
+const K127F=[['you','For you'],['saved','Saved'],['Breakfast','Breakfast'],['Lunch','Lunch'],['Dinner','Dinner'],['Snack','Snacks'],['quick','Under 15 min']];
+function k127Src(r){return r.img?`/p3/img/recipes/${r.img}?v=r3`:''}
+function k127Pic(r,cls){const s=k127Src(r);const ic=r.m[0]==='Breakfast'?'egg-fried':r.m[0]==='Snack'?'apple':r.m[0]==='Lunch'?'salad':'utensils';
+  return s?`<img class="${cls}" src="${s}" alt="" loading="lazy" decoding="async">`:`<div class="${cls} k127ph">${ico(ic)}</div>`}
+const K127HT='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+function k127List(){const f=K127.f,q=K127.q.trim().toLowerCase();const sv=k103Saved();let all=KR().slice();
+  let list=f==='you'?k103ForYou().concat(all.filter(r=>!r.treat&&!k103ForYou().includes(r))).concat(all.filter(r=>r.treat)):f==='saved'?all.filter(r=>sv.includes(r.id)):f==='quick'?all.filter(r=>r.min<=15).sort((a,b)=>a.min-b.min):all.filter(r=>r.m.includes(f));
+  if(q)list=list.filter(r=>(r.n+' '+r.ing.map(x=>x[1]).join(' ')+' '+r.m.join(' ')).toLowerCase().includes(q));return list}
+function k127Tile(r,big){const sv=k103Saved().includes(r.id);
+  return `<a class="k127t${big?' big':''}" href="#recipes/${r.id}"><span class="k127ti">${k127Pic(r,'k127im')}<span class="k127tm num">${ico('clock')}${r.min} min</span>${sv?`<span class="k127th on" aria-label="Saved">${K127HT}</span>`:''}${big?`<span class="k127tb">Best for your ${k103Next().toLowerCase()}</span>`:''}</span>
+  <span class="k127tt"><b>${esc(r.n)}</b><small><span class="num">${r.protein} g</span> protein · <span class="num">${r.kcal.toLocaleString('en-IE')}</span> kcal</small></span></a>`}
+function k127View(){const list=k127List();const f=K127.f;const top=f==='you'&&!K127.q.trim()&&list.length?list[0]:null;const rest=top?list.slice(1):list;
+  const sub=f==='you'?`Picked for your ${k103Next().toLowerCase()} first.`:f==='saved'?'The ones you’ve kept.':f==='quick'?'Fifteen minutes or less.':`${f==='Snack'?'Snacks':f}.`;
+  return `<div class="k127"><a class="backlink pmSub kqbackp" href="#food"><i>‹</i> Food</a>
+  <header class="k127h"><h1>Recipes</h1><p>${esc(sub)} <span class="num">${KR().length}</span> Keel recipes.</p></header>
+  <label class="k127s">${ico('search')}<input type="search" data-k127q placeholder="Search a dish or what you have in" value="${esc(K127.q)}" enterkeyhint="search" autocomplete="off"></label>
+  <div class="k127f" role="group" aria-label="Show">${K127F.map(([v,l])=>`<button type="button" data-k127f="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div>
+  <div class="k127res">${list.length?`<div class="k127g">${top?k127Tile(top,true):''}${rest.map(r=>k127Tile(r)).join('')}</div>`:`<p class="k127e">${f==='saved'&&!K127.q?'Nothing saved yet. Tap the heart on a recipe to keep it here.':'No recipe matches that.'}</p>`}</div></div>`}
+function k127Page(r){const meal=k103Meal(r);const sv=k103Saved().includes(r.id);const line=k103Line(r);const add={kcal:r.kcal,protein:r.protein,carbs:r.carbs,fat:r.fat};
+  return `<div class="k127 k127p"><div class="k127hero">${k127Pic(r,'k127hi')}<i class="k127fade" aria-hidden="true"></i>
+  <a class="k127bk" href="#recipes" aria-label="Back to recipes">${ico('chevron-left')}</a><button type="button" class="k127sv" data-k127save="${r.id}" aria-pressed="${sv}" aria-label="${sv?'Saved':'Save'}">${K127HT}</button>
+  <div class="k127ht"><span class="k127kick">${esc(r.m.join(' · '))}</span><h1>${esc(r.n)}</h1></div></div>
+  <div class="k127facts"><span>${ico('clock')}<b class="num">${r.min}</b> min</span><span><b class="num">${r.kcal.toLocaleString('en-IE')}</b> kcal</span><span><b class="num">${r.protein} g</b> protein</span><span><b class="num">${r.ing.length}</b> ingredients</span></div>
+  <section class="k113c"><h3>What it adds to today</h3>${k103Rings(add)}</section>
+  ${line?`<section class="k113c k113ko"><b>${typeof KQSP!=='undefined'?`<span class="kqspi">${KQSP}</span>`:''}Koach</b><p>${esc(line)}</p></section>`:''}
+  <section class="k113c"><h3>Ingredients <small>for one</small></h3><ul class="k113ing">${r.ing.map(([q,n])=>`<li><span class="k113q num">${esc(q)}</span><span>${esc(n)}</span></li>`).join('')}</ul></section>
+  <section class="k113c"><h3>Method <small>${r.steps.length} step${r.steps.length>1?'s':''}</small></h3><ol class="k127st">${r.steps.map((x,i)=>`<li><span class="k113n num">${i+1}</span><p>${esc(x)}</p></li>`).join('')}</ol></section>
+  <div class="k127bar"><div class="k103act"><button type="button" class="p3nwb rot k103add k127add" data-k127add="${r.id}">${ico('plus')}<span>Add to ${meal.toLowerCase()}</span></button><button type="button" class="k103chg" data-k127pick aria-expanded="${K103.pick}">Change</button></div>
+  ${K103.pick?`<div class="k103meals">${['Breakfast','Lunch','Snack','Dinner'].map(m=>`<button type="button" data-k127meal="${m}"${m===meal?' aria-current="true"':''}><span>${m}</span>${m===meal?ico('check'):''}</button>`).join('')}</div>`:''}</div></div>`}
+viewFood=(function(old){return function(){if(!k127On())return old.apply(this,arguments);const id=k127Id();const r=id&&KR().find(x=>x.id===id);if(id&&r&&K127.last!==id){K103.pick=false;K103.meal=null;K127.last=id}return r?k127Page(r):k127View()}})(viewFood);
+function k127Draw(){const a=document.querySelector('main#app');if(!a||!k127On())return;const id=k127Id();const r=id&&KR().find(x=>x.id===id);const y=window.scrollY;a.innerHTML=r?k127Page(r):k127View();window.scrollTo(0,y)}
+// keep the page clean: no Food back bar, Koach line, day nav or FAB extras on it
+render=(function(old){return function(){const x=old.apply(this,arguments);if(k127On()){document.body.classList.add('k127on')}else document.body.classList.remove('k127on');return x}})(render);
+// every old way in now goes to the page
+k103Open=function(id){try{p1Sheet(null)}catch(e){}location.hash=id?'recipes/'+id:'recipes'};
+window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-k103open]')){e.preventDefault();e.stopImmediatePropagation();K127.f='you';k103Open(null);return}
+  if(x=c('[data-k103open-id]')){e.preventDefault();e.stopImmediatePropagation();k103Open(x.dataset.k103openId);return}
+  if(!k127On()||!c('.k127'))return;
+  if(x=c('[data-k127f]')){e.preventDefault();K127.f=x.dataset.k127f;k127Draw();return}
+  if(x=c('[data-k127save]')){e.preventDefault();e.stopImmediatePropagation();const a=k103Saved().slice();const i=a.indexOf(x.dataset.k127save);if(i<0)a.push(x.dataset.k127save);else a.splice(i,1);persistMeta('settings',Object.assign({},meta.settings||{},{recSaved:a})).then(k127Draw);return}
+  if(c('[data-k127pick]')){e.preventDefault();K103.pick=!K103.pick;k127Draw();return}
+  if(x=c('[data-k127meal]')){e.preventDefault();K103.meal=x.dataset.k127meal;K103.pick=false;k127Draw();return}
+  if(x=c('[data-k127add]')){e.preventDefault();e.stopImmediatePropagation();x.disabled=true;const id=x.dataset.k127add;const r=KR().find(z=>z.id===id);const meal=r&&k103Meal(r);
+    k103Add(id).then(()=>{sel=todayDate();fView='today';location.hash='food';setTimeout(()=>toast(`Added to ${String(meal||'').toLowerCase()}`),60)});return}},true);
+document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-k127q]');if(!i)return;K127.q=i.value;const g=document.querySelector('.k127');if(!g)return;
+  const t=document.createElement('div');t.innerHTML=k127View();const nr=t.querySelector('.k127res'),or=g.querySelector('.k127res');if(nr&&or)or.replaceWith(nr)});
+// the button beside What to eat
+microsHTML=(function(old){return function(t,dt,k){const h=old.apply(this,arguments);if(!h.includes('data-rotfridge')||h.includes('data-k103open'))return h;
+  return h.replace(/(<button type="button" class="p3nwb rot" data-rotfridge[\s\S]*?<\/button>)/,`$1<button type="button" class="p3nwb k127btn" data-k103open aria-label="Recipes">${ico('book-open')}<span>Recipes</span></button>`)}})(microsHTML);
+(function(){const st=document.createElement('style');st.textContent=`
+.p1ftot .p3nwb.k127btn,.p3nwb.k127btn{padding:9px 18px!important;font-size:14.5px!important;font-weight:500;gap:7px!important;flex:none;justify-content:center;color:var(--text)!important;border:1px solid transparent!important;background-image:linear-gradient(var(--surface),var(--surface)),linear-gradient(120deg,var(--k-amber),#F07B6B 55%,var(--fade-magenta))!important;background-origin:border-box!important;background-clip:padding-box,border-box!important}
+.p3nwb.k127btn span{color:var(--text)!important}.p3nwb.k127btn .ki{width:16px;height:16px;color:var(--k-amber)}
+html[data-look="keellight"] .p3nwb.k127btn .ki{color:#C98410}
+body.k127on main#app>:not(.k127){display:none!important}
+.k127{display:grid;gap:14px;padding-bottom:24px}
+.k127h h1{margin:2px 0 0;font:600 30px/1.15 var(--font-display,inherit);letter-spacing:-.02em}.k127h p{margin:4px 0 0;font-size:14px;color:var(--text);opacity:.82}
+.k127s{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}.k127s .ki,.k127s svg{width:18px;height:18px;color:var(--text-muted,var(--muted));flex:none}
+.k127s input{flex:1;min-width:0;border:0!important;background:none!important;color:var(--text);font:400 16px/1 var(--font-body,inherit);padding:0!important;outline:0;box-shadow:none!important;min-height:44px}
+.k127s input::placeholder{color:var(--text-muted,var(--muted))}.k127s input::-webkit-search-cancel-button{display:none}
+.k127f{display:flex;flex-wrap:wrap;gap:8px}
+.k127f button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:500 14px/1 var(--font-body,inherit)}
+.k127f button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.k127g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.k127t{display:grid;gap:8px;color:var(--text);text-decoration:none;min-width:0}
+.k127ti{position:relative;display:block;border-radius:18px;overflow:hidden;background:var(--surface);aspect-ratio:1}
+.k127t.big{grid-column:1/-1}.k127t.big .k127ti{aspect-ratio:16/10}
+.k127im{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}.k127t:active .k127im{transform:scale(.98)}
+.k127ph{width:100%;height:100%;display:grid;place-items:center;color:var(--text-muted,var(--muted))}.k127ph svg{width:30px;height:30px}
+.k127tm{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;background:rgba(10,11,15,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:12px;line-height:1}.k127tm svg{width:12px;height:12px}
+.k127th{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(10,11,15,.55);color:#fff}.k127th svg{width:15px;height:15px;fill:currentColor}
+.k127tb{position:absolute;left:12px;top:12px;padding:6px 10px;border-radius:999px;background:rgba(10,11,15,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:500 11.5px/1 var(--font-body,inherit);letter-spacing:.06em;text-transform:uppercase}
+.k127tt{display:grid;gap:3px;padding:0 2px}.k127tt b{font:600 15px/1.3 var(--font-body,inherit);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.k127t.big .k127tt b{font-size:19px}
+.k127tt small{font-size:12.5px;color:var(--text-muted,var(--muted))}
+.k127e{padding:30px 10px;text-align:center;color:var(--text-muted,var(--muted))}
+.k127p{gap:12px}
+.k127hero{position:relative;margin:0;aspect-ratio:4/3.6;border-radius:24px;overflow:hidden;background:var(--surface)}
+.k127hi{width:100%;height:100%;object-fit:cover;display:block}
+.k127fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 45%,rgba(8,9,12,.82) 100%)}
+.k127bk,.k127sv{position:absolute;top:12px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:0;background:rgba(10,11,15,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
+.k127bk{left:14px}.k127sv{right:14px}.k127bk svg{width:20px;height:20px}.k127sv svg{width:19px;height:19px;fill:none}.k127sv[aria-pressed=true] svg{fill:var(--fade-magenta);stroke:var(--fade-magenta)}
+.k127ht{position:absolute;left:18px;right:18px;bottom:18px;color:#fff}.k127kick{font:500 12px/1 var(--font-body,inherit);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.k127ht h1{margin:8px 0 0;font:600 28px/1.15 var(--font-display,inherit);letter-spacing:-.02em;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.k127facts{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.k127facts span{display:grid;justify-items:center;gap:2px;padding:12px 4px;font-size:12px;color:var(--text-muted,var(--muted));border-left:1px solid var(--line);text-align:center}.k127facts span:first-child{border-left:0}
+.k127facts b{font-size:17px;font-weight:600;color:var(--text)}.k127facts svg{display:none}
+.k127st{list-style:none;margin:0;padding:0;display:grid;gap:14px}.k127st li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}.k127st li p{margin:3px 0 0;font-size:15px;line-height:1.5}
+.k113ko b{display:inline-flex;align-items:center;gap:6px}.k113ko .kqspi svg{width:14px;height:14px}
+.k127bar{position:sticky;bottom:calc(var(--k127tb,92px) + env(safe-area-inset-bottom,0px));z-index:5;margin:4px -16px 0;padding:12px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.k127bar .k127add{flex:1;justify-content:center;min-height:52px;font-size:16px!important;font-weight:600!important}
+`;document.head.appendChild(st)})();
+
 })();
