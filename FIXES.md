@@ -637,7 +637,7 @@ Proposals for Darren:
 - Open any planned session and edit it: main activity (run, cycle, swim, row, walk), minutes, and add or remove exercises in the core or strength block. Body map, Koach, load and Keel work from what the session actually holds. The Cycle swap (109) becomes one option inside it.
 
 ## 111. Sick comes first on Today; paint the hours fills sleep, session and naps (Darren, 15 Dec 06:42)
-- Status: BUILT 15 Dec, previews sent (Today and Yesterday's hours, both looks). Not pushed; waiting for Darren's yes.
+- Status: PUSHED 15 Dec (p137, staff c9t) after Darren saw the previews and said yes.
 - Sick: with a niggle at 3/10+, Today went to "Modify today." and the Plan note ("go ahead, but stop if the calf gets worse") and never reached sickness. Now sick outranks a niggle on Today's headline, Koach's words, the Plan note and the verdict the coach dashboard uses: "Look after yourself today. You're not well, so no training today." The niggle gets one line ("the rest will do the calf good too"; get it looked at if 5+). Once you've trained, the normal read comes back.
 - Coach dashboard only saw sickness from the old sick.on flag, so current check-ins never showed. Now reads the current sick format too.
 - Paint the hours: new Asleep (Sleep violet). Yesterday opens filled from what's logged: asleep before your wake time, asleep from the bed time you just put in at this morning's check-in (or saved), the session at its logged time and length as Training, extra sessions with a time, naps from Recover. Work hours from the check-in then fill what's left. Hours you painted before are never touched. Asleep doesn't count in the Yesterday row's work hours.
