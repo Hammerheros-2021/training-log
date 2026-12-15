@@ -11384,12 +11384,13 @@ function k127Page(r){const meal=k103Meal(r);const sv=k103Saved().includes(r.id);
 viewFood=(function(old){return function(){if(!k127On())return old.apply(this,arguments);const id=k127Id();const r=id&&KR().find(x=>x.id===id);if(id&&r&&K127.last!==id){K103.pick=false;K103.meal=null;K127.last=id}return r?k127Page(r):k127View()}})(viewFood);
 function k127Draw(){const a=document.querySelector('main#app');if(!a||!k127On())return;const id=k127Id();const r=id&&KR().find(x=>x.id===id);const y=window.scrollY;a.innerHTML=r?k127Page(r):k127View();window.scrollTo(0,y)}
 // keep the page clean: no Food back bar, Koach line, day nav or FAB extras on it
-render=(function(old){return function(){const x=old.apply(this,arguments);if(k127On()){document.body.classList.add('k127on')}else document.body.classList.remove('k127on');return x}})(render);
+render=(function(old){return function(){const nh=k127On()&&K127.hash!==location.hash;if(nh){try{P1R.sig=null}catch(e){}}const back=nh&&location.hash==='#recipes'&&/^#recipes\//.test(K127.hash||'');K127.hash=k127On()?location.hash:null;const x=old.apply(this,arguments);if(nh){const y=back?(K127.ly||0):0;const go=()=>window.scrollTo(0,y);go();requestAnimationFrame(go);setTimeout(go,60)}if(k127On()){document.body.classList.add('k127on')}else document.body.classList.remove('k127on');return x}})(render);
 // every old way in now goes to the page
 k103Open=function(id){try{p1Sheet(null)}catch(e){}location.hash=id?'recipes/'+id:'recipes'};
 window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
   if(x=c('[data-k103open]')){e.preventDefault();e.stopImmediatePropagation();K127.f='you';k103Open(null);return}
   if(x=c('[data-k103open-id]')){e.preventDefault();e.stopImmediatePropagation();k103Open(x.dataset.k103openId);return}
+  if(k127On()&&c('a.k127t'))K127.ly=window.scrollY;
   if(!k127On()||!c('.k127'))return;
   if(x=c('[data-k127f]')){e.preventDefault();K127.f=x.dataset.k127f;k127Draw();return}
   if(x=c('[data-k127save]')){e.preventDefault();e.stopImmediatePropagation();const a=k103Saved().slice();const i=a.indexOf(x.dataset.k127save);if(i<0)a.push(x.dataset.k127save);else a.splice(i,1);persistMeta('settings',Object.assign({},meta.settings||{},{recSaved:a})).then(k127Draw);return}
@@ -11442,6 +11443,95 @@ body.k127on main#app>:not(.k127){display:none!important}
 .k113ko b{display:inline-flex;align-items:center;gap:6px}.k113ko .kqspi svg{width:14px;height:14px}
 .k127bar{position:sticky;bottom:calc(var(--k127tb,92px) + env(safe-area-inset-bottom,0px));z-index:5;margin:4px -16px 0;padding:12px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .k127bar .k127add{flex:1;justify-content:center;min-height:52px;font-size:16px!important;font-weight:600!important}
+`;document.head.appendChild(st)})();
+
+// ================= 15 Dec (fix 121): cook a recipe step by step, with timers =================
+// Every recipe's steps are rewritten properly (brownies are now the real batch). Steps that involve waiting carry a timer (tm, seconds).
+// Method shows a timer chip on those steps and a Cook it step by step button. Cook mode is full screen: one step at a time, big text,
+// a Keel gradient ring timer you start yourself, timers keep running if you move on (a pill at the top takes you back),
+// beep and buzz when one finishes, screen kept awake, Ingredients to peek at, swipe or Back/Next, and Add at the end.
+const K128={r:null,i:0,t:{},ing:false,iv:null};window.__k128=K128;
+const k128Fmt=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0')};
+const k128Min=s=>s>=60?`${Math.round(s/60)} min`:`${s} sec`;
+const k128Left=i=>{const t=K128.t[i];if(!t)return null;return t.paused?t.left:(t.end-Date.now())/1000};
+function k128Ring(i,tot){const left=k128Left(i);const t=K128.t[i];const val=left==null?tot:Math.max(0,left);const r=92,C=2*Math.PI*r;const done=t&&!t.paused&&left<=0;
+  return `<div class="k128ring${done?' done':''}"><svg viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="k128g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E23D9E"/><stop offset=".55" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient></defs>
+  <circle cx="110" cy="110" r="${r}" fill="none" stroke="var(--k128trk)" stroke-width="10"/><circle cx="110" cy="110" r="${r}" fill="none" stroke="url(#k128g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-val/tot)}" transform="rotate(-90 110 110)" data-k128arc="${C}"/></svg>
+  <div class="k128rt"><b class="num" data-k128tt>${done?'Done':k128Fmt(val)}</b><small>${done?'Time’s up':t?(t.paused?'Paused':'Running'):k128Min(tot)}</small></div></div>
+  <div class="k128tb">${!t?`<button type="button" class="k128go" data-k128start>${ico('play')}<span>Start timer</span></button>`:done?`<button type="button" class="k128gh" data-k128reset>Reset</button>`:`<button type="button" class="k128gh" data-k128pause>${t.paused?'Resume':'Pause'}</button><button type="button" class="k128gh" data-k128reset>Reset</button>`}</div>`}
+function k128Pills(){const on=Object.keys(K128.t).map(Number).filter(i=>i!==K128.i&&!K128.t[i].gone);if(!on.length)return '';
+  return `<div class="k128pills">${on.map(i=>{const l=k128Left(i);return `<button type="button" class="k128pill${l<=0?' done':''}" data-k128go="${i}">${ico('clock')}<span>Step ${i+1}</span><b class="num" data-k128pt="${i}">${l<=0?'Done':k128Fmt(l)}</b></button>`}).join('')}</div>`}
+function k128HTML(){const r=K128.r;const n=r.steps.length;const i=K128.i;const last=i>=n;const tm=(r.tm||[])[i]||0;const meal=k103Meal(r);
+  const bar=`<div class="k128seg">${r.steps.map((_,j)=>`<i class="${j<i?'on':j===i?'now':''}"></i>`).join('')}</div>`;
+  const head=`<header class="k128h"><button type="button" class="k128x" data-k128close aria-label="Close">${ico('x')}</button><div class="k128tt"><b>${esc(r.n)}</b><small>${last?'All done':`Step ${i+1} of ${n}`}</small></div><button type="button" class="k128ib" data-k128ing aria-expanded="${K128.ing}">Ingredients</button></header>${bar}${last?'':k128Pills()}`;
+  const ing=K128.ing?`<div class="k128ing"><ul>${r.ing.map(([q,x])=>`<li><span class="num">${esc(q)}</span><span>${esc(x)}</span></li>`).join('')}</ul>${r.batch?`<p>${esc(r.batch)}</p>`:''}</div>`:'';
+  const body=last?`<div class="k128body k128end">${k127Pic(r,'k128pic')}<h2>Enjoy it.</h2><p>${esc(r.batch?'Log 2 squares when you have them.':'Log it now so today’s numbers are right.')}</p></div>`
+    :`<div class="k128body"><span class="k128n num">${i+1}</span><p class="k128s">${esc(r.steps[i])}</p>${tm?k128Ring(i,tm):''}</div>`;
+  const foot=last?`<footer class="k128f"><button type="button" class="k128bk" data-k128prev>Back</button><button type="button" class="p3nwb rot k128nx" data-k128add="${r.id}">${ico('plus')}<span>Add to ${meal.toLowerCase()}</span></button></footer>`
+    :`<footer class="k128f"><button type="button" class="k128bk" data-k128prev${i?'':' disabled'}>Back</button><button type="button" class="p3nwb rot k128nx" data-k128next><span>${i===n-1?'Finish':'Next step'}</span>${ico('chevron-right')}</button></footer>`;
+  return `<div class="k128in">${head}${ing}${body}${foot}</div>`}
+function k128Draw(){let h=document.getElementById('k128');if(!h){h=document.createElement('div');h.id='k128';h.setAttribute('role','dialog');h.setAttribute('aria-modal','true');document.body.appendChild(h)}h.innerHTML=k128HTML();document.body.classList.add('k128on')}
+function k128Open(id){const r=KR().find(x=>x.id===id);if(!r)return;if(!K128.r||K128.r.id!==id){K128.r=r;K128.i=0;K128.t={};K128.ing=false}k128Draw();try{p3Wake(true)}catch(e){}try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  clearInterval(K128.iv);K128.iv=setInterval(k128Tick,250)}
+function k128Close(){const h=document.getElementById('k128');if(h)h.remove();document.body.classList.remove('k128on');try{p3Wake(false)}catch(e){}clearInterval(K128.iv);K128.iv=null}
+function k128Ding(i){try{beep(880,180);setTimeout(()=>beep(880,180),260);setTimeout(()=>beep(1175,320),520)}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}try{toast(`Step ${i+1} timer done`)}catch(e){}}
+function k128Tick(){if(!document.getElementById('k128')){clearInterval(K128.iv);return}let redraw=false;
+  for(const k in K128.t){const t=K128.t[k];if(t.paused||t.rang)continue;const l=(t.end-Date.now())/1000;if(l<=0){t.rang=true;k128Ding(+k);redraw=true}}
+  if(redraw){k128Draw();return}
+  const t=K128.t[K128.i];const tot=(K128.r.tm||[])[K128.i]||0;if(t&&tot){const l=Math.max(0,k128Left(K128.i));const b=document.querySelector('[data-k128tt]');if(b)b.textContent=k128Fmt(l);const a=document.querySelector('[data-k128arc]');if(a){const C=+a.dataset.k128arc;a.setAttribute('stroke-dashoffset',C*(1-l/tot))}}
+  document.querySelectorAll('[data-k128pt]').forEach(e=>{const l=k128Left(+e.dataset.k128pt);if(l!=null&&l>0)e.textContent=k128Fmt(l)})}
+function k128Go(i){const n=K128.r.steps.length;K128.i=Math.max(0,Math.min(n,i));const t=K128.t[K128.i];if(t&&t.rang)t.gone=true;K128.ing=false;k128Draw()}
+document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-k128open]')){e.preventDefault();e.stopPropagation();k128Open(x.dataset.k128open);return}
+  if(!c('#k128'))return;
+  if(c('[data-k128close]')){k128Close();return}
+  if(c('[data-k128ing]')){K128.ing=!K128.ing;k128Draw();return}
+  if(c('[data-k128next]')){k128Go(K128.i+1);return}
+  if(c('[data-k128prev]')){k128Go(K128.i-1);return}
+  if(x=c('[data-k128go]')){k128Go(+x.dataset.k128go);return}
+  if(c('[data-k128start]')){const tot=(K128.r.tm||[])[K128.i]||0;K128.t[K128.i]={end:Date.now()+tot*1000,paused:false};k128Draw();return}
+  if(c('[data-k128pause]')){const t=K128.t[K128.i];if(!t)return;if(t.paused){t.end=Date.now()+t.left*1000;t.paused=false}else{t.left=(t.end-Date.now())/1000;t.paused=true}k128Draw();return}
+  if(c('[data-k128reset]')){delete K128.t[K128.i];k128Draw();return}
+  if(x=c('[data-k128add]')){x.disabled=true;const r=K128.r;const meal=k103Meal(r);k103Add(r.id).then(()=>{k128Close();sel=todayDate();fView='today';location.hash='food';setTimeout(()=>toast(`Added to ${meal.toLowerCase()}`),60)});return}});
+(function(){let sx=null,sy=null;document.addEventListener('touchstart',e=>{if(!e.target.closest||!e.target.closest('#k128 .k128body'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)k128Go(K128.i+(dx<0?1:-1))},{passive:true})})();
+window.addEventListener('hashchange',()=>{if(document.getElementById('k128'))k128Close()});
+// the recipe page: timer chips on the method, a Cook it button, and the batch note for brownies
+k127Page=(function(old){return function(r){let h=old.apply(this,arguments);
+  const meth=`<section class="k113c k128m"><div class="k128mh"><h3>Method <small>${r.steps.length} steps</small></h3></div><ol class="k127st">${r.steps.map((x,i)=>{const t=(r.tm||[])[i];return `<li><span class="k113n num">${i+1}</span><p>${esc(x)}${t?`<span class="k128chip">${ico('clock')}${k128Min(t)}</span>`:''}</p></li>`}).join('')}</ol>
+    <button type="button" class="k128cook" data-k128open="${r.id}">${ico('chef-hat')}<span>Cook it step by step</span></button></section>`;
+  h=h.replace(/<section class="k113c"><h3>Method[\s\S]*?<\/ol><\/section>/,meth);
+  if(r.batch)h=h.replace(/<h3>Ingredients <small>for one<\/small><\/h3>/,`<h3>Ingredients <small>for the tin</small></h3><p class="k128batch">${esc(r.batch)}</p>`);
+  return h}})(k127Page);
+ICO['chef-hat']=ICO['chef-hat']||'<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>';
+ICO['play']=ICO['play']||'<polygon points="6 3 20 12 6 21 6 3"/>';
+(function(){const st=document.createElement('style');st.textContent=`
+.k128chip{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--text-muted,var(--muted));white-space:nowrap;vertical-align:1px}.k128chip svg{width:12px;height:12px}.k128chip .ki{width:12px;height:12px}
+.k128cook{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 15px/1 var(--font-body,inherit)}.k128cook .ki{width:18px;height:18px;color:var(--k-amber)}
+.k128batch{margin:-4px 0 8px;font-size:13.5px;color:var(--text-muted,var(--muted))}
+body.k128on{overflow:hidden}
+#k128{--k128trk:rgba(255,255,255,.1);position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--text);display:flex;justify-content:center}
+html[data-look="keellight"] #k128{--k128trk:#E6E8EE}
+.k128in{width:100%;max-width:560px;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 18px calc(14px + env(safe-area-inset-bottom,0px));min-height:0}
+.k128h{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px}
+.k128x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center}.k128x .ki{width:18px;height:18px}
+.k128tt{display:grid;min-width:0}.k128tt b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k128tt small{font-size:13px;color:var(--text-muted,var(--muted))}
+.k128ib{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:500 14px/1 var(--font-body,inherit)}.k128ib[aria-expanded=true]{background:var(--text);color:var(--bg)}
+.k128seg{display:flex;gap:4px;margin:14px 0 0}.k128seg i{flex:1;height:4px;border-radius:2px;background:var(--k128trk)}.k128seg i.on{background:var(--text);opacity:.55}.k128seg i.now{background:linear-gradient(90deg,#E23D9E,#5B6CFF,#34E3A0)}
+.k128pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.k128pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:500 13px/1 var(--font-body,inherit)}.k128pill .ki{width:14px;height:14px;color:var(--fade-blue)}.k128pill.done{border-color:var(--k-amber)}.k128pill.done b{color:var(--k-amber)}
+.k128ing{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);max-height:40vh;overflow:auto}.k128ing ul{list-style:none;margin:0;padding:0}.k128ing li{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}.k128ing li:first-child{border-top:0}.k128ing li span:first-child{font-weight:600}.k128ing p{margin:8px 0 0;font-size:13px;color:var(--text-muted,var(--muted))}
+.k128body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;gap:18px;padding:16px 0;min-height:0;overflow:auto}
+.k128n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:600;border:1.5px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(120deg,#E23D9E,#5B6CFF,#34E3A0) border-box}
+.k128s{margin:0;font:500 23px/1.4 var(--font-display,inherit);letter-spacing:-.01em;max-width:30ch}
+.k128ring{position:relative;width:min(210px,52vw);aspect-ratio:1}.k128ring svg{width:100%;height:100%;display:block}.k128ring circle{transition:stroke-dashoffset .25s linear}
+.k128rt{position:absolute;inset:0;display:grid;place-content:center;gap:2px}.k128rt b{font-size:40px;font-weight:600;letter-spacing:-.02em}.k128rt small{font-size:13px;color:var(--text-muted,var(--muted))}
+.k128ring.done .k128rt b{color:var(--k-amber)}
+.k128tb{display:flex;gap:10px;justify-content:center}
+.k128go,.k128gh{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 15px/1 var(--font-body,inherit)}.k128go .ki{width:16px;height:16px;color:var(--fade-blue)}
+.k128end .k128pic{width:min(260px,70vw);aspect-ratio:1;object-fit:cover;border-radius:24px}.k128end h2{margin:0;font-size:28px}.k128end p{margin:0;color:var(--text-muted,var(--muted))}
+.k128f{display:grid;grid-template-columns:auto 1fr;gap:10px;padding-top:12px}
+.k128bk{min-height:54px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--text);font:600 15px/1 var(--font-body,inherit)}.k128bk[disabled]{opacity:.35}
+.k128nx{justify-content:center;min-height:54px;font-size:16px!important;font-weight:600!important;gap:8px!important}.k128nx .ki{width:18px;height:18px}.k128nx span,.k127add span,.k103add span{color:var(--text)!important}.k128end h2{font-weight:600}
 `;document.head.appendChild(st)})();
 
 })();

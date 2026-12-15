@@ -698,3 +698,10 @@ Proposals for Darren:
 - Darren 15 Dec: no recipe card (option A) on Food. Go with B (photo grid), a Recipes button beside What to eat that stands out (same style, not that colour), and a dedicated recipe page that's really nice.
 - Built p147: Recipes pill beside What to eat (warm amber-to-pink edge). #recipes: Food back link, search, filters that wrap (For you, Saved, Breakfast, Lunch, Dinner, Snacks, Under 15 min), best pick for the next meal as a wide tile, then a two-across photo grid. #recipes/<id>: photo with the name on it, four quick facts, what it adds to today, Koach, ingredients, method open, sticky Add bar with Change meal. Add goes back to Food with it logged. Plan's Recipes pill and event fuelling steps now open these pages.
 - Checks: batch68, 99, 65, journeys, first_paint pass; batch67 known fail only. Preview page published. Waiting on Darren.
+- 15 Dec 23:10 Darren: tapping a recipe opened it half way down the page. Cause: the page kept the grid's scroll position. Fixed p148, pushed with 121: a recipe always opens at the top; back to Recipes returns to where you were in the grid.
+
+## 121. Proper recipe steps and cook mode with timers (15 Dec, pushed p149)
+- Darren 15 Dec 23:11: the steps aren't great in most cases (brownies just said "from the batch in the tin"). Wants step by step with timers.
+- Built p149 / recipes r4: all 23 recipes rewritten step by step, with a timer (tm, seconds) on any step with waiting. Brownies are now the real batch (16 squares, 2 a serving, 45 min, numbers still for 2). Method shows a timer chip on timed steps and a Cook it step by step button.
+- Cook mode: full screen, one step at a time, big text, Keel gradient segment bar, swipe or Back/Next. Timed steps show a Keel gradient ring you start yourself (Pause, Reset). Timers keep running when you move on, shown as a pill at the top. When one ends: three beeps, a buzz and a toast. Screen kept awake. Ingredients to peek at. Last screen: Add to your meal.
+- Checks: batch68, 99, journeys, first_paint pass. Preview page published.
