@@ -109,7 +109,7 @@ function pickSheet(kind){try{if(window.__stCoach)ROSTER=window.__stCoach.roster(
   sheet(`<button type="button" class="stBackLink" data-stadd>‹ Add</button><h2>${kind==='restriction'?'Restriction for which player?':kind==='absent'?'Who is absent?':'Note on which player?'}</h2><div class="stPick">${ROSTER.map(p=>`<button type="button" data-stpl="${esc(p.id)}" data-stkind="${kind}">${esc(p.name)}<small>${esc(p.pos)}</small></button>`).join('')}</div>`)}
 function when(test,fn,tries=30){const go=()=>{const x=test();if(x)return fn(x);if(--tries>0)setTimeout(go,120)};go()}
 function doAct(w){close();
-  if(w==='ask'){location.hash='#gps';when(()=>[...document.querySelectorAll('section.card')].find(s=>/Ask Koach/.test(txt(s,'h2'))),c=>{c.scrollIntoView({behavior:'smooth',block:'start'});const i=c.querySelector('textarea,input');if(i)setTimeout(()=>i.focus(),400)});return}
+  if(w==='ask'){location.hash='#gps/patterns';when(()=>[...document.querySelectorAll('section.card')].find(s=>/Ask Koach/.test(txt(s,'h2'))),c=>{const go=()=>{const x=[...document.querySelectorAll('section.card')].find(s=>/Ask Koach/.test(txt(s,'h2')))||c;x.scrollIntoView({block:'start'});const i=x.querySelector('textarea,input');if(i){try{i.focus({preventScroll:true})}catch(er){}}};go();setTimeout(go,350);setTimeout(go,900)});return}
   if(w==='msgsquad'){location.hash='#messages';when(()=>document.querySelector('[data-thread="squad"]'),b=>b.click());return}
   if(w==='msgplayer'){location.hash='#messages';return}
   if(w==='session'){location.hash='#calendar';when(()=>document.querySelector('[data-evnew]'),b=>b.click());return}

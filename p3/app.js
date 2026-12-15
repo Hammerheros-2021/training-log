@@ -715,12 +715,12 @@ function viewCheckin(){ensureDrafts();return dayHeader()+ciChip(iso(sel))+checki
 function viewFood(){return dayHeader()+foodHTML(iso(sel))}
 function viewPlan(){
   const LL=L(),DD=D(),td=iso(todayDate());
-  let h=`<div class="legend">${['S','E','H','T','X'].map(k=>`<span style="--c:var(${TVAR[k]})"><i></i>${TNAME[k]}</span>`).join('')}<span>Solid = done · half = partial · red ring = missed · bar = charge</span></div><div class="pgrid"><span></span>${DOW.map(d=>`<span class="h">${d}</span>`).join('')}`;
+  let h=`<div class="legend">${['S','E','H','T','X'].map(k=>`<span style="--c:var(${TVAR[k]})"><i></i>${TNAME[k]}</span>`).join('')}<span>Filled = done · Half = part done · Red ring = missed · Line = charge</span></div><div class="pgrid"><span></span>${DOW.map(d=>`<span class="h">${d}</span>`).join('')}`;
   for(let w=1;w<=16;w++){const p=Math.floor((w-1)/4),mon=addD(START,(w-1)*7);
     h+=`<div class="wkl" style="--pc:${PHC[p]}"><b>W${w}</b><small>${short(mon)}</small>${DELOAD[w]?`<span class="dl">${w===12?'TEST':'DELOAD'}</span>`:''}</div>`;
     for(let i=0;i<7;i++){const d=addD(mon,i),pl=planFor(d),k=pl.type,l=LL[iso(d)],col=l&&l.type==='H'&&k==='T'?'H':k;
-      let lab={S:'Str',E:'Easy',B:'Bike',P:'Swim',Q:'Row',W:'Walk',H:'Class',T:THRMIN[w-1]?'Thr':'Test',X:'Spd',R:''}[k],v='';
-      if('EBPQW'.includes(k))v=EASY[w-1]+"'";if(k==='T')v=THRMIN[w-1]?THR[w-1].split(' /')[0]:'5 km';if(k==='X')v=LONG[w-1]+"'";
+      let lab={S:'Gym',E:'Easy',B:'Bike',P:'Swim',Q:'Row',W:'Walk',H:'Class',T:THRMIN[w-1]?'Tempo':'Test',X:'Speed',R:''}[k],v='';
+      if('EBPQW'.includes(k))v=EASY[w-1]+' min';if(k==='T')v=THRMIN[w-1]?THR[w-1].split(' /')[0]:'5 km';if(k==='X')v=LONG[w-1]+' min';
       if(col==='H'&&k==='T'){lab='Class';v='swap'}
       const own=!l&&!pl.pre&&((DD[iso(d)]||{}).extras||[]).length&&(k==='R'||(DD[iso(d)]||{}).trainIntent==='no');let cls='pc';if(own){lab='Own';v='';cls+=' done own'}else if(k==='R')cls+=' rest';else if(pl.pre)cls+=' pre';else if(l)cls+=l.status==='done'?' done':l.status==='partial'?' part':' miss';
       if(iso(d)===td)cls+=' today';const rs=readiness(DD[iso(d)]);
@@ -747,7 +747,7 @@ function viewDashboard(){
   const tSleep=`<a class="dt" href="#checkin" data-dtab><span class="dl">Sleep</span>${sh!=null?`<b class="big num">${sh}<small>h</small></b><span class="ds">${esc(d.bed||'')}${d.wake?`–${esc(d.wake)}`:''}</span><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${d.sleepQ>=i?'on':''}"></i>`).join('')}</span><span class="ds">Need ${need} h${debt>0.2?` · <b style="color:${debt>=3?'var(--bad)':'var(--warn)'}">${debt} h debt</b>`:''}</span>`:'<b class="big">–</b><span class="ds">Not logged</span>'}</a>`;
   let tSess;
   if(pl&&pl.type!=='R'&&!pl.pre){const lg=LL[k];const name=pl.type==='T'&&!THRMIN[pl.wk-1]?'5 km test':TNAME[pl.type];const st=lg?lg.status:null;
-    tSess=`<a class="dt" href="#training" data-dtab style="--c:var(${TVAR[lg&&lg.type==='H'&&pl.type==='T'?'H':pl.type]})"><span class="dl">Today's session</span><b class="mid">${esc(name)}</b><span class="ds">${esc(trainTimeFor(k))}${FASTED()?' · fasted':''}</span><span class="chipx ${st||'todo'}">${st==='done'?'✓ Done':st==='partial'?'◐ Partly done':st==='missed'?'Missed':d&&d.trainIntent==='no'?'Skipping':'Not logged yet'}</span></a>`}
+    tSess=`<a class="dt" href="#training" data-dtab style="--c:var(${TVAR[lg&&lg.type==='H'&&pl.type==='T'?'H':pl.type]})"><span class="dl">Today's session</span><b class="mid">${esc(name)}</b><span class="ds">${esc(trainTimeFor(k))}${FASTED()?' · fasted':''}</span><span class="chipx ${st||'todo'}">${st==='done'?'✓ Done':st==='partial'?'◐ Part done':st==='missed'?'Missed':d&&d.trainIntent==='no'?'Skipping':'Not logged yet'}</span></a>`}
   else{const next=(()=>{for(let i=1;i<=20;i++){const dd=addD(now,i),p=planFor(dd);if(p&&p.type!=='R'&&!p.pre)return {dd,p}}return null})();
     const ix=(d&&d.extras)||[];tSess=`<a class="dt" href="#training" data-dtab><span class="dl">Today's session</span><b class="mid">${ix.length?'Extra session':d&&d.trainIntent==='extra'?'Training planned':pl&&!pl.pre?'Rest day':'No session'}</b>${ix.length?`<span class="chipx done">✓ Logged</span>`:d&&d.trainIntent==='extra'?'<span class="chipx todo">Not logged yet</span>':''}${next?`<span class="ds">Next: ${TNAME[next.p.type]}<br>${fmtD(next.dd)}</span>`:''}</a>`}
   const dt=dayTypeFor(k),ft=foodTotals(d),kt=nutTarget('kcal',dt),pt=nutTarget('protein',dt),ct=nutTarget('carbs',dt);
@@ -1118,7 +1118,7 @@ const kmhOf=sec=>sec?(Math.round(36000/sec)/10).toFixed(1):'';
 // ---- training: a logged session collapses to one line ----
 function loggedHTML(d){const l=L()[iso(d)];const st=l.status;
   const bits=[l.dur?`${l.dur} min`:'',l.rpe?`effort ${l.rpe}/10`:'',l.tb?`${l.tb} kg`:'',l.pace?`${l.pace}/km (${kmhOf(toSec(l.pace))} km/h)`:'',l.fivek?`5 km ${l.fivek}`:''].filter(Boolean).join(' · ');
-  return `<div class="form logged"><div class="lgrow"><span class="chipx ${st}">${st==='done'?'✓ Done':st==='partial'?'Partly done':'Missed'}</span><span class="ds">${esc(bits)}</span><button type="button" class="editbtn" id="sEdit">✎ Edit</button></div>${l.notes?`<div class="hint" style="font-size:12px;color:var(--muted)">${esc(l.notes)}</div>`:''}</div>`}
+  return `<div class="form logged"><div class="lgrow"><span class="chipx ${st}">${st==='done'?'✓ Done':st==='partial'?'Part done':'Missed'}</span><span class="ds">${esc(bits)}</span><button type="button" class="editbtn" id="sEdit">✎ Edit</button></div>${l.notes?`<div class="hint" style="font-size:12px;color:var(--muted)">${esc(l.notes)}</div>`:''}</div>`}
 document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);
   if(c('[data-todo]'))returnTo='dashboard';else if(c('.tabs a'))returnTo=null;
   if(c('#toReplan')){const el=$('#replanCard');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -1332,7 +1332,7 @@ function sessChip(k){if(sampleMode||tView!=='today')return '';const p=planFor(pa
   if((!p||p.type==='R'||p.pre)&&(d.extras||[]).length)return extrasCardHTML(k);
   if(!p||p.type==='R'||p.pre)return statusRow((d.extras||[]).length?'done':'rest',(d.extras||[]).length?'Extra session logged':p&&p.type==='R'?'Rest day':'No session planned',(d.extras||[]).length?`${d.extras.length} extra session${d.extras.length>1?'s':''} logged`:'Log anything you did below','');
   if(l&&l.status==='done')return statusRow('done','Session done',[l.dur?`${l.dur} min`:'',l.rpe?`effort ${l.rpe}/10`:''].filter(Boolean).join(' · ')||'Logged','');
-  if(l&&l.status==='partial')return statusRow('part','Partly done',l.dur?`${l.dur} min`:'','');
+  if(l&&l.status==='partial')return statusRow('part','Part done',l.dur?`${l.dur} min`:'','');
   if(l&&l.status==='missed')return statusRow('rest','Missed','That happens. The plan carries on.','');
   if(d.trainIntent==='no')return statusRow('rest','Skipping today','Food targets set to a rest day','');
   return statusRow('todo','Not logged yet',k>iso(todayDate())?'Coming up':'Log it below when it\'s done','')}
@@ -1780,7 +1780,7 @@ function riHTML(){if(!RI)return '';const pr=RI.pr;const v=pr.lens[RI.li][1];cons
     ${pr.safety?`<div class="plsafe" style="max-width:none">${esc(pr.safety)}</div>`:''}
     <div class="rpsec"><div class="label">Sound</div><div class="subtabs">${[['ocean','🌊 Ocean'],['rain','🌧 Rain'],['off','🔇 Quiet']].map(([k,l])=>`<button type="button" data-asnd="${k}" aria-pressed="${AUD.snd===k}">${l}</button>`).join('')}</div></div>
     <div class="rpsec"><div class="label">Voice guide</div>${voiceTabs()}<small class="ds">${TTS_ON?'A calm Irish voice talks you through it.':'Uses your phone\'s voice. An Irish one is used if your phone has it.'}</small></div></div>
-    <div class="rpgo"><button type="button" class="kqB" id="riGo">${ico('play')} Start, about ${Math.round(tot/60)||1} min</button><small class="ds">Turn your volume up${TTS_ON?'':' and check the silent switch'}. The screen stays on.</small></div></div>`}
+    <div class="rpgo"><button type="button" class="kqB" id="riGo">${ico('play')} Start</button><small class="ds">Turn your volume up${TTS_ON?'':' and check the silent switch'}. The screen stays on.</small></div></div>`}
 function rpRender(fresh){let h=$('#plHost');if(!h){h=document.createElement('div');h.id='plHost';document.body.appendChild(h)}if(!PL){h.innerHTML='';return}
   const pr=PL.pr;
   if(PL.end){h.innerHTML=`<div class="plwrap2"><div class="plbox"><div class="plic">${pr.ic}</div><h2>${esc(pr.name)} done</h2><p class="ds">${PL.mins} minute${PL.mins>1?'s':''} · ${esc(pr.mind)}</p><p style="margin:20px 0 12px;font-weight:600">How do you feel now?</p>
@@ -3015,7 +3015,7 @@ function p2SleepCard(k){if(sampleMode)return '';const S=p2Sleep(k);const cw=S.co
   const tip=S.debt>=3?'Bank a little extra this week: 20-30 minutes earlier to bed for a few nights works better than one long lie-in.':S.cons!=null&&S.cons<60?'Getting up at the same time every day, weekends too, is the quickest way to sleep better.':'Keep the room cool and dark, and the phone out of reach.';
   return `<details class="card p1fold2 p2sleep" data-ms="p2sleep"><summary>${ico('moon')}<b>Sleep</b><small>Bed by ${S.bed}${S.debt>=0.5?` · ${S.debt} h behind`:''}</small></summary>
     <div class="p2sb">${p2Curve(k,S)}
-      <div class="p2st"><div><b class="num">${S.debt}<small>h</small></b><span>sleep debt, 7 days</span></div><div><b>${cw}</b><span>bed and wake times${S.cons!=null?` · ${S.cons}/100`:''}</span></div><div><b class="num">${S.cut}</b><span>last coffee</span></div></div>
+      <div class="p2st"><div><b class="num">${S.debt}<small>h</small></b><span>sleep debt, 7 days</span></div><div><b>${cw}</b><span>bed and wake times${S.cons!=null?` · ${S.cons}/100`:''}</span></div><div><b class="num">${S.cut}</b><span>no coffee after</span></div></div>
       <p class="p2tip"><b>Tonight:</b> start winding down at ${S.wind}, lights out by ${S.bed}${S.why.length?`, a bit earlier because ${S.why.join(' and ')}`:''}. ${tip}</p></div></details>`}
 
 // ---------- habits and streaks ----------
@@ -3308,7 +3308,7 @@ function p2UndoBar(msg){let el=document.getElementById('p2undo');if(el)el.remove
 // and learns from session feedback which of your inputs best predict how training actually goes.
 // The number stays hidden on training days until after the session, so nobody trains to it.
 const P2W={sleep:18,sleepQ:13,energy:13,mood:9,stress:9,sore:9,pain:10,load:7,debt:5,rhr:5,hrv:10};
-const P2WL={sleep:'Sleep',sleepQ:'Sleep quality',energy:'Energy',mood:'Mood',stress:'Stress',sore:'Body',pain:'Niggles',load:'Recent training and work',debt:'Sleep debt',rhr:'Morning pulse',hrv:'HRV'};
+const P2WL={sleep:'Sleep',sleepQ:'Sleep quality',energy:'Energy',mood:'Mood',stress:'Stress',sore:'Body',pain:'Niggles',load:'Recent training and work',debt:'Sleep debt',rhr:'Heart rate',hrv:'HRV'};
 const clamp01=x=>Math.max(0,Math.min(1,x));
 let P2V=0;const P2M={sig:'',c:{}};
 function p2Sig(){return (sampleMode?'s':'u')+Object.keys(D()).length+'.'+Object.keys(L()).length+'.'+P2V}
@@ -3464,7 +3464,7 @@ function p2BalCard(){const Ln=p2Learn();const k=iso(sampleMode?SAMPLE.now:todayD
   const head=Ln.n<6?`<p>After each session, say how it felt. Once there are 6, Keel starts checking which of your inputs best predict a good session and adjusts how much each one counts for you. <b>${Ln.n} so far.</b></p>`
     :`<p>Checked against <b>${Ln.n} sessions</b>. Your charge matched how they felt <b>${Ln.acc}%</b> of the time. You felt better than it said ${Ln.better} time${Ln.better===1?'':'s'} and worse ${Ln.worse} time${Ln.worse===1?'':'s'}.${Ln.off?` Your scores are nudged ${Ln.off>0?'up':'down'} ${Math.abs(Ln.off)} point${Math.abs(Ln.off)===1?'':'s'} to match how your sessions actually go.`:''}</p>`;
   return `<article class="card p2balc"><div class="chead"><div style="flex:1"><h2>How your charge is worked out</h2><div class="sub">Compared with your own usual, and learning from your sessions</div></div></div><div class="form">${head}
-    <ul class="p2wts">${rows}</ul><p class="ds">Your sleep need: <b>${need} h</b>${need===8?' (Keel works this out once it has a few weeks of check-ins)':', from the nights before mornings you felt good'}. Niggles, feeling unwell and the "Sick / run down" tag also put a ceiling on the score.</p></div></article>`}
+    <ul class="p2wts">${rows}</ul><p class="ds">Your sleep need: <b>${need} h</b>${need===8?' (Keel works this out once it has a few weeks of check-ins)':', from the nights before mornings you felt good'}. Niggles and feeling unwell also put a ceiling on the score.</p></div></article>`}
 const _p2PV=p1PatternsView;p1PatternsView=function(){return _p2PV()+p2BalCard()};
 
 // ================= note which version someone opens (for the owner's testers list) =================
@@ -3653,7 +3653,7 @@ const _p3CiDraw2=p1CiDraw;p1CiDraw=function(){_p3CiDraw2();const host=document.q
 // Plan: this week first, the full 16 weeks folded
 const _p3VP=viewPlan;viewPlan=function(){const now=todayDate(),td=iso(now),LL=L(),DD=D();const mon=addD(now,-((now.getDay()+6)%7));const pl0=planFor(now);
   const rows=[0,1,2,3,4,5,6].map(i=>{const d=addD(mon,i),k=iso(d),pl=planFor(d),ty=pl&&!pl.pre?pl.type:'R',lg=LL[k];const ex=(DD[k]&&DD[k].extras)||[];
-    const st=lg?(lg.status==='done'?'Done':lg.status==='partial'?'Partly done':'Missed'):ex.length?'Extra logged':k<td&&ty!=='R'?'Not logged':k===td?'Today':'';
+    const st=lg?(lg.status==='done'?'Done':lg.status==='partial'?'Part done':'Missed'):ex.length?'Extra logged':k<td&&ty!=='R'?'Not logged':k===td?'Today':'';
     return `<button type="button" class="p3wd${k===td?' today':''}${ty==='R'?' rest':''}" data-goto="${k}"><span class="p3wdd"><small>${fmtD(d,{weekday:'short'})}</small><b>${d.getDate()}</b></span><i style="--c:var(${TVAR[ty]||'--line'})"></i><span class="p3wdt"><b>${ty==='R'?'Rest':esc(TNAME[ty])}</b><small>${esc(st)}${ty!=='R'&&k>=td?` · ${esc(trainTimeFor(k))}`:''}</small></span><span aria-hidden="true">›</span></button>`}).join('');
   return `<section class="card p3week"><div class="chead"><div style="flex:1"><h2>This week</h2><div class="sub">${pl0&&!pl0.pre?`Week ${pl0.wk} of 16 · ${esc(PHN[pl0.p]||'')}`:now<FIRST?`Plan starts ${fmtD(FIRST)}`:''}</div></div></div><div class="p3wl">${rows}</div></section>
     <details class="card p3all"><summary><b>All 16 weeks</b><small>The whole plan at a glance</small></summary>${_p3VP()}</details>`};
@@ -3835,7 +3835,7 @@ viewPlan=(function(){return function(){const now=todayDate(),td=iso(now),LL=L(),
   const strip=[0,1,2,3,4,5,6].map(i=>{const d=addD(mon,i),f=info(d);const mark=f.st==='done'?'✓':f.st==='partial'?'½':f.st==='missed'||f.st==='none'?'·':'';
     return `<button type="button" class="p3wk1${f.k===td?' today':''}${f.st==='done'?' done':''}${f.ty==='R'?' rest':''}" data-goto="${f.k}" aria-label="${fmtD(d,{weekday:'long'})}: ${f.ty==='R'?'Rest':esc(TNAME[f.ty])}"><small>${fmtD(d,{weekday:'narrow'})}</small><b>${d.getDate()}</b><i style="--c:var(${TVAR[f.ty]||'--line'})"></i><em>${mark}</em></button>`}).join('');
   const t=info(now);const tex=((DD[td]||{}).extras||[]).length;const town=!LL[td]&&tex&&(t.ty==='R'||(DD[td]||{}).trainIntent==='no');const tt=town?'Your own session':t.ty==='R'?'Rest day':esc(TNAME[t.ty]);const lg=LL[td];
-  const todayCard=`<a class="p3wtoday" href="#training" data-goto="${td}" style="--c:var(${TVAR[t.ty]||'--line'})"><small>Today</small><b>${tt}</b><span>${town?`Done · ${tex} logged${p3Replaced(td)?` · instead of ${esc(TNAME[p3Replaced(td).was])}`:''}`:t.ty==='R'?'Recover, walk, stretch':lg?(lg.status==='done'?'Done':lg.status==='partial'?'Partly done':'Missed'):esc(trainTimeFor(td))}</span><i aria-hidden="true">›</i></a>`;
+  const todayCard=`<a class="p3wtoday" href="#training" data-goto="${td}" style="--c:var(${TVAR[t.ty]||'--line'})"><small>Today</small><b>${tt}</b><span>${town?`Done · ${tex} logged${p3Replaced(td)?` · instead of ${esc(TNAME[p3Replaced(td).was])}`:''}`:t.ty==='R'?'Recover, walk, stretch':lg?(lg.status==='done'?'Done':lg.status==='partial'?'Part done':'Missed'):esc(trainTimeFor(td))}</span><i aria-hidden="true">›</i></a>`;
   const ahead=[1,2,3].map(i=>{const d=addD(now,i),f=info(d);return `<button type="button" class="p3wa" data-goto="${f.k}"><span>${fmtD(d,{weekday:'short'})}</span><b>${f.ty==='R'?'Rest':esc(TNAME[f.ty])}</b><i style="--c:var(${TVAR[f.ty]||'--line'})"></i></button>`}).join('');
   return `<section class="card p3week2"><div class="p3wh"><h2>This week</h2><small>${pl0&&!pl0.pre?`Week ${pl0.wk} of 16 · ${esc(PHN[pl0.p]||'')}`:now<FIRST?`Plan starts ${fmtD(FIRST,{weekday:'short',day:'numeric',month:'short'})}`:''}</small></div><div class="p3wstrip">${strip}</div>${todayCard}<div class="p3wah">Next few days</div><div class="p3was">${ahead}</div></section>
     <details class="card p3all"><summary><b>All 16 weeks</b><small>The whole plan at a glance</small></summary>${_p3VP()}</details>`}})();
@@ -5378,8 +5378,8 @@ const ytLink=n=>`https://www.youtube.com/results?search_query=${encodeURICompone
 function openSheet(html){const s=$('#sheet');s.innerHTML=`<div class="vsheet" role="dialog">${html}</div>`;s.hidden=false;$('#fab').hidden=true}
 function closeSheet(){const s=$('#sheet');s.hidden=true;s.innerHTML='';updateFab()}
 function poseSheet(p){
-  openSheet(`<div class="vh"><b>${esc(p.name)}</b><span>${p.hold} s${p.sides?' each side':''}</span><button type="button" class="x" data-sclose aria-label="Close">×</button></div>
-    <div class="howgrid">${bodySVG(p.regs,150)}<div><span class="label">Works</span><div class="ds">${p.regs.map(r=>REG_LABEL[r]).join(', ')}</div></div></div>
+  openSheet(`<div class="vh"><b>${esc(p.name)}</b><span>${p.hold} s${p.sides?' each side':''}</span><button type="button" class="x" data-sclose data-close aria-label="Close">×</button></div>
+    <div class="howgrid">${typeof kqMobBody==='function'?kqMobBody(p.regs):bodySVG(p.regs,150)}<div><span class="label">Works</span><div class="ds">${p.regs.map(r=>REG_LABEL[r]).join(', ')}</div></div></div>
     <span class="label">How to do it</span><ol class="howl">${p.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
     <div class="note" style="margin:0"><b style="color:var(--warn)">Watch for:</b> ${esc(p.mistake)}</div><div class="note" style="margin:0"><b style="color:var(--ok)">Easier:</b> ${esc(p.easier)}</div>
     <a class="ghost vidlink" href="${ytLink(p.name+' stretch')}" target="_blank" rel="noopener">▶ Watch video demos</a>`);
@@ -5387,7 +5387,7 @@ function poseSheet(p){
 let howBusy=false;
 async function howtoSheet(name){
   const g=meta.guides&&meta.guides[name.toLowerCase()];
-  const head=`<div class="vh"><b>${esc(name)}</b><span>How to</span><button type="button" class="x" data-sclose aria-label="Close">×</button></div>`;
+  const head=`<div class="vh"><b>${esc(name)}</b><span>How to</span><button type="button" class="x" data-sclose data-close aria-label="Close">×</button></div>`;
   if(g){openSheet(head+`<div class="howgrid">${bodySVG(g.areas,150)}<div><span class="label">Works</span><div class="ds">${(g.areas||[]).map(r=>REG_LABEL[r]).join(', ')}</div>${g.why?`<div class="ds" style="margin-top:8px">${esc(g.why)}</div>`:''}</div></div>
     ${g.setup&&g.setup.length?`<span class="label">Set up</span><ol class="howl">${g.setup.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
     <span class="label">The movement</span><ol class="howl">${(g.steps||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
@@ -5411,7 +5411,7 @@ let recBusy=false;
 async function recipeSheet(ref,fetchIt){
   const [k,ix]=[ref.slice(0,10),+ref.slice(11)];const pd=planDay(k);const m=pd&&pd.meals[ix];if(!m)return;
   const logged=planLogged(k,ix);const canAte=!/fasted/i.test(m.slot||'')&&k<=iso(todayDate());
-  openSheet(`<div class="vh"><b>${esc(m.name)}</b><span>${esc(m.slot||'')}${m.time?' · '+esc(m.time):''}</span><button type="button" class="x" data-sclose aria-label="Close">×</button></div>
+  openSheet(`<div class="vh"><b>${esc(m.name)}</b><span>${esc(m.slot||'')}${m.time?' · '+esc(m.time):''}</span><button type="button" class="x" data-sclose data-close aria-label="Close">×</button></div>
     <div class="recmeta">${m.prep?`<span><b class="num">${m.prep}</b> min</span>`:''}${m.servings?`<span><b class="num">${m.servings}</b> serving${m.servings>1?'s':''}</span>`:''}<span><b class="num">${kcalOf(m)}</b> kcal</span><span><b class="num">${Math.round(+m.protein||0)}</b>g protein</span><span><b class="num">${Math.round(+m.carbs||0)}</b>g carbs</span><span><b class="num">${Math.round(+m.fat||0)}</b>g fat</span></div>
     <span class="label">Ingredients</span><ul class="ingr">${(m.items||[]).map(x=>`<li><b>${esc(x.qty||'')}</b> ${esc(x.name)}</li>`).join('')}</ul>
     <span class="label">Method</span>${m.method&&m.method.length?`<ol class="howl">${m.method.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${m.tip?`<div class="note" style="margin:0"><b>Tip:</b> ${esc(m.tip)}</div>`:''}`:`<div class="ds" id="recStatus">${recBusy?'Writing the recipe…':'No method yet for this meal.'}</div>${sample?`<button type="button" class="ghost" data-recget="${ref}" style="color:var(--fg)" ${recBusy?'disabled':''}>Get the recipe</button>`:''}`}
@@ -5698,7 +5698,7 @@ document.addEventListener('click',async e=>{
   if(id==='obStart'){obStart(false);return}
   if(id==='obOwner'){obStart(true);return}
   if(id==='signOut'){await sb.auth.signOut();location.hash='';location.reload();return}
-  if(id==='rebuild'){ob={step:5,a:Object.assign({},PROFILE.answers||{})};obSave();obRender();return}
+  if(id==='rebuild'){ob={step:5,a:Object.assign({},PROFILE.answers||{}),rb:1};obSave();obRender();return}
   if(id==='fbSend'){sendFeedback();return}
   if(id==='fbLoad'){loadFeedback();return}
 });
@@ -5768,10 +5768,10 @@ function mypCard(where){if(sampleMode)return '';if(MYP.list==null){setTimeout(my
     return `<section class="panel" id="mypCard"><h3>From your team · S&amp;C</h3><div class="ds">${esc(a.programme.name)}${a.team?' · '+esc(a.team):''}</div>${week}${body}</section>`}).join('')}
 async function mypVideo(aid,eid){const a=(MYP.list||[]).find(x=>x.assignment===aid);const e=a&&(a.exercises||[]).find(x=>x.id===eid);if(!e||!e.video)return;
   let u=MYP.urls[e.video];if(!u){const {data,error}=await sb.storage.from('keel-videos').createSignedUrl(e.video,3600);if(error){toast('Could not load the video');return}u=MYP.urls[e.video]=data.signedUrl}
-  openSheet(`<div class="vh"><b>${esc(e.name)}</b><span>${esc(e.equipment||'')}</span><button type="button" class="x" data-sclose aria-label="Close">×</button></div>
+  openSheet(`<div class="vh"><b>${esc(e.name)}</b><span>${esc(e.equipment||'')}</span><button type="button" class="x" data-sclose data-close aria-label="Close">×</button></div>
    <video src="${esc(u)}" controls autoplay playsinline muted loop style="width:100%;border-radius:12px;background:#000;max-height:60vh"></video>${e.cues?`<div class="ds">${esc(e.cues)}</div>`:''}`)}
 function mypLogSheet(aid,k){const a=(MYP.list||[]).find(x=>x.assignment===aid);if(!a)return;const t=mypAt(a,k);const d=t.days[0];if(!d)return;const lg=mypLogged(a,t.wk,t.dow)||{};
-  openSheet(`<div class="vh"><b>${esc(d.title||'Session')}</b><span>${esc(fmtD(parse(k),{weekday:'long',day:'numeric',month:'short'}))}</span><button type="button" class="x" data-sclose aria-label="Close">×</button></div>
+  openSheet(`<div class="vh"><b>${esc(d.title||'Session')}</b><span>${esc(fmtD(parse(k),{weekday:'long',day:'numeric',month:'short'}))}</span><button type="button" class="x" data-sclose data-close aria-label="Close">×</button></div>
    <div class="seg" role="group"><button type="button" data-mypdone="1" aria-pressed="${lg.done!==false}">Done</button><button type="button" data-mypdone="0" aria-pressed="${lg.done===false}">Missed it</button></div>
    <div class="field"><label class="label" for="mypDur">Minutes</label><input id="mypDur" type="number" inputmode="numeric" min="5" max="240" value="${lg.dur||d.min||45}"></div>
    <div class="field"><label class="label" for="mypRpe">How hard was it? (1 easy, 10 flat out)</label><select id="mypRpe">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<option ${v===(lg.rpe||d.rpe||6)?'selected':''}>${v}</option>`).join('')}</select></div>
@@ -5827,9 +5827,9 @@ function myrCard(){if(sampleMode)return '';if(MYR.list==null){setTimeout(myrLoad
       ${lg?`<div class="ds">Today: ${lg.done?'done':'missed'}${lg.pain!=null?', pain '+lg.pain+'/10':''}. <button type="button" class="linkbtn" data-myrlog="${esc(r.id)}">Change</button></div>`:`<button type="button" class="primary" data-myrlog="${esc(r.id)}">Log today's rehab</button>`}</div></section>`}).join('')}
 async function myrVideo(rid,eid){const r=(MYR.list||[]).find(x=>x.id===rid);const e=r&&(r.exercises||[]).find(x=>x.id===eid);if(!e||!e.video)return;
   let u=MYP.urls[e.video];if(!u){const {data,error}=await sb.storage.from('keel-videos').createSignedUrl(e.video,3600);if(error){toast('Could not load the video');return}u=MYP.urls[e.video]=data.signedUrl}
-  openSheet(`<div class="vh"><b>${esc(e.name)}</b><span>${esc(e.equipment||'')}</span><button type="button" class="x" data-sclose aria-label="Close">×</button></div><video src="${esc(u)}" controls autoplay playsinline muted loop style="width:100%;border-radius:12px;background:#000;max-height:60vh"></video>${e.cues?`<div class="ds">${esc(e.cues)}</div>`:''}`)}
+  openSheet(`<div class="vh"><b>${esc(e.name)}</b><span>${esc(e.equipment||'')}</span><button type="button" class="x" data-sclose data-close aria-label="Close">×</button></div><video src="${esc(u)}" controls autoplay playsinline muted loop style="width:100%;border-radius:12px;background:#000;max-height:60vh"></video>${e.cues?`<div class="ds">${esc(e.cues)}</div>`:''}`)}
 function myrSheet(rid){const r=(MYR.list||[]).find(x=>x.id===rid);if(!r)return;const k=iso(todayDate());const lg=(r.logs||[]).find(l=>l.day===k)||{};
-  openSheet(`<div class="vh"><b>Today's rehab</b><span>${esc(r.area)}</span><button type="button" class="x" data-sclose aria-label="Close">×</button></div>
+  openSheet(`<div class="vh"><b>Today's rehab</b><span>${esc(r.area)}</span><button type="button" class="x" data-sclose data-close aria-label="Close">×</button></div>
    <div class="seg" role="group"><button type="button" data-myrdone="1" aria-pressed="${lg.done!==false}">Done</button><button type="button" data-myrdone="0" aria-pressed="${lg.done===false}">Didn't get to it</button></div>
    <div class="field"><label class="label" for="myrPain">Pain during it (0 none, 10 worst)</label><select id="myrPain">${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<option ${v===(lg.pain!=null?lg.pain:2)?'selected':''}>${v}</option>`).join('')}</select></div>
    <div class="field"><label class="label" for="myrNote">Note for the physio (optional)</label><input id="myrNote" type="text" maxlength="300" placeholder="e.g. Tight on the last set, fine after"></div>
@@ -5884,17 +5884,17 @@ function mytPlanCard(){if(sampleMode||!MYT.d||!MYT.d.teams.length||MYT.d.off)ret
   const days=[...new Set(es.map(e=>e.day))].slice(0,21);
   return `<section class="panel p3team"><h3>Team calendar</h3><div class="ds">Set by your team's staff. Tap an event for the details.</div>${days.map(k=>`<div class="p3tday"><b>${k===t?'Today':esc(fmtD(parse(k),{weekday:'long',day:'numeric',month:'short'}))}</b>${es.filter(e=>e.day===k).map(e=>mytEvLine(e,true)).join('')}</div>`).join('')}</section>`}
 function mytEvSheet(id){const e=MYT.d.events.find(x=>x.id===id);if(!e)return;const g=mytGroup(e.group_id);
-  openSheet(`<div class="vh"><b>${esc(e.title)}</b><span>${esc(mytKind[e.kind]||'')}</span><button type="button" class="x" data-sclose aria-label="Close">×</button></div>
+  openSheet(`<div class="vh"><b>${esc(e.title)}</b><span>${esc(mytKind[e.kind]||'')}</span><button type="button" class="x" data-sclose data-close aria-label="Close">×</button></div>
    <div class="cmp" style="gap:8px"><div><b>${esc(fmtD(parse(e.day),{weekday:'long',day:'numeric',month:'long'}))}</b>${e.start_time?` · ${esc(String(e.start_time).slice(0,5))}${e.end_time?' to '+esc(String(e.end_time).slice(0,5)):''}`:''}</div>
    ${e.location?`<div class="ds">${esc(e.location)}</div>`:''}${g?`<div class="ds">For ${esc(g.name)}</div>`:'<div class="ds">Whole squad</div>'}
    ${e.intensity?`<div style="display:flex;align-items:center;gap:10px">${typeof p3StarRow==='function'?p3StarRow(e.intensity,5,120):''}<span class="ds">${mytIntensity[e.intensity]}</span></div>`:''}
    ${e.notes?`<div style="white-space:pre-wrap">${esc(e.notes)}</div>`:''}</div>`)}
 function mytMsgSheet(){const ths=mytThreads();const cur=ths.find(t=>t.team+'|'+t.key===MYT.open);
-  if(!cur){openSheet(`<div class="vh"><b>Messages</b><span>From your team</span><button type="button" class="x" data-sclose aria-label="Close">×</button></div>
+  if(!cur){openSheet(`<div class="vh"><b>Messages</b><span>From your team</span><button type="button" class="x" data-sclose data-close aria-label="Close">×</button></div>
     ${ths.map(t=>{const l=t.ms[t.ms.length-1];return `<button type="button" class="p3tmsg" data-mytopen="${esc(t.team+'|'+t.key)}"><span style="flex:1;min-width:0"><b>${esc(t.name)}</b><small>${l?esc((l.author_name?l.author_name.split(' ')[0]+': ':'')+(vnIsAudio(l)?'🎤 ':'')+l.body.slice(0,70)):esc(t.sub)}</small></span>${t.unread?`<em class="p3tub">${t.unread}</em>`:''}</button>`}).join('')}`);return}
   let ld='';const body=cur.ms.map(m=>{const dk=iso(new Date(m.created_at));const sep=dk!==ld?`<div class="p3tdd">${dk===iso(todayDate())?'Today':esc(fmtD(parse(dk),{weekday:'short',day:'numeric',month:'short'}))}</div>`:'';ld=dk;const me=m.author_id===UID;
     return sep+`<div class="p3tb${me?' me':''}"><small>${me?'You':esc(m.author_name||'Staff')} · ${esc(new Date(m.created_at).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}))}</small>${vnIsAudio(m)?vnMsgHTML(m):`<div>${esc(m.body).replace(/\n/g,'<br>')}</div>`}</div>`}).join('');
-  openSheet(`<div class="vh"><button type="button" class="linkbtn" data-mytopen="">‹</button><b>${esc(cur.name)}</b><span></span><button type="button" class="x" data-sclose aria-label="Close">×</button></div>
+  openSheet(`<div class="vh"><button type="button" class="linkbtn" data-mytopen="">‹</button><b>${esc(cur.name)}</b><span></span><button type="button" class="x" data-sclose data-close aria-label="Close">×</button></div>
    <div class="ds">${esc(cur.sub)}${cur.canPost?'':' Only the staff post here.'}</div><div class="p3tlist" id="mytScroll">${body||'<div class="ds">No messages yet.</div>'}</div>
    ${cur.canPost?`<div class="p3tcomp"><textarea id="mytBody" rows="2" maxlength="2000" placeholder="Message the staff"></textarea><button type="button" class="vnmic" data-vnmicp="${esc(cur.team)}" aria-label="Record a voice note">${VNMIC}</button><button type="button" class="primary" data-mytsend="${esc(cur.team)}">Send</button></div>`:''}`);
   const s=document.getElementById('mytScroll');if(s)s.scrollTop=s.scrollHeight;
@@ -6032,7 +6032,7 @@ function p3DayPeek(k){const f=p3DayBits(k);const td=iso(todayDate());const rel=k
   if(!f.pl||f.pl.pre)return `<div class="p3peek">${head}<b class="p3pkt">No plan for this day</b>${f.ex.length?`<ul class="p3pkx">${f.ex.map(x=>`<li>${esc(x.desc||x.kind)}</li>`).join('')}</ul>`:''}${open}</div>`;
   let body='';const sf=sessionForm;try{sessionForm=()=>'';body=sessionHTML(f.d,f.pl)}catch(e){body=''}finally{sessionForm=sf}
   body=body.replace(/^<article class="card"[^>]*>/,'').replace(/<\/article>\s*$/,'').replace(/<div class="meta">[\s\S]*?<\/div>/,'');
-  const stt=f.lg?(f.lg.status==='done'?'Done':f.lg.status==='partial'?'Partly done':'Missed'):(D()[k]||{}).trainIntent==='no'?'Skipping':f.ty!=='R'&&k>=td?trainTimeFor(k):f.st==='none'?'Not logged':'';
+  const stt=f.lg?(f.lg.status==='done'?'Done':f.lg.status==='partial'?'Part done':'Missed'):(D()[k]||{}).trainIntent==='no'?'Skipping':f.ty!=='R'&&k>=td?trainTimeFor(k):f.st==='none'?'Not logged':'';
   const brief=f.ty==='R'?'Rest day':sessionBrief(f.d,f.pl);const ttl=f.ty==='R'?'Rest':TNAME[f.ty];const line=brief&&brief!==ttl?brief.replace(ttl+': ',''):'';
   return `<div class="p3peek" style="--c:var(${TVAR[f.ty]||'--line'})">${head}${stt?`<span class="p3pks">${esc(stt)}</span>`:''}<b class="p3pkt">${esc(ttl)}</b>${line?`<div class="p3pkn">${esc(line)}</div>`:''}${adj}${f.ex.length?`<div class="p3pkn">Plus: ${esc(f.ex.map(x=>x.desc||x.kind).join(', '))}</div>`:''}${f.ty!=='R'&&body?`<details class="p3pkd"${P3WK.det===k?' open':''} data-pkd="${k}"><summary>See the session</summary><div class="p3pkb">${body}</div></details>`:''}${open}</div>`}
 function p3WkScroll(){const sc=document.querySelector('.p3wscroll');if(!sc)return;const b=sc.querySelector(`[data-goto="${P3ED.on&&P3ED.k?P3ED.k:P3WK.sel}"]`)||sc.querySelector('.p3wk1.today');const g=b&&b.closest('.p3wgrp');if(g)sc.scrollLeft=g.offsetLeft-sc.offsetLeft}
@@ -6273,7 +6273,7 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
 
 // ================= P3 (24 Nov): Plan = Week / Month / Routes; short labels on days; skipping is respected =================
 ICO['calendar-days']='<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>';
-const TSHORT={S:'Str',E:'Easy',B:'Bike',P:'Swim',Q:'Row',W:'Walk',H:'Class',T:'Thr',X:'Long',R:'Rest',O:'Own'};
+const TSHORT={S:'Gym',E:'Easy',B:'Bike',P:'Swim',Q:'Row',W:'Walk',H:'Class',T:'Tempo',X:'Long',R:'Rest',O:'Own'};
 planNav=function(cur){return p1Nav('data-pnav',cur==='today'?'':cur,[['plan','calendar','Week','',''],['month','calendar-days','Month','',''],['route','map','Routes','','']])};
 // bottom Plan button opens the week
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-tab="training"]');if(!a)return;tView='plan';P3WK.sel=iso(todayDate());if(tab()==='training'){render();window.scrollTo({top:0})}});
@@ -6735,7 +6735,7 @@ render=(function(old){return function(){old.apply(this,arguments);try{const app=
 // ---- Log a session: if today's plan is already done, just say so with a tick ----
 p1MoveOpen=(function(old){return function(){old.apply(this,arguments);try{const k=iso(todayDate());const l=L()[k];const p=planFor(todayDate());let own=p&&p.adj&&(p.adj.type==='O'||p.adj.src==='own');try{if(!own&&p3Replaced(k))own=true}catch(z){}
   const b=document.querySelector('#p1Host [data-p1go="planned"]');if(!b)return;
-  if(l&&(l.status==='done'||l.status==='partial')||own){b.classList.add('p3pdone');const sm=b.querySelector('small');if(sm)sm.innerHTML=`<span class="p3tick">${ico('check')}</span> ${own?'Done, your own session':l.status==='partial'?'Partly done':'Done'}`}}catch(e){}}})(p1MoveOpen);
+  if(l&&(l.status==='done'||l.status==='partial')||own){b.classList.add('p3pdone');const sm=b.querySelector('small');if(sm)sm.innerHTML=`<span class="p3tick">${ico('check')}</span> ${own?'Done, your own session':l.status==='partial'?'Part done':'Done'}`}}catch(e){}}})(p1MoveOpen);
 // ---- morning pulse: a small optional line in the quick check-in instead of a button on Today ----
 p1CiDraw=(function(old){return function(){old.apply(this,arguments);const c=P1.ci;if(!c||!c.quick)return;const host=document.querySelector('#p1Host .ksheet');if(!host||host.querySelector('.p3pulse'))return;
   const w=p3Wear();if(w&&w.status==='live')return;const h=(D()[c.k]||{}).hr;const sv=host.querySelector('#p1CiSave');if(!sv)return;
@@ -7816,7 +7816,7 @@ const _p3MeR=render;render=function(){const r=_p3MeR.apply(this,arguments);try{p
 // a finished session: snap the board or add exercises straight from it, without hunting for Edit
 function p3DoneActs(){const ed=document.querySelector('#sEdit');if(!ed||document.querySelector('.p3dact'))return;const head=ed.closest('.chead')||ed.parentElement;if(!head)return;
   head.insertAdjacentHTML('afterend',`<div class="p3dact"><button type="button" class="ghost" data-p3dact="cam">${ico('camera')} Snap board</button><button type="button" class="ghost" data-p3dact="pho">${ico('image')} Photos</button><button type="button" class="ghost" data-p3dact="ex">${ico('plus')} Exercises</button></div>`)}
-window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3dact]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const ed=document.querySelector('#sEdit');if(!ed)return;const w=b.dataset.p3dact;ed.click();
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3dact]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const ed=document.querySelector('#sEdit');if(!ed)return;const w=b.dataset.p3dact;if(w==='ex'&&typeof k117Ex==='function'&&k117Ex())return;ed.click();
   if(w==='cam'||w==='pho'){const f=document.querySelector(w==='cam'?'#scanFile':'#scanFile2');if(f){f.scrollIntoView({block:'center'});f.click()}}
   else{const a=document.querySelector('#addH');if(a){a.click();setTimeout(()=>{const x=document.querySelector('#addH');if(x)x.scrollIntoView({block:'center'})},100)}}},true);
 const _p3DAR=render;render=function(){const r=_p3DAR.apply(this,arguments);try{p3DoneActs()}catch(e){}return r};
@@ -8987,7 +8987,7 @@ kqOverview=(function(old){return function(S){const h=old(S);if(!P3W.a||!P3W.a.pl
 p3WuMerge=(function(old){return function(){old();document.querySelectorAll('.sbody').forEach(sb=>{const wu=sb.querySelector(':scope > details.wu');if(wu&&sb.firstElementChild!==wu){wu.open=false;sb.insertBefore(wu,sb.firstElementChild)}})}})(p3WuMerge);
 // B3: Plan > See the session opens the session overview only (strength), or the session card in a sheet (everything else)
 p3DayPeek=(function(old){return function(k){return old(k).replace(/data-p3open="([^"]*)">See the session ›/,'data-kqsee="$1">See the session ›')}})(p3DayPeek);
-window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqsee]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.kqsee;const pl=planFor(parse(k));
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqsee]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.kqsee;if(k>iso(todayDate())&&!b.dataset.k118ok&&typeof k118Ask==='function'&&k118Ask(k,b))return;const pl=planFor(parse(k));
   if(pl&&pl.type==='S'&&!pl.pre&&p3PlanWorkout(k)){p3PWOpen(k);P3W.ov=true;P3W.fin=false;p3WDraw();return}
   if(!pl||pl.pre)return;const sf=sessionForm;let h='';sessionForm=()=>'';try{h=sessionHTML(parse(k),pl)}finally{sessionForm=sf}
   p1Sheet(`<div class="kshead"><div><h2>${esc((!(L()[k]||{}).status&&pl.type!=='R'&&kqArName(k))||TNAME[pl.type]||'Session')}</h2><small class="ds">${fmtD(parse(k),{weekday:'long',day:'numeric',month:'short'})}</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div><div class="kqseesh">${h}</div>`);
@@ -9312,7 +9312,7 @@ function kqDayCard(m){const k=iso(sel);const pl=planFor(sel);const art=[...m.que
   if(fold)fold.classList.add('kqhide');
   const logged=art.querySelector(':scope > .form.logged');const lf=art.querySelector(':scope > form#logForm');
   const st=document.createElement('div');st.className='kqAst';
-  if(logged){KQLOGK=null;const row=logged.querySelector('.lgrow');const rt=row?row.textContent:'';const mi=rt.match(/(\d+)\s*min/);const ef=rt.match(/(\d+)\s*\/\s*10/);const txt=[mi?mi[1]+' min':'',ef?'felt '+ef[1]+'/10':''].filter(Boolean).join(' · ');const part=/partial/i.test(row?row.textContent:'');
+  if(logged){KQLOGK=null;const row=logged.querySelector('.lgrow');const rt=row?row.textContent:'';const mi=rt.match(/(\d+)\s*min/);const ef=rt.match(/(\d+)\s*\/\s*10/);const part=((L()[k]||{}).status==='partial')||/partial|partly/i.test(row?row.textContent:'');let pm=0;try{pm=part?p3PlanMin(planFor(parse(k))):0}catch(er){}const txt=[mi?(part&&pm&&+mi[1]<pm?mi[1]+' of '+pm+' min':mi[1]+' min'):'',ef?'felt '+ef[1]+'/10':''].filter(Boolean).join(' · ');
     st.innerHTML=`<span class="kqAtick${part?' part':''}" aria-hidden="true">✓</span><b>${part?'Part done':'Done'}${txt?' · '+esc(txt):''}</b>`;
     const pills=document.createElement('div');pills.className='kqApills';[...logged.querySelectorAll('.lgrow button, .p3dact button, .p3dact label, .p3satrow button')].forEach(b=>{const s=[...b.childNodes].find(n=>n.nodeType===3&&/Snap board/.test(n.textContent));if(s)s.textContent=s.textContent.replace('Snap board','Board');if(s&&/Board/.test(s.textContent)&&pl.type!=='H'&&!(L()[k]||{}).swap)return;pills.appendChild(b)});
     logged.classList.add('kqhide');logged.insertAdjacentElement('beforebegin',st);st.insertAdjacentElement('afterend',pills);const lg=L()[k];if(lg&&lg.status==='done'&&lg.planRpe&&!lg.rpe)st.insertAdjacentHTML('afterend',`<div class="kqAeff p1sl"><div><span>How hard was it?</span><b>Optional</b></div><input type="range" min="0" max="10" step="1" value="0" data-kqeff="${k}" aria-label="How hard, 1 to 10, optional"><div><small>Easy</small><small>Flat out</small></div></div>`)}
@@ -9455,7 +9455,7 @@ const PMPAGE={food:'window',reports:'moor',recover:'stream',training:'spruce',pr
 function pmTab(){const h=(location.hash||'').replace('#','').split(/[?&/]/)[0];return h||'dashboard'}
 function pmLight(){return document.documentElement.dataset.look==='keellight'}
 const PMFORCE={'2026-12-07':'fowleysfalls'};
-function pmPick(){const t=pmTab();if(PMPAGE[t])return PMPAGE[t];try{const f=PMFORCE[iso(new Date())];if(f)return f}catch(e){}const set=pmLight()?PMLIGHT:PMDARK;const n=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);return set[((n%set.length)+set.length)%set.length]}
+function pmPick(){const t=pmTab();if(PMPAGE[t])return PMPAGE[t];try{const f=PMFORCE[iso(new Date())];if(f)return f}catch(e){}const set=PMLIGHT;/* 15 Dec fix 117: same photo in both looks */const n=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);return set[((n%set.length)+set.length)%set.length]}
 function pmPhoto(){const wrap=document.getElementById('appwrap');if(!wrap)return;let p=document.getElementById('pmPhoto');
   if(!p){p=document.createElement('div');p.id='pmPhoto';p.setAttribute('aria-hidden','true');p.innerHTML='<img alt=""><i></i>';wrap.insertBefore(p,wrap.firstChild)}
   const name=pmPick(),img=p.querySelector('img');if(img.dataset.n!==name){img.dataset.n=name;img.src=PMIMG+name+'.jpg';img.style.objectPosition=PMPOS[name]||'50% 50%'}}
@@ -11221,5 +11221,71 @@ KQNIGR['Achilles']=[[/pogo|hurdle hop|bound|skip|jump/i,'swap','Kettlebell swing
 KQCARE['Calf']={s:['Keep the foot up when you\'re sitting.','Move the ankle up and down, slow and easy. 10 at a time, a few times a day.'],b:['Two-leg calf raises, slow up and slow down. 3 × 12, once a day.','Easy walking or a light bike.'],n:['Don\'t stretch it hard for the first few days.','No sprints, hills or jumps.'],r:'Jog when you can do 15 slow single-leg calf raises with no pain.'};
 KQCARE['Achilles']={s:['Keep moving gently. Full rest leaves a tendon weaker.','Hold a two-leg calf raise halfway up. 5 × 45 s, once a day. A mild ache is fine if it\'s settled by the next morning.'],b:['Slow calf raises, 3 seconds up and 3 down, both legs then one. 3 × 12.','Walk on the flat, in shoes with a bit of a heel.','Check it first thing each morning. Stiffer than the day before? Do less that day.'],n:['Don\'t hang your heel off a step or lean into stretches.','No hills, jumps, sprints or barefoot work.'],r:'Jog when single-leg calf raises and hopping on the spot don\'t hurt, and it\'s no stiffer the next morning.'};
 kqAreaWord=(function(old){return function(a){return a==='Achilles'?'Achilles':a==='Calf'?'calf':old.apply(this,arguments)}})(kqAreaWord);
+
+// ================= 15 Dec (fix 69.1): Edit and Exercises on a finished session keep it finished =================
+// Edit opens what you logged, ready to change. Exercises shows the session's exercises. Neither flips the card to Not started.
+function k117Edit(){try{const m=document.querySelector('main');if(!m)return;const k=iso(sel);const l=L()[k];const art=m.querySelector('article.kqA');if(!art||!l||!l.status)return;
+  if(sOpenK!==k)return;const f=art.querySelector('#logForm');if(!f)return;f.classList.remove('kqhide');
+  const st=art.querySelector('.kqAst');if(st&&!st.dataset.k117){st.dataset.k117='1';st.innerHTML=`<span class="kqAns k117ed">Changing what you logged</span><button type="button" class="kqlink" data-k117cancel>Cancel</button>`}
+  if(!f.dataset.k117){f.dataset.k117='1';const sw=f.querySelector('[data-kqlm="chg"]');if(sw&&l.status==='missed'){const ms=f.querySelector('[data-kqlm="miss"]');ms&&ms.setAttribute('aria-pressed','true');sw.setAttribute('aria-pressed','false')}
+    if(l.status==='partial'){const a=f.querySelector('[data-kqls="done"]'),b=f.querySelector('[data-kqls="partial"]');a&&a.setAttribute('aria-pressed','false');b&&b.setAttribute('aria-pressed','true')}}}catch(e){}}
+render=(function(old){return function(){const r=old.apply(this,arguments);k117Edit();return r}})(render);
+window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);
+  if(c('[data-k117cancel]')){e.preventDefault();e.stopImmediatePropagation();sOpenK=null;render();return}
+},true);
+function k117Ex(){const k=iso(sel);const l=L()[k];if(!l||!l.status)return false;const art=document.querySelector('main article.kqA');const d=art&&art.querySelector('details.kqsess');if(!d)return false;d.classList.remove('kqhide');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});return true}
+(()=>{const st=document.createElement('style');st.textContent=`.kqA .k117ed{font-weight:600;color:var(--text)}`;document.head.appendChild(st)})();
+
+// ================= 15 Dec (fix 69.2): opening a future day's session asks "Doing it today?" =================
+function k118Ask(k,b){try{const t=iso(todayDate());const pl=planFor(parse(k));if(!pl||pl.pre||pl.type==='R'||(L()[k]||{}).status)return false;
+  const pt=planFor(todayDate());const tl=L()[t]||{};const day=fmtD(parse(k),{weekday:'long'});const nm=kqPlain?kqPlain(TNAME[pl.type]):TNAME[pl.type];
+  const swap=pt&&!pt.pre&&pt.type!=='R'&&!tl.status?` Today's ${(kqPlain?kqPlain(TNAME[pt.type]):TNAME[pt.type]).toLowerCase()} moves to ${day}.`:'';
+  window.__k118={k,b};if(tl.status){p1Sheet(`<div class="kshead"><div><h2>Already trained today</h2><small class="ds">${esc(nm)} is planned for ${esc(day)}.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+    <p class="k118p">You've logged a session today, so this one stays on ${esc(day)}. Use + Add a session if you're doing it as an extra today.</p>
+    <div class="k118b"><button type="button" class="k118g" data-k118="look">Open it anyway</button></div>`);return true}
+  p1Sheet(`<div class="kshead"><div><h2>Doing it today?</h2><small class="ds">${esc(nm)} is planned for ${esc(day)}.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+    <p class="k118p">Say yes and it moves to today, so it's logged on the right day.${esc(swap)}</p>
+    <div class="k118b"><button type="button" class="primary" data-k118="yes">Yes, do it today</button><button type="button" class="k118g" data-k118="look">Just looking</button></div>`);return true}catch(e){return false}}
+window.addEventListener('click',async e=>{const x=e.target.closest&&e.target.closest('[data-k118]');if(!x)return;e.preventDefault();e.stopImmediatePropagation();const q=window.__k118;if(!q)return;window.__k118=null;
+  if(x.dataset.k118==='look'){p1Sheet(null);q.b.dataset.k118ok='1';q.b.click();delete q.b.dataset.k118ok;return}
+  const t=iso(todayDate());p1Sheet(null);try{await moveSession(q.k,t)}catch(er){}sel=todayDate();if(typeof tView!=='undefined')tView='today';render();
+  setTimeout(()=>{const nb=document.querySelector(`[data-kqsee="${t}"]`);if(nb)nb.click()},350)},true);
+(()=>{const st=document.createElement('style');st.textContent=`.k118p{margin:4px 0 18px;font-size:15px;line-height:1.45;color:var(--text)}.k118b{display:grid;gap:10px}.k118b button{min-height:52px;font-size:16px;font-weight:600}.k118g{border-radius:999px;border:1.5px solid var(--accent,#3b6cf6);background:transparent;color:var(--text)}`;document.head.appendChild(st)})();
+
+// ================= 15 Dec (fix 69.3): changing your answers has a way back =================
+obRender=(function(old){return function(){const r=old.apply(this,arguments);try{if(ob&&ob.rb){const g=document.getElementById('gate');if(g&&!g.querySelector('[data-k119back]')){
+  (g.firstElementChild||g).insertAdjacentHTML('afterbegin',`<button type="button" class="k119b" data-k119back aria-label="Back to You">${ico('chevron-left')}<span>Back</span></button>`)}}}catch(e){}return r}})(obRender);
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-k119back]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  if(ob&&ob.step>5){ob.step=5;obSave();obRender();return}
+  ob=null;try{localStorage.removeItem('ob_'+UID)}catch(x){}try{const g=gate();g.hidden=true;g.innerHTML='';$('#appwrap').hidden=false;$('#fab').hidden=false}catch(x){}location.hash='profile';render()},true);
+(()=>{const st=document.createElement('style');st.textContent=`.k119b{display:inline-flex;align-self:flex-start;flex:none;height:40px;align-items:center;gap:4px;margin:14px 0 6px 0;padding:0 14px 0 8px;min-height:40px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--surface);color:var(--text);font-size:15px;font-weight:600;position:relative;z-index:2}.k119b svg{width:18px;height:18px}`;document.head.appendChild(st)})();
+
+// ================= 15 Dec (fix 69.4): body map Custom gets its own line for the weeks box =================
+(()=>{const st=document.createElement('style');st.textContent=`.bm2ctl .bm2win{flex:1 1 100%}.bm2ctl .bm2cw{flex:1 1 100%;justify-content:flex-end;font-size:14px}.bm2ctl .bm2cw input{min-height:40px;width:72px}`;document.head.appendChild(st)})();
+
+// ================= 15 Dec (fix 69.7): looks and wording from the 8 Dec review =================
+(()=>{const st=document.createElement('style');st.textContent=`
+.ksec.p1fold:not([open]),.p3fold:not([open]),details.panel:not([open]){gap:0!important;row-gap:0!important}
+.kqfpat .label{margin:22px 0 10px!important;text-transform:none!important;letter-spacing:0!important;font:600 15px/1.3 var(--font-body,inherit)!important;color:var(--text)!important}
+.kqfpat .tests+.label{margin-top:16px!important}
+.kqAgo{background-color:transparent!important;color:var(--text)!important;border:1.5px solid transparent!important;background-image:linear-gradient(var(--surface),var(--surface)),linear-gradient(120deg,var(--fade-magenta,#E23D9E),var(--fade-blue,#5B6CFF),var(--fade-green,#34E3A0))!important;background-origin:border-box!important;background-clip:padding-box,border-box!important}
+`;document.head.appendChild(st)})();
+
+// Set time: the Keel time bar instead of the phone's clock box, and room for the X
+p1Sheet=(function(old){return function(h){try{if(typeof h==='string'&&h.includes('data-p3satk')){const m=h.match(/data-p3satt-in value="([0-9:]+)"/);const v=m?m[1]:'18:00';const mn=Math.max(300,Math.min(1410,p1Min(v)));
+  const pct=Math.round((mn-300)/(1410-300)*100);
+  h=h.replace(/<label class="p3prti">[\s\S]*?<\/label>/,'').replace('<h2>When did you start?</h2>','<h2 class="k123h">When did you start?</h2>')
+   .replace('<div class="p3prt">',`<div class="p3prt"><div class="kqlh p1sl k123"><div><span>Started at</span><b class="num" data-k123v>${hm(mn)}</b></div><input type="range" min="300" max="1410" step="15" value="${mn}" style="--p:${pct}%" data-k123 aria-label="Time you started"><div><small>5am</small><small>Noon</small><small>11pm</small></div></div>`)
+   .replace(/<\/div><\/div>$/,`</div><button type="button" class="primary k123s" data-k123save>Save</button></div>`)}}catch(e){}return old.apply(this,arguments)}})(p1Sheet);
+document.addEventListener('input',e=>{const r=e.target;if(!r.matches||!r.matches('[data-k123]'))return;const v=+r.value;r.style.setProperty('--p',Math.round((v-300)/1110*100)+'%');const o=document.querySelector('[data-k123v]');if(o)o.textContent=hm(v)},true);
+window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-k123save]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const host=b.closest('#p1Host')||document;const r=host.querySelector('[data-k123]');const kk=host.querySelector('[data-p3satk]');if(!r||!kk)return;await p3SetSess(kk.dataset.p3satk,hm(+r.value))},true);
+(()=>{const st=document.createElement('style');st.textContent=`.k123h{padding-right:44px}.k123{margin:6px 0 14px}.k123 b{font-size:22px!important}.k123s{width:100%;margin-top:16px;min-height:52px}.p3prtc button[aria-pressed="true"]{background:color-mix(in srgb,var(--fade-blue,#5B6CFF) 16%,var(--surface))!important;color:var(--text)!important;border-color:var(--fade-blue,#5B6CFF)!important}`;document.head.appendChild(st)})();
+
+// faint temperatures in the light look: the number reads in the text colour, the slider keeps the colour
+(()=>{const st=document.createElement('style');st.textContent=`html[data-look="keellight"] #p1Host .p3slv{color:var(--text)!important}html[data-look="keellight"] .p3slk span{color:var(--text-muted)}.p2ciday button,.p2ciday>label{white-space:nowrap}.p2cidp input[type=date]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;padding:0!important;min-height:0!important;max-height:100%!important;box-sizing:border-box!important;font-size:12px!important}.howgrid .kqmob{display:flex;gap:6px;max-width:170px}.howgrid .kqmob svg{width:80px;height:auto}`;document.head.appendChild(st)})();
+
+(()=>{const st=document.createElement('style');st.textContent=`[style*="color: var(--k99n)"]:not(svg *),[style*="color:var(--k99n)"]:not(svg *){color:var(--text)!important}.verdict[style*="--vc:var(--k99n)"] b{color:var(--text)!important}.p3trb button:not(.ghost){background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,var(--fade-magenta,#E23D9E),var(--fade-blue,#5B6CFF),var(--fade-green,#34E3A0)) border-box!important;border:1.5px solid transparent!important;color:var(--text)!important}`;document.head.appendChild(st)})();
+
+(()=>{const st=document.createElement('style');st.textContent=`.kbar .p1hdr{white-space:nowrap;min-width:0;font-size:min(1em,4.4vw)}`;document.head.appendChild(st)})();
 
 })();

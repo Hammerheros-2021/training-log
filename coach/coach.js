@@ -342,7 +342,7 @@ function viewTrends(){const ps=sharing();if(!ps.length)return needTeam();const n
   const legend=S.metric==='bal'?`<span><i style="background:var(--good)"></i>Ready</span><span><i style="background:var(--caution)"></i>Cap the effort</span><span><i style="background:var(--alert)"></i>Back off</span>`
     :`<span>Low</span><span style="display:inline-block;width:120px;height:10px;border-radius:4px;background:linear-gradient(90deg,${cellColour(S.metric,S.metric==='load'?60:S.metric==='sleep'?5.2:1.2)},${cellColour(S.metric,S.metric==='load'?900:S.metric==='sleep'?9:5)})"></span><span>High</span>`;
   const sorted=ps.slice().sort((a,b)=>a.name.localeCompare(b.name));
-  return `<section class="card"><header><div><h2>${esc(lab)}, day by day</h2><p>Every player across the last ${n} days. Hover a square for the detail, tap a name for the player.</p></div></header>
+  return `<section class="card"><header><div><h2>${esc(lab)}, day by day</h2><p>Every player across the last ${n} days. Tap a square for the detail, or a name for the player. Today is on the right.</p></div></header>
    <div class="toolbar" style="margin-bottom:14px">${seg('metric',Object.entries(METRICS).map(([k,v])=>[k,v[0].replace(' (h)','')]))}<span style="flex:1"></span>${seg('days',[[14,'2 weeks'],[28,'4 weeks']])}<button class="btn ghost sm" data-toggle="nums">${S.nums?'Hide numbers':'Show numbers'}</button></div>
    <div class="hm-wrap"><table class="hm">${head}${sorted.map(row).join('')}${avgRow}</table></div>
    <div class="legend" style="margin-top:12px">${legend}<span><i style="background:var(--none)"></i>No entry</span></div></section>`}
@@ -1087,7 +1087,7 @@ function rehabWorkspace(p){if(RH.missing)return `<section class="card"><div clas
   const ls=rhLogs(r.id);const keys=lastN(S.k,21);const cur=r.stages[r.stage]||{};
   const exName=it=>{const e=it.ex&&exById(it.ex);return e?e.name:it.name};
   return `<section class="card"><header><div><h2>Rehab: ${esc(r.area)}${r.side?' ('+esc(r.side.toLowerCase())+')':''}</h2><p>${r.injured_on?'Injured '+esc(fmtK(r.injured_on))+' · ':''}${r.target_day?'target return '+esc(fmtK(r.target_day)):'no target date'}${r.created_by_name?' · '+esc(r.created_by_name):''}</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-rhedit="${esc(r.id)}">Edit plan</button>${r.stage<r.stages.length-1?`<button class="btn sm" data-rhstage="${esc(r.id)}" data-to="${r.stage+1}">Move to stage ${r.stage+2}</button>`:`<button class="btn sm" data-rhclear="${esc(r.id)}">Clear to play</button>`}</div></header>
+    <div class="rhbtns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-rhedit="${esc(r.id)}">Edit plan</button>${r.stage<r.stages.length-1?`<button class="btn sm" data-rhstage="${esc(r.id)}" data-to="${r.stage+1}">Move to stage ${r.stage+2}</button>`:`<button class="btn sm" data-rhclear="${esc(r.id)}">Clear to play</button>`}</div></header>
     ${rhStep(r)}
     <div class="grid g2" style="margin-top:14px;gap:14px"><div><h3 style="margin-bottom:6px">${esc(cur.name||'')}</h3><p class="small">${esc(cur.goal||'')}</p><p class="small muted" style="margin-top:6px"><b>To move on:</b> ${esc(cur.criteria||'')}</p>${r.pain_rule?`<p class="small" style="margin-top:6px;color:var(--caution)">${esc(r.pain_rule)}</p>`:''}</div>
      <div>${(cur.items||[]).map(it=>`<div class="flag" style="padding:7px 4px"><span class="who"><b style="font-weight:500">${esc(exName(it))}</b><span>${esc([it.sets&&it.reps?it.sets+' × '+it.reps:it.reps,it.freq].filter(Boolean).join(' · '))}${it.ex&&exById(it.ex)&&exById(it.ex).video_path?' · ▶ video':''}</span></span></div>`).join('')||'<div class="small muted">No exercises in this stage.</div>'}</div></div></section>
@@ -2360,3 +2360,5 @@ window.__stCoach={say:stSay,run:stRun,absent:async(pid,until,reason)=>{const r=a
   new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});addEventListener('load',fix)})();
 // fix 98.7: Squad has three filters and the sort in one small button that steps through the options
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqsort]');if(!b)return;e.preventDefault();const o=['status','name','pos'];S.sort=o[(o.indexOf(S.sort)+1)%o.length];if(!['all','avail','lim'].includes(S.filter))S.filter='all';render()});
+// 15 Dec (fix 69.7): day-by-day grids open at today, not the oldest days
+new MutationObserver(()=>{document.querySelectorAll('.hm-wrap:not([data-at])').forEach(w=>{w.dataset.at='1';requestAnimationFrame(()=>{w.scrollLeft=w.scrollWidth})})}).observe(document.documentElement,{childList:true,subtree:true});

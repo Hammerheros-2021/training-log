@@ -671,3 +671,18 @@ Proposals for Darren:
 - Split "Calf / Achilles" into Calf and Achilles everywhere: the injury picker and body map in the check-in, Koach's lines, session swaps, How to mend it, Recover stretches, and Keel Staff physio and rehab plans.
 - Achilles gets its own advice (e.g. no sprints, jumps or hills, calf raises held rather than bounced); calf keeps the current advice.
 - Old entries saved as "Calf / Achilles" stay as they are in history; new ones pick one.
+
+## 117. Background photo changes when you switch dark/light (asked 15 Dec, built, not pushed)
+- Cause: dark and light had separate photo rotations (dark had 8, light 6, plus the 4 added 7 Dec), so the same day landed on a different photo.
+- Fix: one rotation for both looks; the look only changes the tint. Campfire and embers drop out of the daily rotation (too dark under the light look); they stay on session cards.
+
+## 118. Rotating photos on the loading screen (asked 15 Dec, not built)
+- A different photo from the bank behind the Keel logo each time the app opens, cached so it doesn't slow the load.
+- Waiting on the photo bank: task for Thu 17 Dec via Ciara (20 photos, mid-tones, work in both looks).
+
+## 69 build (15 Dec, p142 / coach c9w / prem s6, not pushed)
+- Broken: Edit and Exercises on a finished session keep it Done (Edit opens the logged form with Cancel; Exercises opens the list). Future session asks "Doing it today?" (moves it to today; if already trained today it stays put). Rebuild has Back. Body map Custom weeks box on its own line. Staff physio buttons wrap on small phones. Staff Ask opens Patterns and Koach with the box in view.
+- Looks and wording: Start/Open style B; Set time uses the Keel time bar; Part done · 30 of 60 min and Part done everywhere; 16-week grid full words and simpler key; Sleep sheet "no coffee after"; Charge sheet Heart rate and no Sick / run down; Start no longer shows a wrong length; Food patterns headings and gaps; no dead strip under closed sections; staff Add note style B, Squad trends opens at today and says tap; stretch sheet uses new body figures; temperatures readable in light; Drop it style B; Training done line readable; date pill fits with large text.
+- Not done: Photos button on a finished session (removed earlier, not brought back); picks in day tabs and ranges stay as switches (DESIGN: switches have a grey track with a solid pick); meal plan settings, staff Messages and Test result, split squat buttons, All sets ticks, Nordic reps not checked.
+- Fix 117 (same photo in both looks) in the same build.
+
