@@ -11165,4 +11165,26 @@ k103Page=function(r){const meal=k103Meal(r);const sv=k103Saved().includes(r.id);
 .k113st ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}.k113st li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}.k113n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--text) 10%,transparent)}.k113st li p{margin:3px 0 0;font-size:15px;line-height:1.45}
 .k113bar{position:sticky;bottom:0;margin:4px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--sheet-bg,var(--bg));border-top:1px solid var(--line,rgba(128,128,128,.18))}`;document.head.appendChild(st)})();
 
+
+// ================= 15 Dec (fix 114): Food button safeguard and an on-phone problem log =================
+// Any app error is noted on the phone (last 20, nothing leaves the phone). If Food hasn't opened half a second after a tap,
+// the app opens it again; if that fails too it reloads on Food. You > App problems lists the notes with a Copy button.
+const K114K='kerr';
+function k114Log(msg,src){try{const a=JSON.parse(localStorage.getItem(K114K)||'[]');a.push({t:new Date().toISOString(),m:String(msg||'').slice(0,240),s:String(src||'').slice(0,160),h:location.hash,v:(document.querySelector('script[src*="app.js"]')||{}).src?.split('v=')[1]||''});localStorage.setItem(K114K,JSON.stringify(a.slice(-20)))}catch(e){}}
+window.addEventListener('error',e=>k114Log(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno+(e.error&&e.error.stack?' '+e.error.stack.split('\n').slice(1,3).join(' | '):'')));
+window.addEventListener('unhandledrejection',e=>k114Log('Promise: '+((e.reason&&(e.reason.message||e.reason))||''),e.reason&&e.reason.stack?e.reason.stack.split('\n').slice(1,3).join(' | '):''));
+render=(function(old){return function(){try{const r=old.apply(this,arguments);document.body.dataset.k114=tab();return r}catch(e){k114Log('render: '+(e.message||e),e.stack?e.stack.split('\n').slice(1,3).join(' | '):'');throw e}}})(render);
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p3ring="food"]');if(!b)return;
+  setTimeout(()=>{if(document.body.dataset.k114==='food')return;k114Log('Food did not open after a tap','was '+document.body.dataset.k114);
+    try{fView='today';sel=todayDate();if(location.hash!=='#food')location.hash='food';render();window.scrollTo(0,0)}catch(x){}
+    setTimeout(()=>{if(document.body.dataset.k114!=='food'){k114Log('Food still not open, reloading','');location.replace(location.pathname+'#food');location.reload()}},600)},500)},true);
+render=(function(old){return function(){const r=old.apply(this,arguments);try{if(tab()==='profile'){const m=document.querySelector('main#app');let n=0;try{n=JSON.parse(localStorage.getItem(K114K)||'[]').length}catch(e){}
+  if(m&&n&&!m.querySelector('[data-k114open]'))m.insertAdjacentHTML('beforeend',`<button type="button" class="linkbtn k114link" data-k114open>App problems noted on this phone (${n})</button>`)}}catch(e){}return r}})(render);
+document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);
+  if(c('[data-k114open]')){let a=[];try{a=JSON.parse(localStorage.getItem(K114K)||'[]')}catch(x){}const txt=a.map(x=>`${x.t} ${x.h} ${x.v} | ${x.m} | ${x.s}`).join('\n');
+    p1Sheet(`<div class="kshead"><div><h2>App problems</h2><small class="ds">Noted on this phone only. Copy and send them to George.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div><pre class="k114pre">${esc(txt)}</pre><div class="k114b"><button type="button" class="p3nwb rot" data-k114copy>Copy</button><button type="button" class="linkbtn" data-k114clear>Clear</button></div>`);return}
+  if(c('[data-k114copy]')){let a=[];try{a=JSON.parse(localStorage.getItem(K114K)||'[]')}catch(x){}try{await navigator.clipboard.writeText(a.map(x=>`${x.t} ${x.h} ${x.v} | ${x.m} | ${x.s}`).join('\n'));toast('Copied')}catch(x){toast('Couldn\'t copy. Take a screenshot instead.')}return}
+  if(c('[data-k114clear]')){try{localStorage.removeItem(K114K)}catch(x){}p1Sheet(null);render();return}},true);
+(function(){const st=document.createElement('style');st.textContent=`.k114link{display:block;margin:18px auto 8px;font-size:13px;color:var(--muted,#9095A3)}.k114pre{white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.4;max-height:50vh;overflow:auto;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--text) 6%,transparent)}.k114b{display:flex;gap:12px;align-items:center;margin-top:12px}.k114b .p3nwb{flex:1;justify-content:center;min-height:50px;font-size:16px!important;font-weight:600!important}`;document.head.appendChild(st)})();
+
 })();

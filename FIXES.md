@@ -651,3 +651,8 @@ Proposals for Darren:
 ## 113. Recipe page with sections (Darren, 15 Dec 13:52: "all on top of each other, no definition")
 - Status: PUSHED 15 Dec (p139, with 112).
 - Name, then meal, time and kcal on one line; cards with headings: What it adds to today (rings), Koach, Ingredients for one (amount column, line between rows), How to make it (numbered steps, folded). Add button pinned at the bottom of the sheet.
+
+## 114. Food button on Today sometimes does nothing until a reload (Darren, 15 Dec)
+- Status: BUILT 15 Dec (p140), committed, NOT pushed.
+- Could not reproduce on sample data (every route to Food worked). Safeguard: 500 ms after a Food tap, if Food isn't on screen the app re-renders Food; 600 ms later, if still not, it reloads onto #food. Covers a stuck hash (already #food but Today showing) and a render that throws once; both tested.
+- Problem log: app errors, failed renders and Food misses are kept on the phone (localStorage kerr, last 20). You page shows "App problems noted on this phone (n)" only when there are some; sheet with Copy and Clear. Ask Darren to copy them to George next time something sticks.
