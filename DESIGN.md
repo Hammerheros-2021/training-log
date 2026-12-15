@@ -197,3 +197,4 @@ Check every change against this list before showing a preview. Add a dated line 
 - (14 Dec) Previews of Today must show the live Today (the Keel circle page, #dashboard in the test setup), never the old tiles page.
 - (14 Dec) Extra cards on Today or Food are bars closed by default (like Drinks) and drop down when needed.
 - (15 Dec) Recipe photos show only what's in the recipe: nothing extra on top or on the side (no garnish, nuts or sides that aren't ingredients).
+- 15 Dec: new logo picked: "Rising tide" (option A). The k in its open ring in the Keel fade, with the Keel water (blue to violet, wavy top) rising inside to about 42%; the k turns white where the water covers it, dark above it on light grounds. Wordmark gets the same water inside the ring; the line under the word stays straight. App icon, favicon and social files made from it.
