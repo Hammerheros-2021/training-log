@@ -645,9 +645,9 @@ Proposals for Darren:
 - Not tested on Darren's real data (cloud run, sample data only). Quick QA: no new failures; batch67 "Today says the same" and the screen-check overlaps were failing before this change.
 
 ## 112. Recipe photos (Darren's 20 ChatGPT photos, 15 Dec)
-- Status: BUILT 15 Dec (recipes.js r2), committed, NOT pushed. All 23 recipes have a photo (resized to 900 px JPG in p3/img/recipes).
+- Status: PUSHED 15 Dec (recipes r3, with 113). All 23 recipes have a photo (resized to 900 px JPG in p3/img/recipes).
 - Farm Fry and stir-fry photos redone by Darren to match the recipes exactly (recipes r3).
 
 ## 113. Recipe page with sections (Darren, 15 Dec 13:52: "all on top of each other, no definition")
-- Status: BUILT 15 Dec (p139), committed, NOT pushed (with 112).
+- Status: PUSHED 15 Dec (p139, with 112).
 - Name, then meal, time and kcal on one line; cards with headings: What it adds to today (rings), Koach, Ingredients for one (amount column, line between rows), How to make it (numbered steps, folded). Add button pinned at the bottom of the sheet.
