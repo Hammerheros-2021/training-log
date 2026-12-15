@@ -646,4 +646,8 @@ Proposals for Darren:
 
 ## 112. Recipe photos (Darren's 20 ChatGPT photos, 15 Dec)
 - Status: BUILT 15 Dec (recipes.js r2), committed, NOT pushed. All 23 recipes have a photo (resized to 900 px JPG in p3/img/recipes).
-- Farm Fry Plate photo shows sausages, toast, potatoes and tomatoes; the recipe is eggs, rashers, mushrooms, avocado and spinach. Redo it. The stir-fry photo has peanuts on top that aren't in the recipe.
+- Farm Fry and stir-fry photos redone by Darren to match the recipes exactly (recipes r3).
+
+## 113. Recipe page with sections (Darren, 15 Dec 13:52: "all on top of each other, no definition")
+- Status: BUILT 15 Dec (p139), committed, NOT pushed (with 112).
+- Name, then meal, time and kcal on one line; cards with headings: What it adds to today (rings), Koach, Ingredients for one (amount column, line between rows), How to make it (numbered steps, folded). Add button pinned at the bottom of the sheet.

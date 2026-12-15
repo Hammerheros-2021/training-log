@@ -11141,4 +11141,28 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{if
 .k110add input{width:100%}.k110sug{display:grid;margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.k110sug button{padding:11px 14px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}.k110sug button:first-child{border-top:0}
 .k110save{width:100%;justify-content:center;min-height:50px;font-size:16px!important;font-weight:600!important}.k110back{justify-self:center}`;document.head.appendChild(st)})();
 
+
+// ================= 15 Dec (fix 113): recipe page with clear sections =================
+// Each part sits in its own card with a heading: what it adds today (rings), Koach, ingredients (quantity column and lines
+// between rows), how to make it (numbered steps). The Add button stays pinned at the bottom of the sheet.
+k103Img=(function(old){return function(r,cls){return old.apply(this,arguments).replace(/(\/p3\/img\/recipes\/[^')]+)/,'$1?v=r3')}})(k103Img);
+k103Page=function(r){const meal=k103Meal(r);const sv=k103Saved().includes(r.id);const line=k103Line(r);const add={kcal:r.kcal,protein:r.protein,carbs:r.carbs,fat:r.fat};
+  return `<div class="k103hero">${k103Img(r,'k103hi')}<button type="button" class="k103bk" data-k103back aria-label="Back to recipes">${ico('chevron-right')}</button><button type="button" class="k103sv" data-k103save="${r.id}" aria-pressed="${sv}" aria-label="${sv?'Saved':'Save'}"><svg viewBox="0 0 24 24" fill="${sv?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button></div>
+  <div class="k113"><div class="k113t"><h2>${esc(r.n)}</h2><div class="k113meta"><span>${esc(r.m.join(' or '))}</span><span>${ico('clock')}${r.min} min</span><span class="num">${r.kcal.toLocaleString('en-IE')} kcal</span></div></div>
+  <section class="k113c"><h3>What it adds to today</h3>${k103Rings(add)}</section>
+  ${line?`<section class="k113c k113ko"><b>Koach</b><p>${esc(line)}</p></section>`:''}
+  <section class="k113c"><h3>Ingredients <small>for one</small></h3><ul class="k113ing">${r.ing.map(([q,n])=>`<li><span class="k113q num">${esc(q)}</span><span>${esc(n)}</span></li>`).join('')}</ul></section>
+  <section class="k113c"><details class="k113st"><summary><h3>How to make it</h3><small>${r.steps.length} step${r.steps.length>1?'s':''}</small>${p3Chev()}</summary><ol>${r.steps.map((x,i)=>`<li><span class="k113n num">${i+1}</span><p>${esc(x)}</p></li>`).join('')}</ol></details></section>
+  <div class="k113bar"><div class="k103act"><button type="button" class="p3nwb rot k103add" data-k103add="${r.id}">${ico('plus')}<span>Add to ${meal.toLowerCase()}</span></button><button type="button" class="k103chg" data-k103pick aria-expanded="${K103.pick}">Change</button></div>
+  ${K103.pick?`<div class="k103meals">${['Breakfast','Lunch','Snack','Dinner'].map(m=>`<button type="button" data-k103meal="${m}"${m===meal?' aria-current="true"':''}><span>${m}</span>${m===meal?ico('check'):''}</button>`).join('')}</div>`:''}</div></div>`};
+(function(){const st=document.createElement('style');st.textContent=`.k113{display:grid;gap:12px;padding-top:14px}
+.k113t h2{margin:0;font-size:24px;line-height:1.2}.k113meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13px;color:var(--muted,#9095A3)}.k113meta span{display:inline-flex;align-items:center;gap:5px}.k113meta svg{width:14px;height:14px}
+.k113c{padding:14px 16px;border-radius:18px;border:1px solid var(--line,rgba(128,128,128,.2));background:color-mix(in srgb,var(--text) 4%,transparent)}
+.k113c h3{margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#9095A3)}.k113c h3 small{text-transform:none;letter-spacing:0;font-weight:400}
+.k113c .k103rings{margin:0}.k113ko{display:grid;gap:4px}.k113ko b{font-size:13px;font-weight:600}.k113ko p{margin:0;font-size:15px;line-height:1.45}
+.k113ing{list-style:none;margin:0;padding:0}.k113ing li{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line,rgba(128,128,128,.18));font-size:15px;line-height:1.35}.k113ing li:first-child{border-top:0;padding-top:2px}.k113q{font-weight:600}
+.k113st summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer}.k113st summary::-webkit-details-marker{display:none}.k113st summary h3{margin:0}.k113st summary small{flex:1;font-size:13px;color:var(--muted,#9095A3)}.k113st[open] summary svg{transform:rotate(180deg)}
+.k113st ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}.k113st li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}.k113n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--text) 10%,transparent)}.k113st li p{margin:3px 0 0;font-size:15px;line-height:1.45}
+.k113bar{position:sticky;bottom:0;margin:4px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--sheet-bg,var(--bg));border-top:1px solid var(--line,rgba(128,128,128,.18))}`;document.head.appendChild(st)})();
+
 })();
