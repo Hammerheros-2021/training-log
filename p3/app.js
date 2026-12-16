@@ -11534,4 +11534,25 @@ html[data-look="keellight"] #k128{--k128trk:#E6E8EE}
 .k128nx{justify-content:center;min-height:54px;font-size:16px!important;font-weight:600!important;gap:8px!important}.k128nx .ki{width:18px;height:18px}.k128nx span,.k127add span,.k103add span{color:var(--text)!important}.k128end h2{font-weight:600}
 `;document.head.appendChild(st)})();
 
+// ================= 16 Dec (fix 122): the Food tile on Today always opens Food =================
+// Darren: on first opening the app, tapping Food often does nothing; then Water opens and coming back jumps into Food.
+// So the tap was getting lost (the tile being rebuilt mid-tap, or something see-through sitting over it), or Food was
+// asked for but never drawn. Now: the tile is found by where you pressed, not what the phone says you hit; it opens on
+// finger up; and if the page is asked for Food but still shows Today, it's drawn again. Anything odd gets noted in App problems.
+const K129={d:null,last:0};
+function k129Tile(x,y){if(tab()!=='dashboard')return null;const host=document.getElementById('p1Host');if(host&&host.children.length)return null;if(document.getElementById('k128'))return null;
+  const ts=[...document.querySelectorAll('main#app [data-p3ring="food"]')].filter(e=>e.offsetParent!==null);
+  return ts.find(e=>{const r=e.getBoundingClientRect();return r.width>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})||null}
+function k129Food(why){K129.last=Date.now();fView='today';sel=todayDate();try{P1R.sig=''}catch(e){}
+  if(location.hash!=='#food')location.hash='food';else{render();window.scrollTo(0,0)}
+  [250,800].forEach(t=>setTimeout(()=>{if(location.hash==='#food'&&document.body.dataset.k114!=='food'){k114Log('Food asked for but Today still showing, drawn again',why+' after '+t+'ms');try{P1R.sig='';render();window.scrollTo(0,0)}catch(e){}}},t))}
+window.addEventListener('pointerdown',e=>{if(e.button>0){K129.d=null;return}const t=k129Tile(e.clientX,e.clientY);K129.d=t?{x:e.clientX,y:e.clientY,t:Date.now(),hit:t.contains(e.target)?'':((e.target.id?'#'+e.target.id:'')+'.'+String(e.target.className||'').split(' ')[0])}:null},true);
+window.addEventListener('pointercancel',()=>{K129.d=null},true);
+window.addEventListener('pointerup',e=>{const d=K129.d;K129.d=null;if(!d)return;if(Math.abs(e.clientX-d.x)>12||Math.abs(e.clientY-d.y)>12||Date.now()-d.t>900)return;
+  if(!k129Tile(e.clientX,e.clientY))return;if(d.hit)k114Log('Food tap landed on '+d.hit+', opened anyway','');e.preventDefault();k129Food('tap')},true);
+// swallow the click that follows (or a click from a keyboard/screen reader still works through the old path)
+window.addEventListener('click',e=>{if(Date.now()-K129.last<700&&(k129Tile(e.clientX,e.clientY)||(e.target.closest&&e.target.closest('[data-p3ring="food"]')))){e.preventDefault();e.stopImmediatePropagation()}},true);
+// any page change: if the screen didn't follow the address, draw it again
+window.addEventListener('hashchange',()=>setTimeout(()=>{try{const want=tab();const have=document.body.dataset.k114;const host=document.getElementById('p1Host');if(have&&want!==have&&!(host&&host.children.length)){k114Log('Page '+want+' asked for but '+have+' showing, drawn again','');P1R.sig='';render()}}catch(e){}},400));
+
 })();

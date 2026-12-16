@@ -705,3 +705,9 @@ Proposals for Darren:
 - Built p149 / recipes r4: all 23 recipes rewritten step by step, with a timer (tm, seconds) on any step with waiting. Brownies are now the real batch (16 squares, 2 a serving, 45 min, numbers still for 2). Method shows a timer chip on timed steps and a Cook it step by step button.
 - Cook mode: full screen, one step at a time, big text, Keel gradient segment bar, swipe or Back/Next. Timed steps show a Keel gradient ring you start yourself (Pause, Reset). Timers keep running when you move on, shown as a pill at the top. When one ends: three beeps, a buzz and a toast. Screen kept awake. Ingredients to peek at. Last screen: Add to your meal.
 - Checks: batch68, 99, journeys, first_paint pass. Preview page published.
+
+## 122. Food tile on Today sometimes doesn't open (16 Dec, pushed p150)
+- Darren 16 Dec: first opening the app, pressing Food on Today does nothing, again and again. Press Water, it opens, come back and it jumps into Food. Happened 8 to 10 times.
+- Couldn't make it fail here, so fixed every way it can go wrong (p150): the Food tile is found by where the finger pressed, so something see-through on top or the tile being redrawn mid-press can't swallow it; it opens on finger up; if the address says Food but Today is still showing, it's drawn again (any page, not just Food). A scroll over the tile doesn't open it. Water, Sleep and Charge tiles unchanged.
+- Each time it has to step in, it notes it in App problems, so we can see what was getting in the way.
+- No screen looks different. Checks pass.
