@@ -711,3 +711,16 @@ Proposals for Darren:
 - Couldn't make it fail here, so fixed every way it can go wrong (p150): the Food tile is found by where the finger pressed, so something see-through on top or the tile being redrawn mid-press can't swallow it; it opens on finger up; if the address says Food but Today is still showing, it's drawn again (any page, not just Food). A scroll over the tile doesn't open it. Water, Sleep and Charge tiles unchanged.
 - Each time it has to step in, it notes it in App problems, so we can see what was getting in the way.
 - No screen looks different. Checks pass.
+
+## 123. 17 Dec review, Round 1: the 10 broken (Darren decided 18 Dec; PUSHED 18 Dec, p151 / coach c9y / prem s7)
+- Darren's calls 18 Dec: no Charge or Koach verdict before check-in, headline "Check in first" opens it. Next batch = 10 broken + 16 repeats; Round 1 is the 10 broken, Round 2 the 16 repeats. Preview in light and dark before any push.
+1. Today before check-in: Charge showed (45) and Koach said "26% under norm". Cause: a part-saved check-in (mood, stress, soreness only) gave a Charge while Check stayed unticked. Now Charge only exists once you've checked in (readiness needs ciDone), everywhere. Koach's headline says "Check in first ›" and tapping it opens the check-in.
+2. Edit check-in: Fell asleep and Woke in the night showed nothing picked. Cause: the quick check-in threw those answers away on save. Now kept.
+3. Paint the hours: the how-hard switch showed the last effort picked, not the one painted. Now it shows the painted effort. Grid now 06:00 to 24:00 (was 05 to 23) so a late bed fits and it stays three even rows.
+4. Plan month: half-done sessions counted as done. Now "12 of 13 done so far, 1 part done".
+5. Future days: "5 days since you trained, so build into it" ignored planned sessions before them. Planned sessions between today and that day now count.
+6. What to eat: said macros on track when 344 kcal and fat over. Now says what's over and drops "Tell me what to make"; "I know what I'm having" stays.
+7. Days on target: protein now a hit only at 100% of target; one target figure ("180 g target") instead of "175-180".
+8. Patterns: "Both lower back" now "Lower back (both sides)". With 8 weeks logged but no link strong enough, Koach said links show "once there are about two weeks". Now: "8 weeks compared and no link holds up yet. That usually means things are steady." The bottom card that repeated it is gone. (The sample data sits right on the line for its one link, so it comes and goes between runs.)
+9. Change answers and rebuild: started from blank answers, so "Nothing yet" and "Still needed: days a week" while Your goals showed 5 days. Now fills from the plan you're on. Shows "Keep my current plan" instead of a lilac Sign out.
+10. Keel Staff: a player who told Keel "not training" was Unavailable in the list but not in the counts. Now Unavailable in every count; "Not training" chip gone. Koach's headline says the point ("3 unavailable today.") instead of "Evening.". S&C hold back now matches Limited (8 and 8 on the demo; it was 6 because not-training players fell out of the counts).

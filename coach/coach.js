@@ -112,7 +112,7 @@ function dayInfo(p,k){
   const d=p.D[k];const ci=checkedIn(d);const s=ci?p.E.bal(k):null;
   const nig=latest(p,k,3,x=>x.niggles&&x.niggles.length);const sick=latest(p,k,2,x=>(x.sick&&(x.sick.on||(x.sick.types&&x.sick.types.length&&!x.sick.better)))||has(x,'Sick / run down'));
   const pain=nig?maxPain(nig.d):0;const sev=sick?(sick.d.sick&&sick.d.sick.sev)||'mild':null;
-  const rs=activeRestr(p,k);const rh=typeof rehabOf==='function'?rehabOf(p.id):null;let av='avail';if(sev==='bad')av='out';else if(pain>=3||(nig&&strainN(nig.d))||sick||rs.length||rh||(s!=null&&s<55)||(p.E&&p.E.acwr(k)>1.5))av='mod';
+  const rs=activeRestr(p,k);const rh=typeof rehabOf==='function'?rehabOf(p.id):null;let av='avail';if(sev==='bad'||(d&&d.trainIntent==='no'))av='out';/* fix 123: told Keel 'not training' = Unavailable in every count */else if(pain>=3||(nig&&strainN(nig.d))||sick||rs.length||rh||(s!=null&&s<55)||(p.E&&p.E.acwr(k)>1.5))av='mod';
   const st=s==null?'none':s>=75?'good':s>=55?'caution':'alert';
   return {d,ci,s,st,pain,nig,sick:sick?{k:sick.k,sev}:null,av,rs,rh,sleep:ci?sleepHours(d):null}})());
 }
@@ -318,7 +318,7 @@ function viewToday(){const k=S.k,ps=sharing();if(!ps.length)return needTeam();
     if(i.rs&&i.rs.length&&!(i.pain>=3||i.sick))chips.push(`<span class="chip caution">${ico('clock')}Restricted</span>`);
     if(i.rh&&!(i.pain>=3||i.sick)&&!(i.rs&&i.rs.length))chips.push(`<span class="chip caution">${ico('clock')}Rehab</span>`);
     if(i.sleep!=null)chips.push(`<span class="chip">${ico('moon')}${i.sleep} h</span>`);
-    if(i.d&&i.d.trainIntent==='no')chips.push(`<span class="chip">${ico('clock')}Not training</span>`);
+    // fix 123: no 'Not training' chip; the player's label already says Unavailable
     const a=p.E.acwr(k);if(a!=null&&a>1.5)chips.push(`<span class="chip alert">${ico('spike')}Load</span>`);
     return `<button class="pt ${i.ci?'':'none'}" data-player="${esc(p.id)}"><span class="bar" style="background:${c}"></span><div class="row">${ring(i.s,52,i.st)}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="ps">${esc(p.pos||'')}</div><div class="ps" style="color:${i.ci?c:'var(--muted)'};font-weight:500;margin-top:2px">${l}</div></div></div><div class="chips">${chips.join('')}</div></button>`};
   const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-val="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join('')}</div>`;
