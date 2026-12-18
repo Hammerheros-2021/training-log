@@ -745,3 +745,6 @@ Proposals for Darren:
 
 ## KOACH.md added 19 Dec (rulebook only, no app change)
 - Darren, Evan, Denise and Kieran agreed the Koach rulebook (four loops: Today, This week, This block, The goal; nutrition and recovery; 43 test situations). Now KOACH.md in the repo. Build order: Loop 2 (Sunday review, catch-up, back from sick by how bad, sick-day food) first, each with its tests, preview before push.
+
+## 125. Recovery timers have no Keel colour (Darren, 18 Dec night; built, NOT pushed)
+- Box breathing, Stretch, Ice bath, Body scan and the rest ran on a plain grey circle with a number. Now the same Keel gradient ring as the gym timers runs down each step round the circle (p153). Breathing orb still grows and shrinks inside it.

@@ -11591,4 +11591,12 @@ kqDraw=(function(old){return function(){const r=old.apply(this,arguments);try{if
 
 // fix 124: a heart rate logged as a plain number (no reading type) opens showing that number, like one counted in the app
 p2HrOpen=(function(old){return function(k){old.apply(this,arguments);try{const d=D()[P2R.k]||{};if(!d.hr&&isNum(d.rhr)){P2R.bpm=+d.rhr;P2R.type='wake';P2R.kq='enter';P2R.step='enter';p2HrDraw()}}catch(e){}}})(p2HrOpen);
+
+// fix 125: recovery timers get the Keel ring the gym timers have (gradient ring running down each step), not a plain grey circle
+function k125Ring(){try{const o=document.querySelector('#plHost .plorb');if(!o||!PL||PL.end)return;let w=o.parentElement;if(!w.classList.contains('k125w')){w=document.createElement('div');w.className='k125w';o.before(w);w.appendChild(o);
+  const c=2*Math.PI*46;w.insertAdjacentHTML('afterbegin',`<svg class="k125r" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="k125G" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--fade-magenta)"/><stop offset=".5" style="stop-color:var(--fade-blue)"/><stop offset="1" style="stop-color:var(--fade-green)"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="none" stroke="var(--line)" stroke-width="3"/><circle id="k125C" cx="50" cy="50" r="46" fill="none" stroke="url(#k125G)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${c.toFixed(1)} ${c.toFixed(1)}"/></svg>`)}
+  const st=PL.steps[PL.i];const left=PL.paused?(PL.pausedLeft||0)/1000:Math.max(0,(PL.stepEnd-Date.now())/1000);const c=2*Math.PI*46;const r=document.getElementById('k125C');if(r)r.setAttribute('stroke-dasharray',`${(c*Math.min(1,left/Math.max(1,st.s))).toFixed(1)} ${c.toFixed(1)}`)}catch(e){}}
+rpRender=(function(old){return function(){const r=old.apply(this,arguments);k125Ring();return r}})(rpRender);
+rpProg=(function(old){return function(){const r=old.apply(this,arguments);k125Ring();return r}})(rpProg);
+setInterval(()=>{if(typeof PL!=='undefined'&&PL&&!PL.end&&document.getElementById('k125C'))k125Ring()},250);
 })();
