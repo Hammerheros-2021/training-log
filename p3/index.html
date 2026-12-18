@@ -2062,7 +2062,7 @@ details.exd>summary{list-style:none;cursor:pointer;display:block}details.exd>sum
 .p3meacct p{font-size:12px!important;color:var(--muted)}.p3meacct>h2,.p3meacct>h3,.p3meacct .chead{display:none!important}
 .p3merow{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--surface);border:0;border-radius:var(--radius-lg,18px);padding:16px 18px;color:var(--text);font:500 15px var(--font-body,inherit);text-align:left}.p3merow i{font-style:normal;color:var(--muted);font-size:20px}
 .p3mewear>*:not(button){flex:1;min-width:0}.p3mewear button{flex:none;padding:8px 18px!important;min-height:0!important;width:auto!important}.p3mewear p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 0}
-.p3mefb>summary{display:flex;align-items:baseline;gap:10px;cursor:pointer}.p3mefb>summary .ds{font-size:13px}
+.p3mefb>summary{display:flex;align-items:baseline;gap:10px;cursor:pointer}.p3mefb>summary .ds{font-size:13px}.p3mefb>summary .ds{flex:1;min-width:0}.p3mefb>summary{align-items:center}/* fix 124: the arrow sits at the right edge */
 .p3dact{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.p3dact button{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;font-size:13px;border-radius:999px}.p3dact .ki{width:16px;height:16px}
 .p3tick{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(52,227,160,.16);color:var(--ok,#34E3A0)}.p3tick .ki{width:16px;height:16px}
 .p3kshead{align-items:flex-start}.p3kshead h2{font:300 24px/30px var(--font-display);letter-spacing:-0.02em;margin:2px 0 0}.p3ksey{display:block;font:600 11px/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -2542,7 +2542,7 @@ html[data-look="keellight"] .kqbig:not(.on) .p2hrin.kqin input,html[data-look="k
 .kqovh{display:flex;flex-direction:column;gap:2px}.kqovh b{font-size:16px;display:flex;align-items:center;gap:8px}.kqovt{font-style:normal;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--fade-blue) 18%,transparent);color:color-mix(in srgb,var(--fade-blue) 72%,var(--text))}.kqovh small{font-size:12.5px;color:var(--text-muted)}
 .kqovx{display:flex;flex-direction:column;gap:4px}.kqovn{font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center}.kqovx>small{font-size:13px;color:var(--text-muted)}.kqovx em{font-style:normal;color:var(--text)}
 .kqovs{display:flex;gap:6px;flex-wrap:wrap}.kqovd{min-width:44px;height:36px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text-muted);font:inherit;font-size:13px;cursor:pointer}
-.kqovd.on{color:var(--text);background:color-mix(in srgb,var(--fade-green) 18%,transparent);border-color:transparent}.kqovd.cur{border-color:var(--fade-blue);color:var(--text)}
+.kqovd.on{color:var(--text);background:color-mix(in srgb,var(--text) 7%,transparent);border-color:transparent;position:relative}.kqovd.on::after{content:"✓";position:absolute;top:-6px;right:-5px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:700 10px/1 var(--font-body,inherit);color:#fff;background:linear-gradient(135deg,#E23D9E,#5B6CFF 55%,#34E3A0)}/* fix 124: done sets are neutral with a small Keel tick, not green blocks */.kqovd.cur{border-color:var(--fade-blue);color:var(--text)}
 .p3wfin #p3wSave{display:flex;margin:6px auto 0;width:auto!important;min-width:62%;min-height:54px;padding:0 28px;border-radius:999px;border:2px solid transparent!important;background:linear-gradient(#fff,#fff) padding-box,var(--fade) border-box!important;color:#111!important;font-weight:600;font-size:17px;align-items:center;justify-content:center;box-shadow:0 8px 24px -10px var(--fade-blue)!important}
 .p3wfin #p3wBackEx{display:block;margin:6px auto 0;background:none!important;border:0!important;color:color-mix(in srgb,var(--fade-blue) 72%,var(--text))!important;font-size:14px;padding:8px}
 /* blk20 */
@@ -2889,6 +2889,8 @@ html[data-look] #app details.rcat.p3rf{margin:0 0 12px!important}html[data-look]
 .kqmob{display:flex;gap:4px;flex:none;width:130px}.kqmob svg{flex:1;min-width:0;height:auto}.kqmob .bm2m{stroke:none!important;filter:none!important}.kqmob .bm2m path{stroke:none!important;filter:none!important;fill:color-mix(in srgb,var(--mc) 70%,transparent)!important}.kqmob .bm2body{stroke:var(--muted)!important;stroke-width:1.4!important}
 .backlink.kqbackp{text-decoration:none;background:none!important;border:0!important}
 .kqgr span small{font-size:12px;color:var(--muted)}
+.kqgr>span{flex-basis:100%;text-align:center}.kqgr{flex-wrap:wrap}/* fix 124: the three times sit on one line under the label */
+html[data-look] #p3wBackEx,#p3wBackEx{display:flex!important;margin:14px auto 0!important;min-height:40px!important;padding:0 18px!important;align-items:center!important;border-radius:999px!important;border:0!important;background:color-mix(in srgb,var(--k-blue,#5B6CFF) 14%,transparent)!important;color:var(--text)!important;font:600 14px/1 var(--font-body,inherit)!important;text-decoration:none!important;cursor:pointer}#p1Host :has(> [data-p1sickgo]:only-child),#p1Host :has(> [data-p3glock]:only-child){display:none!important}/* fix 124: tinted pill, not a blue text link */
 html[data-look] .p3wearb.primary{min-height:40px!important;height:40px!important;padding:0 20px!important}
 html[data-look] #teamPanel{display:flex;flex-direction:column;gap:12px}html[data-look] #teamNext{align-self:flex-start;min-height:40px}#teamCode{text-transform:none!important;letter-spacing:0!important}
 html[data-look] article.card.kplan{overflow:visible!important;border-radius:0!important}html[data-look] .kpt small{white-space:normal!important}
@@ -3243,7 +3245,7 @@ html[data-look="keellight"] #kintro.ready .kiBg{opacity:.55}
 .p6bb svg{width:16px;height:16px;flex:none;opacity:.8}
 .p6cams{display:flex;gap:8px;flex:1}.p6file{position:relative;overflow:hidden}.p6file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 label.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.pmMsg{padding-right:2px!important}.pmMsgE,.pmMsgH{padding-right:56px}
+.pmMsg{padding-right:2px!important}.pmMsgE,.pmMsgH{padding-right:0!important;margin-right:52px!important}/* fix 124: the text box stops short of Ask Koach instead of running underneath it */
 .p5more[open] summary .ki,.p5more[open] summary svg{transform:rotate(180deg)}
 /* 86 drinks bar */
 .p7dc{padding:0!important;overflow:hidden}
@@ -3381,6 +3383,6 @@ html[data-look="keellight"] .pmMini.p9tile em.p9f{background:rgba(91,120,255,.07
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/p3/recipes.js?v=r4"></script>
-<script src="/p3/app.js?v=p151"></script>
+<script src="/p3/app.js?v=p152"></script>
 </body>
 </html>

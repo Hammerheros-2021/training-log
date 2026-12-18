@@ -179,7 +179,7 @@ function checkinSummary(saved){
   const y=kqYHrs(prevKey(saved.date));const wp=workPrefs();
   const m=[],dd=[];
   if(sh!=null)m.push(`Sleep <b>${sh} h</b>${saved.bed?` · ${esc(saved.bed)}-${esc(saved.wake||'?')}`:''}`);
-  const k99fl=isNum(saved.feel);if(k99fl)m.push(`How you feel <b>${['Rough','Low','OK','Good','Great'][Math.max(1,Math.min(5,Math.round(+saved.feel)))-1]}</b>`);
+  const k124f=isNum(saved.feel)?+saved.feel:(()=>{const v=[saved.energy,saved.mood,saved.sleepQ].filter(isNum).map(Number);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null})();const k99fl=k124f!=null;/* fix 124: always How you feel, never the five old sliders */if(k99fl)m.push(`How you feel <b>${['Rough','Low','OK','Good','Great'][Math.max(1,Math.min(5,Math.round(k124f)))-1]}</b>`);
   if(!k99fl&&isNum(saved.sleepQ))m.push(`Quality <b>${saved.sleepQ}/5</b>`);
   if(sg!=null)m.push(`Screens off <b>${sg} min</b> before bed`);
   if(!k99fl&&isNum(saved.energy))m.push(`Energy <b>${saved.energy}/5</b>`);
@@ -187,7 +187,7 @@ function checkinSummary(saved){
   if(!k99fl&&isNum(saved.stress))m.push(`Stress <b>${saved.stress}/5</b>`);
   if(!k99fl&&isNum(saved.sore))m.push(`Soreness <b>${saved.sore}/5</b>`);
   if(isNum(saved.rhr))m.push(`Heart rate <b>${saved.rhr} bpm</b>`);
-  const need=sleepNeed(saved.date),debt=sleepDebt(saved.date);if(need)m.push(`Sleep need <b>${need} h</b>${debt>0.2?` · debt <b style="color:${debt>=3?'var(--bad)':'var(--warn)'}">${debt} h</b> this week`:''}`);
+  const need=sleepNeed(saved.date),debt=sleepDebt(saved.date);if(need)m.push(`Sleep need <b>${need} h</b>${debt>0.2?` · debt <b style="color:var(--warn)">${debt} h</b> this week`:''}`);
   (saved.niggles||[]).forEach(n=>m.push(`<span style="color:${+n.pain>=5?'var(--bad)':+n.pain>=3?'var(--warn)':'inherit'}">${esc(n.side&&n.side!=='Both'?n.side+' ':'')}${esc(n.area)} <b>${n.pain}/10</b></span>`));
   (saved.flags||[]).forEach(f=>m.push(`<span style="color:var(--bad)">${esc(f)}</span>`));if(intentChip(saved))m.push(`<b>${intentChip(saved)}</b>`);
   const stn=strain(prevKey(saved.date));if(stn!=null)dd.push(`Strain <b>${stn}</b> / 21`);
@@ -775,7 +775,7 @@ function viewDashboard(){
   const rs=[];for(let i=13;i>=0;i--)rs.push(readiness(DD[iso(addD(now,-i))]));
   const rv=rs.filter(x=>x!=null);
   // day charge (yesterday)
-  const yd=DD[yk];const bal=[['farmHrs','var(--farm)',WORK],['deskHrs','var(--s)','Desk'],['carHrs','var(--o)','Car'],['familyHrs','var(--e)','Family']];
+  const yd=DD[yk];const bal=[['farmHrs','var(--farm)',k124Lab('farm','Farm')],['deskHrs','var(--s)',k124Lab('desk','Desk')],['carHrs','var(--o)',k124Lab('drive','Driving')],['familyHrs','var(--e)',k124Lab('family','Family')]];
   const balTot=yd?bal.reduce((a,[f])=>a+(+yd[f]||0),0):0;
   const balance=balTot?`<div class="stack">${bal.map(([f,c,l])=>+yd[f]?`<i style="flex:${+yd[f]};background:${c}" title="${l}"></i>`:'').join('')}</div><div class="legend">${bal.map(([f,c,l])=>`<span style="--c:${c}"><i></i>${l} ${+yd[f]||0} h</span>`).join('')}</div>`:'<div class="ds">Comes from the morning check-in, under Yesterday.</div>';
   const ov=!sampleMode&&meta.overview?String(meta.overview.text).split('\n').filter(x=>x.trim().startsWith('-')).slice(0,2).map(x=>x.replace(/^-\s*/,'').split(' :: ')[0]):[];
@@ -1853,7 +1853,7 @@ document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest
 function kAvatarSet(){const a=document.getElementById('kAvatar');if(!a)return;const w=userName().split(/\s+/).filter(Boolean);a.textContent=w.length?(w[0][0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase():'Me'}
 
 // ================= Keel v3: plan sheet, area colours =================
-function planBtn(){const I=planInfo();return `<button type="button" class="kpbtn" data-plansheet><span class="kpic">${ico('calendar')}</span><span class="kpt"><b>Your goals</b><small>${esc(I.goal)} · ${esc(I.line.toLowerCase().replace(/^\w/,c=>c.toUpperCase()))}</small></span><span class="kpgo" aria-hidden="true">›</span></button>`}
+function planBtn(){const I=planInfo();return `<button type="button" class="kpbtn" data-plansheet><span class="kpic">${ico('calendar')}</span><span class="kpt"><b>Your goals</b><small>${esc(I.goal)} · ${esc(I.line.toLowerCase().replace(/^\w/,c=>c.toUpperCase()).replace(/ · ends (.+)$/,' · to $1').replace(/\b(\d+) ([a-z]{3})\b/,(m,d,mo)=>d+' '+mo.charAt(0).toUpperCase()+mo.slice(1))).replace(/ to (\d+) ([A-Z][a-z]{2})$/,'\u00a0to\u00a0$1\u00a0$2')}</small></span><span class="kpgo" aria-hidden="true">›</span></button>`}
 function planSheet(open){let h=document.getElementById('psHost');if(!h){h=document.createElement('div');h.id='psHost';document.body.appendChild(h)}
   if(!open){h.innerHTML='';document.body.classList.remove('sheet-open');return}
   h.innerHTML=`<div class="kshwrap" id="psWrap"><div class="ksheet" role="dialog" aria-modal="true" aria-label="Your goals"><div class="kshead"><h2>Your goals</h2><button type="button" class="x" id="psX" aria-label="Close">${ico('x')}</button></div>${planSum(true)}</div></div>`;document.body.classList.add('sheet-open')}
@@ -2968,10 +2968,10 @@ rVerdict=function(s,d){const k=d&&d.date;if(!k||maxPain(d)>=3)return _p1rV(s,d);
   const nm=planned?TNAME[p.type].replace(/^(Easy|Strength|Threshold|Speed|Other|Rest)/,m=>m.toLowerCase()):'';
   if(planned){if(s>=75)return ['var(--ok)',`Good to go for your ${nm}.`,'You\'re well recovered. Enjoy it.'];
     if(s>=55)return ['var(--warn)',`Do your ${nm}, but ease off a notch.`,'Hold the effort a bit below target and skip any extras today.'];
-    return ['var(--bad)','Go easy today.',`Swap your ${nm} for a walk or some stretching, eat well and get to bed early.`]}
+    return ['var(--warn)','Go easy today.',`Swap your ${nm} for a walk or some stretching, eat well and get to bed early.`]}
   if(s>=75)return ['var(--ok)','A good day to get moving.','A walk, a cycle or whatever you enjoy.'];
   if(s>=55)return ['var(--warn)','Keep it gentle today.','Easy movement, good food and a decent night\'s sleep.'];
-  return ['var(--bad)','Take it easy today.','Rest, eat well and get to bed on time.']};
+  return ['var(--warn)','Take it easy today.','Rest, eat well and get to bed on time.']};/* fix 124: amber, not red: red isn't a Keel signal */
 // how this week compares with last, for the charge card
 function p1Trend(k){const DD=D();const r0=readiness(DD[k]);if(r0==null)return 'Your charge';const prev=[];for(let i=1;i<=7;i++){const v=readiness(DD[iso(addD(parse(k),-i))]);if(v!=null)prev.push(v)}
   const r3=avg([r0,readiness(DD[iso(addD(parse(k),-1))]),readiness(DD[iso(addD(parse(k),-2))])].filter(v=>v!=null));if(prev.length<3)return 'Your charge today';const t=r3-avg(prev);return t<=-6?'A little down on your week':t>=6?'On the up this week':'Steady this week'}
@@ -3868,14 +3868,16 @@ function p3WOpen(aid,k){const a=(MYP.list||[]).find(x=>x.assignment===aid);if(!a
   let saved=null;try{saved=JSON.parse(localStorage.getItem(p3WKey(aid,k))||'null')}catch(e){}
   const items=(d.items||[]);const sets=saved&&saved.sets||items.map(it=>{const n=+mypSets(it.sets||3,a.load)||3;const kg=p3WKg(it.load,it.ex);const reps=p3WReps(it.reps);return Array.from({length:n},()=>({kg,reps,done:false}))});
   Object.assign(P3W,{on:true,aid,k,a,d,t,items,sets,i:saved?saved.i:0,t0:saved&&saved.t0||Date.now(),fin:false,rpe:d.rpe||7,note:''});p3WDraw()}
+// fix 124: no coach wording when you're not on a team
+function k124Coach(){try{return (TEAM.list||[]).some(t=>t.role!=='coach')||(MYP.list||[]).length>0}catch(e){return false}}
 function p3WDraw(){if(!P3W.on)return;const {a,d,items,sets}=P3W;const ex=id=>(a.exercises||[]).find(e=>e.id===id)||{name:'Exercise'};
   const n=items.length;const doneSets=sets.flat().filter(s=>s.done).length,allSets=sets.flat().length;
   let body;
   if(P3W.fin){const vol=sets.reduce((t,ss)=>t+ss.filter(s=>s.done).reduce((u,s)=>u+(+s.kg||0)*(+s.reps||0),0),0);const mins=Math.max(1,Math.round((Date.now()-P3W.t0)/60000));
     body=`<section class="p3wfin"><h3>Well done${userName()?', '+esc(userName().split(/\s+/)[0]):''}</h3><div class="p3wstats"><div><b>${doneSets}/${allSets}</b><small>sets</small></div><div><b>${Math.round(vol).toLocaleString('en-IE')}</b><small>kg lifted</small></div><div><b>${mins}</b><small>minutes</small></div></div>
       <span class="label">How hard was it overall?</span><div class="p3rpe">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button type="button" data-p3wrpe="${v}" aria-pressed="${P3W.rpe===v}">${v}</button>`).join('')}</div><div class="p3rpel"><small>Easy</small><small>Flat out</small></div>
-      <div class="field"><label class="label" for="p3wNote">Note for your coach (optional)</label><input id="p3wNote" type="text" maxlength="300" value="${esc(P3W.note)}" placeholder="e.g. Left knee niggly on the split squats"></div>
-      <button type="button" class="primary" id="p3wSave" style="width:100%">Save and send to my coach</button><button type="button" class="linkbtn" id="p3wBackEx">Back to the exercises</button></section>`}
+      <div class="field"><label class="label" for="p3wNote">${k124Coach()?"Note for your coach (optional)":"Note (optional)"}</label><input id="p3wNote" type="text" maxlength="300" value="${esc(P3W.note)}" placeholder="e.g. Left knee niggly on the split squats"></div>
+      <button type="button" class="primary" id="p3wSave" style="width:100%">${k124Coach()?"Save and send to my coach":"Save"}</button><button type="button" class="pmPill kqmd" id="p3wBackEx" style="margin:12px auto 0;display:flex">‹ Back to the exercises</button></section>`}
   else{const it=items[P3W.i],e=ex(it.ex),ss=sets[P3W.i];const last=p3WLast(it.ex);const cur=ss.findIndex(s=>!s.done);const showPlates=/squat|deadlift|bench|press|row|clean|snatch|lunge|hip thrust|barbell/i.test(e.name+' '+(e.equipment||''));
     body=`<section class="p3wex"><div class="p3wexh"><div><small>Exercise ${P3W.i+1} of ${n}</small><h3>${esc(e.name)}</h3></div>${e.video?`<button type="button" class="p3wvid" data-mypvid="${esc(e.id)}" data-mypa="${esc(a.assignment)}" aria-label="Watch ${esc(e.name)}">${ico('play')}<span>Watch</span></button>`:''}</div>
       <div class="p3wtgt">${esc([it.sets?mypSets(it.sets,a.load)+' sets':'',it.reps?it.reps+' reps':'',it.load,it.rest?'rest '+it.rest:''].filter(Boolean).join(' · '))}</div>
@@ -3963,8 +3965,8 @@ p3WDraw=function(){if(!P3W.on)return;const {a,d,items,sets}=P3W;const ex=id=>(a.
   if(P3W.fin){const vol=sets.reduce((t,ss)=>t+ss.filter(s=>s.done).reduce((u,s)=>u+(+s.kg||0)*(+s.reps||0),0),0);const mins=Math.max(1,Math.round((Date.now()-P3W.t0)/60000));const W=['','Very easy','Easy','Easy','Steady','Steady','Hard','Hard','Very hard','Very hard','Flat out'];
     body=`<section class="p3wfin"><h3>Well done${userName()?', '+esc(userName().split(/\s+/)[0]):''}</h3><div class="p3wstats"><div><b>${doneSets}/${allSets}</b><small>sets</small></div>${vol?`<div><b>${Math.round(vol).toLocaleString('en-IE')}</b><small>kg lifted</small></div>`:''}<div><b>${mins}</b><small>minutes</small></div></div>
       <div class="p3eff p1sl"><div class="p3effh"><span>How hard was it?</span><b id="p3effW">${P3W.rpe}/10 · ${W[P3W.rpe]}</b></div><input type="range" min="1" max="10" step="1" value="${P3W.rpe}" id="p3wRpe" aria-label="How hard, 1 to 10"><div class="p3rpel"><small>Easy</small><small>Flat out</small></div></div>
-      <div class="field"><label class="label" for="p3wNote">Note for your coach (optional)</label><input id="p3wNote" type="text" maxlength="300" value="${esc(P3W.note)}" placeholder="e.g. Left knee niggly on the split squats"></div>
-      <button type="button" class="primary" id="p3wSave" style="width:100%">Save and send to my coach</button><button type="button" class="linkbtn" id="p3wBackEx">Back to the exercises</button></section>`}
+      <div class="field"><label class="label" for="p3wNote">${k124Coach()?"Note for your coach (optional)":"Note (optional)"}</label><input id="p3wNote" type="text" maxlength="300" value="${esc(P3W.note)}" placeholder="e.g. Left knee niggly on the split squats"></div>
+      <button type="button" class="primary" id="p3wSave" style="width:100%">${k124Coach()?"Save and send to my coach":"Save"}</button><button type="button" class="pmPill kqmd" id="p3wBackEx" style="margin:12px auto 0;display:flex">‹ Back to the exercises</button></section>`}
   else{const it=items[P3W.i],e=ex(it.ex),ss=sets[P3W.i];const kind=p3WKind(it,e);const last=p3WLast(it.ex);const cur=ss.findIndex(s=>!s.done);const tmr=p3TimerHTML();
     const tgt=[it.sets?mypSets(it.sets,a.load)+' sets':'',it.reps?it.reps+(kind==='time'?'':' reps'):'',kind==='weight'?it.load:'',it.rest?'rest '+it.rest:''].filter(Boolean).join(' · ');
     let setsH;
@@ -4552,9 +4554,11 @@ function sleepTimingChart(now){
   return {svg:`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bed and wake times">${g}${bars}</svg>`,
     stats:beds.length?`<div class="tests"><div><b class="num">${fmtT(avg(beds.slice(-7)))}</b><small>Avg bedtime, 7 days</small></div><div><b class="num">${fmtT(avg(wakes.slice(-7)))}</b><small>Avg wake, 7 days</small></div><div><b class="num" style="color:${sb!=null&&sb<=30?'var(--ok)':'var(--warn)'}">${sb!=null?'±'+Math.round(sb):'-'}</b><small>Minutes either way at bedtime</small></div></div>`:''};
 }
+// fix 124: same names as the check-in (Farm, Driving), not Manual labour and Car
+function k124Lab(id,dflt){try{const t=P3PTY.find(x=>x[0]===id);if(t&&t[1])return t[1]}catch(e){}return dflt}
 function timeUseChart(now){
   const DD=D(),LL=L();const W=380,H=200,l=30,r=6,t=10,b=22,N=8,bw=(W-l-r)/N;
-  const keys=[['sleep','var(--x)','Sleep',(d,k)=>sleepHours(d)||0],['train','var(--h)','Training',(d,k)=>{const lg=LL[k];return ((lg&&lg.status!=='missed'&&+lg.dur)||0)/60+(d.extras||[]).reduce((a,x)=>a+(+x.dur||0),0)/60}],['farmHrs','var(--farm)',typeof WORK!=='undefined'?WORK:'Manual labour',d=>+d.farmHrs||0],['deskHrs','var(--s)','Desk',d=>+d.deskHrs||0],['carHrs','var(--o)','Car',d=>+d.carHrs||0],['familyHrs','var(--e)','Family',d=>+d.familyHrs||0]];
+  const keys=[['sleep','var(--x)','Sleep',(d,k)=>sleepHours(d)||0],['train','var(--h)','Training',(d,k)=>{const lg=LL[k];return ((lg&&lg.status!=='missed'&&+lg.dur)||0)/60+(d.extras||[]).reduce((a,x)=>a+(+x.dur||0),0)/60}],['farmHrs','var(--farm)',k124Lab('farm','Farm'),d=>+d.farmHrs||0],['deskHrs','var(--s)',k124Lab('desk','Desk'),d=>+d.deskHrs||0],['carHrs','var(--o)',k124Lab('drive','Driving'),d=>+d.carHrs||0],['familyHrs','var(--e)','Family',d=>+d.familyHrs||0]];
   const weeks=[];for(let i=N-1;i>=0;i--){const end=addD(now,-i*7);const sums={};let n=0;for(let j=0;j<7;j++){const k=iso(addD(end,-j)),d=DD[k];if(d&&(dayFilled(d)||sleepHours(d)!=null)){n++;keys.forEach(([key,,,f])=>sums[key]=(sums[key]||0)+f(d,k))}}weeks.push({end,n,avg:Object.fromEntries(keys.map(([key])=>[key,n?(sums[key]||0)/n:0]))})}
   const mx=Math.max(12,...weeks.map(w=>keys.reduce((a,[key])=>a+w.avg[key],0)));const top=Math.ceil(mx/6)*6;const Y=v=>H-b-v/top*(H-t-b);
   let g='';for(let i=0;i<=top/6;i++){const v=i*6;g+=`<line class="grid" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${l-5}" y="${Y(v)+3}" text-anchor="end">${v}h</text>`}
@@ -5238,7 +5242,7 @@ const BODY_BACK={neck:[60,44,7,5],upperback:[60,74,17,11],lowerback:[60,106,12,9
 const REG_LABEL={neck:'Neck',shoulders:'Shoulders',chest:'Chest',upperback:'Upper back',lowerback:'Lower back',core:'Core',hipflexors:'Hip flexors',glutes:'Glutes',groin:'Groin',quads:'Quads',hamstrings:'Hamstrings',knees:'Knees',calves:'Calves',ankles:'Ankles & feet'};
 // the same body map as Progress, small: the areas this session opens up
 const KQMB={shoulders:/delt|should/i,chest:/chest|pec/i,upperback:/trap|lat|upper|rhom/i,lowerback:/lower|erec|low/i,hips:/hip|flex|glute/i,glutes:/glute/i,hamstrings:/ham/i,quads:/quad/i,calves:/calf|calv/i,adductors:/add|groin/i,groin:/add|groin/i,neck:/neck|trap/i,core:/ab|core|obl/i,ankles:/calf|shin|tib/i};
-function kqMobBody(regs){try{const on=k=>regs.some(r=>{const re=KQMB[r]||new RegExp(String(r).slice(0,4),'i');return re.test(k)});const fig=(P,l)=>{const sh=P.map(([k,svg])=>`<g style="--mc:${on(k)?'#5B6CFF':'transparent'}" class="bm2m">${svg}</g>`).join('');return `<svg viewBox="28 6 144 426" class="kqglow" aria-hidden="true"><path class="bm2body" d="${BM2_BODY_F}"/>${sh}<g transform="translate(200,0) scale(-1,1)">${sh}</g></svg>`};
+function kqMobBody(regs){try{const on=k=>regs.some(r=>{const re=KQMB[r]||new RegExp(String(r).slice(0,4),'i');return re.test(k)});const fig=(P,l)=>{const sh=P.map(([k,svg])=>`<g style="--mc:${on(k)?'var(--k-green,#34E3A0)':'color-mix(in srgb,var(--text) 16%,transparent)'}" class="bm2m">${svg}</g>`/* fix 124: the Body map look: every muscle drawn, today's ones in Recover green, not solid blue blocks */).join('');return `<svg viewBox="28 6 144 426" class="kqglow" aria-hidden="true"><path class="bm2body" d="${BM2_BODY_F}"/>${sh}<g transform="translate(200,0) scale(-1,1)">${sh}</g></svg>`};
   return `<div class="kqmob" role="img" aria-label="Areas this works">${fig(BM2_F)}${fig(BM2_B)}</div>`}catch(e){return bodySVG(regs,150)}}
 function bodySVG(regs,size){
   const on=new Set(regs||[]);const sil=`<circle cx="60" cy="22" r="13"/><rect x="54" y="34" width="12" height="10" rx="3"/><rect x="36" y="46" width="48" height="76" rx="18"/><rect x="22" y="50" width="12" height="70" rx="6"/><rect x="86" y="50" width="12" height="70" rx="6"/><rect x="40" y="114" width="40" height="30" rx="10"/><rect x="41" y="138" width="16" height="112" rx="8"/><rect x="63" y="138" width="16" height="112" rx="8"/>`;
@@ -5369,7 +5373,7 @@ function drawPlayer(){
       <div class="plring"><svg viewBox="0 0 220 220" width="220" height="220"><circle cx="110" cy="110" r="96" style="fill:none;stroke:var(--line);stroke-width:12"/><circle id="plRing" cx="110" cy="110" r="96" transform="rotate(-90 110 110)" style="fill:none;stroke:${ready?'var(--warn)':'var(--accent)'};stroke-width:12;stroke-linecap:round" stroke-dasharray="603 999"/></svg><b id="plTime" class="num">${Math.ceil(pl.left)}</b></div>
       <div class="plbody">${bodySVG(s.p.regs,140)}<ol>${s.p.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div>
       ${nx?`<div class="plnext">Next: <b>${esc(nx.p.name)}${nx.side?' · '+nx.side:''}</b></div>`:'<div class="plnext">Last one</div>'}</div>
-    <div class="plctl"><button type="button" class="ghost" id="plPrev" aria-label="Previous">‹ Back</button><button type="button" class="primary" id="plPause">${pl.paused?'Resume':'Pause'}</button><button type="button" class="ghost" id="plSkip" aria-label="Skip">Skip ›</button></div></div>`;
+    <div class="plctl"><button type="button" class="ghost" id="plPrev" aria-label="Previous" ${pl.i?'':'style="visibility:hidden" tabindex="-1" aria-hidden="true"'}>‹ Back</button><button type="button" class="primary" id="plPause">${pl.paused?'Resume':'Pause'}</button><button type="button" class="ghost" id="plSkip" aria-label="Skip">Skip ›</button></div></div>`;
   drawPlayerTime();
 }
 async function finishPlayer(complete){
@@ -7681,7 +7685,7 @@ p1ReadHTML=function(k){let h=_p3GRead.apply(this,arguments);try{if(!h||h.include
   if(!G.norm||G.today==null)return h;const diff=Math.round((G.today-G.norm)/G.norm*100);
   const small=`Koach · Charge ${Math.round(G.today)}, ${diff<0?Math.abs(diff)+'% under':diff>0?diff+'% over':'right on'} your norm`;
   const early=G.stage==='early';const pct=early?`${G.tmrLo} to ${Math.max(G.tmrLo+1,G.tmrHi)}%`:`${G.tmr}%`;
-  const head=!G.top.length?null:`${G.top[0].L.act()} and you start tomorrow fresher.`;
+  const k124t=G.top.filter(x=>!(new Date().getHours()>=14&&x.L.id==='nocaf'));const head=!k124t.length?null:new Date().getHours()>=17?'Tonight sets up tomorrow.':`${k124t[0].L.act()} and you start tomorrow fresher.`;/* fix 124: no coffee line after 2pm; the evening read leads with tonight */
   h=h.replace(/(<span class="p1rht"><small>)[\s\S]*?(<\/small>)/,`$1${esc(small)}$2`);if(head)h=h.replace(/(<span class="p1rht"><small>[\s\S]*?<\/small><b>)[\s\S]*?(<\/b>)/,`$1${esc(head)}${early?' <span class="p3gearly">Early</span>':''}$2`);
   const late=new Date().getHours()>=14;const li=G.top.filter(x=>!(late&&x.L.id==='nocaf')).map(x=>`<li class="p3gli"><span><b>${esc(x.L.act())}.</b> Your Charge is higher after it (${x.na} ${x.L.why} against ${x.nb} without${early?', getting surer':''}).</span></li>`).join('')
     +G.locked.map(x=>`<li class="p3gli p3glock"><span><b>${esc(x.L.act())}.</b> ${x.need} more day${x.need===1?'':'s'} either way and Keel can call it.</span></li>`).join('');
@@ -10099,7 +10103,7 @@ function kqSleepFmt(h,long){const v=(Math.round(h*10)/10).toFixed(1);return long
 function kqSleepWord(h){return h>=7.5?'a good night':h>=6.5?'a fair night':'a short night'}
 p3TmbPaint=(function(old){return function(el){old.apply(this,arguments);try{if(!el||el.dataset.p3tmb!=='ci-sleep'||!P1.ci)return;const o=P3TMB['ci-sleep'];if(!o||o.b==null)return;
   const c=P1.ci;let m=o.b-o.a;if(m<=0)m+=1440;m-=(+c.latency||0)+(+c.wakes?(+c.awakeMin||0):0);const h=Math.max(0,Math.round(m/6)/10);
-  const v=el.querySelector('.p3tmbbig .p3tmbv');if(v&&!el.classList.contains('kqoff'))v.innerHTML=`${h.toFixed(1)}<small> h</small>`}catch(e){}}})(p3TmbPaint);
+  const v=el.querySelector('.p3tmbbig .p3tmbv');if(v&&!el.classList.contains('kqoff')){const mm=Math.max(0,Math.round(m));v.innerHTML=`${Math.floor(mm/60)}<small> h</small>${mm%60?` ${mm%60}<small> m</small>`:''}`/* fix 124: one format, h and m, in both check-ins */}}catch(e){}}})(p3TmbPaint);
 p1CiDraw=(function(old){return function(){old.apply(this,arguments);try{const el=document.querySelector('#p1Host [data-p3tmb="ci-sleep"]');if(el)p3TmbPaint(el)}catch(e){}}})(p1CiDraw);
 
 // fix 93.3: Sleep sheet leads with last night's hours (big, violet); debt said once; a two-line tonight note
@@ -10592,7 +10596,7 @@ function k99NextUp(k){try{for(let i=1;i<=7;i++){const d=addD(parse(k),i);const p
 buildRoutineCached=(function(old){return function(f,mins){const key='k99mft:'+iso(todayDate())+':'+mins+':'+[...(f.avoid||[])].join();try{const c=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(c)&&c.length)return c}catch(e){}
   const ids=old(f,mins);try{Object.keys(localStorage).filter(x=>x.startsWith('k99mft:')&&!x.startsWith('k99mft:'+iso(todayDate()))).forEach(x=>localStorage.removeItem(x));localStorage.setItem(key,JSON.stringify(ids))}catch(e){}return ids}})(buildRoutineCached);
 // 21. Koach's read stays short: no Feeling unwell or Lock in links inside it (both live elsewhere)
-(function(){const st=document.createElement('style');st.textContent=`.p1read [data-p1sickgo],.p1read [data-p3glock]{display:none!important}`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`.p1read [data-p1sickgo],.p1read [data-p3glock],#p1Host [data-p1sickgo],#p1Host [data-p3glock]{display:none!important}`;document.head.appendChild(st)})();
 // 21. Calories over 999 always carry a comma (3,150 kcal), wherever they're written
 (function(){const re=/\b(\d)(\d{3})(\s?kcal)\b/g;const fix=n=>{if(n.nodeType===3){if(re.test(n.nodeValue)){re.lastIndex=0;n.nodeValue=n.nodeValue.replace(re,'$1,$2$3')}re.lastIndex=0;return}if(n.nodeType===1&&!/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.tagName)){const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(/\d{4}\s?kcal/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(re,'$1,$2$3')}}};
   try{new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(fix);if(m.type==='characterData')fix(m.target)})}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})();
@@ -11580,4 +11584,11 @@ p1CiFields=(function(old){return function(c){const f=old(c);try{if(c&&c.latency!
 // fix 123: Paint the hours: the how-hard switch shows the effort already painted for that kind of work, not the last one you picked
 p3PaintOpen=(function(old){return function(){const r=old.apply(this,arguments);try{const s=P3PNT;if(s&&s.hrs){const by={};Object.keys(s.hrs).forEach(h=>{const id=s.hrs[h];if(!P3EFF[id])return;const ev=(s.eff||{})[h];if(!ev)return;(by[id]=by[id]||{})[ev]=((by[id]||{})[ev]||0)+1});
   Object.keys(by).forEach(id=>{const top=Object.entries(by[id]).sort((a,b)=>b[1]-a[1])[0];if(top)p3EffSet(id,top[0])});p3PaintDraw()}}catch(e){}return r}})(p3PaintOpen);
+
+// fix 124: on an each-side hold, the line under the left side says what really comes next: the right side
+kqDraw=(function(old){return function(){const r=old.apply(this,arguments);try{if(P3W&&!P3W.ov){const st=kqSteps()[P3W.si];if(st){const it=P3W.items[st.i];if(kqKind(st.i)==='time'&&kqSide(it)){const onRight=KQT.end&&(KQT.kind==='hold'&&KQT.side===2);const sw=KQT.end&&KQT.kind==='switch';const el=document.querySelector('.kqthen');
+  if(el&&!onRight)el.textContent=sw?`Then right side ${p3WSecs(it)} s`:`Then switch, right side ${p3WSecs(it)} s`}}}}catch(e){}return r}})(kqDraw);
+
+// fix 124: a heart rate logged as a plain number (no reading type) opens showing that number, like one counted in the app
+p2HrOpen=(function(old){return function(k){old.apply(this,arguments);try{const d=D()[P2R.k]||{};if(!d.hr&&isNum(d.rhr)){P2R.bpm=+d.rhr;P2R.type='wake';P2R.kq='enter';P2R.step='enter';p2HrDraw()}}catch(e){}}})(p2HrOpen);
 })();

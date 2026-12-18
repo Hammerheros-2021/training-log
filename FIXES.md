@@ -724,3 +724,21 @@ Proposals for Darren:
 8. Patterns: "Both lower back" now "Lower back (both sides)". With 8 weeks logged but no link strong enough, Koach said links show "once there are about two weeks". Now: "8 weeks compared and no link holds up yet. That usually means things are steady." The bottom card that repeated it is gone. (The sample data sits right on the line for its one link, so it comes and goes between runs.)
 9. Change answers and rebuild: started from blank answers, so "Nothing yet" and "Still needed: days a week" while Your goals showed 5 days. Now fills from the plan you're on. Shows "Keep my current plan" instead of a lilac Sign out.
 10. Keel Staff: a player who told Keel "not training" was Unavailable in the list but not in the counts. Now Unavailable in every count; "Not training" chip gone. Koach's headline says the point ("3 unavailable today.") instead of "Evening.". S&C hold back now matches Limited (8 and 8 on the demo; it was 6 because not-training players fell out of the counts).
+
+## 124. 17 Dec review, Round 2: the repeats (PUSHED 18 Dec, p152 / coach c9z)
+- Darren 18 Dec: Round 2 = the 16 repeats. 4 of the 16 were done in 123 (future days, protein target, Patterns, Keel Staff counts). The other 12 here, plus the nightly live-check repeats.
+1. Ask Koach button "on top of" every headline (live check, every night): the eyebrow and headline boxes ran underneath the button (padding), so the check saw an overlap. Boxes now stop short of it (margin). Looks the same; the 143 screen-check failures drop to 17.
+2. Picks not blue (live check, every night): all were switches (6 wks, 15 min, 30 days, Today/Yesterday, Lunch...). DESIGN.md says switches have a solid pick; the check now knows a switch from a pick. live_check.js rebuilt.
+3. Koach's evening read: no "No coffee after 2pm" after 2pm; after 5pm the headline is "Tonight sets up tomorrow."; Lock in and Feeling unwell are gone from the sheet (the old hide only worked on the old card). Koach's overview button stays (Darren, 18 Dec).
+4. Heart rate: a number logged without a reading type (rhr) now opens showing it, not a blank count.
+5. Slept: Edit check-in said "6.6 h", the morning check-in "6 h 38 m". Now h and m in both.
+6. Checked in: "Take it easy"/"Go easy" and the sleep debt are amber, not red. How you feel shows (worked out from the sliders on older check-ins) instead of Quality, Energy, Mood, Stress, Soreness.
+7. Copenhagen plank (any each-side hold): the left side says "Then switch, right side 30 s", not "Then C2 straight away, no rest".
+8. All sets: done sets are neutral squares with a small Keel tick, not green blocks.
+9. Session finish: "Save" when you're not on a team (and "Note (optional)"); "Back to the exercises" is a tinted pill.
+10. Follow-along: no Back on the first move; the get-ready times sit on one line under the label.
+11. Made for today: the body figure uses the Body map look (every muscle drawn, today's in Recover green), not solid blue blocks.
+12. How you spend your days: Farm, Desk, Driving, Family, the same names as the check-in.
+13. Your goals: "Week 10 of 16 · to 31 Jan" kept together; Send feedback's arrow at the right edge.
+14. Keel Staff player page: load "2,181", usual "2,271".
+- Checks 18 Dec: all pass except the known Batch 67 one. Screen check 17 left, all there before: the date pill and Food "Today" cut off at 280 px large text, Food "low" under its i, Body map "Custom" off the edge. Tap walk 0. Dates 0.

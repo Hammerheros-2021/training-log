@@ -41,6 +41,8 @@ vis.filter(e=>e.tagName==='BUTTON').forEach(e=>{const r=e.getBoundingClientRect(
  if(sv.closest('.mring'))return; // Darren, 7 Dec: protein, carbs and fat keep their own colours
  const st=getComputedStyle(c).stroke;if(st&&!/url\(/.test(st)&&st!=='none'){const rg=rgb(st);if(rg&&(Math.max(...rg.slice(0,3))-Math.min(...rg.slice(0,3)))>40)add('ring not gradient',short(sv.closest('button,section,article,div')||sv))}});
 // 7 picks are blue with a tick: a pressed pick shouldn't be solid black or white
-vis.filter(e=>e.getAttribute&&e.getAttribute('aria-pressed')==='true'&&e.tagName==='BUTTON'&&!e.closest('nav,.p3navc,.subtabs,.p1nav,.seg2,[role=tablist]')).forEach(e=>{const c=rgb(getComputedStyle(e).backgroundColor);if(!c||(c.length>3&&c[3]<.6))return;const L=.3*c[0]+.59*c[1]+.11*c[2];
+// fix 124: a one-of-a-few switch (every sibling a pressable button, one pressed) is a switch: DESIGN.md says switches have a solid pick, so only picks outside switches must be blue
+const isSwitch=e=>{const p=e.parentElement;if(!p)return false;const k=[...p.children].filter(c=>!hidden(c));return k.length>=2&&k.length<=7&&k.every(c=>(c.tagName==='BUTTON'&&c.hasAttribute('aria-pressed'))||c.tagName==='LABEL')&&k.filter(c=>c.getAttribute('aria-pressed')==='true').length===1};
+vis.filter(e=>e.getAttribute&&e.getAttribute('aria-pressed')==='true'&&e.tagName==='BUTTON'&&!isSwitch(e)&&!e.closest('nav,.p3navc,.subtabs,.p1nav,.seg2,[role=tablist]')).forEach(e=>{const c=rgb(getComputedStyle(e).backgroundColor);if(!c||(c.length>3&&c[3]<.6))return;const L=.3*c[0]+.59*c[1]+.11*c[2];
  if((look==='keellight'&&L<45)||(look==='keel'&&L>225))add('pick not blue',short(e))});
 return [...new Set(out)];})()
