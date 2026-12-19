@@ -9394,6 +9394,8 @@ function kqFoodMsg(k){const d=D()[k]||{};const ft=foodTotals(d);const dt=dayType
   if(!ft.n)return kqMsg(lbl,isT?'Nothing logged yet.':'Nothing logged.',next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. Tap it when it’s eaten.`:'Snap your first plate, or say what you had.');
   if(gap>0)return kqMsg(lbl,`${gap} g protein to go.`,next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. ${Math.round(+next.m.protein||0)>=gap*.7?'It closes the gap. ':''}Tap it when it’s eaten.`:((D()[k]||{}).food||[]).some(f=>f&&/dinner/i.test(f.meal||''))?(gap<=15?'A glass of milk or a yoghurt gets you there.':gap<=25?'Greek yoghurt, milk or a couple of eggs gets you there.':'A protein snack before bed closes some of it.'):'A chicken, fish or beef dinner gets you there.');
   const over=kt&&ft.kcal>kt*1.12;return kqMsg(lbl,'Protein’s covered.',over?`You’re ${Math.round(ft.kcal-kt)} kcal over today. Keep the rest light.`:next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. Tap it when it’s eaten.`:kqFoodTail(k))}
+// fix 126: sick days: Koach's Food line doesn't chase protein or calories (N10)
+kqFoodMsg=(function(old){return function(k){try{if(k111Sick(k)){const sk=(D()[k]||{}).sick||{};const t=(sk.types||[])[0];return kqMsg('Koach',"Rest, and eat what you can.",(t&&SICKFOOD[t])?SICKFOOD[t]:'Fluids first, then little and often. No targets today.')}}catch(e){}return old.apply(this,arguments)}})(kqFoodMsg);
 function kqFRing(v,t){const r=48,C=2*Math.PI*r,d=t?Math.min(1,v/t)*C:C*.75;return `<svg viewBox="0 0 120 120" width="116" height="116" aria-hidden="true"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--pm-tick,var(--line))" stroke-width="11"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#kqGG)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg>`}
 function kqFoodBanner(k){const d=D()[k]||{};const ft=foodTotals(d);const dt=dayTypeFor(k);const kt=nutTarget('kcal',dt).t||0;
   const B=[['protein','Protein','var(--fade-magenta)'],['carbs','Net carbs','var(--fade-green)'],['fat','Fat','var(--fade-blue)']].map(([key,l,c])=>{const t=nutTarget(key,dt).t||0;const v=Math.round(ft[key]||0);return `<div class="kqfbar"><div><span>${l}</span><b>${v}<em>/${Math.round(t)} g</em></b></div><s><i style="width:${t?Math.min(100,v/t*100):0}%;background:${c}"></i></s></div>`}).join('');
@@ -9585,6 +9587,29 @@ function pmMsgText(){const now=new Date(),hr=now.getHours();const k=iso(todayDat
 // fix 123: before today's check-in Koach doesn't read the day; the headline asks for the check-in and opens it
 pmMsgText=(function(old){return function(){const t=old.apply(this,arguments);try{const d=D()[iso(todayDate())];if(!ciDone(d)){const hr=new Date().getHours();return {greet:'Check in first ›',eyebrow:hr<12?'Morning':hr<17?'Afternoon':'Evening',body:"Last night's sleep and how you feel. Your Charge and Koach's read follow.",time:t.time,ci:1}}}catch(e){}return t}})(pmMsgText);
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#app .pmMsg');if(!m||e.target.closest('[data-kqask]'))return;try{if(ciDone(D()[iso(todayDate())]))return}catch(x){return}e.preventDefault();e.stopImmediatePropagation();P2CIK=null;p1CiOpen()},true);
+// fix 126: the week loop in Koach's headline: Sunday review, back from sick, a missed session noted
+function kwHead(){try{const k=iso(todayDate());const d=D()[k];if(!ciDone(d)||k111Sick(k))return null;const nme=kwName();
+  const mon=kwReviewMon();if(mon&&!kwSeen(mon)&&!kwAns(mon)){const W=kwWeek(mon,iso(addD(parse(mon),6)));return {tap:'review',mon,greet:W.pl.length&&W.dn.length===W.pl.length?`${W.dn.length} from ${W.pl.length} this week.`:`Your week: ${W.dn.length} of ${W.pl.length}.`,body:'Tap for how it went and next week.'}}
+  const r=kwRamp(k);if(r){const T=(r.types[0]||'').toLowerCase();const p=planFor(parse(k));const sess=p&&!p.pre&&p.type!=='R'?KWNM[p.type]||'session':'';
+    if(r.kind==='minor')return {greet:`Welcome back${nme?', '+nme:''}.`,body:`One off day and you're clear, so you're back to normal${sess?`: today's ${sess} as planned`:''}.`};
+    if(r.kind==='long'&&r.back<=7)return {greet:'Easy week first.',body:`${r.n} days off is a proper knock. This week stays easy, about 60%, and we pick the plan back up next ${kwDay(iso(addD(todayDate(),8-r.back)))}.`};
+    if(r.back===1||r.pct===60)return {greet:`Welcome back${nme?', '+nme:''}.`,body:`${r.n} day${r.n>1?'s':''} off${T?' with '+T:''}. Easy today, about 60%, then we build over three days. Don't chase what you missed.`};
+    return {greet:'Building back.',body:`About ${r.pct}% today. If you keep feeling good, you're back to normal on ${kwDay(iso(addD(todayDate(),(r.kind==='long'?10:4)-r.back)))}.`}}
+  if(kwMissedToday()){const p=planFor(parse(k));const w=(d||{}).missWhy;const sess=KWNM[p.type]||'session';
+    return w?{greet:`Noted: ${KWWHY[w]||w}.`,body:`No ${sess} today. Sunday's review sorts the week; nothing moves before then.`}:{tap:'missed',greet:`No ${sess} today.`,body:"What got in the way? Tap to tell me. I'll sort the week on Sunday; nothing moves before then."}}
+  }catch(e){}return null}
+pmMsgText=(function(old){return function(){const t=old.apply(this,arguments);if(t&&t.ci)return t;const h=kwHead();if(!h)return t;window.__kwTap=h.tap||null;window.__kwMon=h.mon||null;return Object.assign({},t,{greet:h.greet+(h.tap?' ›':''),body:h.body})}})(pmMsgText);
+window.__kwHeadText=()=>pmMsgText();// for the Koach checks
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#app .pmMsg');if(!m||e.target.closest('[data-kqask]'))return;const tp=window.__kwTap;if(!tp)return;try{if(!ciDone(D()[iso(todayDate())]))return}catch(x){return}
+  e.preventDefault();e.stopImmediatePropagation();
+  if(tp==='review'){const mon=window.__kwMon;try{localStorage.setItem('kwSeen',mon)}catch(x){}p1Sheet(kwReviewHTML(mon));return}
+  if(tp==='missed'){p1Sheet(`<div class="kshead"><div><h2>What got in the way?</h2><small class="ds">I'll sort the week on Sunday. Nothing moves before then.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div><div class="kwlist">${[['work','Work'],['family','Family'],['tired','Tired or sore'],['nah',"Didn't fancy it"]].map(([v,l])=>`<button type="button" data-kwwhy="${v}">${l}<span aria-hidden="true">›</span></button>`).join('')}</div>`)}},true);
+document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
+  if(x=c('[data-kwwhy]')){e.preventDefault();e.stopImmediatePropagation();const k=iso(todayDate());const v=x.dataset.kwwhy;days[k]={...(days[k]||{date:k}),missWhy:v};try{await persistDay(k,{missWhy:v})}catch(y){}p1Sheet(null);toast('Noted. Sorted on Sunday');render();return}
+  if(x=c('[data-kwans]')){e.preventDefault();e.stopImmediatePropagation();const mon=window.__kwMon||kwReviewMon();if(!mon)return;const v=x.dataset.kwans;
+    const pr=kwPropose(kwWeek(mon,iso(addD(parse(mon),6))));if(v==='yes'){try{await applyAdjust(pr.ch,'koach')}catch(y){}}
+    await kwSetAns(mon,v,pr);render();p1Sheet(kwReviewHTML(mon));toast(v==='yes'?'Next week updated':'Next week stays as planned');return}},true);
+(()=>{const st=document.createElement('style');st.textContent=`.kwsick{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--k-amber,#F5A524) 16%,var(--card,transparent));color:var(--text)!important;font-size:14px;line-height:1.45}.kwsick b{color:var(--text)}.kwmiss{margin:4px 0 12px;padding-left:18px;font-size:14px;line-height:1.5}.kwmiss b{font-weight:600}.kwlist{display:grid;gap:8px;margin-top:6px}.kwlist button{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;border:1px solid var(--line,rgba(127,127,127,.25));background:transparent;color:var(--text);font:600 15px/1 var(--font-body,inherit);cursor:pointer}.kwlist button span{opacity:.5}.kwdone{margin-top:8px}`;document.head.appendChild(st)})();
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>';
 function pmMsg(){if(pmTab()!=='dashboard')return;const app=document.getElementById('app');if(!app)return;const k=app.querySelector('.p3koach');if(!k||app.querySelector('.pmMsg'))return;
   const t=pmMsgText();const m=document.createElement('section');m.className='pmMsg';m.setAttribute('aria-label','Koach');
@@ -11599,4 +11624,66 @@ function k125Ring(){try{const o=document.querySelector('#plHost .plorb');if(!o||
 rpRender=(function(old){return function(){const r=old.apply(this,arguments);k125Ring();return r}})(rpRender);
 rpProg=(function(old){return function(){const r=old.apply(this,arguments);k125Ring();return r}})(rpProg);
 setInterval(()=>{if(typeof PL!=='undefined'&&PL&&!PL.end&&document.getElementById('k125C'))k125Ring()},250);
+
+// ================= 19 Dec (fix 126): Koach's week loop, KOACH.md stage A =================
+// T9/P4: a missed session is noted, never moved mid-week. W5/T2: back from sick by how bad. N10/N12: food targets off while sick.
+// W1-W4, W7, W8: the Sunday review proposes next week's changes; you say yes or not this week (remembered for the week).
+const KWNM={S:'strength session',E:'easy run',H:'Hyrox class',T:'threshold run',X:'long run',O:'session'};
+const KWWHY={work:'work',family:'family',tired:'tired or sore',nah:'didn\'t fancy it',life:'life got in the way',sick:'sick',injured:'injured'};
+const kwHard=t=>t&&t!=='E'&&t!=='R'&&t!=='O';
+function kwName(){try{return (userName()||'').split(/\s+/)[0]||''}catch(e){return ''}}
+function kwMon(k){const d=parse(k);return iso(addD(d,-((d.getDay()+6)%7)))}
+function kwDays(mon){return [0,1,2,3,4,5,6].map(i=>iso(addD(parse(mon),i)))}
+function kwDay(k){return fmtD(parse(k),{weekday:'long'})}
+function kwWhy(k){const d=D()[k]||{};if(k111Sick(k))return 'sick';if(maxPain(d)>=5)return 'injured';if(d.missWhy)return d.missWhy;if(d.life||d.trainIntent==='no')return 'life';return ''}
+function kwWeek(mon,upto){const rows=kwDays(mon).map(k=>{const p=planFor(parse(k));const planned=!!(p&&!p.pre&&p.type!=='R');const done=planned&&kqTrainedOn(k);return {k,type:p&&p.type,planned,done,past:k<=upto,why:planned&&!done?kwWhy(k):''}});
+  const pl=rows.filter(r=>r.planned&&r.past);return {mon,rows,pl,dn:pl.filter(r=>r.done),miss:pl.filter(r=>!r.done),sick:rows.some(r=>r.past&&k111Sick(r.k))}}
+// W5: the sick spell that ended before k, and where k sits in the way back
+function kwRamp(k){return kwRamp0(k)}
+function kwRamp0(k){try{if(k111Sick(k))return null;let back=1,x=addD(parse(k),-1);while(back<=14&&!k111Sick(iso(x))){back++;x=addD(x,-1)}if(back>14)return null;
+  let n=0,sev='mild',fever=false;const types=new Set();let y=x;while(n<30&&k111Sick(iso(y))){const sk=(D()[iso(y)]||{}).sick||{};(sk.types||[]).forEach(t=>types.add(t));if(sk.sev==='bad'||(sk.sev==='moderate'&&sev==='mild'))sev=sk.sev;if((sk.types||[]).includes('Fever'))fever=true;n++;y=addD(y,-1)}
+  const T=[...types];const minor=n===1&&!fever&&sev!=='bad'&&T.every(t=>/Headache|Other/.test(t));
+  let kind,pct;if(minor){kind='minor';pct=100}else if(n>=7||fever){kind='long';pct=back<=7?60:back<=9?80:100}else{kind='std';pct=back===1?60:back<=3?80:100}
+  if(pct>=100&&!(kind==='minor'&&back===1))return null;return {kind,pct,back,n,types:T}}catch(e){return null}}
+// the session cap follows the ramp
+p2Cap=(function(old){return function(d){let c=old.apply(this,arguments);try{const r=d&&d.date&&kwRamp(d.date);if(r&&r.pct<c)c=r.pct}catch(e){}return c}})(p2Cap);
+// N10: no food targets while sick (nothing is judged over or under); N12: ramp days eat like the day's training, not a full day
+nutTarget=(function(old){return function(n,dt){let k=iso(todayDate());try{if(typeof sel!=='undefined'&&sel)k=iso(sel)}catch(e){}
+  try{if(k111Sick(k)){const t=old.call(this,n,DAYT.rest?'rest':dt);return Object.assign({},t,{lo:undefined,hi:undefined,sick:true})}const r=kwRamp(k);if(r&&r.pct<=60&&dt!=='rest'&&DAYT.rest)return old.call(this,n,'rest');if(r&&r.pct<=80&&dt==='training'&&DAYT.light)return old.call(this,n,'light')}catch(e){}return old.apply(this,arguments)}})(nutTarget);
+viewFood=(function(old){return function(){const h=old.apply(this,arguments);try{const k=iso(sel);if(!k111Sick(k))return h;const sk=(D()[k]||{}).sick||{};const t=(sk.types||[])[0];
+  return `<p class="kwsick"><b>No food targets while you're sick.</b> Nothing counts as over or under until you're back training.</p>`+h}catch(e){return h}}})(viewFood);
+// the Sunday review: what's proposed for next week
+function kwNext(mon){const nm=iso(addD(parse(mon),7));const rows=kwDays(nm).map(k=>{const p=planFor(parse(k));return {k,type:p&&!p.pre?p.type:null}});return {nm,rows}}
+function kwPropose(W){const N=kwNext(W.mon);const ch=[];const nme=kwName();
+  if(W.sick)return {kind:'sick',text:'You were sick this week, so no catching up. Next week starts easy and builds back, as planned.',ch};
+  // W8: Charge low 5 of the last 6 days
+  let low=0;for(let i=0;i<6;i++){const r=p8Ready(iso(addD(todayDate(),-i)));if(r!=null&&r<55)low++}
+  if(low>=5){N.rows.filter(r=>r.type==='T'||r.type==='X').forEach(r=>ch.push({date:r.k,type:'E',note:'Easier week: Koach, Sunday review'}));
+    if(ch.length)return {kind:'easy',text:`You've been going hard and it's starting to show: your Charge has been low ${low} of the last 6 days. I'd make next week easier: ${ch.map(c=>kwDay(c.date)).join(' and ')} become easy runs, before your body makes you take the break.`,ch}}
+  // W7: behind two weeks running (under 70%, not sick)
+  const P=kwWeek(iso(addD(parse(W.mon),-7)),iso(addD(parse(W.mon),-1)));const rate=X=>X.pl.length?X.dn.length/X.pl.length:1;
+  if(rate(W)<.7&&rate(P)<.7&&!P.sick){N.rows.filter(r=>r.type==='E').forEach(r=>ch.push({date:r.k,type:'R',note:'Fewer sessions so the key ones happen: Koach, Sunday review'}));
+    return {kind:'behind',text:`That's two weeks in a row now, so it's not a blip. What's getting in the way? I'd rather plan sessions you'll do than ones you won't${ch.length?`: I'd drop next week's easy run${ch.length>1?'s':''} (${ch.map(c=>kwDay(c.date)).join(', ')}) so the key sessions fit`:''}.`,ch}}
+  // W3/W4: missed 2 or more, a key one goes into next week once, never next to a hard day
+  const keyMiss=W.miss.filter(r=>kwHard(r.type)&&r.why!=='injured');
+  if(W.miss.length>=2&&keyMiss.length){const m=keyMiss.sort((a,b)=>(b.type==='X')-(a.type==='X'))[0];const R=N.rows;
+    let slot=R.findIndex((r,i)=>r.type==='R'&&!kwHard((R[i-1]||{}).type)&&!kwHard((R[i+1]||{}).type));if(slot<0)slot=R.findIndex(r=>r.type==='E');
+    const dropped=W.miss.filter(r=>r!==m).map(r=>KWNM[r.type]||'session');
+    if(slot>=0){ch.push({date:R[slot].k,type:m.type,note:`Moved from last ${kwDay(m.k)}: Koach, Sunday review`});
+      return {kind:'catch',text:`You missed ${kwDay(m.k)}'s ${KWNM[m.type]||'session'}, and that's one your plan leans on. I'd put it on ${kwDay(R[slot].k)}${R[slot].type==='E'?' in place of the easy run':''}. ${dropped.length?`The ${dropped.join(' and ')} ${dropped.length>1?'are':'is'} just dropped; no stacking.`:''}`,ch}}
+    return {kind:'full',text:`You missed ${kwDay(m.k)}'s ${KWNM[m.type]||'session'}, but next week has no free day next to an easy one, so I'm letting it go rather than stacking hard days.`,ch}}
+  if(W.miss.length===1){const m=W.miss[0];return {kind:'one',text:`${kwDay(m.k)} was ${KWWHY[m.why]||'missed'}${m.why==='work'||m.why==='family'||m.why==='life'?", that's life":''}. Nothing changes.`,ch}}
+  return {kind:'ok',text:'Next week as planned.',ch}}
+function kwAns(mon){try{return ((meta.koachwk||{}).weeks||{})[mon]||null}catch(e){return null}}
+async function kwSetAns(mon,ans,pr){const cur=Object.assign({},(meta.koachwk&&meta.koachwk.weeks)||{});cur[mon]={ans,at:new Date().toISOString(),text:pr&&pr.text||'',n:pr&&pr.ch?pr.ch.length:0};await persistMeta('koachwk',{weeks:cur})}
+function kwReviewMon(){const n=new Date();const t=iso(todayDate());const dow=n.getDay(),h=n.getHours();if(dow===0&&h>=17)return kwMon(t);if(dow===1&&h<12)return kwMon(iso(addD(todayDate(),-1)));return null}
+function kwSeen(mon){try{return localStorage.getItem('kwSeen')===mon}catch(e){return false}}
+function kwReviewHTML(mon){const end=iso(addD(parse(mon),6));const W=kwWeek(mon,end);const a=kwAns(mon);const pr=a&&a.text?{text:a.text,ch:new Array(a.n||0)}:kwPropose(W);/* once answered, the review shows what was agreed, not a fresh proposal */const nme=kwName();
+  const all=W.pl.length&&W.dn.length===W.pl.length;
+  const head=!W.pl.length?'A quiet week.':all?`${W.dn.length} from ${W.pl.length}${nme?', '+esc(nme):''}. Every session done.`:`${W.dn.length} of ${W.pl.length} done.`;
+  const miss=W.miss.map(r=>`<li><b>${kwDay(r.k)}'s ${esc(KWNM[r.type]||'session')}</b> ${r.why?esc(KWWHY[r.why]||r.why):'no reason logged'}</li>`).join('');
+  const q=pr.ch.length&&!a?`<div class="k118b"><button type="button" class="primary" data-kwans="yes">Yes, change next week</button><button type="button" class="k118g" data-kwans="no">Not this week</button></div>`:a&&pr.ch.length?`<p class="ds kwdone">${a.ans==='yes'?'Done: next week is updated.':'Next week stays as planned.'}</p>`:'';
+  return `<div class="kshead"><div><h2>Your week</h2><small class="ds">${fmtD(parse(mon),{day:'numeric',month:'short'})} to ${fmtD(parse(end),{day:'numeric',month:'short'})} · Koach, Sunday review</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
+    <p class="k118p"><b>${head}</b></p>${miss?`<ul class="kwmiss">${miss}</ul>`:''}<p class="k118p">${esc(pr.text)}</p>${q}`}
+function kwMissedToday(){const n=new Date();if(n.getHours()<19)return false;const k=iso(todayDate());const p=planFor(parse(k));if(!p||p.pre||p.type==='R')return false;if(kqTrainedOn(k)||k111Sick(k))return false;const d=D()[k]||{};if(d.life)return false;return true}
 })();
