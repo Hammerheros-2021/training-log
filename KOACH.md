@@ -181,3 +181,14 @@ Evan, Denise and Kieran have read it and are happy with how it reads. Agreed 19 
 Decided by Darren on 19 Dec: the week review is on Sunday; the plan doesn’t move mid-week, changes are noted and proposed on Sunday; deload every 4th week stands; return from sickness depends on how bad it was (Evan and Kieran agree); events of every kind, marked as a target or a regular one, with Koach working out the key sessions himself; food targets come off when sick, and Denise is happy with the food rules; a nutritionist is suggested only after one adjustment fails while the plan is being kept; Koach knows each person’s own job, not just farming.
 
 Next step: once Evan, Denise and Kieran have marked it up, the agreed rules go into the app as KOACH.md and each test situation becomes a check. The build starts with Loop 2, This week (the Sunday review, catch-up and back from sick), since that’s where the gap is now.
+
+## Build plan (kept here so it doesn't get lost)
+
+Agreed 19 Dec. Each stage: built with its tests from the table above, preview in light and dark, Darren says push.
+
+- [ ] **Stage A, the week loop (Loop 2).** Missed session noted, not moved (T9, P4). Back from sick by how bad (T2, W5) with food targets off while sick and back with the ramp (N10, N12). Sunday review with proposals you accept or turn down (W1 to W4, W7, W8, P4). Tests: rows 1, 5, 6, 7, 14 to 24, 39.
+- [ ] **Stage B, events (P12, G9, G10, T7, N3).** Add any event (match, Hyrox, 5K, 10K, marathon, CrossFit, hike, challenge), target or regular; Koach protects the right sessions and fuels by event type. Tests: 13, 33, 35, 36, 38.
+- [ ] **Stage C, the goal loop (Loop 4).** Weeks left vs work left, catch-up or "not enough time" with two options, taper, event day, after the event (G1 to G8). Tests: 29 to 34.
+- [ ] **Stage D, the block loop (Loop 3).** Block review by name and number, stalled areas, repeat or move on, deload, recurring niggles change the plan (B1 to B8). Tests: 10, 25 to 28.
+- [ ] **Stage E, personal voice everywhere (P11).** Every Koach line checked against the table's voice; your job's own words (P9). Tests: all rows.
+- [ ] **Stage F, food and the rest (N1 to N13, T4 to T8).** Nutritionist rule, injured fuelling, event-day targets. Tests: 2 to 4, 8 to 13, 37 to 43.
