@@ -746,10 +746,10 @@ Proposals for Darren:
 ## KOACH.md added 19 Dec (rulebook only, no app change)
 - Darren, Evan, Denise and Kieran agreed the Koach rulebook (four loops: Today, This week, This block, The goal; nutrition and recovery; 43 test situations). Now KOACH.md in the repo. Build order: Loop 2 (Sunday review, catch-up, back from sick by how bad, sick-day food) first, each with its tests, preview before push.
 
-## 125. Recovery timers have no Keel colour (Darren, 18 Dec night; built, NOT pushed)
+## 125. Recovery timers have no Keel colour (Darren, 18 Dec night; PUSHED 19 Dec)
 - Box breathing, Stretch, Ice bath, Body scan and the rest ran on a plain grey circle with a number. Now the same Keel gradient ring as the gym timers runs down each step round the circle (p153). Breathing orb still grows and shrinks inside it.
 
-## 126. Koach's week loop, KOACH.md stage A (built 19 Dec, p154, NOT pushed)
+## 126. Koach's week loop, KOACH.md stage A (PUSHED 19 Dec, p154; review window Sunday 5pm to Monday noon, Darren 19 Dec)
 - Missed session (T9, P4): from 7pm, if the day's session isn't done, Koach's headline says "No Hyrox class today. ›"; tapping it gives four reasons (Work, Family, Tired or sore, Didn't fancy it); then "Noted: work. Sunday's review sorts the week; nothing moves before then." Nothing in the plan moves mid-week.
 - Back from sick by how bad (T2, W5): one-day headache, back to normal next day, no cap. Cold, flu or stomach bug of 2 to 6 days: day 1 back 60% ("Welcome back... Don't chase what you missed"), days 2 to 3 80% ("Building back"), normal day 4. A week or more, or a fever: an easy week at 60%, then 80%, then normal. The session cap follows it.
 - Food while sick (N10, N12): no targets judged (nothing over or under), a note at the top of Food, and Koach's Food line gives the sickness food advice instead of "X g protein to go". Ramp days eat like a rest or light day.

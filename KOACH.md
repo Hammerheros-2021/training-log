@@ -186,7 +186,7 @@ Next step: once Evan, Denise and Kieran have marked it up, the agreed rules go i
 
 Agreed 19 Dec. Each stage: built with its tests from the table above, preview in light and dark, Darren says push.
 
-- [x] **Stage A, the week loop (Loop 2).** Built 19 Dec as fix 126 (see FIXES.md), awaiting push. Missed session noted, not moved (T9, P4). Back from sick by how bad (T2, W5) with food targets off while sick and back with the ramp (N10, N12). Sunday review with proposals you accept or turn down (W1 to W4, W7, W8, P4). Tests: rows 1, 5, 6, 7, 14 to 24, 39.
+- [x] **Stage A, the week loop (Loop 2).** Live 19 Dec as fix 126 (see FIXES.md). Missed session noted, not moved (T9, P4). Back from sick by how bad (T2, W5) with food targets off while sick and back with the ramp (N10, N12). Sunday review with proposals you accept or turn down (W1 to W4, W7, W8, P4). Tests: rows 1, 5, 6, 7, 14 to 24, 39.
 - [ ] **Stage B, events (P12, G9, G10, T7, N3).** Add any event (match, Hyrox, 5K, 10K, marathon, CrossFit, hike, challenge), target or regular; Koach protects the right sessions and fuels by event type. Tests: 13, 33, 35, 36, 38.
 - [ ] **Stage C, the goal loop (Loop 4).** Weeks left vs work left, catch-up or "not enough time" with two options, taper, event day, after the event (G1 to G8). Tests: 29 to 34.
 - [ ] **Stage D, the block loop (Loop 3).** Block review by name and number, stalled areas, repeat or move on, deload, recurring niggles change the plan (B1 to B8). Tests: 10, 25 to 28.
