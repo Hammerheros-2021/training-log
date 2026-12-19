@@ -742,3 +742,6 @@ Proposals for Darren:
 13. Your goals: "Week 10 of 16 · to 31 Jan" kept together; Send feedback's arrow at the right edge.
 14. Keel Staff player page: load "2,181", usual "2,271".
 - Checks 18 Dec: all pass except the known Batch 67 one. Screen check 17 left, all there before: the date pill and Food "Today" cut off at 280 px large text, Food "low" under its i, Body map "Custom" off the edge. Tap walk 0. Dates 0.
+
+## KOACH.md added 19 Dec (rulebook only, no app change)
+- Darren, Evan, Denise and Kieran agreed the Koach rulebook (four loops: Today, This week, This block, The goal; nutrition and recovery; 43 test situations). Now KOACH.md in the repo. Build order: Loop 2 (Sunday review, catch-up, back from sick by how bad, sick-day food) first, each with its tests, preview before push.
