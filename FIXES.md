@@ -768,3 +768,7 @@ Causes found:
 - "N days since you trained, so build into it" is tacked onto the sick line, so it says rest and build in the one breath.
 - The 60% ramp only caps Charge and food targets. The session on Plan is still the full one, so "easy week" isn't reflected in what he's asked to do.
 To do: one Koach voice on Today and Plan (same headline and body from the week loop); sick line respects "better"; on ramp days the session card and player show the easy version (sets and time scaled to the ramp %, labelled "Easy week, about 60%"); add checks that Today and Plan never contradict.
+
+## 128 (built 21 Dec, previewed, not pushed): Body map uses the real anatomy render
+Progress › Body map draws the Z-Anatomy render with Darren's GPT head (front and back, p3/img/bodymap/front|back.webp) and a group map (front|back_g.png, red = BM_M group). Only neglected (pink) and light (amber) muscles are tinted, soft fill plus crisp outline; covered stays grey; the tapped muscle is outlined Keel blue. Tapping the figure opens the muscle (nearest muscle within a few pixels). BM2_C neglected/light now pink/amber to match. Check: tools/qa/bodymap3.py. Assets rebuilt by tools/bodymap/build_assets.py. Credit line needed for Z-Anatomy (CC BY-SA 4.0) before launch.
+Still old drawing: mobility session body (kqMobBody) and niggle picker (p3BpFig).

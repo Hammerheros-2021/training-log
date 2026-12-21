@@ -11702,4 +11702,32 @@ p3PlanWorkout=(function(old){return function(k){return k127Ease(old.apply(this,a
 function k127Min(k){try{const pl=planFor(parse(k));const m=p3PlanMin(pl);const r=kwRamp(k);return m&&r&&r.pct<100?Math.max(15,Math.round(m*r.pct/100/5)*5):null}catch(e){return null}}
 kqDayCard=(function(old){return function(m){const art=old.apply(this,arguments);try{const k=iso(sel);if(!art||kqTrainedOn(k)||k111Sick(k))return art;const r=kwRamp(k);if(!r||r.pct>=100)return art;
   const ln=art.querySelector('.kqAln');if(ln&&!ln.dataset.k127){ln.dataset.k127='1';const mn=k127Min(k);ln.innerHTML=ln.innerHTML.replace(/about\s*\d+\s*(min|')/i,mn?`about ${mn} min`:'$&');ln.insertAdjacentHTML('afterbegin',`<span class="k127tag">Easy version, about ${r.pct}%</span>`)}}catch(e){}return art}})(kqDayCard);
+
+// ================= fix 128: the body map uses the real anatomy render =================
+// Base figure (front/back) plus a group map: red channel = muscle group in BM_M order. Only what needs work is tinted.
+const BM3_KEYS=BM_M.map(m=>m[0]);const BM3_IMG={};let BM3_ST=null;
+const BM3_COL={neg:[255,79,180],light:[242,184,75]};
+function bm3Load(v){if(BM3_IMG[v])return BM3_IMG[v];const o={ready:false,cbs:[]};BM3_IMG[v]=o;let n=0;const done=()=>{if(++n<2)return;try{const c=document.createElement('canvas');c.width=o.g.naturalWidth;c.height=o.g.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(o.g,0,0);o.gd=x.getImageData(0,0,c.width,c.height).data;o.w=c.width;o.h=c.height;o.ready=true;o.cbs.splice(0).forEach(f=>f())}catch(e){}};
+  o.b=new Image();o.b.onload=done;o.b.src=`/p3/img/bodymap/${v}.webp?v=1`;o.g=new Image();o.g.onload=done;o.g.src=`/p3/img/bodymap/${v}_g.png?v=1`;return o}
+function bm3Paint(cv){try{const v=cv.dataset.bm3;const o=bm3Load(v);if(!o.ready){o.cbs.push(()=>bm3Paint(cv));return}const st=BM3_ST||{};
+  cv.width=o.w;cv.height=o.h;const x=cv.getContext('2d');x.clearRect(0,0,o.w,o.h);x.drawImage(o.b,0,0);const im=x.getImageData(0,0,o.w,o.h);const d=im.data,g=o.gd,W=o.w;
+  const tone={};BM3_KEYS.forEach((k,i)=>{const s=st.col&&st.col[k];if(s==='neg'||s==='light')tone[i+1]=s});
+  const selI=st.sel?BM3_KEYS.indexOf(st.sel)+1:0;const dimSet=st.dim?new Set(st.dim.map(k=>BM3_KEYS.indexOf(k)+1)):null;
+  for(let p=0,i=0;p<d.length;p+=4,i++){const gi=g[p];if(!gi||d[p+3]<8)continue;const t=tone[gi];const isSel=gi===selI;const inDim=dimSet&&dimSet.has(gi);
+    const edge=(g[p+4]!==gi)||(g[p-4]!==gi)||(g[p+W*4]!==gi)||(g[p-W*4]!==gi);
+    if(dimSet&&!inDim){d[p]*=.55;d[p+1]*=.55;d[p+2]*=.55;continue}
+    let c=t?BM3_COL[t]:null;if(isSel&&!c)c=[124,136,255];
+    if(!c)continue;
+    if(edge){d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];continue}
+    const l=(d[p]*.3+d[p+1]*.59+d[p+2]*.11)/255;const a=t==='neg'?.42:t==='light'?.26:.3;const f=.30+1.1*l;
+    d[p]=d[p]*(1-a)+Math.min(255,c[0]*f)*a;d[p+1]=d[p+1]*(1-a)+Math.min(255,c[1]*f)*a;d[p+2]=d[p+2]*(1-a)+Math.min(255,c[2]*f)*a}
+  x.putImageData(im,0,0)}catch(e){}}
+function bm3Hit(cv,ev){try{const o=BM3_IMG[cv.dataset.bm3];if(!o||!o.ready)return null;const r=cv.getBoundingClientRect();const px=Math.floor((ev.clientX-r.left)/r.width*o.w),py=Math.floor((ev.clientY-r.top)/r.height*o.h);
+  // nearest muscle within a few pixels, so a finger doesn't have to be exact
+  for(let rad=0;rad<=12;rad+=3)for(let dy=-rad;dy<=rad;dy+=3)for(let dx=-rad;dx<=rad;dx+=3){const X=px+dx,Y=py+dy;if(X<0||Y<0||X>=o.w||Y>=o.h)continue;const gi=o.gd[(Y*o.w+X)*4];if(gi)return BM3_KEYS[gi-1]}return null}catch(e){return null}}
+document.addEventListener('pointerdown',e=>{const cv=e.target.closest&&e.target.closest('canvas[data-bm3]');if(!cv)return;const k=bm3Hit(cv,e);if(k)cv.dataset.bmm=k;else delete cv.dataset.bmm},true);
+bm2Fig=function(parts,col,lbl,dim){const st={};Object.keys(col).forEach(k=>{st[k]=col[k]===BM2_C.neg?'neg':col[k]===BM2_C.light?'light':'ok'});BM3_ST={col:st,sel:bmS.sel,dim};const v=lbl==='Back'?'back':'front';
+  return `<figure class="bm2fig bm3fig"><canvas data-bm3="${v}" role="img" aria-label="${lbl} of the body. Tap a muscle."></canvas><figcaption>${lbl}</figcaption></figure>`};
+viewBody=(function(old){return function(){const h=old.apply(this,arguments);setTimeout(()=>document.querySelectorAll('canvas[data-bm3]').forEach(bm3Paint),0);return h}})(viewBody);
+BM2_C.neg='#FF4FB4';BM2_C.light='#F2B84B';
 })();
