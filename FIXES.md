@@ -760,3 +760,11 @@ Proposals for Darren:
 - Now: log food or a drink, wait for it to save, then open it again to change the time. Two meals logged at 6pm both land as dinner, though one was lunch and one a snack, so each needs log, wait, adjust, repeat.
 - Wanted: the time (and so the meal) is a simple pick in the log sheet itself, before saving, on every way of logging (photo, voice, type, favourites, drinks). Each item in one go can have its own time. Same time picker everywhere (DESIGN.md: same pickers and time bar app-wide).
 - Favourites come first: that's how Darren logs most of the time (breakfast this morning), not voice. The time pick has to be right there on the favourites list, one tap, and each favourite should start at its usual meal and time (porridge at breakfast) so most of the time there's nothing to change. Voice catching "at lunch" is a bonus, not the main way. Typing, a photo, or voice with no time said: the same one-tap time pick shows before it saves, set to now and the meal that fits the clock. Nothing saves without a time you've seen.
+
+## 127 (open, 21 Dec): Today and Plan disagree after being sick
+Darren's screenshots 21 Dec, 19:31. Today: "Easy week first. 7 days off... about 60%, pick the plan back up next Monday." Plan, same minute: "Look after yourself today. You're not well, so rest from training..." plus "7 days since you trained, so build into it", with the full Week 6 Build session (60 min, 8 exercises) and Start.
+Causes found:
+- The old P1 sick verdict in rVerdict (app.js ~2963) checks d.sick.types but ignores sick.better, so it still says "rest" after the check-in says he's better. Fix 126 only wired the week loop into Today's headline; Plan still used the old line.
+- "N days since you trained, so build into it" is tacked onto the sick line, so it says rest and build in the one breath.
+- The 60% ramp only caps Charge and food targets. The session on Plan is still the full one, so "easy week" isn't reflected in what he's asked to do.
+To do: one Koach voice on Today and Plan (same headline and body from the week loop); sick line respects "better"; on ramp days the session card and player show the easy version (sets and time scaled to the ramp %, labelled "Easy week, about 60%"); add checks that Today and Plan never contradict.
