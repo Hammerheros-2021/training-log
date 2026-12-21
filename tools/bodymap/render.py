@@ -1,63 +1,81 @@
-import cv2,numpy as np
-from regions import masks
-ST={'delts':'ok','chest':'ok','arms':'ok','forearm':'ok','abs':'light','obliques':'light','hipflex':'neg','quads':'ok','adductors':'light','shins':'light','calves':'light'}
-def hexc(h):h=h.lstrip('#');return np.array([int(h[4:6],16),int(h[2:4],16),int(h[0:2],16)],np.float32)/255  # BGR
-TREAT={
- 'heat': {'ok':('#2FE0A0',.80),'light':('#F2B84B',.75),'neg':('#FF3DAE',.95),'glow':True},
- 'keel': {'ok':('#5B6CFF',.85),'light':('#8E99FF',.45),'neg':('#FF3DAE',.95),'glow':True},
- 'gap':  {'ok':None,'light':('#F2B84B',.55),'neg':('#FF3DAE',.95),'glow':True},
-}
-CROP=(150,20,874,1490)  # x0,y0,x1,y1
-def render(sex,treat,mode):
-    im=cv2.imread(f'{sex}_front.png').astype(np.float32)/255
-    sil=cv2.imread(f'{sex}_front_sil.png',0)
-    ms=masks(sil)
-    g=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY)
-    # contrast-stretch body luminance for tinting
-    lum=np.clip((g-.25)/.5,0,1)[...,None]
-    out=im.copy()
-    # cool the base a touch
-    T=TREAT[treat]
-    glow=np.zeros_like(im)
-    for k,m in ms.items():
-        spec=T[ST[k]]
-        if not spec: continue
-        col=hexc(spec[0]);a=spec[1]
-        mf=cv2.GaussianBlur(m.astype(np.float32)/255,(0,0),2.2)[...,None]*(sil[...,None]/255)
-        dt=cv2.distanceTransform((m>0).astype(np.uint8),cv2.DIST_L2,5)
-        dt=dt/(dt.max()+1e-6); dt=cv2.GaussianBlur(dt,(0,0),4)[...,None]
-        hi=col*0.55+0.45  # lighter core of the same colour
-        cc=col*(1-dt*0.55)+hi*(dt*0.55)
-        tint=cc*(0.22+1.0*lum)+(lum**3)*0.22
-        tint=np.clip(tint,0,1)
-        out=out*(1-mf*a)+tint*(mf*a)
-        if ST[k]=='neg' and T['glow']:
-            gm=cv2.GaussianBlur(m.astype(np.float32)/255,(0,0),18)[...,None]
-            glow+=gm*col*.9
-    sf=cv2.GaussianBlur(sil.astype(np.float32)/255,(0,0),1.2)[...,None]
-    h,w=sil.shape
-    if mode=='dark':
-        bg=np.zeros_like(im);yy,xx=np.mgrid[0:h,0:w]
-        r=np.sqrt(((xx-512)/700)**2+((yy-620)/900)**2)
-        base=np.array([0.10,0.075,0.055]) ; edge=np.array([0.035,0.025,0.02])
-        t=np.clip(r,0,1)[...,None];bg=base*(1-t)+edge*t
-        # rim light around body
-        rim=cv2.GaussianBlur(sil.astype(np.float32)/255,(0,0),6)[...,None]
-        bg=bg+rim*np.array([1.0,.85,.55])*0.10
-    else:
-        yy,xx=np.mgrid[0:h,0:w];r=np.sqrt(((xx-512)/700)**2+((yy-620)/900)**2)
-        t=np.clip(r,0,1)[...,None];bg=np.array([0.97,0.965,0.955])*(1-t)+np.array([0.90,0.89,0.88])*t
-        sh=cv2.GaussianBlur(sil.astype(np.float32)/255,(0,0),14)[...,None]
-        sh=np.roll(sh,(10,8),(0,1));bg=bg*(1-sh*0.18)
-        # lift the figure a little on light
-        out=np.clip(out*1.08+0.03,0,1)
-    comp=bg*(1-sf)+out*sf
-    comp=1-(1-comp)*(1-np.clip(glow*(0.9 if mode=='dark' else 0.5),0,1))  # screen
-    x0,y0,x1,y1=CROP
-    comp=comp[y0:y1,x0:x1]
-    comp=cv2.resize(comp,(int((x1-x0)*0.6),int((y1-y0)*0.6)),interpolation=cv2.INTER_AREA)
-    cv2.imwrite(f'out/{sex}_{treat}_{mode}.jpg',(comp*255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,86])
-import os;os.makedirs('out',exist_ok=True)
-for s in ['male','female']:
-    for t in TREAT:
-        for m in ['dark','light']: render(s,t,m)
+import bpy,sys,json,math,mathutils
+args=sys.argv[sys.argv.index('--')+1:]
+blend,out,res,samples=args[0],args[1],int(args[2]),int(args[3])
+bpy.context.preferences.filepaths.use_scripts_auto_execute=False
+bpy.ops.wm.open_mainfile(filepath=blend, load_ui=False, use_scripts=False)
+SKIP=('fascia','bursa','sheath','retinaculum','aponeurosis','septum','.j','.g','.t','ligament','tendinous arch','synovial')
+def want(o):
+    n=o.name.lower()
+    return o.type=='MESH' and not any(s in n for s in SKIP)
+mus=[o for o in bpy.data.collections['4: Muscular system'].all_objects if want(o)]
+bones=[o for o in bpy.data.collections['1: Skeletal system'].all_objects if want(o)]
+sc=bpy.data.scenes.new('Keel');bpy.context.window.scene=sc
+col=bpy.data.collections.new('K');sc.collection.children.link(col)
+mat=bpy.data.materials.new('KMus');mat.use_nodes=True
+nt=mat.node_tree;b=nt.nodes['Principled BSDF']
+b.inputs['Base Color'].default_value=(0.42,0.46,0.52,1);b.inputs['Roughness'].default_value=0.48
+b.inputs['Subsurface Weight'].default_value=0.15;b.inputs['Subsurface Radius'].default_value=(0.02,0.02,0.02)
+# fine bump for fibre feel
+tex=nt.nodes.new('ShaderNodeTexNoise');tex.inputs['Scale'].default_value=900;tex.inputs['Detail'].default_value=2
+bump=nt.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=0.12
+nt.links.new(tex.outputs['Fac'],bump.inputs['Height']);nt.links.new(bump.outputs['Normal'],b.inputs['Normal'])
+matb=mat.copy();matb.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(0.36,0.38,0.42,1)
+idx={};i=1
+mn=mathutils.Vector((1e9,)*3);mx=mathutils.Vector((-1e9,)*3)
+for o in mus+bones:
+    col.objects.link(o);o.hide_render=False;o.hide_viewport=False;o.hide_set(False) if False else None
+    o.data.materials.clear();o.data.materials.append(mat if o in mus else matb)
+    o.pass_index=i;idx[i]=o.name;i+=1
+    for v in o.bound_box:
+        w=o.matrix_world@mathutils.Vector(v)
+        mn=mathutils.Vector(map(min,mn,w));mx=mathutils.Vector(map(max,mx,w))
+print('BOUNDS',tuple(mn),tuple(mx),len(mus),len(bones))
+cx,cz=(mn.x+mx.x)/2,(mn.z+mx.z)/2;H=(mx.z-mn.z)*1.04
+r=sc.render;r.dither_intensity=0;r.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=samples;sc.cycles.use_denoising=True
+r.resolution_x=res;r.resolution_y=res*2;r.film_transparent=True
+sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'
+vl=sc.view_layers[0];vl.use_pass_object_index=True
+w=bpy.data.worlds.new('W');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs['Strength'].default_value=0.05
+def light(name,loc,energy,size,color=(1,1,1)):
+    L=bpy.data.lights.new(name,'AREA');L.energy=energy;L.size=size;L.color=color
+    ob=bpy.data.objects.new(name,L);sc.collection.objects.link(ob);ob.location=loc
+    d=mathutils.Vector((cx,0,cz))-ob.location;ob.rotation_euler=d.to_track_quat('-Z','Y').to_euler();return ob
+def cam(name,y):
+    C=bpy.data.cameras.new(name);C.type='ORTHO';C.ortho_scale=H
+    ob=bpy.data.objects.new(name,C);sc.collection.objects.link(ob);ob.location=(cx,y,cz)
+    ob.rotation_euler=(math.radians(90),0,0 if y<0 else math.radians(180));return ob
+# compositor: save index pass
+sc.use_nodes=True
+views={'front':-4,'back':4}
+for v,y in views.items():
+    for o in list(sc.collection.objects):
+        if o.type in('LIGHT','CAMERA'):bpy.data.objects.remove(o)
+    s=1 if y<0 else -1
+    light('key',(cx+1.6*s*-1,y*0.9,cz+1.4),110,2.0)
+    light('fill',(cx-1.8*s*-1,y*0.8,cz+0.2),22,3.0,(0.85,0.9,1))
+    light('rimL',(cx-1.2,-y*0.7,cz+0.8),160,1.2,(0.8,0.9,1))
+    light('rimR',(cx+1.2,-y*0.7,cz+0.8),160,1.2,(0.8,0.9,1))
+    sc.camera=cam('cam',y)
+    tree=sc.compositing_node_group if hasattr(sc,'compositing_node_group') else None
+    r.filepath=f'{out}/{v}_beauty.png';r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA'
+    bpy.ops.render.render(write_still=True)
+    # index render: flat emission colour per object, no filtering
+    saved={o.name:list(o.data.materials) for o in mus+bones}
+    for o in mus+bones:
+        m=bpy.data.materials.get('ID%d'%o.pass_index)
+        if not m:
+            m=bpy.data.materials.new('ID%d'%o.pass_index);m.use_nodes=True;n=m.node_tree
+            for x in list(n.nodes):n.nodes.remove(x)
+            e=n.nodes.new('ShaderNodeEmission');k=o.pass_index;lin=lambda c: c/12.92 if c<=0.04045 else ((c+0.055)/1.055)**2.4
+            e.inputs['Color'].default_value=(lin((k%256)/255),lin((k//256)/255),0,1)
+            ou=n.nodes.new('ShaderNodeOutputMaterial');n.links.new(e.outputs[0],ou.inputs[0])
+        o.data.materials.clear();o.data.materials.append(m)
+    vt=sc.view_settings.view_transform;sc.view_settings.view_transform='Standard';sc.view_settings.look='None'
+    smp=sc.cycles.samples;sc.cycles.samples=1;sc.cycles.use_denoising=False;sc.cycles.filter_width=0.01
+    for L in [o for o in sc.collection.objects if o.type=='LIGHT']:L.hide_render=True
+    r.filepath=f'{out}/{v}_index.png';bpy.ops.render.render(write_still=True)
+    for o in mus+bones:
+        o.data.materials.clear();[o.data.materials.append(m) for m in saved[o.name]]
+    sc.view_settings.view_transform=vt;sc.view_settings.look='AgX - Medium High Contrast';sc.cycles.samples=smp;sc.cycles.use_denoising=True;sc.cycles.filter_width=1.5
+    # index pass from render result via viewer is awkward; re-render index with emission trick below
+json.dump(idx,open(f'{out}/index.json','w'))
