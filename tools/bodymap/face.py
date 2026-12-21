@@ -14,11 +14,13 @@ w=[(S[y]>0).sum() for y in range(gtop,gtop+260)]
 yw=gtop+int(np.argmax(w[:140]));gchin=yw+int(np.argmin(w[yw-gtop:yw-gtop+120]))-12
 sc=(hy1-hy0)/(gchin-gtop)
 gx=int(np.mean(np.where(S[gtop+40]>0)[0]))
-x0,x1,y0,y1=gx-130,gx+130,gtop-10,gchin+70
+if len(sys.argv)>3: gtop,gchin,gx=map(int,sys.argv[3:6]);sc=(hy1-hy0)/(gchin-gtop)
+HH=gchin-gtop
+x0,x1,y0,y1=max(0,int(gx-HH*0.9)),int(gx+HH*0.9),max(0,gtop-10),int(gchin+HH*0.45)
 crop=G[y0:y1,x0:x1];sil=S[y0:y1,x0:x1]
 crop=cv2.resize(crop,None,fx=sc,fy=sc,interpolation=cv2.INTER_AREA);sil=cv2.resize(sil,None,fx=sc,fy=sc,interpolation=cv2.INTER_AREA)
 h,w_=sil.shape;yy=np.arange(h)[:,None]/sc+y0
-fade=np.clip((gchin+45-yy)/30,0,1)           # fade out down the neck
+fade=np.clip((gchin+HH*0.20-yy)/(HH*0.12),0,1)           # fade out down the neck
 a=np.clip(sil*fade,0,1);a=cv2.GaussianBlur(a,(0,0),1.0)[...,None]
 # colour match to the render's body grey (neck/shoulder area)
 ref=B[hy1:hy1+120,hx0-40:hx1+40];rm=ref[...,3]>.9;R=ref[...,:3][rm]
