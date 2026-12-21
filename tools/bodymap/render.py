@@ -10,7 +10,8 @@ def want(o):
 def cz_(o):
     zs=[(o.matrix_world@mathutils.Vector(v)).z for v in o.bound_box];return (min(zs)+max(zs))/2,min(zs)
 HEADZ=1.555
-mus=[o for o in bpy.data.collections['4: Muscular system'].all_objects if want(o) and cz_(o)[0]<1.525]
+JAW=('digastric','mylohyoid','geniohyoid','stylohyoid','masseter','buccinator','depressor','mentalis','risorius','zygomatic','orbicularis','levator labii')
+mus=[o for o in bpy.data.collections['4: Muscular system'].all_objects if want(o) and cz_(o)[0]<1.525 and not any(j in o.name.lower() for j in JAW)]
 bones=[o for o in bpy.data.collections['1: Skeletal system'].all_objects if want(o) and cz_(o)[0]<1.50]
 # smooth skin head from the atlas's skin-region surfaces, instead of skull and face muscles
 # smooth mannequin head sized to the skull
@@ -20,18 +21,35 @@ for o in sk:
     for v in o.bound_box:
         w_=o.matrix_world@mathutils.Vector(v);hm=mathutils.Vector(map(min,hm,w_));hx=mathutils.Vector(map(max,hx,w_))
 import bmesh
-me=bpy.data.meshes.new('Head');bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=64,v_segments=48,radius=1.0)
+me=bpy.data.meshes.new('Head');bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=160,v_segments=120,radius=1.0)
+import math as M
+def G(x,z,cx,cz,sx,sz):return M.exp(-((x-cx)**2/(2*sx*sx)+(z-cz)**2/(2*sz*sz)))
 for v in bm.verts:
     x,y,z=v.co
-    t=max(0.0,-z)            # lower half tapers to a jaw
+    f=max(0.0,min(1.0,(-y-0.15)/0.45))           # front of the face
+    d=0.0
+    d+=f*0.22*G(x,z,0,-0.12,0.075,0.16)          # nose ridge
+    d+=f*0.10*G(x,z,0,-0.30,0.11,0.06)           # nose tip and wings
+    d+=f*0.07*(G(x,z,-0.32,0.14,0.2,0.05)+G(x,z,0.32,0.14,0.2,0.05))   # brow
+    d-=f*0.07*(G(x,z,-0.32,0.0,0.12,0.07)+G(x,z,0.32,0.0,0.12,0.07))    # soft eye hollows
+    d+=f*0.04*(G(x,z,-0.5,-0.18,0.12,0.1)+G(x,z,0.5,-0.18,0.12,0.1))    # cheekbones
+    d+=f*0.045*G(x,z,0,-0.47,0.17,0.04)          # upper lip
+    d+=f*0.04*G(x,z,0,-0.56,0.15,0.035)          # lower lip
+    d-=f*0.02*G(x,z,0,-0.515,0.16,0.012)         # mouth line
+    d+=f*0.07*G(x,z,0,-0.74,0.14,0.08)           # chin
+    side=max(0.0,abs(x)-0.9)/0.1
+    d+=0.05*min(1,side)*G(abs(x),z,1.0,-0.04,0.06,0.15)*(1 if -0.2<y<0.35 else 0.3)  # ears
+    co=mathutils.Vector((x,y,z));co=co*(1+d)
+    x,y,z=co
+    t=max(0.0,-z)
     k=1-0.30*t**1.4
-    yk=1-0.22*t
+    yk=1-0.18*t
     v.co=mathutils.Vector((x*k,y*yk,z))
 bm.to_mesh(me);bm.free()
 for p in me.polygons:p.use_smooth=True
 head=bpy.data.objects.new('Head',me)
 c=(hm+hx)/2;sz=hx-hm
-head.location=(0,c.y+0.012,1.592);head.scale=(0.071,0.094,0.112)
+head.location=(0,c.y+0.012,1.592);head.scale=(0.073,0.094,0.106)
 print('HEAD',tuple(c),tuple(sz))
 bones=bones+[head]
 sc=bpy.data.scenes.new('Keel');bpy.context.window.scene=sc

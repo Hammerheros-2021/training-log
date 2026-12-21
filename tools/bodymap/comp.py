@@ -11,10 +11,15 @@ def comp(view,mode,groups):
     b=cv2.imread(D+f'{view}_beauty.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/255;I=cv2.imread(D+f'{view}_index.png',cv2.IMREAD_UNCHANGED);ids=I[...,2].astype(int)+I[...,1].astype(int)*256;ids[I[...,3]<128]=0
     # fill small holes (e.g. neck notch) so background never shows through the body
     a8=(b[...,3]*255).astype(np.uint8);closed=cv2.morphologyEx(a8,cv2.MORPH_CLOSE,np.ones((15,15),np.uint8))
+    closed2=cv2.morphologyEx(a8,cv2.MORPH_CLOSE,np.ones((31,31),np.uint8));closed2[int(a8.shape[0]*.24):]=0;closed=np.maximum(closed,closed2)
     hole=((closed>128)&(a8<128)).astype(np.uint8)
     if hole.any():
         c8=(b[...,:3]*255).astype(np.uint8);c8=cv2.inpaint(c8,cv2.dilate(hole,np.ones((3,3),np.uint8)),7,cv2.INPAINT_TELEA)
         b[...,:3]=c8/255.;b[...,3]=np.maximum(b[...,3],closed/255.)
+    # dark gaps in the neck and under the chin (inside of the model showing): paint over with surrounding grey
+    lum0=cv2.cvtColor(b[...,:3].astype(np.float32),cv2.COLOR_BGR2GRAY);dk=((lum0<0.22)&(b[...,3]>0.5)).astype(np.uint8);dk[int(b.shape[0]*.24):]=0
+    if dk.any():
+        c8=(np.clip(b[...,:3],0,1)*255).astype(np.uint8);b[...,:3]=cv2.inpaint(c8,cv2.dilate(dk,np.ones((5,5),np.uint8)),9,cv2.INPAINT_TELEA)/255.
     ys0,xs0=np.where(b[...,3]>.05);x0=max(0,xs0.min()-14);x1=min(b.shape[1],xs0.max()+14);y0=max(0,ys0.min()-10);y1=min(b.shape[0],ys0.max()+10)
     b=b[y0:y1,x0:x1];ids=ids[y0:y1,x0:x1]
     rgb=b[...,:3];al=b[...,3:4];h,w=ids.shape

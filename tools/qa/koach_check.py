@@ -46,6 +46,26 @@ with browser() as b:
     a.ev("(()=>{const t=todayDate();for(let i=1;i<=9;i++)kwT.sick(iso(addD(t,-i)),['Cold or flu'],'moderate');kwT.ci(iso(t));return 1})()")
     h=a.ev(HEAD);ok('Easy week first' in h[0] and a.ev("(()=>p2Cap(D()[iso(todayDate())]))()")==60,f'row 20: 9 days sick, an easy week first ({h[0]})')
     a.close()
+    # fix 127: back from a week sick, today checked in as better (sick types carried over) -> Today and Plan say the same, the session is the easy version
+    d0=a.ev("(()=>{for(let i=0;i<21;i++){const x=addD(todayDate(),i);const p=planFor(x);if(p&&p.type==='S'&&!p.pre)return iso(x)}return null})()") if False else None
+    a=page(b,at(sun,8))
+    sday=a.ev("(()=>{for(let i=1;i<28;i++){const x=addD(todayDate(),i);const p=planFor(x);if(p&&p.type==='S'&&!p.pre)return iso(x)}return null})()")
+    a.close()
+    if sday:
+        sd=datetime.date.fromisoformat(sday)
+        a=page(b,at(sd,19,31))
+        a.ev("(()=>{const t=todayDate();for(let i=1;i<=7;i++)kwT.sick(iso(addD(t,-i)),['Cold or flu'],'moderate');const k=iso(t);kwT.ci(k);days[k].sick={types:['Cold or flu'],sev:'moderate',better:true,since:iso(addD(t,-7))};delete L()[k];days[k].extras=[];return kqTrainedOn(k)})()")
+        h=a.ev(HEAD);r=a.ev("(()=>{const x=kqDayRead(iso(todayDate()));return [x.head,x.body]})()")
+        ok(h[0]==r[0],f'fix 127: Today and Plan headline match ({h[0]} / {r[0]})')
+        ok('rest from training' not in r[1] and 'build into it' not in r[1],f'fix 127: Plan doesn\'t say rest after "better" ({r[1][:80]})')
+        w=a.ev("(()=>{const w=p3PlanWorkout(iso(todayDate()));const D0=w.programme.plan.weeks[0].days[0];return [w.k127||0,D0.min||0]})()")
+        ok(w[0]==60 and 0<w[1]<60,f'fix 127: the session is the easy version ({w[0]}%, {w[1]} min)')
+        goto(a,'#training','');a.wait(600)
+        tag=a.js("(document.querySelector('.k127tag')||{}).textContent||''")
+        ok('Easy version' in tag,f'fix 127: Plan card says easy version ({tag})')
+        ok(not a.errors,'fix 127: no page errors '+str(a.errors[:2]))
+        a.close()
+    else: ok(False,'fix 127: no strength day found in the sample plan')
     # row 6 / 39: stomach bug today -> food targets off, nothing judged, plain-food advice on Food
     a=page(b,at(sun,12))
     a.ev("(()=>{const k=iso(todayDate());kwT.sick(k,['Stomach or nausea'],'bad');return 1})()")
