@@ -49,6 +49,6 @@ al=np.maximum(bf[...,3],bb[...,3]);ys,xs=np.where(al>.05)
 y0,y1,x0,x1=max(0,ys.min()-6),ys.max()+6,max(0,xs.min()-6),xs.max()+6
 for v,b,g in (('front',bf,gf),('back',bb,gb)):
     b=b[y0:y1,x0:x1];g=g[y0:y1,x0:x1]
-    cv2.imwrite(OUT+f'{v}.webp',(np.clip(b,0,1)*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88])
+    cv2.imwrite(OUT+f'{v}.webp',(np.clip(b,0,1)*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
     cv2.imwrite(OUT+f'{v}_g.png',np.dstack([np.zeros_like(g),np.zeros_like(g),g]))  # BGR: red = group
     present=sorted(set(np.unique(g))-{0});print(v,b.shape,[KEYS[i-1] for i in present])

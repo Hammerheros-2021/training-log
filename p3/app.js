@@ -11708,7 +11708,7 @@ kqDayCard=(function(old){return function(m){const art=old.apply(this,arguments);
 const BM3_KEYS=BM_M.map(m=>m[0]);const BM3_IMG={};let BM3_ST=null;
 const BM3_COL={neg:[255,79,180],light:[242,184,75]};
 function bm3Load(v){if(BM3_IMG[v])return BM3_IMG[v];const o={ready:false,cbs:[]};BM3_IMG[v]=o;let n=0;const done=()=>{if(++n<2)return;try{const c=document.createElement('canvas');c.width=o.g.naturalWidth;c.height=o.g.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(o.g,0,0);o.gd=x.getImageData(0,0,c.width,c.height).data;o.w=c.width;o.h=c.height;o.ready=true;o.cbs.splice(0).forEach(f=>f())}catch(e){}};
-  o.b=new Image();o.b.onload=done;o.b.src=`/p3/img/bodymap/${v}.webp?v=1`;o.g=new Image();o.g.onload=done;o.g.src=`/p3/img/bodymap/${v}_g.png?v=1`;return o}
+  o.b=new Image();o.b.onload=done;o.b.src=`/p3/img/bodymap/${v}.webp?v=2`;o.g=new Image();o.g.onload=done;o.g.src=`/p3/img/bodymap/${v}_g.png?v=2`;return o}
 function bm3Paint(cv){try{const v=cv.dataset.bm3;const o=bm3Load(v);if(!o.ready){o.cbs.push(()=>bm3Paint(cv));return}const st=BM3_ST||{};
   cv.width=o.w;cv.height=o.h;const x=cv.getContext('2d');x.clearRect(0,0,o.w,o.h);x.drawImage(o.b,0,0);const im=x.getImageData(0,0,o.w,o.h);const d=im.data,g=o.gd,W=o.w;
   const tone={};BM3_KEYS.forEach((k,i)=>{const s=st.col&&st.col[k];if(s==='neg'||s==='light')tone[i+1]=s});
