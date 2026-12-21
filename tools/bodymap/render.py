@@ -7,8 +7,33 @@ SKIP=('fascia','bursa','sheath','retinaculum','aponeurosis','septum','.j','.g','
 def want(o):
     n=o.name.lower()
     return o.type=='MESH' and not any(s in n for s in SKIP)
-mus=[o for o in bpy.data.collections['4: Muscular system'].all_objects if want(o)]
-bones=[o for o in bpy.data.collections['1: Skeletal system'].all_objects if want(o)]
+def cz_(o):
+    zs=[(o.matrix_world@mathutils.Vector(v)).z for v in o.bound_box];return (min(zs)+max(zs))/2,min(zs)
+HEADZ=1.555
+mus=[o for o in bpy.data.collections['4: Muscular system'].all_objects if want(o) and cz_(o)[0]<1.525]
+bones=[o for o in bpy.data.collections['1: Skeletal system'].all_objects if want(o) and cz_(o)[0]<1.50]
+# smooth skin head from the atlas's skin-region surfaces, instead of skull and face muscles
+# smooth mannequin head sized to the skull
+sk=[o for o in bpy.data.collections['1: Skeletal system'].all_objects if want(o) and cz_(o)[0]>=HEADZ]
+hm=mathutils.Vector((1e9,)*3);hx=mathutils.Vector((-1e9,)*3)
+for o in sk:
+    for v in o.bound_box:
+        w_=o.matrix_world@mathutils.Vector(v);hm=mathutils.Vector(map(min,hm,w_));hx=mathutils.Vector(map(max,hx,w_))
+import bmesh
+me=bpy.data.meshes.new('Head');bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=64,v_segments=48,radius=1.0)
+for v in bm.verts:
+    x,y,z=v.co
+    t=max(0.0,-z)            # lower half tapers to a jaw
+    k=1-0.30*t**1.4
+    yk=1-0.22*t
+    v.co=mathutils.Vector((x*k,y*yk,z))
+bm.to_mesh(me);bm.free()
+for p in me.polygons:p.use_smooth=True
+head=bpy.data.objects.new('Head',me)
+c=(hm+hx)/2;sz=hx-hm
+head.location=(0,c.y+0.012,1.592);head.scale=(0.071,0.094,0.112)
+print('HEAD',tuple(c),tuple(sz))
+bones=bones+[head]
 sc=bpy.data.scenes.new('Keel');bpy.context.window.scene=sc
 col=bpy.data.collections.new('K');sc.collection.children.link(col)
 mat=bpy.data.materials.new('KMus');mat.use_nodes=True
@@ -26,11 +51,11 @@ for o in mus+bones:
     col.objects.link(o);o.hide_render=False;o.hide_viewport=False;o.hide_set(False) if False else None
     o.data.materials.clear();o.data.materials.append(mat if o in mus else matb)
     o.pass_index=i;idx[i]=o.name;i+=1
-    for v in o.bound_box:
+    for v in (o.bound_box if o.name!='Head' else []):
         w=o.matrix_world@mathutils.Vector(v)
         mn=mathutils.Vector(map(min,mn,w));mx=mathutils.Vector(map(max,mx,w))
 print('BOUNDS',tuple(mn),tuple(mx),len(mus),len(bones))
-cx,cz=(mn.x+mx.x)/2,(mn.z+mx.z)/2;H=(mx.z-mn.z)*1.04
+mx.z=max(mx.z,1.592+0.112);cx,cz=(mn.x+mx.x)/2,(mn.z+mx.z)/2;H=(mx.z-mn.z)*1.04
 r=sc.render;r.dither_intensity=0;r.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=samples;sc.cycles.use_denoising=True
 r.resolution_x=res;r.resolution_y=res*2;r.film_transparent=True
 sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'

@@ -8,7 +8,7 @@ def gmask(ids,names):
 def edges(m):
     e=np.zeros(m.shape,bool);e[1:]|=m[1:]!=m[:-1];e[:,1:]|=m[:,1:]!=m[:,:-1];return e
 def comp(view,mode,groups):
-    b=cv2.imread(D+f'{view}_beauty.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/255;ids=np.load(D+f'{view}_ids.npy')
+    b=cv2.imread(D+f'{view}_beauty.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/255;I=cv2.imread(D+f'{view}_index.png',cv2.IMREAD_UNCHANGED);ids=I[...,2].astype(int)+I[...,1].astype(int)*256;ids[I[...,3]<128]=0
     # fill small holes (e.g. neck notch) so background never shows through the body
     a8=(b[...,3]*255).astype(np.uint8);closed=cv2.morphologyEx(a8,cv2.MORPH_CLOSE,np.ones((15,15),np.uint8))
     hole=((closed>128)&(a8<128)).astype(np.uint8)
