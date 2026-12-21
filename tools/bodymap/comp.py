@@ -1,5 +1,7 @@
 import cv2,numpy as np,json,re,base64
-D='/home/claude/zout/'
+import sys
+D=sys.argv[1] if len(sys.argv)>1 else '/home/claude/zout/'
+OUT=sys.argv[2] if len(sys.argv)>2 else '/home/claude/zout/site/index.html'
 idx={int(k):re.sub(r'\.(l|r)$','',v) for k,v in json.load(open(D+'index.json')).items()}
 def hexc(h):h=h.lstrip('#');return np.array([int(h[4:6],16),int(h[2:4],16),int(h[0:2],16)],np.float32)/255
 PINK,AMB,BLUE='#FF4FB4','#F2B84B','#7C88FF'
@@ -94,4 +96,4 @@ h1{{font-size:22px;margin:0 0 6px}}.intro{{color:#9aa1ad;max-width:820px;margin:
 <h1>Body map: real anatomy, our own render</h1>
 <p class="intro">Rendered here from the open Z-Anatomy model. Every line is the true edge of a named muscle, not a drawing. Colour is toned down: a soft tint plus a crisp outline only on the muscles that matter, with faint lines showing the rest. The rehab screen shows how a physio or S&amp;C coach picks exact muscles by name.</p>
 {rows}<p class="foot">Anatomy model: Z-Anatomy, the libre 3D atlas of anatomy (CC BY-SA 4.0), based on BodyParts3D, The Database Center for Life Science (CC BY-SA 2.1 JP).</p></body></html>'''
-open('/home/claude/zout/site/index.html','w').write(html);print(len(html))
+open(OUT,'w').write(html);print(len(html))
