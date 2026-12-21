@@ -776,3 +776,4 @@ Still old drawing: mobility session body (kqMobBody) and niggle picker (p3BpFig)
 ## 129 (open, 21 Dec): 10-minute loosen-out (follow-along) issues, from Darren's session
 - Voice reads only the first line of how to do each move. If the steps are 1, 2 and 3, it says 1 and stops, so he had to read 2 and 3 himself while getting into position. It should read every step.
 - It stalled at the start: after pressing play he had to press "I'm ready" to get going. Play should start it and run straight through; "I'm ready" is only there to skip the countdown or the change-over gap.
+- He finished the whole session, but Recover on Today didn't tick off. Finishing a follow-along must log it and fill the Recover ring.
