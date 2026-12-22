@@ -5357,7 +5357,7 @@ function startPlayer(src){
   $('#player').hidden=false;$('#fab').hidden=true;drawPlayer();setTimeout(()=>say(mobLine(0,'ready')),300);clearInterval(plTimer);let last=Date.now();
   plTimer=setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(!pl||pl.paused)return;if(pl.phase==='hold'){const h=Math.min(dt,Math.max(0,pl.left));pl.done+=h;const st=pl.steps[pl.i];st.held=(st.held||0)+h}pl.left-=dt;if(pl.left<=3.05&&pl.left>2.95-dt&&pl.phase==='hold')beep(660,120);if(pl.left<=0)nextPhase();else drawPlayerTime()},200);
 }
-function mobLine(i,ph){const st=pl.steps[i];if(!st)return '';if(ph==='hold')return 'Hold, and breathe slowly.';const sw=i&&pl.steps[i-1].p===st.p;return sw?`Switch sides. ${st.side} side.`:`${st.p.name}${st.side?', '+st.side+' side':''}. ${(st.p.cues||[]).map(c=>String(c).trim().replace(/[.!?]?$/,'.')).join(' ')}`/* fix 129: read every step, not just the first */}
+function mobLine(i,ph){if(!pl)return '';const st=pl.steps[i];if(!st)return '';if(ph==='hold')return 'Hold, and breathe slowly.';const sw=i&&pl.steps[i-1].p===st.p;return sw?`Switch sides. ${st.side} side.`:`${st.p.name}${st.side?', '+st.side+' side':''}. ${(st.p.cues||[]).map(c=>String(c).trim().replace(/[.!?]?$/,'.')).join(' ')}`/* fix 129: read every step, not just the first */}
 function nextPhase(){
   if(pl.phase==='ready'){pl.phase='hold';pl.left=pl.steps[pl.i].p.hold;beep(880,200);say(mobLine(pl.i,'hold'))}
   else{pl.i++;if(pl.i>=pl.steps.length){finishPlayer(true);return}const sw=pl.steps[pl.i].p===pl.steps[pl.i-1].p;pl.phase='ready';pl.left=sw?4:7;beep(520,180);say(mobLine(pl.i,'ready'))}
