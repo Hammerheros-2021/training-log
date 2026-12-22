@@ -39,12 +39,12 @@ def main():
         # follow-along
         def mob():return a.ev(f"(days[{T}].mobility||[]).length")
         def start():goto(a,'#mobility','');a.pg.click('[data-mstart]');a.wait(300)
-        n=mob();start();a.pg.click('[data-kqplgo]')
+        n=mob();start();a.pg.click('[data-kqplnow]')  # fix 129: play starts the countdown; 'I'm ready' now skips it
         for _ in range(120):
             if not a.ev("!!pl"):break
             a.js("document.querySelector('#plSkip').click()")
         a.wait(400);ok(mob()==n and 'Nothing logged' in a.js("document.querySelector('#player').textContent"),'follow-along skipped through: nothing logged');a.pg.click('#plDone')
-        start();a.pg.click('[data-kqplgo]');a.wait(2200);d=a.ev("pl.done");ok(1.5<d<3,f'held time is counted as it happens ({d:.1f} s in 2.2)')
+        start();a.pg.click('[data-kqplnow]')  # fix 129: play starts the countdown; 'I'm ready' now skips it;a.wait(2200);d=a.ev("pl.done");ok(1.5<d<3,f'held time is counted as it happens ({d:.1f} s in 2.2)')
         a.ev("(()=>{pl.done=300;return 1})()");a.pg.click('#plClose');a.wait(400);ok(a.ev(f"days[{T}].mobility.slice(-1)[0].min")==5,'5 minutes held logs 5 minutes');a.pg.click('#plDone')
         # niggles
         ok(a.ev(f"(()=>{{Object.values(days).forEach(d=>d.niggles=[]);days[iso(addD(todayDate(),-5))].niggles=[{{area:'Calf',side:'Left',pain:1}}];return p1Streak({T})}})()")==5,'a 1 out of 10 niggle 5 days ago: 5 days niggle-free')
