@@ -779,7 +779,7 @@ Still old drawing: mobility session body (kqMobBody) and niggle picker (p3BpFig)
 - He finished the whole session, but Recover on Today didn't tick off. Finishing a follow-along must log it and fill the Recover ring.
 New check tools/qa/every_session.py plays every guided session start to finish (7 follow-alongs, 71 recovery sessions at every length): starts on its own, every step has words and time, voice says each step in full, reaches the end, logs, ticks Recover or Mind. 386 checks pass; with the old bugs put back it fails 62, so it does catch them. Also guarded a late voice call after a session is closed.
 
-## 130 (open, 22 Dec): Finished strength session still says "carry on"
+## 130 (PUSHED 22 Dec as p161): Finished strength session still says "carry on"
 Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done, logged Done 37 min, felt 7/10. The session sheet still shows a big "Carry on" button with "0 sets to go", and closing it shows the toast "Saved where you are. Tap Start to pick up again." Once every set is done the sheet should say it's finished (e.g. "All done" plus Edit), with no Carry on and no "saved where you are" toast.
 
 ## 131 Body map: every muscle shows a state, abs and gaps, neck join (PUSHED 22 Dec as p158)
@@ -801,3 +801,4 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 ## 133 Food tab says what kind of day it is, and why; real session in the sick week gets training food (PUSHED 22 Dec as p160)
 - Darren couldn't tell if today counted as training. Added a line above the ring: "Training day · session logged" (or the reason).
 - Real cause of his 100 g: rule N12 (back from sick) cut food to rest-day targets on 60% ramp days even after a full strength session (17/17, 7/10). Now a real session that day (done, not rated 4 or under) gets full training-day targets. If the targets are eased, the line says "Rest targets · easy week after being sick". Check: tools/qa/food133.py.
+- 130 built: all sets done shows "Finish and save" (or "In your log" once saved), never "Carry on, 0 sets to go". Closing with the X: all sets done = saved as done; half or more = saved as partly done (counts as a training day, Carry on still works); under half = progress kept, nothing logged. Also fixed: "Saved where you are" didn't actually save (it switched the session off before saving). Check: tools/qa/session130.py.

@@ -3899,7 +3899,7 @@ function p3WRestSecs(r){const s=String(r||'');const m=s.match(/(\d+(?:\.\d+)?)\s
 document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
   if(x=c('[data-p3wstart]')){e.stopImmediatePropagation();p3WOpen(x.dataset.p3wstart,x.dataset.k);return}
   if(!P3W.on)return;
-  if(c('#p3wClose')){P3W.on=false;p3WSave();p1Sheet(null);toast('Saved where you are. Tap Start to pick up again.');return}
+  if(c('#p3wClose')){p3WSave();P3W.on=false;p1Sheet(null);toast('Saved where you are. Tap Start to pick up again.');return}
   if(x=c('[data-p3wkg]')){const [j,dv]=x.dataset.p3wkg.split(':');const s=P3W.sets[P3W.i][+j];s.kg=Math.max(0,Math.round((+s.kg+ +dv)*100)/100);P3W.sets[P3W.i].forEach((o,ix)=>{if(ix>+j&&!o.done)o.kg=s.kg});p3WSave();p3WDraw();return}
   if(x=c('[data-p3wr]')){const [j,dv]=x.dataset.p3wr.split(':');const s=P3W.sets[P3W.i][+j];s.reps=Math.max(0,+s.reps+ +dv);p3WSave();p3WDraw();return}
   if(x=c('[data-p3wdone]')){const j=+x.dataset.p3wdone;const s=P3W.sets[P3W.i][j];s.done=!s.done;if(s.done){const it=P3W.items[P3W.i];p3WSetLast(it.ex,{kg:s.kg,reps:s.reps});P3REST.end=Date.now()+p3WRestSecs(it.rest)*1000;p3WRestTick()}p3WSave();p3WDraw();return}
@@ -8891,7 +8891,7 @@ function kqInput(st){const i=st.i,s=P3W.sets[i][st.j],it=P3W.items[i],kind=kqKin
     <button type="button" class="kqB kqgo" data-kqok>${s.done&&P3W.edit?'Save the change':'Done'}</button>${kind==='weight'&&+s.kg>20?p3PlateSVG(+s.kg):''}`}
 function kqDraw(){const S=kqSteps();if(P3W.si==null||P3W.si>S.length)P3W.si=kqFirstOpen(S);const done=S.filter(s=>P3W.sets[s.i][s.j].done).length;
   let body;const st=S[P3W.si];
-  if(P3W.ov||!st)body=`<button type="button" class="kqB kqgo" data-kqstart>${ico('play')} ${done?'Carry on':'Start'}</button><small class="kqhint">${S.length-done} sets to go. Tap any set below to fix it.</small>${kqOverview(S)}`;
+  if(P3W.ov||!st){const all=S.length&&done>=S.length;const lg=L()[P3W.k]||{};const saved=all&&lg.status==='done';body=all?`<button type="button" class="kqB kqgo" data-kqstart>${ico('check')} ${saved?'Save changes':'Finish and save'}</button><small class="kqhint">${saved?'In your log. Tap any set below to fix it.':`All ${S.length} sets done.`}</small>${kqOverview(S)}`:`<button type="button" class="kqB kqgo" data-kqstart>${ico('play')} ${done?'Carry on':'Start'}</button><small class="kqhint">${S.length-done} ${S.length-done===1?'set':'sets'} to go. Tap any set below to fix it.</small>${kqOverview(S)}`}
   else if(KQT.end&&KQT.kind==='rest'){const nx=S[kqFirstOpen(S)];const ls=P3W.lastSt&&S.find(z=>z.i===P3W.lastSt.i&&z.j===P3W.lastSt.j)||st;body=`<div class="kqwhere">${esc(kqWhere(ls))} done</div>${kqRing('Rest',null,nx?`Next: ${nx.g.pair&&nx.gi===st.gi?`Round ${nx.r+1} · `:''}${esc(kqStepLine(nx))}${!nx.g.pair&&P3W.sets[nx.i]&&P3W.sets[nx.i].length>1?`, set ${nx.j+1} of ${P3W.sets[nx.i].length}`:''}`:'',`Skip rest`)}`}
   else{const it=P3W.items[st.i];const e=(P3W.a.exercises||[]).find(z=>z.id===it.ex)||{};const after=S[P3W.si+1];
     const tail=after?(after.gi===st.gi&&after.r===st.r?`Then ${kqTag(after.i)||'next'} straight away, no rest`:`Then rest ${kqRestTxt(st)}`):'Last one';
@@ -11778,4 +11778,19 @@ function k133Did(k){const l=L()[k];const d=D()[k]||{};const ex=(d.extras||[]).fi
 function k133Eff(k,dt,r){try{if(r===undefined)r=kwRamp(k);if(!r||k133Did(k))return {dt,eased:false};
   if(r.pct<=60&&dt!=='rest'&&DAYT.rest)return {dt:'rest',eased:true,pct:r.pct};if(r.pct<=80&&dt==='training'&&DAYT.light)return {dt:'light',eased:true,pct:r.pct}}catch(e){}return {dt,eased:false}}
 kqFoodBanner=(function(old){return function(k){let h=old.apply(this,arguments);try{const dt=dayTypeFor(k);const e=k133Eff(k,dt);if(e.eased){const lab=DAYT[e.dt].label.replace(/ day$/,'');h=h.replace(/<div class="kqfdt">[\s\S]*?<\/div>/,`<div class="kqfdt"><b>${esc(lab)} targets</b> · easy week after being sick. A proper session today switches them back up.</div>`)}}catch(e){}return h}})(kqFoodBanner);
+// ---- fix 130: closing a session never loses it. All sets done = saved as done; half or more = saved as partly done (you can still carry on) ----
+async function k130Log(status){const {a,k,items,sets}=P3W;const dur=Math.max(5,Math.min(240,Math.round((Date.now()-P3W.t0)/60000)));
+  const rows=items.map((it,i)=>{const e2=(a.exercises||[]).find(z=>z.id===it.ex)||{};return {ex:it.ex,name:e2.name||'',target:{sets:it.sets,reps:it.reps,load:it.load},done:sets[i].filter(z=>z.done).map(z=>({kg:+z.kg,reps:+z.reps}))}});
+  const pl=planFor(parse(k));const prev=L()[k]||{};const doc={...prev,date:k,status,dur,rpe:prev.rpe||P3W.rpe||7,notes:prev.notes||'',sets:rows,wk:pl.wk,slot:'S',type:'S',...kqEasedTag(k),savedAt:new Date().toISOString()};
+  const tb=rows.find(r=>/deadlift|squat/i.test(r.name)&&r.done.length);if(tb)doc.tb=Math.max(...tb.done.map(z=>z.kg));
+  logs[k]=doc;if(logsCol){try{await logsCol.doc(k).set(doc)}catch(z){return false}}return true}
+window.addEventListener('click',async e=>{if(!(e.target.closest&&e.target.closest('#p3wClose'))||!P3W.on||!P3W.a||!P3W.a.plan)return;
+  const all=P3W.sets.flat(),n=all.filter(z=>z.done).length,tot=all.length;const lg=L()[P3W.k]||{};
+  if(!tot||n<Math.ceil(tot/2))return;   // under half: the old "saved where you are" is right
+  e.stopImmediatePropagation();e.preventDefault();
+  if(n>=tot){if(lg.status==='done'){P3W.on=false;try{p3Wake(false)}catch(z){}p1Sheet(null);toast('It’s in your log.');render();return}
+    const ok=await k130Log('done');if(!ok){toast('Could not save. Try again.');return}try{localStorage.removeItem(p3WKey(P3W.a.assignment,P3W.k))}catch(z){}
+    P3W.on=false;try{p3Wake(false)}catch(z){}p1Sheet(null);try{p3LastBuild()}catch(z){}toast(`Saved as done. All ${tot} sets are in your log.`,3500);render();return}
+  if(lg.status!=='done'){const ok=await k130Log('partial');if(!ok){toast('Could not save. Try again.');return}}
+  p3WSave();P3W.on=false;try{p3Wake(false)}catch(z){}p1Sheet(null);toast(`Saved as partly done, ${n} of ${tot} sets. Tap Carry on to finish it.`,3500);render()},true);
 })();
