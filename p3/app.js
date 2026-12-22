@@ -5357,7 +5357,7 @@ function startPlayer(src){
   $('#player').hidden=false;$('#fab').hidden=true;drawPlayer();setTimeout(()=>say(mobLine(0,'ready')),300);clearInterval(plTimer);let last=Date.now();
   plTimer=setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(!pl||pl.paused)return;if(pl.phase==='hold'){const h=Math.min(dt,Math.max(0,pl.left));pl.done+=h;const st=pl.steps[pl.i];st.held=(st.held||0)+h}pl.left-=dt;if(pl.left<=3.05&&pl.left>2.95-dt&&pl.phase==='hold')beep(660,120);if(pl.left<=0)nextPhase();else drawPlayerTime()},200);
 }
-function mobLine(i,ph){const st=pl.steps[i];if(!st)return '';if(ph==='hold')return 'Hold, and breathe slowly.';const sw=i&&pl.steps[i-1].p===st.p;return sw?`Switch sides. ${st.side} side.`:`${st.p.name}${st.side?', '+st.side+' side':''}. ${st.p.cues[0]||''}`}
+function mobLine(i,ph){const st=pl.steps[i];if(!st)return '';if(ph==='hold')return 'Hold, and breathe slowly.';const sw=i&&pl.steps[i-1].p===st.p;return sw?`Switch sides. ${st.side} side.`:`${st.p.name}${st.side?', '+st.side+' side':''}. ${(st.p.cues||[]).map(c=>String(c).trim().replace(/[.!?]?$/,'.')).join(' ')}`/* fix 129: read every step, not just the first */}
 function nextPhase(){
   if(pl.phase==='ready'){pl.phase='hold';pl.left=pl.steps[pl.i].p.hold;beep(880,200);say(mobLine(pl.i,'hold'))}
   else{pl.i++;if(pl.i>=pl.steps.length){finishPlayer(true);return}const sw=pl.steps[pl.i].p===pl.steps[pl.i-1].p;pl.phase='ready';pl.left=sw?4:7;beep(520,180);say(mobLine(pl.i,'ready'))}
@@ -6849,7 +6849,7 @@ p3Log5=(function(old){return function(k){const base=old(k);const d=D()[k]||{};co
     if(id==='protein'){const t=nutTarget('protein',dayTypeFor(k)).t||0;return mk(id,t>0&&foodTotals(Object.assign({date:k},d)).protein>=t,'data-p3ring="food"')}
     if(id==='plants')return mk(id,plantsOn(d).size>=5,'data-p3ring="food"');
     if(id==='supps'){const l=supps();return mk(id,l.length>0&&l.every(s=>p3Took(d,s)),'data-p3ring="food"')}
-    if(id==='recover')return mk(id,(d.recovery||[]).length>0,'data-p1tile="rec"')}catch(e){}return mk(id,false,'')})}})(p3Log5);
+    if(id==='recover')return mk(id,(d.recovery||[]).length>0||(d.mobility||[]).length>0,'data-p1tile="rec"')}catch(e){}return mk(id,false,'')})}})(p3Log5);
 p2Habits=(function(old){return function(k){const h=old(k);if(!h)return h;return h.replace(/(<div class="p3l5h">[\s\S]*?<\/b>)/,'$1<button type="button" class="linkbtn p3l5e" data-p3l5edit>Change</button>')}})(p2Habits);
 function p3L5Sheet(){const cur=p3L5Ids();p1Sheet(`<div class="kshead"><div><h2>Your daily five</h2><small class="ds">Pick up to 5 things to tick off each day</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
   <div class="p3l5pick">${P3L5POOL.map(([id,l,ic])=>`<button type="button" data-p3l5p="${id}" aria-pressed="${cur.includes(id)}"><span class="p3l5i">${ico(ic)}</span><b>${esc(l)}</b><span class="p3l5c">${cur.includes(id)?ico('check'):''}</span></button>`).join('')}</div>
@@ -8925,8 +8925,8 @@ p3FoodMode=(function(old){return function(){old.apply(this,arguments);try{if(tab
 const KQGR_OPTS=[10,15,25];function kqGR(){try{const v=+localStorage.getItem('kqgr');return KQGR_OPTS.includes(v)?v:15}catch(e){return 15}}
 function kqSeen(){try{return JSON.parse(localStorage.getItem('kqseen')||'[]')}catch(e){return []}}
 function kqIsNew(st){return st&&!kqSeen().includes(st.p.id||st.p.name)}
-function kqReadyFor(i){const st=pl.steps[i];if(i&&pl.steps[i-1].p===st.p)return 6;return kqGR()+(kqIsNew(st)?10:0)}
-startPlayer=(function(old){return function(src){old(src);if(!pl)return;pl.left=pl.tot=kqReadyFor(0);pl.waiting=true;pl.paused=true;drawPlayer()}})(startPlayer);
+function kqReadyFor(i){const st=pl.steps[i];if(i&&pl.steps[i-1].p===st.p)return 6;const base=kqGR()+(kqIsNew(st)?10:0);let talk=0;try{if(AUD.voice)talk=Math.ceil(mobLine(i,'ready').split(/\s+/).length*0.45)+3}catch(e){}return Math.max(base,talk)/* fix 129: time to hear every step before the hold starts */}
+startPlayer=(function(old){return function(src){old(src);if(!pl)return;pl.left=pl.tot=kqReadyFor(0);pl.waiting=false;pl.paused=false;drawPlayer()/* fix 129: play starts the get-ready countdown straight away; 'I'm ready' only skips it */}})(startPlayer);
 nextPhase=(function(old){return function(){const was=pl&&pl.phase;old();if(!pl)return;
   if(pl.phase==='hold'&&was==='ready'){const st=pl.steps[pl.i];try{const s=kqSeen();const id=st.p.id||st.p.name;if(!s.includes(id)){s.push(id);localStorage.setItem('kqseen',JSON.stringify(s.slice(-200)))}}catch(e){}}
   if(pl.phase==='ready'){pl.left=pl.tot=kqReadyFor(pl.i);drawPlayer()}else pl.tot=pl.steps[pl.i].p.hold}})(nextPhase);
@@ -8938,7 +8938,7 @@ drawPlayer=(function(old){return function(){old();if(!pl)return;const host=docum
   const ctl=host.querySelector('.plctl');if(!ctl)return;const pz=host.querySelector('#plPause');if(pz){pz.classList.remove('primary');pz.classList.add('kqB')}
   if(pl.waiting){const pause=host.querySelector('#plPause');if(pause)pause.outerHTML=`<button type="button" class="kqB" data-kqplgo>I'm ready</button>`;
     ctl.insertAdjacentHTML('beforebegin',`<div class="kqgr"><span>Get-ready time${kqIsNew(pl.steps[pl.i])?' <small>+10 s for a new move</small>':''}</span>${KQGR_OPTS.map(v=>`<button type="button" data-kqgr="${v}" aria-pressed="${kqGR()===v}">${v} s</button>`).join('')}</div>`)}
-  else if(pl.phase==='ready'&&!pl.paused){ctl.insertAdjacentHTML('beforebegin',`<button type="button" class="kqlink kqplnow" data-kqplnow>I'm ready, start now</button>`)}}})(drawPlayer);
+  else if(pl.phase==='ready'&&!pl.paused){ctl.insertAdjacentHTML('beforebegin',`${pl.i===0?`<div class="kqgr"><span>Get-ready time${kqIsNew(pl.steps[0])?' <small>+10 s for a new move</small>':''}</span>${KQGR_OPTS.map(v=>`<button type="button" data-kqgr="${v}" aria-pressed="${kqGR()===v}">${v} s</button>`).join('')}</div>`:''}<button type="button" class="kqlink kqplnow" data-kqplnow>I'm ready, start now</button>`)}}})(drawPlayer);
 window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;if(!pl)return;
   if(c('[data-kqplgo]')){e.stopImmediatePropagation();pl.waiting=false;pl.paused=false;pl.left=0;nextPhase();return}
   if(c('[data-kqplnow]')){e.stopImmediatePropagation();pl.left=0;nextPhase();return}
@@ -10867,7 +10867,7 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{if
 
 // ================= 14 Dec (fix 104): Today ticks match the rest of the app =================
 // Protein counts as met at 90% of target (same as Food's On target). Recovery counts a breathing or recover session, or a Pilates, yoga, stretch or mobility class.
-function k104Rec(d){d=d||{};return (d.recovery||[]).length>0||(d.extras||[]).some(x=>/mobil|stretch|yoga|pilates|breath|recover|foam|sauna|ice bath|cold/i.test((x.kind||'')+' '+(x.desc||'')))}
+function k104Rec(d){d=d||{};return (d.recovery||[]).length>0||(d.mobility||[]).length>0/* fix 129: a finished follow-along ticks Recover */||(d.extras||[]).some(x=>/mobil|stretch|yoga|pilates|breath|recover|foam|sauna|ice bath|cold/i.test((x.kind||'')+' '+(x.desc||'')))}
 p3Tiles=(function(old){return function(){let h=old.apply(this,arguments);try{const d=D()[iso(todayDate())]||{};if(k104Rec(d))h=h.replace(/<button type="button" class="p1tile p3tile( done)?" data-p1tile="rec">[\s\S]*?<\/button>/,`<button type="button" class="p1tile p3tile done" data-p1tile="rec"><span class="p1ti">${ico('check')}</span><span class="p3tlab"><b>Recover</b><small>Done</small></span></button>`)}catch(e){}return h}})(p3Tiles);
 
 
@@ -11346,7 +11346,7 @@ const K126W={train:{ci:5,mov:30,fuel:20,wat:10,rec:10,mind:5,bed:20},rest:{ci:5,
 P9I.fuel='utensils';P9S.fuel='Fuel';P9I.mind='brain';P9S.mind='Mind';P9S.mov='Move';P9I.mov='footprints';
 const k126MindRe=/breath|box breath|sigh|4-7-8|medit|calm|mindful|journal|wind.?down|body scan|nsdr|gratitude|quiet/i;
 function k126Mind(d){d=d||{};return (d.recovery||[]).some(x=>k126MindRe.test((x.kind||'')+' '+(x.desc||'')+' '+(x.name||'')))||(d.extras||[]).some(x=>k126MindRe.test((x.kind||'')+' '+(x.desc||'')))}
-function k126Rec(d){d=d||{};return (d.recovery||[]).some(x=>!k126MindRe.test((x.kind||'')+' '+(x.desc||'')+' '+(x.name||'')))||(d.extras||[]).some(x=>/mobil|stretch|yoga|pilates|recover|foam|sauna|ice bath|cold|massage|legs up|nap/i.test((x.kind||'')+' '+(x.desc||'')))}
+function k126Rec(d){d=d||{};return (d.mobility||[]).length>0/* fix 129: a finished follow-along ticks Recover */||(d.recovery||[]).some(x=>!k126MindRe.test((x.kind||'')+' '+(x.desc||'')+' '+(x.name||'')))||(d.extras||[]).some(x=>/mobil|stretch|yoga|pilates|recover|foam|sauna|ice bath|cold|massage|legs up|nap/i.test((x.kind||'')+' '+(x.desc||'')))}
 function k126Week(k){const t=parse(k);const dow=(t.getDay()+6)%7;let n=0;for(let i=0;i<7;i++){const x=iso(addD(t,i-dow));if((D()[x]||{}).life)n++}return n}
 function k126Match(k){try{const e=k105Ev(k);return !!(e&&(e.team||/match|game|gaa|football|hurling|rugby|soccer|fixture/i.test((e.kind||'')+' '+(e.name||''))))}catch(x){return false}}
 p8Kind=(function(old){return function(k){const base=old.apply(this,arguments);const d=D()[k]||{};const trained=kqTrainedOn(k);
