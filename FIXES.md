@@ -797,3 +797,7 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 - Mobility "areas this works" (kqMobBody): small anatomy figure, worked areas tinted green; map region names (hips, ankles, neck...) onto the groups, including the new ones.
 - Preview both looks, front and back, before any push.
 - Z-Anatomy credit line: Darren's call 22 Dec, left out for now, to be decided later.
+
+## 133 Food tab says what kind of day it is, and why; real session in the sick week gets training food (PUSHED 22 Dec as p160)
+- Darren couldn't tell if today counted as training. Added a line above the ring: "Training day · session logged" (or the reason).
+- Real cause of his 100 g: rule N12 (back from sick) cut food to rest-day targets on 60% ramp days even after a full strength session (17/17, 7/10). Now a real session that day (done, not rated 4 or under) gets full training-day targets. If the targets are eased, the line says "Rest targets · easy week after being sick". Check: tools/qa/food133.py.

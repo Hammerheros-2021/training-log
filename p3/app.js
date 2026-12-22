@@ -9400,7 +9400,8 @@ kqFoodMsg=(function(old){return function(k){try{if(k111Sick(k)){const sk=(D()[k]
 function kqFRing(v,t){const r=48,C=2*Math.PI*r,d=t?Math.min(1,v/t)*C:C*.75;return `<svg viewBox="0 0 120 120" width="116" height="116" aria-hidden="true"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--pm-tick,var(--line))" stroke-width="11"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#kqGG)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg>`}
 function kqFoodBanner(k){const d=D()[k]||{};const ft=foodTotals(d);const dt=dayTypeFor(k);const kt=nutTarget('kcal',dt).t||0;
   const B=[['protein','Protein','var(--fade-magenta)'],['carbs','Net carbs','var(--fade-green)'],['fat','Fat','var(--fade-blue)']].map(([key,l,c])=>{const t=nutTarget(key,dt).t||0;const v=Math.round(ft[key]||0);return `<div class="kqfbar"><div><span>${l}</span><b>${v}<em>/${Math.round(t)} g</em></b></div><s><i style="width:${t?Math.min(100,v/t*100):0}%;background:${c}"></i></s></div>`}).join('');
-  return `<div class="kqfb"><div class="kqfr">${kqFRing(ft.kcal||0,kt)}<div class="kqfrv"><b>${Math.round(ft.kcal||0).toLocaleString('en-IE')}</b><small>${kt?`${Math.round(kt).toLocaleString('en-IE')} kcal`:'kcal'}</small></div></div><div class="kqbars">${B}</div></div>`}
+  let why='';try{why=dayTypeWhy(k)}catch(e){}
+  return `<div class="kqfdt"><b>${esc(DAYT[dt].label)}</b>${why?` · ${esc(why)}`:''}</div><div class="kqfb"><div class="kqfr">${kqFRing(ft.kcal||0,kt)}<div class="kqfrv"><b>${Math.round(ft.kcal||0).toLocaleString('en-IE')}</b><small>${kt?`${Math.round(kt).toLocaleString('en-IE')} kcal`:'kcal'}</small></div></div><div class="kqbars">${B}</div></div>`}
 function kqMin(s){const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null}
 function kqFoodPage(){if(tab()!=='food'||fView!=='today')return;const m=document.querySelector('main');if(!m)return;const k=kqFoodK();
   kqPut(m,kqFoodMsg(k));
@@ -11650,7 +11651,7 @@ function kwRamp0(k){try{if(k111Sick(k))return null;let back=1,x=addD(parse(k),-1
 p2Cap=(function(old){return function(d){let c=old.apply(this,arguments);try{const r=d&&d.date&&kwRamp(d.date);if(r&&r.pct<c)c=r.pct}catch(e){}return c}})(p2Cap);
 // N10: no food targets while sick (nothing is judged over or under); N12: ramp days eat like the day's training, not a full day
 nutTarget=(function(old){return function(n,dt){let k=iso(todayDate());try{if(typeof sel!=='undefined'&&sel)k=iso(sel)}catch(e){}
-  try{if(k111Sick(k)){const t=old.call(this,n,DAYT.rest?'rest':dt);return Object.assign({},t,{lo:undefined,hi:undefined,sick:true})}const r=kwRamp(k);if(r&&r.pct<=60&&dt!=='rest'&&DAYT.rest)return old.call(this,n,'rest');if(r&&r.pct<=80&&dt==='training'&&DAYT.light)return old.call(this,n,'light')}catch(e){}return old.apply(this,arguments)}})(nutTarget);
+  try{if(k111Sick(k)){const t=old.call(this,n,DAYT.rest?'rest':dt);return Object.assign({},t,{lo:undefined,hi:undefined,sick:true})}const r=kwRamp(k);const e=k133Eff(k,dt,r);if(e.dt!==dt)return old.call(this,n,e.dt)}catch(e){}return old.apply(this,arguments)}})(nutTarget);
 viewFood=(function(old){return function(){const h=old.apply(this,arguments);try{const k=iso(sel);if(!k111Sick(k))return h;const sk=(D()[k]||{}).sick||{};const t=(sk.types||[])[0];
   return `<p class="kwsick"><b>No food targets while you're sick.</b> Nothing counts as over or under until you're back training.</p>`+h}catch(e){return h}}})(viewFood);
 // the Sunday review: what's proposed for next week
@@ -11770,4 +11771,11 @@ kqMobBody=function(regs){try{const on=k=>(regs||[]).some(r=>{const re=KQMB[r]||n
 function kqMob3Paint(cv){const on=new Set((cv.dataset.on||'').split(',').filter(Boolean));const G=[52,227,160];bm3PaintWith(cv,cv.dataset.bm3m,3,(gi)=>gi&&on.has(BM3_KEYS[gi-1])?[...G,.55]:null)}
 // paint any new figure as soon as it lands on the page
 new MutationObserver(()=>{document.querySelectorAll('canvas[data-p3bp3]:not([data-pd]),canvas[data-bm3m]:not([data-pd])').forEach(cv=>{cv.dataset.pd='0';cv.dataset.p3bp3?p3bp3Paint(cv):kqMob3Paint(cv)})}).observe(document.documentElement,{childList:true,subtree:true});
+// ---- fix 133: food follows what you actually did. The back-from-sick easing only trims food when you haven't trained hard that day ----
+function k133Did(k){const l=L()[k];const d=D()[k]||{};const ex=(d.extras||[]).filter(x=>x&&(x.dur||x.rpe||x.desc));
+  if(l&&(l.status==='done'||l.status==='partial')&&!(+l.rpe&&+l.rpe<=4))return true;
+  return ex.some(x=>!(+x.rpe&&+x.rpe<=4)&&!/walk|stretch|mobility|yoga|recovery/i.test((x.kind||'')+' '+(x.desc||'')))}
+function k133Eff(k,dt,r){try{if(r===undefined)r=kwRamp(k);if(!r||k133Did(k))return {dt,eased:false};
+  if(r.pct<=60&&dt!=='rest'&&DAYT.rest)return {dt:'rest',eased:true,pct:r.pct};if(r.pct<=80&&dt==='training'&&DAYT.light)return {dt:'light',eased:true,pct:r.pct}}catch(e){}return {dt,eased:false}}
+kqFoodBanner=(function(old){return function(k){let h=old.apply(this,arguments);try{const dt=dayTypeFor(k);const e=k133Eff(k,dt);if(e.eased){const lab=DAYT[e.dt].label.replace(/ day$/,'');h=h.replace(/<div class="kqfdt">[\s\S]*?<\/div>/,`<div class="kqfdt"><b>${esc(lab)} targets</b> · easy week after being sick. A proper session today switches them back up.</div>`)}}catch(e){}return h}})(kqFoodBanner);
 })();
