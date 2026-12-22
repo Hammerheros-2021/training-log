@@ -4762,7 +4762,8 @@ const BM_M=[
  ['abs','Abs','core',2],['obliques','Obliques','core',1.5],['lowback','Lower back','core',1],
  ['lats','Lats','back',1.5],['upback','Upper back','back',2],
  ['delts','Shoulders','shoulders',1.5],['cuff','Rotator cuff','shoulders',1],['chest','Chest','shoulders',1.5],
- ['arms','Arms','arms',1],['grip','Forearms and grip','arms',1]];
+ ['arms','Arms','arms',1],['grip','Forearms and grip','arms',1],
+ ['neck','Neck','back',.8],['itb','IT band (outer thigh)','hips',1],['feet','Feet and ankles','legs',1.5]];
 const BM_R=[['legs','Legs'],['hips','Hips and glutes'],['core','Core'],['back','Back'],['shoulders','Shoulders and chest'],['arms','Arms and grip']];
 const BM_G={
  hyrox:{l:'Hyrox',t:{quads:3,glutes:3,calves:2.5,hams:2,upback:2.5,lats:2,grip:2,delts:2,abs:2,obliques:1.5,arms:1.5}},
@@ -4810,11 +4811,11 @@ const BM_LIB=[
  [/curl/i,{arms:1,grip:.3},['pull']],
  [/bike|assault|echo|cycle/i,{quads:1,glutes:.4,calves:.3},[]],
  [/run|jog/i,{calves:.6,quads:.5,hams:.4,glutes:.4,hipflex:.4,shins:.3},[]]];
-const BM_RUN={calves:1,quads:.6,hams:.5,glutes:.5,hipflex:.5,shins:.4,gmed:.3,abs:.2};
-const BM_FIELD={hams:.8,quads:.7,calves:.7,glutes:.6,adductors:.6,gmed:.5,hipflex:.5,shins:.3,obliques:.3};
-const BM_FARM={grip:.5,upback:.4,lowback:.4,obliques:.3,quads:.2};
-const BM_REG={'Quads':{quads:.8},'Hamstrings':{hams:.8},'Glutes':{glutes:.8},'Calves':{calves:.8},'Hips / groin':{adductors:.6,hipflex:.5},'Lower back':{lowback:.8},'Core':{abs:.7,obliques:.5},'Shoulders':{delts:.8},'Upper back':{upback:.8,lats:.5},'Chest':{chest:.8},'Grip / forearms':{grip:.8}};
-const BM_MOB=[[/couch|hip flexor/i,['hipflex','quads']],[/90\/90/i,['glutes','gmed','hipflex']],[/adductor/i,['adductors']],[/calf/i,['calves']],[/thoracic|open book/i,['upback']],[/deep squat/i,['adductors','glutes','calves']],[/hamstring/i,['hams']]];
+const BM_RUN={calves:1,quads:.6,hams:.5,glutes:.5,hipflex:.5,shins:.4,gmed:.3,abs:.2,feet:.5,itb:.3};
+const BM_FIELD={hams:.8,quads:.7,calves:.7,glutes:.6,adductors:.6,gmed:.5,hipflex:.5,shins:.3,obliques:.3,feet:.5,itb:.4,neck:.3};
+const BM_FARM={grip:.5,upback:.4,lowback:.4,obliques:.3,quads:.2,neck:.2,feet:.2,calves:.2};
+const BM_REG={'Quads':{quads:.8},'Hamstrings':{hams:.8},'Glutes':{glutes:.8},'Calves':{calves:.8},'Hips / groin':{adductors:.6,hipflex:.5},'Lower back':{lowback:.8},'Core':{abs:.7,obliques:.5},'Shoulders':{delts:.8},'Upper back':{upback:.8,lats:.5},'Chest':{chest:.8},'Grip / forearms':{grip:.8},'Neck':{neck:.8},'Feet / ankles':{feet:.8},'IT band':{itb:.8}};
+const BM_MOB=[[/couch|hip flexor/i,['hipflex','quads']],[/90\/90/i,['glutes','gmed','hipflex']],[/adductor/i,['adductors']],[/calf/i,['calves']],[/thoracic|open book/i,['upback']],[/deep squat/i,['adductors','glutes','calves']],[/hamstring/i,['hams']],[/it band|itb|foam roll/i,['itb']],[/ankle|foot|feet|toe/i,['feet']],[/neck/i,['neck']]];
 const BM_MOBALL=['hipflex','quads','glutes','gmed','adductors','calves','upback','hams'];
 let bmS={lvl:2,wi:5,sel:null};
 function bmGuess(){let t='';try{const a=(PROFILE&&PROFILE.answers)||{};t=[a.target,a.mainGoal,PROFILE&&PROFILE.plan&&PROFILE.plan.goalLine,TNAME.H].join(' ').toLowerCase()}catch(e){}
@@ -4862,7 +4863,7 @@ function bmCalc(){
       else credit(sess,{quads:1,glutes:1,hams:1,upback:1,abs:1,chest:1},.3,x.kind==='Gym'?'Extra gym':'Other training');
       flush(sess)});
     if(dd.wk&&Array.isArray(dd.wk.tasks)){if(dd.wk.tasks.length){const sess={};p3JbkBM(dd.wk,(m,f,src)=>credit(sess,m,f,src),pat);flush(sess)}}
-    else if(isNum(dd.farm)&&dd.farm>=3){const sess={};credit(sess,BM_FARM,dd.farm>=4?1:.7,'Heavy farm days');flush(sess);pat.carry+=.5}
+    else if(isNum(dd.farm)&&dd.farm>=1){const sess={};credit(sess,BM_FARM,[0,.2,.4,.7,1][Math.min(4,Math.round(dd.farm))],dd.farm>=3?'Heavy farm days':'Farm days');flush(sess);if(dd.farm>=3)pat.carry+=.5}
     const h=dd.habits||[],rec=(dd.recovery||[]).map(r=>r.kind);
     {const dm=k108BmDay(dd);if(Object.keys(dm).length)Object.keys(dm).forEach(m=>{if(m in mob)mob[m]+=dm[m]});else{
     if(h.includes('Mobility / stretch')||rec.includes('Loosen-out'))MOBILITY.forEach(([nm])=>BM_MOB.forEach(([re,ms])=>{if(re.test(nm))ms.forEach(m=>mob[m]+=1/ms.length*1.5)}));
@@ -6159,7 +6160,7 @@ viewBody=function(){
   const ctl=`<div class="bm2ctl"><div class="bm2win">${BM_WINS.map(([i,l])=>`<button type="button" data-bm2win="${i}" aria-pressed="${bmS.wi===i}">${l}</button>`).join('')}</div>${bmS.wi===10?`<label class="bm2cw"><input type="number" min="1" max="104" inputmode="numeric" id="bm2cw" value="${bmS.cw||12}"> weeks back</label>`:''}</div>
     <div class="bm2ctl"><div class="bm2lvl"><button type="button" data-bm2lens="str" aria-pressed="${!MOB}">Strength</button><button type="button" data-bm2lens="mob" aria-pressed="${MOB}">Mobility</button></div><div class="bm2lvl"><button type="button" data-bmlvl="2" aria-pressed="${bmS.lvl===2}">Muscles</button><button type="button" data-bmlvl="1" aria-pressed="${bmS.lvl===1}">Areas</button></div></div>`;
   const ex=sampleMode?`<div class="bm2ex"><span class="sample">Example data</span><button type="button" class="linkbtn" id="sampleBtn">Show my data</button></div>`:'';
-  if(!c.sessions)return ctl+ex+`<div class="panel empty"><h3>Nothing logged in the last ${bmWl(c.wksSel)}</h3>Log a session, or look back further, and the map lights up.</div>`;
+  if(!c.sessions&&!c.rows.some(r=>r.pw>0))return ctl+ex+`<div class="panel empty"><h3>Nothing logged in the last ${bmWl(c.wksSel)}</h3>Log a session, or look back further, and the map lights up.</div>`;
   const n=s=>c.rows.filter(r=>r.st===s).length;
   // selected muscle or area
   const selR=bmS.sel&&c.rows.find(r=>r.k===bmS.sel);const selA=!selR&&bmS.area&&c.regs.find(g=>g.k===bmS.area);
@@ -7510,7 +7511,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='f-pace')p3Pac
 
 // ---- Work days: your physical job counts. Set up a day once by voice, tick it in the morning check-in ----
 const P3JBMV={carry:'Carry',lift:'Lift',push:'Push',pull:'Pull',twist:'Twist',squat:'Squat / kneel',walk:'Walk',climb:'Climb',stand:'On feet'};
-const P3JBMS={carry:['grip','upback','abs','obliques','quads'],lift:['lowback','glutes','hams','quads','grip'],push:['chest','delts','arms','quads'],pull:['lats','upback','arms','grip'],twist:['obliques','delts','lowback'],squat:['quads','glutes','adductors'],walk:['calves','quads','glutes'],climb:['quads','glutes','calves'],stand:['calves']};
+const P3JBMS={carry:['grip','upback','abs','obliques','quads','neck','feet'],lift:['lowback','glutes','hams','quads','grip'],push:['chest','delts','arms','quads'],pull:['lats','upback','arms','grip'],twist:['obliques','delts','lowback'],squat:['quads','glutes','adductors'],walk:['calves','quads','glutes','feet'],climb:['quads','glutes','calves','feet'],stand:['calves','feet']};
 const P3JBPAT={carry:'carry',lift:'hinge',push:'push',pull:'pull',twist:'rotate',squat:'squat',climb:'single'};
 const P3JBLV=['','Light','Medium','Heavy'];
 const P3JBT=(n,d,mv,lv,min)=>({n,d,mv,lv,min,ms:P3JBMS[mv].slice()});
@@ -11706,20 +11707,20 @@ kqDayCard=(function(old){return function(m){const art=old.apply(this,arguments);
 // ================= fix 128: the body map uses the real anatomy render =================
 // Base figure (front/back) plus a group map: red channel = muscle group in BM_M order. Only what needs work is tinted.
 const BM3_KEYS=BM_M.map(m=>m[0]);const BM3_IMG={};let BM3_ST=null;
-const BM3_COL={neg:[255,79,180],light:[242,184,75]};
+const BM3_COL={neg:[255,79,180],light:[242,184,75],ok:[63,185,138]};
 function bm3Load(v){if(BM3_IMG[v])return BM3_IMG[v];const o={ready:false,cbs:[]};BM3_IMG[v]=o;let n=0;const done=()=>{if(++n<2)return;try{const c=document.createElement('canvas');c.width=o.g.naturalWidth;c.height=o.g.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(o.g,0,0);o.gd=x.getImageData(0,0,c.width,c.height).data;o.w=c.width;o.h=c.height;o.ready=true;o.cbs.splice(0).forEach(f=>f())}catch(e){}};
-  o.b=new Image();o.b.onload=done;o.b.src=`/p3/img/bodymap/${v}.webp?v=2`;o.g=new Image();o.g.onload=done;o.g.src=`/p3/img/bodymap/${v}_g.png?v=2`;return o}
+  o.b=new Image();o.b.onload=done;o.b.src=`/p3/img/bodymap/${v}.webp?v=3`;o.g=new Image();o.g.onload=done;o.g.src=`/p3/img/bodymap/${v}_g.png?v=3`;return o}
 function bm3Paint(cv){try{const v=cv.dataset.bm3;const o=bm3Load(v);if(!o.ready){o.cbs.push(()=>bm3Paint(cv));return}const st=BM3_ST||{};
   cv.width=o.w;cv.height=o.h;const x=cv.getContext('2d');x.clearRect(0,0,o.w,o.h);x.drawImage(o.b,0,0);const im=x.getImageData(0,0,o.w,o.h);const d=im.data,g=o.gd,W=o.w;
-  const tone={};BM3_KEYS.forEach((k,i)=>{const s=st.col&&st.col[k];if(s==='neg'||s==='light')tone[i+1]=s});
+  const tone={};BM3_KEYS.forEach((k,i)=>{const s=st.col&&st.col[k];if(s==='neg'||s==='light'||s==='ok')tone[i+1]=s});
   const selI=st.sel?BM3_KEYS.indexOf(st.sel)+1:0;const dimSet=st.dim?new Set(st.dim.map(k=>BM3_KEYS.indexOf(k)+1)):null;
   for(let p=0,i=0;p<d.length;p+=4,i++){const gi=g[p];if(!gi||d[p+3]<8)continue;const t=tone[gi];const isSel=gi===selI;const inDim=dimSet&&dimSet.has(gi);
     const edge=(g[p+4]!==gi)||(g[p-4]!==gi)||(g[p+W*4]!==gi)||(g[p-W*4]!==gi);
     if(dimSet&&!inDim){d[p]*=.55;d[p+1]*=.55;d[p+2]*=.55;continue}
     let c=t?BM3_COL[t]:null;if(isSel&&!c)c=[124,136,255];
     if(!c)continue;
-    if(edge){d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];continue}
-    const l=(d[p]*.3+d[p+1]*.59+d[p+2]*.11)/255;const a=t==='neg'?.42:t==='light'?.26:.3;const f=.30+1.1*l;
+    if(edge){const e=t==='ok'&&!isSel?.55:1;d[p]=d[p]*(1-e)+c[0]*e;d[p+1]=d[p+1]*(1-e)+c[1]*e;d[p+2]=d[p+2]*(1-e)+c[2]*e;continue}
+    const l=(d[p]*.3+d[p+1]*.59+d[p+2]*.11)/255;const a=t==='neg'?.42:t==='light'?.28:t==='ok'?.18:.3;const f=.30+1.1*l;
     d[p]=d[p]*(1-a)+Math.min(255,c[0]*f)*a;d[p+1]=d[p+1]*(1-a)+Math.min(255,c[1]*f)*a;d[p+2]=d[p+2]*(1-a)+Math.min(255,c[2]*f)*a}
   x.putImageData(im,0,0)}catch(e){}}
 function bm3Hit(cv,ev){try{const o=BM3_IMG[cv.dataset.bm3];if(!o||!o.ready)return null;const r=cv.getBoundingClientRect();const px=Math.floor((ev.clientX-r.left)/r.width*o.w),py=Math.floor((ev.clientY-r.top)/r.height*o.h);
@@ -11730,4 +11731,9 @@ bm2Fig=function(parts,col,lbl,dim){const st={};Object.keys(col).forEach(k=>{st[k
   return `<figure class="bm2fig bm3fig"><canvas data-bm3="${v}" role="img" aria-label="${lbl} of the body. Tap a muscle."></canvas><figcaption>${lbl}</figcaption></figure>`};
 viewBody=(function(old){return function(){const h=old.apply(this,arguments);setTimeout(()=>document.querySelectorAll('canvas[data-bm3]').forEach(bm3Paint),0);return h}})(viewBody);
 BM2_C.neg='#FF4FB4';BM2_C.light='#F2B84B';
+// ---- fix 131: feet, IT band and neck get credit from the work that loads them ----
+bmTag=(function(old){const X=[[/pogo|skipping|jump rope|a-skip|b-skip/i,{feet:.7}],[/calf/i,{feet:.6}],[/run|jog|sprint|stride|acceleration|flying|bound|hop|jump|burpee|5-0-5|decel|cut|agility|shuttle|curved/i,{feet:.4}],[/lunge|step.?up|split squat|bulgarian|pistol|sled push|prowler/i,{feet:.3}],
+  [/lateral|skater|side lunge|cossack|5-0-5|decel|cut|change of direction|agility|curved|run|jog|sprint/i,{itb:.3}],[/side plank|split squat|lunge|step.?up|bulgarian|pistol/i,{itb:.2}],
+  [/farmer|carry|suitcase|shrug|trap.?bar|deadlift|neck/i,{neck:.4}],[/overhead|push press|wall ?ball|thruster|sled pull|rope pull/i,{neck:.2}]];
+  return function(name,regions){const r=old(name,regions);if(!r)return r;const m=Object.assign({},r.m);X.forEach(([re,add])=>{if(re.test(name||''))Object.entries(add).forEach(([k,v])=>{if(!(k in m)||m[k]<v)m[k]=v})});return {m,p:r.p}}})(bmTag);
 })();

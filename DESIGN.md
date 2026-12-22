@@ -208,3 +208,6 @@ Check every change against this list before showing a preview. Add a dated line 
 - (21 Dec) Body map built from our own render of the open Z-Anatomy model (CC BY-SA 4.0, credit required; renders are share-alike). Every muscle is a named part with an exact edge. Look: soft toned tint plus a crisp outline only on the muscles that matter, faint lines on the rest. Rehab view: physio/S&C picks muscles by name (main in pink, also-worked in blue). Male only for now; female later.
 - (21 Dec) Body map head: a calm, smooth sculpted face (brow, nose, chin, soft ears), mannequin style. No skull or facial muscles (too scary), but not faceless either.
 - (21 Dec) Body map face: the lean male face from Darren's GPT figure, toned to the body grey, on the anatomy render (picked over the softer one). Back view keeps a smooth head. A clean head-only GPT image to be made for a sharper face.
+
+- (22 Dec) Body map coverage: every visible muscle belongs to a group and every group always shows a state colour. Covered is soft green, never plain grey. Only bone stays grey. The map is the basis for S&C and rehab, so nothing is left out.
+- (22 Dec) Farm and manual work count towards the body map at every level, and each muscle card says what counted.

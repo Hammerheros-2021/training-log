@@ -781,3 +781,12 @@ New check tools/qa/every_session.py plays every guided session start to finish (
 
 ## 130 (open, 22 Dec): Finished strength session still says "carry on"
 Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done, logged Done 37 min, felt 7/10. The session sheet still shows a big "Carry on" button with "0 sets to go", and closing it shows the toast "Saved where you are. Tap Start to pick up again." Once every set is done the sheet should say it's finished (e.g. "All done" plus Edit), with no Carry on and no "saved where you are" toast.
+
+## 131 Body map: every muscle shows a state, abs and gaps, neck join (PUSHED 22 Dec as p158)
+- Covered muscles are left grey, so they look like "no state". Give covered its own colour.
+- Abs barely colour: rectus abdominis sits under the sheath in the 3D model. Colour the sheath area as abs.
+- About a fifth of the figure (front 19%, back 16%) is in no group: IT band (big on the back), neck (platysma, SCM), hands, feet. IT band and neck to get groups; hands and feet stay neutral.
+- Manual labour: farm days with tasks are credited per task; days with only a farm score of 3+ get a heavy-day package; scores 1 to 2 count nothing. Add small credit for light days and show "what counted" in the card.
+- Neck join: visible seam and white edge slivers where the head meets the body, worst on the back. Softer, longer fade and tone match.
+- Preview front and back, light and dark, before any push.
+- Built: covered = soft green; abs from the sheath band; lower back band under the lats' fascia; new groups Neck, IT band, Feet and ankles; hands into grip; small hidden muscles to the nearest group. Light farm days (1-2) count; map shows when only farm work counted. Neck: long fade, no slivers, no edge line on the new neck. Check: tools/qa/bodymap131.py.
