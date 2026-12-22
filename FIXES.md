@@ -778,3 +778,6 @@ Still old drawing: mobility session body (kqMobBody) and niggle picker (p3BpFig)
 - It stalled at the start: after pressing play he had to press "I'm ready" to get going. Play should start it and run straight through; "I'm ready" is only there to skip the countdown or the change-over gap.
 - He finished the whole session, but Recover on Today didn't tick off. Finishing a follow-along must log it and fill the Recover ring.
 New check tools/qa/every_session.py plays every guided session start to finish (7 follow-alongs, 71 recovery sessions at every length): starts on its own, every step has words and time, voice says each step in full, reaches the end, logs, ticks Recover or Mind. 386 checks pass; with the old bugs put back it fails 62, so it does catch them. Also guarded a late voice call after a session is closed.
+
+## 130 (open, 22 Dec): Finished strength session still says "carry on"
+Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done, logged Done 37 min, felt 7/10. The session sheet still shows a big "Carry on" button with "0 sets to go", and closing it shows the toast "Saved where you are. Tap Start to pick up again." Once every set is done the sheet should say it's finished (e.g. "All done" plus Edit), with no Carry on and no "saved where you are" toast.
