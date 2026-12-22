@@ -773,7 +773,7 @@ To do: one Koach voice on Today and Plan (same headline and body from the week l
 Progress › Body map draws the Z-Anatomy render with Darren's GPT head (front and back, p3/img/bodymap/front|back.webp) and a group map (front|back_g.png, red = BM_M group). Only neglected (pink) and light (amber) muscles are tinted, soft fill plus crisp outline; covered stays grey; the tapped muscle is outlined Keel blue. Tapping the figure opens the muscle (nearest muscle within a few pixels). BM2_C neglected/light now pink/amber to match. Check: tools/qa/bodymap3.py. Assets rebuilt by tools/bodymap/build_assets.py. Credit line needed for Z-Anatomy (CC BY-SA 4.0) before launch.
 Still old drawing: mobility session body (kqMobBody) and niggle picker (p3BpFig).
 
-## 129 (built 22 Dec, previewed, not pushed): 10-minute loosen-out (follow-along) issues, from Darren's session
+## 129 (PUSHED 22 Dec as p157): 10-minute loosen-out (follow-along) issues, from Darren's session
 - Voice reads only the first line of how to do each move. If the steps are 1, 2 and 3, it says 1 and stops, so he had to read 2 and 3 himself while getting into position. It should read every step.
 - It stalled at the start: after pressing play he had to press "I'm ready" to get going. Play should start it and run straight through; "I'm ready" is only there to skip the countdown or the change-over gap.
 - He finished the whole session, but Recover on Today didn't tick off. Finishing a follow-along must log it and fill the Recover ring.
