@@ -211,3 +211,4 @@ Check every change against this list before showing a preview. Add a dated line 
 
 - (22 Dec) Body map coverage: every visible muscle belongs to a group and every group always shows a state colour. Covered is soft green, never plain grey. Only bone stays grey. The map is the basis for S&C and rehab, so nothing is left out.
 - (22 Dec) Farm and manual work count towards the body map at every level, and each muscle card says what counted.
+- (22 Dec) Favourites open on All, not the current meal's tab. Every way of logging food shows the meal and time before it saves.

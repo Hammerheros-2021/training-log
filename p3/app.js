@@ -6269,19 +6269,19 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
   const keepName=()=>{const v=(($('#fvname')||{}).value||'').trim();if(v&&v!==FV.name){FV.name=v.slice(0,40);FV.dirty=true}const tx=$('#fvtext');if(tx)FV.txt=tx.value};
   if(FV.view==='list'&&FV.armed!=null&&!c('[data-fvbin]')){FV.armed=null}
   if(x=c('[data-fvopen]')){stop();const id=x.dataset.fvopen;let u,src=null;if(id[0]==='s'){src=+id.slice(1);u=kuzSaved()[src]}else u=FV.sug[id.slice(1)];if(!u)return;
-    FV={view:'edit',src,meal:FV.meal,name:u.name,items:u.items.map(i=>{const o=clone(i);delete o.ix;delete o.at;return o}),dirty:false,sug:{}};fvDraw();return}
+    FV={view:'edit',src,meal:(MEALS.includes(u.meal)?u.meal:FV.meal),at:null,name:u.name,items:u.items.map(i=>{const o=clone(i);delete o.ix;delete o.at;return o}),dirty:false,sug:{}};fvDraw();return}
   if(x=c('[data-fvall]')){stop();keepName();const o=FV.all||100,n=Math.max(25,Math.min(300,o+(+x.dataset.fvall)));if(n===o)return;FV.all=n;FV.items.forEach(i=>fvScale(i,Math.round((i.pct||100)*n/o)));FV.dirty=true;fvDraw();return}
   if(x=c('[data-fvpct]')){stop();keepName();const [i,d]=x.dataset.fvpct.split(':').map(Number);const it=FV.items[i];if(it){fvScale(it,(it.pct||100)+d);FV.dirty=true}fvDraw();return}
   if(x=c('[data-fvdel]')){stop();keepName();FV.items.splice(+x.dataset.fvdel,1);FV.dirty=true;fvDraw();return}
   if(c('[data-fvaddopen]')){stop();keepName();FV.adding=true;fvDraw();return}
   if(x=c('[data-fvrec]')){stop();keepName();const r=(FV.rec||[])[+x.dataset.fvrec];if(r){FV.items.push(r);FV.dirty=true}FV.adding=false;fvDraw();return}
-  if(x=c('[data-fvmeal]')){stop();keepName();FV.meal=x.dataset.fvmeal;fvDraw();return}
+  if(x=c('[data-fvmeal]')){stop();keepName();FV.meal=x.dataset.fvmeal;FV.at=null;fvDraw();return}
   if(c('[data-fvsave]')){stop();keepName();if(!FV.items.length){toast('Add at least one ingredient');return}if(!FV.name){toast('Give it a name first');const n=$('#fvname');if(n)n.focus();return}const l=kuzSaved().slice();const item={name:FV.name,meal:FV.src!=null?(l[FV.src]||{}).meal||FV.meal:FV.meal,items:FV.items.map(i=>{const o=clone(i);delete o.ix;delete o.at;return o})};
     if(FV.src!=null)l[FV.src]=item;else{l.unshift(item);FV.src=0}if(await kuzSaveList(l)){FV.dirty=false;toast(`Saved "${FV.name}"`)}fvDraw();return}
   if(c('[data-fvrm]')&&!FV.armRm){stop();FV.armRm=true;fvDraw();return}
   if(c('[data-fvrm]')){stop();const l=kuzSaved().slice();const u=l.splice(FV.src,1)[0];await kuzSaveList(l);toast(`Deleted ${u?u.name:'favourite'}`);FV={view:'list',meal:FV.meal,sug:{}};fvDraw();render();return}
   if(c('[data-fvgo]')){stop();keepName();if(!FV.items.length){toast('Nothing to add');return}const m=FV.meal,nm=FV.name,dirty=FV.dirty&&FV.src!=null;
-    await addFood(kuzPaste(FV.items,m,p3AtFor(m)));try{P2OPEN.add(m)}catch(z){}FV=null;p1Sheet(null);
+    const at=FV.at||(iso(sel)===iso(todayDate())?k134Guess({meal:m}).at:p3AtFor(m));K134_OFF=true;try{await addFood(kuzPaste(FV.items,m,at))}finally{K134_OFF=false}try{P2OPEN.add(m)}catch(z){}FV=null;p1Sheet(null);
     toast(`Added ${nm} to ${m.toLowerCase()}${dirty?'. Changes not saved to the favourite':''}`,3000);render();return}},true);
 
 // ================= P3 (24 Nov): Plan = Week / Month / Routes; short labels on days; skipping is respected =================
@@ -9797,10 +9797,11 @@ p1DrinksDraw=function(){const host0=document.querySelector('#p1Host .ksheet');co
 // 71b: food favourites the same way as drinks: meal tabs, 2 across, + adds straight away, tap the dish to change it first
 let FVNEW=true;
 fvDraw=(function(old){return function(){if(!FVNEW||!FV||FV.view!=='list')return old();const saved=kuzSaved();const X=`<button type="button" class="x" data-fvx aria-label="Close">${ico('x')}</button>`;
-  const tab=FV.tab||FV.meal;const tabs=[['all','All']].concat(MEALS.map(m=>[m,m]));const list=saved.map((u,i)=>({u,i})).filter(o=>tab==='all'||(o.u.meal||'Breakfast')===tab);const more=!FV.showAll&&list.length>6;
+  const tab=FV.tab||'all';const tabs=[['all','All']].concat(MEALS.map(m=>[m,m]));const list=saved.map((u,i)=>({u,i})).filter(o=>tab==='all'||(o.u.meal||'Breakfast')===tab);const more=!FV.showAll&&list.length>6;
   const tile=({u,i})=>{const t=fvTot(u.items);return `<div class="p4tile fvtile">${FV.edit?`<button type="button" class="fvtb" data-fvdel="${i}" aria-label="Remove ${esc(u.name)}"><b>${esc(u.name)}</b><small class="num">${t.k} kcal · <em class="fvp">${Math.round(t.p)} g protein</em></small></button><i class="p4del" aria-hidden="true">${ico('x')}</i>`
-    :`<button type="button" class="fvtb" data-fvopen="s${i}" aria-label="Change ${esc(u.name)} before adding"><b>${esc(u.name)}</b><small class="num">${t.k} kcal · <em class="fvp">${Math.round(t.p)} g protein</em></small></button><button type="button" class="fvq" data-fvquick="${i}" aria-label="Add ${esc(u.name)} to ${esc(FV.meal.toLowerCase())}">+</button>`}</div>`};
-  p1Sheet(`<div class="kshead"><div><h2>Favourites</h2><small class="ds">+ adds to ${esc(FV.meal.toLowerCase())}. Tap a dish to change it first.</small></div>${X}</div>
+    :`<button type="button" class="fvtb" data-fvopen="s${i}" aria-label="Change ${esc(u.name)} before adding"><b>${esc(u.name)}</b><small class="num">${t.k} kcal · <em class="fvp">${Math.round(t.p)} g protein</em></small></button><span class="fvat num">${(()=>{const g=k134FvWhen(u);return esc(g.meal)+' · '+esc(g.at)})()}</span><button type="button" class="fvq" data-fvquick="${i}" aria-label="Add ${esc(u.name)}, ${(()=>{const g=k134FvWhen(u);return esc(g.meal.toLowerCase())+' at '+esc(g.at)})()}">+</button>`}</div>`};
+  p1Sheet(`<div class="kshead"><div><h2>Favourites</h2><small class="ds">+ adds it at the time shown. Tap a dish to change it first.</small></div>${X}</div>
+    ${iso(sel)===iso(todayDate())?`<div class="p4fat"><span class="ds">Had it</span><button type="button" class="p2tc" data-fvat aria-label="Set the time for the next dish">${ico('clock')}<span>${FV.at?esc(FV.at):'Usual time'}</span></button>${FV.at?'<button type="button" class="linkbtn" data-fvatx>Reset</button>':''}</div>`:''}
     <section class="p1blk p4fav p4A fvA"><div class="p4fh">${ico('star')}<b>Your dishes</b><small class="ds num">${saved.length}</small>${saved.length?`<button type="button" class="p4fedit" data-fvedit>${FV.edit?'Done':'Edit'}</button>`:''}</div>
     ${p3Switch('data-fvtab',tabs,tab)}
     <div class="p4g2">${(more?list.slice(0,6):list).map(tile).join('')}${FV.edit?'':`<button type="button" class="p4tile fvnewt" data-fvnew>${ico('plus')}<b>New dish</b></button>`}</div>
@@ -9810,8 +9811,8 @@ window.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.
   if(c('[data-fvall]')){stop();FV.showAll=true;fvDraw();return}
   if(c('[data-fvedit]')){stop();FV.edit=!FV.edit;fvDraw();return}
   if(x=c('[data-fvdel]')){stop();const l=kuzSaved().slice();const u=l.splice(+x.dataset.fvdel,1)[0];await kuzSaveList(l);toast(`${u?u.name:'Dish'} taken out of favourites`);if(!l.length)FV.edit=false;fvDraw();render();return}
-  if(x=c('[data-fvquick]')){stop();const u=kuzSaved()[+x.dataset.fvquick];if(!u)return;const m=FV.meal;await addFood(kuzPaste(u.items.map(i=>{const o=clone(i);delete o.ix;delete o.at;return o}),m,p3AtFor(m)));try{P2OPEN.add(m)}catch(z){}
-    toast(`Added ${u.name} to ${m.toLowerCase()}`,2500);render();fvDraw();return}},true);
+  if(x=c('[data-fvquick]')){stop();const u=kuzSaved()[+x.dataset.fvquick];if(!u)return;const today=iso(sel)===iso(todayDate());const g=today?k134FvWhen(u):{meal:FV.meal,at:p3AtFor(FV.meal)};const m=g.meal;K134_OFF=today;try{await addFood(kuzPaste(u.items.map(i=>{const o=clone(i);delete o.ix;delete o.at;return o}),m,g.at))}finally{K134_OFF=false}try{P2OPEN.add(m)}catch(z){}
+    toast(`Added ${u.name} to ${m.toLowerCase()} at ${g.at}. Tap the time on it to change.`,3000);render();fvDraw();return}},true);
 // 72: Drinks on the Food page: favourites one tap away, what you just added shows at the top of the card
 const _p4FDH=p3FoodDrinksHTML;p3FoodDrinksHTML=function(k){if(!P4V2)return _p4FDH(k);const d=D()[k]||{};const today=k===iso(todayDate());const f=p3Fluid(d);let tg=null;try{tg=p1WaterTarget().lo}catch(e){}
   const its=(d.food||[]).map((x,ix)=>({...x,ix})).filter(x=>p3IsDrink(x)&&!(/\bwater\b/i.test(x.name||'')&&!p3IsAlc(x))).sort((a,b)=>(tmin(a.at)||0)-(tmin(b.at)||0));
@@ -11793,4 +11794,45 @@ window.addEventListener('click',async e=>{if(!(e.target.closest&&e.target.closes
     P3W.on=false;try{p3Wake(false)}catch(z){}p1Sheet(null);try{p3LastBuild()}catch(z){}toast(`Saved as done. All ${tot} sets are in your log.`,3500);render();return}
   if(lg.status!=='done'){const ok=await k130Log('partial');if(!ok){toast('Could not save. Try again.');return}}
   p3WSave();P3W.on=false;try{p3Wake(false)}catch(z){}p1Sheet(null);toast(`Saved as partly done, ${n} of ${tot} sets. Tap Carry on to finish it.`,3500);render()},true);
+// ---- fix 134: nothing gets logged to today without a time you've seen. One step before saving: each item shows its meal and time, set to the best guess; tap to change ----
+let K134=null,K134_OFF=false;
+function k134Now(){const n=new Date();return Math.floor((n.getHours()*60+n.getMinutes())/5)*5}
+function k134Guess(it){const now=k134Now();const m=MEALS.includes(it.meal)?it.meal:null;
+  if(m&&m!=='Snack'&&m!==p1MealFor(fmtT(now))&&MEAL_T[m]&&tmin(MEAL_T[m])<now)return {meal:m,at:MEAL_T[m]};
+  if(m&&m!=='Snack'&&MEAL_T[m]&&tmin(MEAL_T[m])>now)return {meal:p1MealFor(fmtT(now)),at:fmtT(now)};
+  return {meal:m||p1MealFor(fmtT(now)),at:fmtT(now)}}
+function k134Draw(){const K=K134;if(!K)return;const now=k134Now();const sel_=K.sel;
+  const rows=K.items.map((it,i)=>{const open=i===sel_;const nm=it.name+(it.qty?` · ${it.qty}`:'');
+    return `<div class="k134it${open?' on':''}"><button type="button" class="k134row" data-k134pick="${i}" aria-expanded="${open}"><b>${esc(nm)}</b><span class="k134ch">${ico('clock')}${esc(it.meal)} · ${esc(it.at)}</span></button>
+      ${open?`<div class="k134ed"><div class="p2mch" role="group" aria-label="Meal">${MEALS.map(m=>`<button type="button" data-k134meal="${m}" aria-pressed="${it.meal===m}">${m}</button>`).join('')}</div>
+      <div class="k134bar">${p3TBar('k134t',{min:300,max:Math.max(now,tmin(it.at)),step:5,a:tmin(it.at),fill:true,icA:'dot',labA:'Had it',ticks:[360,720,1080].filter(t=>t<now),onChange:v=>{const x=K134&&K134.items[K134.sel];if(!x)return;x.at=fmtT(v);if(x.meal!=='Snack')x.meal=p1MealFor(x.at);const ch=document.querySelector('.k134it.on .k134ch');if(ch)ch.innerHTML=ico('clock')+esc(x.meal)+' · '+esc(x.at);document.querySelectorAll('.k134it.on [data-k134meal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k134meal===x.meal))}})}</div>
+      ${K.items.length>1?`<button type="button" class="linkbtn" data-k134all>Same time for all ${K.items.length}</button>`:''}</div>`:''}</div>`}).join('');
+  p1Sheet(`<div class="kshead"><div><h2>When did you have it?</h2><small class="ds">Check the meal and time, then log it.</small></div><button type="button" class="x" data-k134x aria-label="Cancel">${ico('x')}</button></div>
+    <div class="k134list">${rows}</div><button type="button" class="primary" data-k134go>Log ${K.items.length>1?K.items.length+' items':'it'}</button>`)}
+const _k134add=addFood;
+addFood=async function(items,k){k=k||iso(sel);
+  if(K134_OFF||P3SKIP||k!==iso(todayDate())||!items||!items.length||items.every(it=>it.src==='plan'))return _k134add.call(this,items,k);
+  if(K134){try{K134.res(false)}catch(e){}}
+  const pr=document.getElementById('prHost');if(pr)pr.style.display='none';
+  return new Promise(res=>{K134={k,res,sel:0,items:items.map(it=>{const g=(fState&&fState.at)?{meal:it.meal||p1MealFor(fState.at),at:fState.at}:k134Guess(it);return {...it,meal:g.meal,at:g.at}})};k134Draw()})};
+document.addEventListener('click',async e=>{const q=x=>e.target.closest&&e.target.closest(x);let x;if(!K134)return;
+  const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+  if(x=q('[data-k134pick]')){stop();const i=+x.dataset.k134pick;K134.sel=K134.sel===i?-1:i;k134Draw();return}
+  if(x=q('[data-k134meal]')){stop();const it=K134.items[K134.sel];if(!it)return;const m=x.dataset.k134meal;it.meal=m;const now=k134Now();
+    if(m!=='Snack'&&MEAL_T[m]&&p1MealFor(it.at)!==m)it.at=tmin(MEAL_T[m])<=now?MEAL_T[m]:fmtT(now);k134Draw();return}
+  if(q('[data-k134all]')){stop();const s0=K134.items[K134.sel];if(!s0)return;K134.items.forEach(it=>{it.at=s0.at;it.meal=s0.meal});toast(`All set to ${s0.meal.toLowerCase()}, ${s0.at}`);k134Draw();return}
+  if(q('[data-k134x]')){stop();const K=K134;K134=null;p1Sheet(null);K.res(false);setTimeout(()=>toast('Not logged'),60);return}
+  if(q('[data-k134go]')){stop();const K=K134;K134=null;p1Sheet(null);const out=await _k134add.call(null,K.items,K.k);K.res(out);return}},true);
+fvDraw=(function(old){return function(){old.apply(this,arguments);try{if(!FV||FV.view!=='edit'||iso(sel)!==iso(todayDate()))return;const go=document.querySelector('#p1Host [data-fvgo]');if(!go)return;
+  if(!FV.at)FV.at=k134Guess({meal:FV.meal}).at;const now=k134Now();
+  go.insertAdjacentHTML('beforebegin',`<div class="k134bar fvwhen">${p3TBar('fvt',{min:300,max:Math.max(now,tmin(FV.at)),step:5,a:tmin(FV.at),fill:true,icA:'dot',labA:'Had it',ticks:[360,720,1080].filter(t=>t<now),onChange:v=>{FV.at=fmtT(v);if(FV.meal!=='Snack')FV.meal=p1MealFor(FV.at);document.querySelectorAll('#p1Host [data-fvmeal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fvmeal===FV.meal));const g=document.querySelector('#p1Host [data-fvgo]');if(g)g.textContent=`Add to ${FV.meal.toLowerCase()} at ${FV.at}`}})}</div>`);
+  go.textContent=`Add to ${FV.meal.toLowerCase()} at ${FV.at}`}catch(e){}}})(fvDraw);
+function k134FvWhen(u){if(FV&&FV.at)return {meal:p1MealFor(FV.at),at:FV.at};return k134Guess({meal:MEALS.includes(u.meal)?u.meal:'Breakfast'})}
+document.addEventListener('click',e=>{const q=x=>e.target.closest&&e.target.closest(x);if(!FV)return;
+  if(q('[data-fvatx]')){e.preventDefault();e.stopImmediatePropagation();FV.at=null;fvDraw();return}
+  if(q('[data-fvat]')){e.preventDefault();e.stopImmediatePropagation();const now=k134Now();const cur=FV.at?tmin(FV.at):now;FV._t=cur;
+    p1Sheet(`<div class="kshead"><div><h2>When did you have it?</h2><small class="ds">For the next dish you add</small></div><button type="button" class="x" data-fvatback aria-label="Back">${ico('x')}</button></div>
+      <section class="p1blk p4when">${p3TBar('fvat',{min:300,max:now,step:5,a:cur,fill:true,icA:'dot',labA:'Had it',ticks:[360,720,1080].filter(t=>t<now),onChange:v=>{FV._t=v}})}</section><button type="button" class="primary p4log" data-fvatsave>Save</button>`);return}
+  if(q('[data-fvatback]')){e.preventDefault();e.stopImmediatePropagation();fvDraw();return}
+  if(q('[data-fvatsave]')){e.preventDefault();e.stopImmediatePropagation();FV.at=fmtT(FV._t);fvDraw();return}},true);
 })();
