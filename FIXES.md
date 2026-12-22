@@ -790,3 +790,10 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 - Neck join: visible seam and white edge slivers where the head meets the body, worst on the back. Softer, longer fade and tone match.
 - Preview front and back, light and dark, before any push.
 - Built: covered = soft green; abs from the sheath band; lower back band under the lats' fascia; new groups Neck, IT band, Feet and ankles; hands into grip; small hidden muscles to the nearest group. Light farm days (1-2) count; map shows when only farm work counted. Neck: long fade, no slivers, no edge line on the new neck. Check: tools/qa/bodymap131.py.
+
+## 132 Niggle picker and mobility "areas this works" on the new anatomy figure (PUSHED 22 Dec as p159)
+- Niggle picker (p3BodyPick): swap the old drawing for the anatomy figure. Tap gives muscle and side (left or right of the figure's centre). Knee, ankle, foot, Achilles and neck become tap zones on the figure. A marked niggle tints that muscle on that side only.
+- Add niggle names for the new areas: Neck, IT band, Foot / ankle. Old saved niggles keep working (same keys).
+- Mobility "areas this works" (kqMobBody): small anatomy figure, worked areas tinted green; map region names (hips, ankles, neck...) onto the groups, including the new ones.
+- Preview both looks, front and back, before any push.
+- Z-Anatomy credit line: Darren's call 22 Dec, left out for now, to be decided later.

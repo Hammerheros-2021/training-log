@@ -55,16 +55,37 @@ def load(v):
     else:            # lower back sits under the lats' fascia: centre band above the pelvis
         t=np.clip((yy-640)/(880-640),0,1);band=(yy>=640)&(yy<=880)&(dx<55+55*t)
         gm[band&(gm==KEYS.index('lats')+1)]=KEYS.index('lowback')+1
-    return b,gm
-bf,gf=load('front');bb,gb=load('back')
+    # joint zones for the niggle picker (green channel): 1 knee, 2 ankle, 3 Achilles, 4 back of knee
+    jm=np.zeros(ids.shape,np.uint8);al=b[...,3]>.5
+    def ids_of(n):return [k for k,x in idx.items() if x==n]
+    P=JOINTS[v]
+    for code,cx_,cy_,r in P:
+        cv2.circle(jm,(int(cx_),int(cy_)),int(r),int(code),-1)
+    jm[~al]=0
+    if v=='back':
+        act=np.isin(ids,ids_of('Calcaneal tendon'))&al;act[:1680]=False;jm[act]=3
+    return b,gm,jm
+# joint centres from the anatomy: kneecaps on the front, ankles where shin meets foot; back of knee level with the kneecaps
+def _cent(v,names,side):
+    I=cv2.imread(Z+f'{v}_index.png',cv2.IMREAD_UNCHANGED);ids=I[...,2].astype(int)+I[...,1].astype(int)*256;ids[I[...,3]<128]=0
+    ks=[k for k,x in idx.items() if x in names];m=np.isin(ids,ks);W=m.shape[1]
+    m[:, :W//2]&=(side=='L');m[:, W//2:]&=(side=='R');ys,xs=np.where(m);return xs.mean(),ys.mean(),ys.min(),ys.max(),xs.min(),xs.max()
+JOINTS={'front':[],'back':[]}
+for sd in 'LR':
+    x,y,y0_,y1_,x0_,x1_=_cent('front',['Patella'],sd);r=max(x1_-x0_,y1_-y0_)/2+6
+    JOINTS['front'].append((1,x,y,r));JOINTS['back'].append((4,1000-x,y+6,r*0.9))
+    fx,fy,fy0,_,_,_=_cent('front',G['feet'],sd);tx,_,_,ty1,_,_=_cent('front',['Tibia','Fibula'],sd)
+    JOINTS['front'].append((2,(fx+tx)/2,fy0-4,20))
+print(JOINTS)
+bf,gf,jf=load('front');bb,gb,jb=load('back')
 al=np.maximum(bf[...,3],bb[...,3]);ys,xs=np.where(al>.05)
 y0,y1,x0,x1=max(0,ys.min()-6),ys.max()+6,max(0,xs.min()-6),xs.max()+6
-for v,b,g in (('front',bf,gf),('back',bb,gb)):
-    b=b[y0:y1,x0:x1];g=g[y0:y1,x0:x1]
+for v,b,g,j in (('front',bf,gf,jf),('back',bb,gb,jb)):
+    b=b[y0:y1,x0:x1];g=g[y0:y1,x0:x1];j=j[y0:y1,x0:x1]
     # the neck under the new head has no anatomy ids: give the bare neck (narrowest part, down to the shoulders) to 'neck'
     al=b[...,3]>.5;wid=al.sum(1);yn=150+int(np.argmin(np.where(wid[150:330]>0,wid[150:330],9999)))
     rows=np.zeros_like(al);rows[yn-(28 if v=='front' else 75):345]=True
     g=g.copy();g[rows&al&(g==0)]=KEYS.index('neck')+1
     cv2.imwrite(OUT+f'{v}.webp',(np.clip(b,0,1)*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
-    cv2.imwrite(OUT+f'{v}_g.png',np.dstack([np.zeros_like(g),np.zeros_like(g),g]))  # BGR: red = group
+    cv2.imwrite(OUT+f'{v}_g.png',np.dstack([np.zeros_like(g),j,g]))  # BGR: red = group
     present=sorted(set(np.unique(g))-{0});print(v,b.shape,[KEYS[i-1] for i in present])

@@ -11709,7 +11709,7 @@ kqDayCard=(function(old){return function(m){const art=old.apply(this,arguments);
 const BM3_KEYS=BM_M.map(m=>m[0]);const BM3_IMG={};let BM3_ST=null;
 const BM3_COL={neg:[255,79,180],light:[242,184,75],ok:[63,185,138]};
 function bm3Load(v){if(BM3_IMG[v])return BM3_IMG[v];const o={ready:false,cbs:[]};BM3_IMG[v]=o;let n=0;const done=()=>{if(++n<2)return;try{const c=document.createElement('canvas');c.width=o.g.naturalWidth;c.height=o.g.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(o.g,0,0);o.gd=x.getImageData(0,0,c.width,c.height).data;o.w=c.width;o.h=c.height;o.ready=true;o.cbs.splice(0).forEach(f=>f())}catch(e){}};
-  o.b=new Image();o.b.onload=done;o.b.src=`/p3/img/bodymap/${v}.webp?v=3`;o.g=new Image();o.g.onload=done;o.g.src=`/p3/img/bodymap/${v}_g.png?v=3`;return o}
+  o.b=new Image();o.b.onload=done;o.b.src=`/p3/img/bodymap/${v}.webp?v=4`;o.g=new Image();o.g.onload=done;o.g.src=`/p3/img/bodymap/${v}_g.png?v=4`;return o}
 function bm3Paint(cv){try{const v=cv.dataset.bm3;const o=bm3Load(v);if(!o.ready){o.cbs.push(()=>bm3Paint(cv));return}const st=BM3_ST||{};
   cv.width=o.w;cv.height=o.h;const x=cv.getContext('2d');x.clearRect(0,0,o.w,o.h);x.drawImage(o.b,0,0);const im=x.getImageData(0,0,o.w,o.h);const d=im.data,g=o.gd,W=o.w;
   const tone={};BM3_KEYS.forEach((k,i)=>{const s=st.col&&st.col[k];if(s==='neg'||s==='light'||s==='ok')tone[i+1]=s});
@@ -11736,4 +11736,38 @@ bmTag=(function(old){const X=[[/pogo|skipping|jump rope|a-skip|b-skip/i,{feet:.7
   [/lateral|skater|side lunge|cossack|5-0-5|decel|cut|change of direction|agility|curved|run|jog|sprint/i,{itb:.3}],[/side plank|split squat|lunge|step.?up|bulgarian|pistol/i,{itb:.2}],
   [/farmer|carry|suitcase|shrug|trap.?bar|deadlift|neck/i,{neck:.4}],[/overhead|push press|wall ?ball|thruster|sled pull|rope pull/i,{neck:.2}]];
   return function(name,regions){const r=old(name,regions);if(!r)return r;const m=Object.assign({},r.m);X.forEach(([re,add])=>{if(re.test(name||''))Object.entries(add).forEach(([k,v])=>{if(!(k in m)||m[k]<v)m[k]=v})});return {m,p:r.p}}})(bmTag);
+// ---- fix 132: the niggle picker and the mobility "areas this works" figure use the anatomy render ----
+const BM3_JK=[null,'knee','ankle','achilles','bknee'];
+P3BP_AREA.itb='IT band';P3BP_AREA.feet='Foot';  // neck stays 'Neck / upper back' so its advice and plan rules still apply
+KQMB.ankles=/calf|shin|tib|feet/i;KQMB.feet=/feet|calf/i;KQMB.itb=/itb/i;
+let P3BP3_M=[];
+const bm3Hex=h=>{h=String(h||'').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return isNaN(n)?[91,141,239]:[n>>16&255,n>>8&255,n&255]};
+// paint one canvas: base figure, then fn(groupIndex, jointCode, half) -> [r,g,b,alpha] or null; s = downscale
+function bm3PaintWith(cv,v,s,fn){try{const o=bm3Load(v);if(!o.ready){o.cbs.push(()=>bm3PaintWith(cv,v,s,fn));return}
+  const W=Math.round(o.w/s),H=Math.round(o.h/s);cv.width=W;cv.height=H;const x=cv.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(o.b,0,0,W,H);
+  const im=x.getImageData(0,0,W,H);const d=im.data,g=o.gd,OW=o.w;const key=(X,Y)=>{const q=(Math.min(o.h-1,Math.round(Y*s))*OW+Math.min(OW-1,Math.round(X*s)))*4;return [g[q],g[q+1]]};
+  for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const p=(Y*W+X)*4;if(d[p+3]<8)continue;const [gi,ji]=key(X,Y);if(!gi&&!ji)continue;const c=fn(gi,ji,X<W/2?'a':'b');if(!c)continue;
+    const [k0,j0]=key(X+1,Y),[k1,j1]=key(X-1,Y),[k2,j2]=key(X,Y+1),[k3,j3]=key(X,Y-1);const edge=(ji?(j0!==ji||j1!==ji||j2!==ji||j3!==ji):(k0!==gi||k1!==gi||k2!==gi||k3!==gi));
+    const a=edge?Math.min(1,c[3]+.45):c[3];const l=(d[p]*.3+d[p+1]*.59+d[p+2]*.11)/255;const f=edge?1:.35+1.0*l;
+    d[p]=d[p]*(1-a)+Math.min(255,c[0]*f)*a;d[p+1]=d[p+1]*(1-a)+Math.min(255,c[1]*f)*a;d[p+2]=d[p+2]*(1-a)+Math.min(255,c[2]*f)*a}
+  x.putImageData(im,0,0);cv.dataset.pd='1'}catch(e){}}
+function p3bp3Key(gi,ji){return ji?BM3_JK[ji]:BM3_KEYS[gi-1]}
+function p3bp3Paint(cv){const v=cv.dataset.p3bp3,view=v==='front'?'F':'B';const hint=[91,141,239];
+  bm3PaintWith(cv,v,1,(gi,ji,half)=>{const k=p3bp3Key(gi,ji);if(!k)return null;const side=p3BpSide(view,half,k);
+    const m=P3BP3_M.find(z=>z.k===k&&(z.side==='Both'||z.side===side));if(m)return [...bm3Hex(m.c),.55];
+    if(ji)return [...hint,.42];return null})}
+p3BodyPick=function(marks){P3BP3_M=marks||[];
+  return `<div class="card bm2hero p3bp p3bp3"><div class="bm2figs">${['front','back'].map(v=>`<figure class="bm2fig bm3fig"><canvas data-p3bp3="${v}" role="img" aria-label="${v==='front'?'Front':'Back'} of the body. Tap where it's sore."></canvas><figcaption>${v==='front'?'Front':'Back'}</figcaption></figure>`).join('')}</div><small class="p3bp3h">Rings are joints: knee, ankle, back of the knee, Achilles.</small></div>`};
+document.addEventListener('pointerdown',e=>{const cv=e.target.closest&&e.target.closest('canvas[data-p3bp3]');if(!cv)return;const v=cv.dataset.p3bp3;const o=BM3_IMG[v];if(!o||!o.ready)return;
+  const r=cv.getBoundingClientRect();const px=Math.floor((e.clientX-r.left)/r.width*o.w),py=Math.floor((e.clientY-r.top)/r.height*o.h);
+  for(let rad=0;rad<=12;rad+=3)for(let dy=-rad;dy<=rad;dy+=3)for(let dx=-rad;dx<=rad;dx+=3){const X=px+dx,Y=py+dy;if(X<0||Y<0||X>=o.w||Y>=o.h)continue;const q=(Y*o.w+X)*4;const k=p3bp3Key(o.gd[q],o.gd[q+1]);
+    if(k){cv.dataset.p3bp=`${k}|${X<o.w/2?'a':'b'}|${v==='front'?'F':'B'}`;return}}
+  delete cv.dataset.p3bp},true);
+// the slider recolours what's being picked as it moves
+document.addEventListener('input',e=>{if(!e.target||e.target.id!=='p3ngPain')return;const cur=P3BP3_M.find(m=>m.k===P3NG.m&&m.side===P3NG.side);if(cur){cur.c=p3NgCol(+e.target.value);document.querySelectorAll('canvas[data-p3bp3]').forEach(p3bp3Paint)}});
+kqMobBody=function(regs){try{const on=k=>(regs||[]).some(r=>{const re=KQMB[r]||new RegExp(String(r).slice(0,4),'i');return re.test(k)});const keys=BM3_KEYS.filter(on);
+  return `<div class="kqmob kqmob3" role="img" aria-label="Areas this works">${['front','back'].map(v=>`<canvas data-bm3m="${v}" data-on="${keys.join(',')}"></canvas>`).join('')}</div>`}catch(e){return bodySVG(regs,150)}};
+function kqMob3Paint(cv){const on=new Set((cv.dataset.on||'').split(',').filter(Boolean));const G=[52,227,160];bm3PaintWith(cv,cv.dataset.bm3m,3,(gi)=>gi&&on.has(BM3_KEYS[gi-1])?[...G,.55]:null)}
+// paint any new figure as soon as it lands on the page
+new MutationObserver(()=>{document.querySelectorAll('canvas[data-p3bp3]:not([data-pd]),canvas[data-bm3m]:not([data-pd])').forEach(cv=>{cv.dataset.pd='0';cv.dataset.p3bp3?p3bp3Paint(cv):kqMob3Paint(cv)})}).observe(document.documentElement,{childList:true,subtree:true});
 })();
