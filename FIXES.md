@@ -837,3 +837,9 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 
 ## 141 (open, 23 Dec): Ask Koach errors on a full session request
 - Ask Koach caps its reply at 900 tokens and wants it back as JSON. A full compromised running class (sled, SkiErg, rower, wall balls) runs past that, the reply is cut short, the JSON breaks, and it shows "Could not work that out. Try again." Every retry hits the same wall. Fix: allow a longer reply when he asks for a session, keep whatever text came back if it's cut short, and offer "Put it on tomorrow" so it lands as the planned session.
+
+## 142 (proposed, 23 Dec): Koach can change the plan from chat
+- Ask Koach only answers today. Darren wants to talk to it and have it act: "build me a compromised running class for tomorrow", "scrap this week, I've only 2 days, you pick", "here's what I want".
+- Koach reads the request, drafts the change (one session or the whole week) inside the plan rules (niggles, sick ramp, match week, 80/20), shows it as a card with before/after, and it's only saved on "Do it". "Change it" goes back to the chat.
+- Absorbs 141 (a session request becomes a plan change, not a long text reply).
+- Food targets follow the new plan automatically.
