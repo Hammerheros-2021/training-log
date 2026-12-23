@@ -6,6 +6,7 @@ from kqharness import *
 fails=[]
 with browser() as b:
     a=App(b,360,780,clock='2026-12-07T06:00:00').open();a.ev(SAMPLE)
+    a.ev("(()=>{const g=Storage.prototype.getItem;Storage.prototype.getItem=function(x){if(String(x).startsWith('kqnigon:')&&g.call(this,'__nodef')!=='1'&&g.call(this,'kqnigsaid:'+String(x).slice(8))!=='1')return '1';return g.call(this,x)};return 1})()")  # Stage B: these checks test the swaps once you've said yes
     r=a.ev("""(()=>{const out=[];for(let i=-60;i<120;i++){const x=addD(todayDate(),i);const p=planFor(x);if(!p||p.type!=='S'||p.pre)continue;p3PWOpen(iso(x));
       P3W.items.forEach((it,j)=>{if(kqKind(j)!=='time')return;const t=kqSetupSecs(it);if(t.lead<5)out.push(iso(x)+' '+kqName(j)+': only '+t.lead+' s to get into position');if(kqSide(it)&&t.swap<10)out.push(iso(x)+' '+kqName(j)+': only '+t.swap+' s to swap sides')});
       if(P3W.sets.some(s=>s.some(z=>+z.kg>20))&&p3PlateSVG(60))out.push('plate picture is back');

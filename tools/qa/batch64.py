@@ -8,6 +8,7 @@ def ok(c,m):
 T='iso(todayDate())'
 with browser() as b:
     a=App(b,360,780,stub='sbstub_db.js',clock='2026-12-07T18:00:00').open();a.ev(SAMPLE)
+    a.ev("(()=>{const g=Storage.prototype.getItem;Storage.prototype.getItem=function(x){if(String(x).startsWith('kqnigon:')&&g.call(this,'__nodef')!=='1'&&g.call(this,'kqnigsaid:'+String(x).slice(8))!=='1')return '1';return g.call(this,x)};return 1})()")  # Stage B: these checks test the swaps once you've said yes
     a.ev(f"(()=>{{delete logs[{T}];if(days[{T}])days[{T}].niggles=[];return 1}})()")
     goto(a,'#training',"tView='today';sel=todayDate();sDraft=null;");a.pg.click('[data-kqlog]');a.pg.click('[data-kqlm="chg"]');a.wait(200);a.pg.click('[data-kqls="partial"]');a.wait(300)
     ok(a.ev("!document.querySelector('#logForm').classList.contains('kqhide')"),'log form stays open after picking Part of it');a.pg.click('[data-kqlm="plan"]');a.wait(300)

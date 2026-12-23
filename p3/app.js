@@ -6626,7 +6626,7 @@ window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.clo
   if(!(e.target.closest&&e.target.closest('#p3wSave'))||!P3W.on||!P3W.a||!P3W.a.plan)return;e.stopImmediatePropagation();
   const {a,k,items,sets}=P3W;const n=document.getElementById('p3wNote');const note=n?n.value.trim():'';const dur=Math.max(5,Math.min(240,Math.round((Date.now()-P3W.t0)/60000)));
   const rows=items.map((it,i)=>{const e2=(a.exercises||[]).find(z=>z.id===it.ex)||{};return {ex:it.ex,name:e2.name||'',target:{sets:it.sets,reps:it.reps,load:it.load},done:sets[i].filter(s=>s.done).map(s=>({kg:+s.kg,reps:+s.reps}))}});
-  const pl=planFor(parse(k));const doc={...(L()[k]||{}),date:k,status:'done',dur,rpe:P3W.rpe,notes:note||(L()[k]||{}).notes||'',sets:rows,wk:pl.wk,slot:'S',type:'S',...kqEasedTag(k),savedAt:new Date().toISOString()};
+  const pl=planFor(parse(k));const doc={...(L()[k]||{}),...(a.primer?{primer:a.primer,farm:k135Ver(k)||'normal'}:{}),date:k,status:'done',dur,rpe:P3W.rpe,notes:note||(L()[k]||{}).notes||'',sets:rows,wk:pl.wk,slot:'S',type:'S',...kqEasedTag(k),savedAt:new Date().toISOString()};
   const tb=rows.find(r=>/deadlift|squat/i.test(r.name)&&r.done.length);if(tb)doc.tb=Math.max(...tb.done.map(s=>s.kg));
   logs[k]=doc;if(logsCol){try{await logsCol.doc(k).set(doc)}catch(z){toast('Could not save. Try again.');return}}
   try{localStorage.removeItem(p3WKey(a.assignment,k))}catch(z){}P3W.on=false;try{p3Wake(false)}catch(z){}p1Sheet(null);p3LastBuild();toast('Saved. Every set is in your log.',3500);render()},true);
@@ -9131,18 +9131,18 @@ const KQAR={legs:[['A1','Dumbbell floor press','3 × 10','light','On your back, 
  top:[['A1','Glute bridge','3 × 12','','Arms relaxed by your sides. Squeeze at the top.'],['A2','Bodyweight split squat','3 × 8','','No weights in your hands. Slow down, drive up.'],['B1','Hamstring bridge hold','3 × 30 s','','Heels on a bench, hips up, hold still.'],['B2','Adductor squeeze hold','3 × 20 s','','Ball or rolled towel between the knees.'],['C','Single-leg calf raise','3 × 12','','Fingertips on a wall with your good arm.']],rest:[]};
 const kqHalf=a=>/shoulder|neck/i.test(a)?'top':/lower back/i.test(a)?'back':KQLEG.test(a)?'legs':'?';
 function kqBig(k){return kqNig(k).filter(n=>n.now>=5).sort((x,y)=>y.now-x.now)[0]||null}
-function kqAround(k){const b=kqBig(k);if(!b)return null;const h=new Set(kqNig(k).filter(n=>n.act).map(n=>kqHalf(n.area)));if(b.now>=8||h.has('?')||(h.has('top')&&h.size>1))return 'rest';return h.has('back')?'back':h.has('top')?'top':'legs'}
+function kqAround(k){const b=kqBig(k);if(!b||kqNigOff(k))return null;const h=new Set(kqNig(k).filter(n=>n.act).map(n=>kqHalf(n.area)));if(b.now>=8||h.has('?')||(h.has('top')&&h.size>1))return 'rest';return h.has('back')?'back':h.has('top')?'top':'legs'}
 const kqAt=n=>`${kqCap(kqAreaWord(n.area))} ${n.now?'at '+n.now:'was at '+n.last}/10.`;
 const kqArName=k=>({legs:'Upper body',back:'Light upper body',top:'Light legs',rest:'Rest'})[kqAround(k)]||'';
-const kqArHead=k=>kqNigStop(k)?`Get the ${kqAreaWord(kqBig(k).area)} looked at.`:`Train around the ${kqAreaWord(kqBig(k).area)}.`;
+const kqArHead=k=>kqNigOff(k)?(kqBig(k).now>=8?`Get the ${kqAreaWord(kqBig(k).area)} looked at.`:'Koach suggests a swap.'):kqNigStop(k)?`Get the ${kqAreaWord(kqBig(k).area)} looked at.`:`Train around the ${kqAreaWord(kqBig(k).area)}.`;
 const kqEasedTag=k=>{const e=kqEased(k);return e?{eased:true,...(e.around?{around:e.around}:{})}:{}};
 function kqNig(k){const out={};const t=parse(k);const ci=readiness(D()[k]||{})!=null;for(let i=0;i<3;i++){const d=D()[iso(addD(t,-i))];(d&&d.niggles||[]).forEach(n=>{const p=+n.pain||0;if(p<1||!n.area)return;const o=out[n.area]||(out[n.area]={area:n.area,side:n.side,days:0,max:0,today:0,last:p});o.days++;o.max=Math.max(o.max,p);if(i===0)o.today=p;if(i===1)o.yest=p})}
   return Object.values(out).map(o=>{const now=o.today||(ci?0:o.last);return {...o,now,act:now>=3||(o.days>=2&&o.max>=2)||(KQSTR.test(o.area)&&(now>=2||o.yest>=2))}})}
 // the one that decides the day: worst now, active ones first
 function kqNigTop(k){return kqNig(k).sort((x,y)=>(y.act-x.act)||((y.now||y.max)-(x.now||x.max)))[0]||null}
 function kqNigStop(k){return kqAround(k)==='rest'}
-function kqCareful(k){return !!kqBig(k)||!kqNigOff(k)&&kqNig(k).some(n=>n.act&&KQLEG.test(n.area))}
-function kqNigOff(k){if(kqBig(k))return false;try{return localStorage.getItem('kqnigoff:'+k)==='1'}catch(e){return false}}
+function kqCareful(k){return !kqNigOff(k)&&(!!kqBig(k)||kqNig(k).some(n=>n.act&&KQLEG.test(n.area)))}
+function kqNigOff(k){try{return localStorage.getItem('kqnigon:'+k)!=='1'}catch(e){return true}}// Stage B: swaps only once you say yes
 function kqAreaWord(a){return {'Calf / Achilles':'calf','Groin / adductor':'groin','Lower back':'lower back','Hip / glute':'hip'}[a]||a.toLowerCase()}
 p3PlanWorkout=(function(old){return function(k){const a=old(k);if(!a)return a;const lg=L()[k];const dn=lg&&['done','partial'].includes(lg.status);if(dn&&!lg.eased&&lg.sets)return a; // sets already logged stay as they were
   const ar=dn?lg.around:kqAround(k);if(ar&&KQAR[ar].length){let on=false;try{const z=JSON.parse(localStorage.getItem(p3WKey(a.assignment,k))||'null');on=!dn&&z&&z.sets&&z.kqar!==ar&&z.sets.flat().some(x=>x.done)&&z.sets.length!==KQAR[ar].length;if(z&&z.sets&&!on&&z.sets.length!==KQAR[ar].length)localStorage.removeItem(p3WKey(a.assignment,k))}catch(e){}
@@ -9156,9 +9156,11 @@ p3PlanWorkout=(function(old){return function(k){const a=old(k);if(!a)return a;co
     else{a.kqnig.push({act,from:e.name,cue,line,area:n.area});it.kqwhy=cue;it.kqdone=1}}))});
   return a}})(p3PlanWorkout);
 function kqNigLine(k,type){const n=kqNigTop(k);if(!n||(L()[k]&&['done','partial'].includes(L()[k].status)))return '';const at=kqAt(n);const leg=KQLEG.test(n.area);
-  const big=kqBig(k);if(big){const ar=kqAround(k);const tr=['S','E','T','X','H'].includes(type);return {t:kqAt(big)+(ar==='rest'?' No training until it\'s looked at. Breathing is fine, and gentle mobility away from it.':!tr?' Rest it and get it looked at.':ar==='legs'?' No running or leg work. Upper body instead, and get it looked at.':ar==='back'?' No running or heavy lifting. Light upper body if it\'s pain-free, and get it looked at.':' Nothing that loads it. Light leg work instead, and get it looked at.')}}
+  const big=kqBig(k);if(big&&kqNigOff(k)&&!['S','E','T','X','H'].includes(type))return {t:kqAt(big)+' Rest it and get it looked at.'};
+  if(big&&kqNigOff(k)){const b8=big.now>=8;const w=KQLEG.test(big.area)?'upper body instead of running and leg work':kqHalf(big.area)==='back'?'light upper body instead of running and heavy lifting':'light leg work instead of anything that loads it';return {t:kqAt(big)+(b8?' I\'d rest it today and get it looked at. Want me to take today\'s session off?':` I'd swap today to ${w}, and get it looked at. Want the swap?`),undo:'on'}}
+  if(big){const ar=kqAround(k);const tr=['S','E','T','X','H'].includes(type);return {t:kqAt(big)+(ar==='rest'?' No training until it\'s looked at. Breathing is fine, and gentle mobility away from it.':!tr?' Rest it and get it looked at.':ar==='legs'?' No running or leg work. Upper body instead, and get it looked at.':ar==='back'?' No running or heavy lifting. Light upper body if it\'s pain-free, and get it looked at.':' Nothing that loads it. Light leg work instead, and get it looked at.')}}
   if(!['S','E','T','X','H'].includes(type))return '';
-  if(kqNigOff(k))return {t:`${at} You chose to keep the session as planned. Stop anything that pushes it past 3.`,undo:'on'};
+  if(kqNigOff(k)&&n.act){const sug=leg?(type==='S'?'no sprints or jumps and lighter weights':type==='E'?'keeping it easy, on flat, soft ground':'easy running only, no fast reps'):'lighter, leaving out anything that hurts it';const said=(()=>{try{return localStorage.getItem('kqnigsaid:'+k)==='1'}catch(e){return false}})();return {t:said?`${at} You're keeping the session as planned. Stop anything that pushes it past 3.`:`${at} I'd suggest ${sug} today. Want the swap?`,undo:'on'}}
   if(!n.act)return {t:`${at} Keep an eye on it and stop if it gets sore.`};
   if(type==='S'){const a=p3PlanWorkout(k);const X=(a&&a.kqnig)||[];const sw=X.filter(x=>x.act==='swap'&&!/acceleration|sprint|pogo|hurdle hop|bound/i.test(x.from));const wt=[...new Set(X.filter(x=>x.act==='watch').map(x=>x.line).filter(Boolean))];
     return {t:[at,leg?'No sprints or jumps, lighter weights.':'Go lighter and leave out anything that hurts it.',...sw.map(x=>`${x.from} swapped for ${x.to.toLowerCase()}.`),...wt].join(' '),undo:X.length?'off':''}}
@@ -9168,8 +9170,9 @@ function kqNigLine(k,type){const n=kqNigTop(k);if(!n||(L()[k]&&['done','partial'
   return {t:`${at} No ${type==='X'?'sprints or turns':'fast reps'}. Easy running only, and cut it short if it gets worse.`,undo:'off'}}
 // Today, Plan and the team's dashboard read the same answer
 rVerdict=(function(old){return function(s,d){try{const k=d&&d.date;{const l0=k&&L()[k],n0=l0&&['done','partial'].includes(l0.status)&&maxPain(d)>=3&&kqNigTop(k);if(n0&&maxPain(d)<5)return ['var(--warn)','Training done for today.',`Ease off the ${kqAreaWord(n0.area)} tonight and see how it is in the morning.`]}if(k&&!(L()[k]&&L()[k].status)&&!(d.sick&&d.sick.types&&d.sick.types.length)){const n=kqNigTop(k);
+  if(n&&kqBig(k)&&kqNigOff(k))return ['var(--bad)',kqBig(k).now>=8?`Get the ${kqAreaWord(kqBig(k).area)} looked at.`:'Koach suggests a swap.',kqNigLine(k,(planFor(parse(k))||{}).type).t];
   if(n&&kqBig(k))return ['var(--bad)',kqNigStop(k)?'Stop and get it checked.':`Rest the ${kqAreaWord(kqBig(k).area)}, train the rest.`,kqNigLine(k,(planFor(parse(k))||{}).type).t];
-  if(n&&n.act){if(kqNigOff(k))return ['var(--warn)','Train with care.',kqNigLine(k,'S').t];
+  if(n&&n.act){if(kqNigOff(k))return ['var(--warn)','Koach suggests a swap.',kqNigLine(k,(planFor(parse(k))||{}).type||'S').t];
     const at=kqAt(n);return ['var(--warn)','Modify today.',KQLEG.test(n.area)?`${at} No sprints or jumps, lighter weights, easy running only.`:`${at} Go lighter and leave out anything that hurts it.`]}}}catch(e){}return old.apply(this,arguments)}})(rVerdict);
 // run days: the session itself changes to easy running. The build-up runs come out of the warm-up too
 const KQFAST=/build-up|skips|high knees|carioca/i;
@@ -9197,14 +9200,14 @@ function kqRunRead(k){const l=L()[k];const d=D()[k]||{};const out=[];const rpe=l
   const N=kqNig(k).filter(n=>/Calf|Ankle|Foot|Knee|Hamstring/i.test(n.area));if(out.length&&N.length)out.push(`With your ${kqAreaWord(N[0].area)} niggling, keep the next run flat and easy, and don't stretch it hard after.`);
   return out.join(' ')}
 const kqCareBtn=k=>{const n=k===iso(todayDate())&&(kqBig(k)||kqNigTop(k));return n?`<button type="button" class="kqlink kqcarel" data-kqcare="${esc(n.area)}">How to mend it ›</button>`:''};
-function kqKoachNote(t,undo,k){return `<div class="kqkn"><span class="kqkni">${KQSP}</span><div><b>Koach</b><p>${esc(t)}</p>${kqCareBtn(k)}${undo==='off'?`<button type="button" class="kqlink" data-kqnig="off" data-k="${k}">Keep the session as planned</button>`:undo==='on'?`<button type="button" class="kqlink" data-kqnig="on" data-k="${k}">Use Koach's swaps</button>`:''}</div></div>`}
+function kqKoachNote(t,undo,k){return `<div class="kqkn"><span class="kqkni">${KQSP}</span><div><b>Koach</b><p>${esc(t)}</p>${kqCareBtn(k)}${undo==='off'?`<button type="button" class="kqlink" data-kqnig="off" data-k="${k}">Keep the session as planned</button>`:undo==='on'?`<button type="button" class="kqlink" data-kqnig="on" data-k="${k}">Yes, swap it</button>`:''}</div></div>`}
 sessionHTML=(function(old){return function(d,pl){let h=old(d,pl);try{const k=iso(d);const t=pl.type;let note='';const past=k<iso(todayDate());const nl=past?'':kqNigLine(k,t);const rr=kqRunRead(k);const txt=[nl&&nl.t,rr].filter(Boolean).join(' ');if(txt)note=kqKoachNote(txt,nl&&nl.undo,k);
   if(t==='S'&&!kqNigOff(k)){const a=p3PlanWorkout(k);(a&&a.kqnig||[]).filter(x=>x.act==='swap').forEach(x=>{const re=new RegExp('>'+x.from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'<');h=h.replace(re,`>${esc(x.to)} <small class="kqswp">swapped, ${kqAreaWord(x.area)}</small><`)})}
   if(!past&&!(L()[k]&&L()[k].status)&&kqCareful(k)&&t!=='R')h=kqCarefulRun(h,pl,k);
   if(note)h=h.replace(/<\/div>(\s*)<div class="sbody">/,m=>note+m)}catch(e){}return h}})(sessionHTML);
 // the session overview opens with Koach's line too
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kqnig]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.k;
-  try{if(b.dataset.kqnig==='off')localStorage.setItem('kqnigoff:'+k,'1');else localStorage.removeItem('kqnigoff:'+k)}catch(z){}
+  try{if(b.dataset.kqnig==='off'){localStorage.removeItem('kqnigon:'+k);localStorage.setItem('kqnigsaid:'+k,'1')}else localStorage.setItem('kqnigon:'+k,'1')}catch(z){}
   if(P3W.on&&P3W.k===k&&P3W.a&&P3W.a.plan){const n=P3W.sets.map(s=>s.filter(x=>x.done).length);if(n.some(x=>x>0)){toast('Already started, so the session stays as it is');return}try{localStorage.removeItem(p3WKey(P3W.aid,k))}catch(z){}p3PWOpen(k);P3W.ov=true;p3WDraw();return}
   render()},true);
 // follow-along: swapping sides on the floor takes longer than standing ones
@@ -9214,7 +9217,7 @@ p3PlanNote=(function(old){return function(k){const o=old(k);try{const t=(p3DayBi
   const dn=L()[k]&&['done','partial'].includes(L()[k].status);if(dn)return rr;const mine=[nl&&nl.t,rr].filter(Boolean).join(' ');return mine||o}catch(e){return o}}})(p3PlanNote);
 render=(function(old){return function(){old.apply(this,arguments);try{if((location.hash||'').replace('#','')!=='training')return;const m=document.querySelector('main');const n=m&&m.querySelector('.kqnote');if(!n)return;
   m.querySelectorAll('article.card .shead .kqkn').forEach(x=>x.remove());const k=(typeof P3WK!=='undefined'&&P3WK.sel)||iso(sel||todayDate());if(k<iso(todayDate()))return;const nl=kqNigLine(k,(p3DayBits(k)||{}).ty);if(nl&&nl.t)n.classList.add('open');if(nl&&nl.t&&!n.querySelector('[data-kqcare]'))n.querySelector('div').insertAdjacentHTML('beforeend',kqCareBtn(k));
-  if(nl&&nl.undo&&!n.querySelector('[data-kqnig]'))n.querySelector('div').insertAdjacentHTML('beforeend',`<button type="button" class="kqlink" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`)}catch(e){}}})(render);
+  if(nl&&nl.undo&&!n.querySelector('[data-kqnig]'))n.querySelector('div').insertAdjacentHTML('beforeend',`<button type="button" class="kqlink" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':'Yes, swap it'}</button>`)}catch(e){}}})(render);
 
 // ================= 8 Dec (67): how to mend a niggle. What to do, what not to do, when to push on, when to get it seen =================
 // s: settle it (5 or more), b: build it back (under 5), n: don't, r: ready for more. Based on HSE and NHS strain advice and published hamstring rehab guides. Evan said it was fine, 8 Dec (via Darren)
@@ -9303,7 +9306,7 @@ function kqPlanMsg(){const t=iso(todayDate());
       const body=s?(s.changes&&s.changes.length?s.changes.join(' '):s.why||''):pf.text;return kqMsg('this week','Your week could fit better.',body+(xState.sMsg?' '+xState.sMsg:''),acts)}
     const p=planFor(todayDate());const left=kqWeekLeft(t);const hard=left.find(x=>['T','X','H'].includes(x.ty));
     const nl=kqNigLine(t,(planFor(todayDate())||{}).type);
-    const lc=n=>/^Hyrox/.test(n)?n:kqPlain(n).toLowerCase();return kqMsg('this week',p&&!p.pre?`Week ${p.wk}: ${({Foundation:'building the base',Build:'building up',Specific:'match-type work','Pitch-ready':'sharpening up'})[PHN[p.p]]||(PHN[p.p]||'').toLowerCase()}.`:'Your week.',(left.length?`${left.length} session${left.length>1?'s':''} left this week.${hard?` ${hard.day}'s ${lc(TNAME[hard.ty])} is the big one.`:''}`:'Week done. Rest up for the next one.')+(nl&&nl.undo==='off'?' Today’s session is eased for your niggle.':''),nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${t}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:'')}
+    const lc=n=>/^Hyrox/.test(n)?n:kqPlain(n).toLowerCase();return kqMsg('this week',p&&!p.pre?`Week ${p.wk}: ${({Foundation:'building the base',Build:'building up',Specific:'match-type work','Pitch-ready':'sharpening up'})[PHN[p.p]]||(PHN[p.p]||'').toLowerCase()}.`:'Your week.',(left.length?`${left.length} session${left.length>1?'s':''} left this week.${hard?` ${hard.day}'s ${lc(TNAME[hard.ty])} is the big one.`:''}`:'Week done. Rest up for the next one.')+(nl&&nl.undo==='off'?' Today’s session is eased for your niggle.':''),nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${t}">${nl.undo==='off'?'Keep the session as planned':'Yes, swap it'}</button>`:'')}
   const k=iso(sel);const pl=planFor(sel);const l=L()[k];const dd=D()[k];const isT=k===t;const when=isT?'today':k<t?'':`on ${fmtD(sel,{weekday:'long'})}`;
   const done=l&&(l.status==='done'||l.status==='partial');let note=(typeof p3PlanNote==='function'?p3PlanNote(k):'')||'';
   const nl=k>=t?kqNigLine(k,pl&&pl.type):'';
@@ -9315,7 +9318,7 @@ function kqPlanMsg(){const t=iso(todayDate());
   else if(planSkipped(k)){head=isT?'Day off training.':'Skipped.';body='Easy walk if you feel like it, eat well and get to bed on time. The plan picks up tomorrow.'}
   else{const v=dd&&readiness(dd)!=null?rVerdict(readiness(dd),dd):null;let r127=null;try{r127=k127Line(k)}catch(e){}/* fix 127: the week loop's line wins */head=r127?r127.head:v&&v[1]?v[1]:(head||(isT?'Get it in today.':'Planned.'));if(!body)body=v&&v[2]||''}
   const big=nl&&nl.t&&kqBig(k);const care=isT&&nl&&nl.t?`<button type="button" class="pmPill" data-kqcare="${esc((kqBig(k)||kqNigTop(k)).area)}">How to mend it ›</button>`:'';
-  return kqMsg(isT?'today':fmtD(sel,{weekday:'short',day:'numeric',month:'short'}),big?kqArHead(k):head,body,care+(nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':"Use Koach's swaps"}</button>`:''))}
+  return kqMsg(isT?'today':fmtD(sel,{weekday:'short',day:'numeric',month:'short'}),big?kqArHead(k):head,body,care+(nl&&nl.undo?`<button type="button" class="pmPill" data-kqnig="${nl.undo}" data-k="${k}">${nl.undo==='off'?'Keep the session as planned':'Yes, swap it'}</button>`:''))}
 const KQPH={S:'moor',E:'stream',T:'lakerain',X:'waterfall',H:'embers',R:'window',O:'spruce'};
 let KQLOGK=null; // the day whose log form is open
 function kqDayCard(m){const k=iso(sel);const pl=planFor(sel);const art=[...m.querySelectorAll(':scope > article.card')].find(a=>a.querySelector(':scope > .shead'));if(!art||art.classList.contains('kqA'))return art;
@@ -9601,6 +9604,8 @@ function kwHead(){try{const k=iso(todayDate());const d=D()[k];if(!ciDone(d)||k11
     return w?{greet:`Noted: ${KWWHY[w]||w}.`,body:`No ${sess} today. Sunday's review sorts the week; nothing moves before then.`}:{tap:'missed',greet:`No ${sess} today.`,body:"What got in the way? Tap to tell me. I'll sort the week on Sunday; nothing moves before then."}}
   }catch(e){}return null}
 pmMsgText=(function(old){return function(){const t=old.apply(this,arguments);if(t&&t.ci)return t;const h=kwHead();if(!h)return t;window.__kwTap=h.tap||null;window.__kwMon=h.mon||null;return Object.assign({},t,{greet:h.greet+(h.tap?' ›':''),body:h.body})}})(pmMsgText);
+// Stage B (fix 135): on the days around an event, Koach leads with it
+pmMsgText=(function(old){return function(){const t=old.apply(this,arguments);try{if(!t||t.ci||window.__kwTap)return t;const k=iso(todayDate());const d=D()[k];if(!ciDone(d)||k111Sick(k)||kqTrainedOn(k))return t;const x=k135Line(k);if(x)return Object.assign({},t,{greet:x.head,body:x.body})}catch(e){}return t}})(pmMsgText);
 window.__kwHeadText=()=>pmMsgText();window.__kwHead=kwHead;// for the Koach checks
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#app .pmMsg');if(!m||e.target.closest('[data-kqask]'))return;const tp=window.__kwTap;if(!tp)return;try{if(!ciDone(D()[iso(todayDate())]))return}catch(x){return}
   e.preventDefault();e.stopImmediatePropagation();
@@ -10935,7 +10940,7 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{co
     else if(!location.hash||location.hash==='#'||location.hash==='#today'||location.hash==='#dashboard'){const t=m.querySelector(':scope > .pmRow')||m.querySelector(':scope > .p3tiles');if(t)t.insertAdjacentHTML('afterend',h)}}}}catch(e){console.warn('k105b',e)}return r}})(render);
 function k106Kind(n){n=String(n||'');return /hyrox/i.test(n)?'Hyrox':/match|league|cup|final|gaa|football|hurling|soccer|rugby|game/i.test(n)?'Football or GAA match':/\d+\s?k\b|race|marathon|parkrun|run/i.test(n)?'Running race':/cycle|sportive|bike/i.test(n)?'Cycling event':/swim|triathlon/i.test(n)?'Swim or triathlon':'Other'}
 async function k106Save(v,quiet){const list=((meta.events&&meta.events.list)||[]).slice();const ex=list.find(x=>x.date===v.date&&String(x.name).toLowerCase()===String(v.name).toLowerCase());
-  if(ex){ex.time=v.time}else list.push({id:'e'+Date.now().toString(36),name:v.name,kind:k106Kind(v.name),date:v.date,time:v.time,travel:'no',gels:false});
+  if(ex){ex.time=v.time}else list.push({id:'e'+Date.now().toString(36),name:v.name,kind:k106Kind(v.name),date:v.date,time:v.time,travel:'no',gels:false,big:v.big||null});
   await persistMeta('events',{list});if(!quiet){p1Sheet(null);toast(`Added ${v.name}. The fuel plan shows the day before.`)}render()}
 const K106={name:'',date:'',time:''};
 function k106Form(){const t=iso(todayDate());p1Sheet(`<div class="kshead"><div><h2>Add an event</h2><small class="ds">A match, race or Hyrox. Keel times your food around it.</small></div><button type="button" class="x" id="p1X" aria-label="Close">${ico('x')}</button></div>
@@ -10946,7 +10951,7 @@ function k106Form(){const t=iso(todayDate());p1Sheet(`<div class="kshead"><div><
 document.addEventListener('input',e=>{const x=e.target.closest&&e.target.closest('[data-k106]');if(x)K106[x.dataset.k106]=x.value},true);
 document.addEventListener('click',async e=>{const c=q=>e.target.closest&&e.target.closest(q);
   if(c('[data-k106new]')){e.preventDefault();e.stopImmediatePropagation();Object.assign(K106,{name:'',date:'',time:''});k106Form();return}
-  if(c('[data-k106save]')){if(!K106.name.trim()||!K106.date||!K106.time){toast('Add what it is, the day and the start time');return}await k106Save({name:K106.name.trim(),date:K106.date,time:K106.time});return}
+  if(c('[data-k106save]')){if(!K106.name.trim()||!K106.date||!K106.time){toast('Add what it is, the day and the start time');return}await k106Save({name:K106.name.trim(),date:K106.date,time:K106.time,big:K106.big||null});return}
   if(c('[data-k106more]')){P1E={name:K106.name,date:K106.date,time:K106.time,kind:k106Kind(K106.name),travel:'no',gels:false};p1EvForm();return}},true);
 p1Sheet=(function(old){return function(){const r=old.apply(this,arguments);try{const g=document.querySelector('#p1Host .k101lg');if(g&&!g.querySelector('[data-k106new]')){const sk=g.querySelector('[data-pmlog="sick"]');const h=`<button type="button" class="pmLt" data-k106new style="--c:var(--k-green)"><span class="pmLi">${ico('flag')}</span><b>Event</b></button>`;if(sk)sk.insertAdjacentHTML('beforebegin',h);else g.insertAdjacentHTML('beforeend',h)}}catch(e){}return r}})(p1Sheet);
 voicePrompt=(function(old){return function(){const r=old.apply(this,arguments);return r.replace('Reply with ONLY JSON: {"checkin":{},','If they mention an upcoming match, race, Hyrox or other event with a day and start time, add "event":{"name":"short name, e.g. League match v Drumkeerin","date":"YYYY-MM-DD","time":"HH:MM"}; otherwise "event":null.\nReply with ONLY JSON: {"event":null,"checkin":{},')}})(voicePrompt);
@@ -11835,4 +11840,83 @@ document.addEventListener('click',e=>{const q=x=>e.target.closest&&e.target.clos
       <section class="p1blk p4when">${p3TBar('fvat',{min:300,max:now,step:5,a:cur,fill:true,icA:'dot',labA:'Had it',ticks:[360,720,1080].filter(t=>t<now),onChange:v=>{FV._t=v}})}</section><button type="button" class="primary p4log" data-fvatsave>Save</button>`);return}
   if(q('[data-fvatback]')){e.preventDefault();e.stopImmediatePropagation();fvDraw();return}
   if(q('[data-fvatsave]')){e.preventDefault();e.stopImmediatePropagation();FV.at=fmtT(FV._t);fvDraw();return}},true);
+// ================= Koach Stage B (fix 135): events by type, target or regular; the week works around them =================
+EVKIND.splice(0,EVKIND.length,'Football or GAA match','Hyrox','5K','10K','Half marathon','Marathon','CrossFit','Hike','Challenge','Cycling event','Swim or triathlon','Other');
+function k135Kind(e){const n=String((e&&e.name)||'')+' '+String((e&&e.kind)||'');
+  return /hyrox/i.test(n)?'Hyrox':/half/i.test(n)?'Half marathon':/marathon/i.test(n)?'Marathon':/\b10\s?k\b/i.test(n)?'10K':/\b5\s?k\b|parkrun/i.test(n)?'5K':/crossfit/i.test(n)?'CrossFit':/hike|hill walk|climb|camino/i.test(n)?'Hike':/challenge|\d+\s?-?\s?days?\b/i.test(n)?'Challenge':/match|league|cup|final|gaa|football|hurling|soccer|rugby|game/i.test(n)?'Football or GAA match':/cycle|sportive|bike/i.test(n)?'Cycling event':/swim|triathlon/i.test(n)?'Swim or triathlon':(EVKIND.includes(e&&e.kind)?e.kind:'Other')}
+k106Kind=function(n){return k135Kind({name:n})};
+const k135Match=e=>k135Kind(e)==='Football or GAA match';
+function k135Big(e){return e&&e.big?e.big:(k135Match(e)?'regular':'target')}
+const K135_LONG=['Half marathon','Marathon','Hike'];
+function k135Role(k){try{const t=parse(k);const at=o=>evList().find(e=>e.date===iso(addD(t,o)));
+  let e=at(0);if(e)return {e,role:'day'};e=at(1);if(e)return {e,role:'eve'};
+  e=at(-1);if(e)return k135Big(e)==='target'?{e,role:'after',rest:true}:{e,role:'after',pct:50};
+  e=at(2);if(e&&k135Big(e)==='target')return {e,role:'build',pct:70};}catch(x){}return null}
+function k135Line(k){const r=k135Role(k);if(!r)return null;const e=r.e;const nm=e.name||'the event';const kd=k135Kind(e);const tm=e.time?` at ${String(e.time).slice(0,5)}`:'';
+  const p=planFor(parse(k));const sess=p&&!p.pre&&p.type!=='R'?(KWNM[p.type]||'session'):'';const big=k135Big(e)==='target';const carbs=K135_LONG.includes(kd)||(big&&kd==='Hyrox');
+  if(r.role==='day')return {head:`${nm} today.`,body:`${k135Match(e)||kd==='Hyrox'||kd==='CrossFit'?'It\'s your session today':'Today\'s '+(kd==='Hike'?'hike':'race')+' is the session'}${sess?`, so the planned ${sess} comes out`:''}. Eat to the timeline, warm up properly and loosen out after.`,tag:`${nm} today. That's the session.`};
+  if(r.role==='eve'){const P=k135PrimerOf(k);const pr=P?`${P.run?'A short shakeout':'A short primer'} today instead of the ${sess||'usual session'}: ${P.late?'too close now, so just a loosen and an early night':k135WinTxt(P).replace(/^Best done/,'best done').replace(/\.$/,'')}. `:'';return {head:big?'Big day tomorrow.':'Fresh for tomorrow.',body:`${nm} tomorrow${tm}. ${pr}${carbs?'Carb-rich dinner tonight: rice, potatoes or pasta. ':''}Bed on time.`,tag:`Primer for ${nm}`}}
+  if(r.role==='build')return {head:'Two days out.',body:`${nm} on ${kwDay(e.date)}. ${sess?`Today's ${sess} is lighter, about 70%, to keep the legs fresh.`:'Keep the legs fresh.'}`,tag:`Two days to ${nm}: about 70%`};
+  if(r.role==='after')return r.rest?{head:`Well done on ${nm}.`,body:`Rest today. A walk and a loosen-out are plenty${sess?`, so leave the ${sess}`:''}. The plan picks back up tomorrow.`,tag:`Rest after ${nm}. A walk is plenty.`}
+    :{head:`Easy after ${k135Match(e)?'the match':nm}.`,body:`Loosen out, walk and eat well.${sess?` Today's ${sess} is the easy version, about 50%.`:''} Check in on any knocks.`,tag:`Easy after ${nm}: about 50%`};
+  return null}
+// Koach's headline: the event comes first on the days around it (a review prompt still wins)
+k127Line=(function(old){return function(k){try{if(!k111Sick(k)&&!kqTrainedOn(k)){const x=k135Line(k);if(x)return {head:x.head,body:x.body,ev:true}}}catch(e){}return old.apply(this,arguments)}})(k127Line);
+// the session: lighter around the event (never heavier than the sick ramp already made it)
+p3PlanWorkout=(function(old){return function(k){const a=old.apply(this,arguments);try{const lg=L()[k];if(lg&&['done','partial'].includes(lg.status))return a;const r=k135Role(k);if(!r||!r.pct||!a||!a.programme)return a;
+  const D0=a.programme.plan.weeks[0].days[0];if(D0.k135)return a;const cur=a.k127||100;if(r.pct>=cur)return a;const f=r.pct/cur;D0.k135=r.pct;
+  (D0.items||[]).forEach(it=>{const n=+it.sets;if(n>0)it.sets=Math.max(1,Math.round(n*f))});if(+D0.min)D0.min=Math.max(15,Math.round(D0.min*f/5)*5);if(+D0.rpe)D0.rpe=Math.max(3,Math.round(D0.rpe*f));a.k135=r.pct}catch(e){}return a}})(p3PlanWorkout);
+kqDayCard=(function(old){return function(m){const art=old.apply(this,arguments);try{const k=iso(sel);if(!art||kqTrainedOn(k)||k111Sick(k))return art;const x=k135Line(k);if(!x)return art;const r=k135Role(k);
+  const ln=art.querySelector('.kqAln');if(ln&&!ln.dataset.k135){ln.dataset.k135='1';const old127=ln.querySelector('.k127tag');if(old127)old127.remove();
+    if(r.pct){const pl=planFor(parse(k));const mn0=p3PlanMin(pl);if(mn0){const mn=Math.max(15,Math.round(mn0*Math.min(r.pct,(kwRamp(k)||{}).pct||100)/100/5)*5);ln.innerHTML=ln.innerHTML.replace(/about\s*\d+\s*(min|')/i,`about ${mn} min`)}}
+    ln.insertAdjacentHTML('afterbegin',`<span class="k127tag k135tag">${esc(x.tag)}</span>`)}}catch(e){}return art}})(kqDayCard);
+// food by event type (N3): short races eat like a training day, long ones need more; carb up the day before a long or target event
+nutTarget=(function(old){return function(n,dt){const t=old.apply(this,arguments);try{let k=iso(todayDate());try{if(typeof sel!=='undefined'&&sel)k=iso(sel)}catch(e){}
+  const ev=p1EventOn(k);const nx=p1EventOn(iso(addD(parse(k),1)));const scale=(o,f)=>{const r={...o};['lo','hi','t'].forEach(q=>{if(isNum(r[q]))r[q]=Math.round(r[q]*f)});r.txt=n==='carbs'?`up to ${r.t} g`:n==='kcal'?`${r.t}`:`${r.t} g`;return r};
+  if(ev&&dt==='match'&&['kcal','protein','carbs','fat'].includes(n)){const kd=k135Kind(ev);
+    if(['5K','10K','Challenge'].includes(kd))return old.call(this,n,'training');
+    if(kd==='Marathon')return n==='carbs'?scale(t,1.3):n==='kcal'?scale(t,1.15):t;
+    if(kd==='Half marathon')return n==='carbs'?scale(t,1.15):n==='kcal'?scale(t,1.05):t;
+    if(kd==='Hike')return n==='carbs'||n==='kcal'?scale(t,1.2):t;return t}
+  if(!ev&&nx&&n==='carbs'&&dt!=='match'&&(K135_LONG.includes(k135Kind(nx))||(k135Big(nx)==='target'&&k135Kind(nx)==='Hyrox'))){const m=old.call(this,n,'match');if(isNum(m.t)&&m.t>t.t)return m}}catch(e){}return t}})(nutTarget);
+k105Dur=(function(old){return function(e){const kd=k135Kind(e);if(kd==='Hike')return 300;if(kd==='CrossFit')return 90;if(kd==='Challenge')return 30;return old.apply(this,arguments)}})(k105Dur);
+// the forms: type and target or regular
+const K135B=[['regular','Regular','Fresh day before, easy day after'],['target','Target','Key sessions protected, run-in']];
+function k135Seg(cur,attr){return `<div class="field k135big"><span class="label">How big is it?</span><div class="p2mch" role="group" aria-label="How big is it">${K135B.map(([v,l])=>`<button type="button" ${attr}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div><small class="ds">${esc((K135B.find(x=>x[0]===cur)||K135B[0])[2])}</small></div>`}
+p1EvForm=(function(old){return function(){old.apply(this,arguments);try{const e=P1E;if(!e.big)e.big=k135Big({name:e.name,kind:e.kind});const ty=document.querySelector('#p1Host [data-evkind]');const f=ty&&ty.closest('.field');if(f&&!document.querySelector('#p1Host .k135big'))f.insertAdjacentHTML('afterend',k135Seg(e.big,'data-k135evb'))}catch(x){}}})(p1EvForm);
+k106Form=(function(old){return function(){old.apply(this,arguments);try{if(!K106.big)K106.big=k135Big({name:K106.name});const sv=document.querySelector('#p1Host [data-k106save]');if(sv&&!document.querySelector('#p1Host .k135big'))sv.insertAdjacentHTML('beforebegin',k135Seg(K106.big,'data-k135qb'))}catch(x){}}})(k106Form);
+document.addEventListener('click',e=>{const q=x=>e.target.closest&&e.target.closest(x);let x;
+  if(x=q('[data-k135evb]')){e.preventDefault();e.stopImmediatePropagation();P1E.big=x.dataset.k135evb;p1EvForm();return}
+  if(x=q('[data-k135qb]')){e.preventDefault();e.stopImmediatePropagation();K106.big=x.dataset.k135qb;K106.bigSet=true;const f=document.querySelector('#p1Host .k135big');if(f)f.outerHTML=k135Seg(K106.big,'data-k135qb');return}},true);
+// the quick form guesses target or regular from the name until you pick
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='k106n'&&!K106.bigSet){K106.big=k135Big({name:e.target.value});const f=document.querySelector('#p1Host .k135big');if(f)f.outerHTML=k135Seg(K106.big,'data-k135qb')}});
+// ---- Stage B: the primer the day before (Darren 23 Dec). Timed from the start; one question about the farm sets the version ----
+const K135_TEAM=['Football or GAA match','Hyrox','CrossFit','Other','Challenge','Cycling event','Swim or triathlon'];
+function k135Start(e){const t=String(e.time||'14:00').slice(0,5);return new Date(e.date+'T'+(/^\d\d:\d\d$/.test(t)?t:'14:00')+':00')}
+function k135Hr(d){const h=d.getHours(),m=d.getMinutes();return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?'am':'pm')}
+function k135Window(k,e){const st=k135Start(e);const d0=new Date(k+'T06:00:00'),d1=new Date(k+'T21:00:00');let a=new Date(st-30*3600e3),b=new Date(st-22*3600e3);if(a<d0)a=d0;if(b>d1)b=d1;if(b<=a)b=new Date(+a+3*3600e3);return {a,b,st}}
+function k135Ver(k){try{return localStorage.getItem('k135pv:'+k)||''}catch(e){return ''}}
+function k135Late(k,e){if(k!==iso(todayDate()))return false;return (k135Start(e)-Date.now())<18*3600e3}
+function k135PrimerOf(k){const r=k135Role(k);if(!r||r.role!=='eve')return null;const e=r.e;const kd=k135Kind(e);const run=!K135_TEAM.includes(kd);
+  const late=k135Late(k,e);const v=late?'min':(k135Ver(k)==='heavy'?'short':k135Ver(k)==='done'?'min':'full');const w=k135Window(k,e);return {e,kd,run,v,late,w}}
+function k135WinTxt(P){const now=new Date();if(P.late)return 'Too close to the start now: mobility loosen and an early night.';if(now>P.w.b&&iso(todayDate())===iso(P.w.a))return `Best done by ${k135Hr(P.w.b)}. Later is fine, keep it short.`;return `Best done between ${k135Hr(P.w.a)} and ${k135Hr(P.w.b)}.`}
+const K135_PX={full:[['Mobility flow','5 min','1','Hips, ankles, thoracic. Easy range, no hard stretching.'],['Accelerations','20 m','4','Fast, full recovery between. Walk back.'],['Countermovement jumps','3','3','Jump high, land soft. Quality over quantity.'],['Trap-bar deadlift','3','2','Fast up. About 6 out of 10 effort, nowhere near your max.']],
+  short:[['Mobility flow','5 min','1','Easy range, no hard stretching.'],['Accelerations','20 m','3','Sharp, full recovery. That\u2019s it.']],
+  min:[['Mobility flow','8 min','1','Easy movement only.'],['Strides','60 m','3','Smooth and relaxed, about 70% speed.']]};
+const K135_SX={full:[['Easy jog','15 min','1','Conversational pace.'],['Strides','80 m','4','Smooth, quick, relaxed. Walk back.']],short:[['Easy jog','10 min','1','Conversational pace.'],['Strides','80 m','2','Smooth and relaxed.']],min:[['Easy jog or walk','10 min','1','Just loosen the legs.']]};
+p3PlanWorkout=(function(old){return function(k){const P=(()=>{try{const lg=L()[k];if(lg&&['done','partial'].includes(lg.status)&&lg.primer===undefined)return null;return k135PrimerOf(k)}catch(e){return null}})();if(!P)return old.apply(this,arguments);
+  const rows=(P.run?K135_SX:K135_PX)[P.v];const ex=[],items=[];rows.forEach(([nm,reps,sets,cue])=>{const id='k135:'+p3Slug(nm);ex.push({id,name:nm,cues:cue});items.push({ex:id,sets:+sets,reps,load:'',note:'',rest:''})});
+  const title=P.run?'Shakeout':'Primer';const mn=P.v==='full'?(P.run?20:18):P.v==='short'?12:10;
+  return {assignment:'plan:'+k,plan:true,primer:P.v,team_id:null,team:'',start:k,load:100,note:'',programme:{name:'Your Keel plan',plan:{weeks:[{days:[{dow:0,title,min:mn,rpe:5,items,k135:1}]}]}},exercises:ex,logs:[]}}})(p3PlanWorkout);
+// the day card becomes the primer, with the one farm question
+kqDayCard=(function(old){return function(m){const art=old.apply(this,arguments);try{const k=iso(sel);if(!art||kqTrainedOn(k))return art;const P=k135PrimerOf(k);if(!P)return art;
+  const h2=art.querySelector('.kqAph h2');const title=P.run?'Shakeout':'Primer';if(h2)h2.textContent=title;
+  const what=P.run?{full:'15 min easy jog and 4 strides',short:'10 min easy jog and 2 strides',min:'10 min easy jog or walk'}[P.v]:{full:'15 to 20 min: mobility, 4 short sprints, jumps, one fast lift',short:'About 12 min: mobility and 3 short sprints. No lifting',min:'Mobility loosen and 3 easy strides'}[P.v];
+  const ln=art.querySelector('.kqAln');if(ln)ln.innerHTML=`<span class="k127tag k135tag">${esc(P.e.name)} ${P.e.date===iso(addD(parse(k),1))?'tomorrow':''} at ${esc(k135Hr(P.w.st))}</span>${esc(what)}. ${esc(k135WinTxt(P))}`;
+  const go=art.querySelector('[data-kqsee]');if(go){go.removeAttribute('data-kqsee');go.setAttribute('data-p3pw',k);go.textContent='Start ›'}
+  const lg=art.querySelector('[data-kqlog]');if(lg)lg.remove();
+  if(!P.late&&k>=iso(todayDate())&&!art.querySelector('.k135q')){const cur=k135Ver(k)||'normal';const st=art.querySelector('.kqAst');const q=`<div class="k135q"><span>The rest of today on the farm?</span><div class="p2mch" role="group" aria-label="The rest of today on the farm">${[['normal','Normal'],['heavy','Heavy day ahead'],['done','Already had a heavy day']].map(([v,l])=>`<button type="button" data-k135pv="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div></div>`;
+    if(st)st.insertAdjacentHTML('beforebegin',q);else ln&&ln.insertAdjacentHTML('afterend',q)}}catch(e){}return art}})(kqDayCard);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-k135pv]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=iso(sel);const v=b.dataset.k135pv;try{if(v==='normal')localStorage.removeItem('k135pv:'+k);else localStorage.setItem('k135pv:'+k,v)}catch(z){}
+  toast(v==='heavy'?'Short version: mobility and 3 sprints. Keep the day steady, eat and drink well.':v==='done'?'Just a loosen today: mobility and a few easy strides.':'Full primer: 15 to 20 minutes.',3200);render()},true);
 })();

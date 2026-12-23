@@ -8,7 +8,7 @@ def ok(c,m):
 def food(a):return a.ev("(()=>JSON.stringify(((D()[iso(todayDate())]||{}).food||[]).map(x=>[x.name,x.meal,x.at])))()")
 with browser() as b:
     for look in LOOKS:
-        a=App(b,390,844).open();a.ev(SAMPLE);set_look(a,look);a.ev("(()=>{const k=iso(todayDate());if(days[k])days[k].food=[];return 1})()")
+        a=App(b,390,844,clock='2026-12-22T19:00:00').open();a.ev(SAMPLE);set_look(a,look);a.ev("(()=>{const k=iso(todayDate());if(days[k])days[k].food=[];return 1})()")
         goto(a,'#food','');a.wait(700)
         # two items from voice/typing, one said as lunch, one as a snack
         a.ev("(()=>{addFood([{name:'Chicken wrap',qty:'1',meal:'Lunch',kcal:520,protein:35,carbs:45,fat:18,plants:[]},{name:'Protein bar',qty:'1',meal:'Snack',kcal:210,protein:20,carbs:20,fat:7,plants:[]}]);return 1})()");a.wait(700)

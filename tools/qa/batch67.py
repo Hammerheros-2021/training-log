@@ -7,6 +7,7 @@ def ok(c,m):
     print(('ok   ' if c else 'FAIL ')+m);c or fails.append(m)
 with browser() as b:
     a=App(b,360,780,stub='sbstub_db.js',clock='2026-12-07T18:00:00').open();a.ev(SAMPLE)
+    a.ev("(()=>{const g=Storage.prototype.getItem;Storage.prototype.getItem=function(x){if(String(x).startsWith('kqnigon:')&&g.call(this,'__nodef')!=='1'&&g.call(this,'kqnigsaid:'+String(x).slice(8))!=='1')return '1';return g.call(this,x)};return 1})()")  # Stage B: these checks test the swaps once you've said yes
     a.ev("(()=>{window.setN=(k,o)=>{days={};logs={};Object.entries(o).forEach(([i,n])=>{const q=iso(addD(parse(k),-i));days[q]={date:q,niggles:n.map(([area,pain])=>({area,pain,side:'Left'}))}})};return 1})()")
     K="iso(todayDate())"
     st=lambda o:a.ev("(()=>{setN(%s,%s);const k=%s,n=kqNigTop(k);return {act:!!(n&&n.act),ar:kqAround(k)}})()"%(K,o,K))
@@ -16,7 +17,7 @@ with browser() as b:
         ("{0:[['Shoulder',5],['Knee',3]]}",1,'rest'),("{0:[['Knee',8]]}",1,'rest'),("{0:[['Other',5]]}",1,'rest')):
         r=st(o);ok(bool(r['act'])==bool(act) and r['ar']==ar,f'{o} -> {r}')
     r=a.ev("(()=>{const k=%s;setN(k,{1:[['Hamstring',2]]});Object.assign(days[k]={date:k},{bed:'23:00',wake:'07:00',sleepQ:4,energy:4,mood:4,stress:2,sore:2});const one=kqNig(k)[0].act;setN(k,{2:[['Hamstring',2]]});days[k]={date:k,bed:'23:00',wake:'07:00',sleepQ:4,energy:4,mood:4,stress:2,sore:2};return [one,!!(kqNig(k)[0]||{}).act]})()"%K);ok(r==[True,False],'hamstring stays eased one clear day, free after two '+str(r))
-    r=a.ev("(()=>{const k=%s;setN(k,{0:[['Quad',4]]});localStorage.setItem('kqnigoff:'+k,'1');const f=kqNigOff(k);days[k].niggles[0].pain=5;const g=kqNigOff(k);localStorage.removeItem('kqnigoff:'+k);return [f,g]})()"%K);ok(r==[True,False],'can keep the session at 4, not at 5')
+    r=a.ev("(()=>{const k=%s;localStorage.setItem('__nodef','1');setN(k,{0:[['Quad',4]]});const f=kqNigOff(k);days[k].niggles[0].pain=5;const g=kqNigOff(k);localStorage.removeItem('__nodef');return [f,g]})()"%K);ok(r==[True,True],'Stage B: at 4 and at 5 the swap is only suggested until you say yes')
     for area,bad in (('Hamstring','deadlift|squat|nordic|calf raise|bridge|sprint|accel|hop|bound|copenhagen'),('Calf / Achilles','deadlift|squat|nordic|calf raise|sprint|accel|hop|bound'),('Lower back','deadlift|squat|overhead|shoulder press|swing'),('Shoulder','press|row|pull-apart|deadlift|plank|nordic')):
         r=a.ev("""(()=>{const out=[];const re=/%s/i;for(let i=0;i<112;i++){const d=addD(START,i),k=iso(d),p=planFor(d);if(!p||p.type==='R')continue;setN(k,{0:[['%s',6]]});
           if(p.type==='S')p3PlanWorkout(k).exercises.forEach(e=>{if(re.test(e.name))out.push(k+' '+e.name)});

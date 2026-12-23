@@ -809,3 +809,13 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 - Drinks keep their own Had it time and log straight away. Plan "eaten" ticks unchanged.
 - Favourites list opens on All (Darren 22 Dec).
 - Check: tools/qa/logtime134.py.
+
+## 135 (PUSHED 23 Dec as p163): Koach Stage B, events and niggle suggestions
+- Event types: match, Hyrox, 5K, 10K, half, marathon, CrossFit, hike, challenge, cycling, swim/tri, other (guessed from the name).
+- Target or regular on both event forms; a match defaults to regular, the rest to target (Darren 22 Dec).
+- Day before any event: the planned session becomes a primer (team/power events) or a shakeout run (races, hikes), timed from the start: best done 30 to 22 hours before, shown on the card. One question: "The rest of today on the farm?" Normal = full primer (mobility, 4 sprints, jumps, one fast lift, 15-20 min); Heavy day ahead = short (mobility + 3 sprints, no lifting); Already had a heavy day = loosen + easy strides. Under 18 hours to go = just a loosen and an early night. The answer is saved with the session (Darren 23 Dec).
+- Day after a regular event about 50%; target: two days out 70%, day after rest. Event day: the event is the session. Never heavier than the sick ramp already made it.
+- Food by type (N3): 5K, 10K and challenges eat like a training day; half marathon carbs +15%; marathon carbs +30%, kcal +15%; hike +20%. Day before a long or target Hyrox: carbs up to match-day level.
+- Koach leads with the event on Today and Plan on those days (a Sunday review prompt still wins).
+- Niggles: nothing swaps by itself any more. Koach suggests the swap ("Want the swap?") with "Yes, swap it"; 8/10 says rest and get it looked at, still your call (Darren 22 Dec).
+- Old checks (batch64, batch67, session_rules) now test the swaps once accepted. Check: tools/qa/koach135.py.
