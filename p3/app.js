@@ -11922,4 +11922,33 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // ---- fix 136: IT band niggles get their own advice (sore on the outside of the knee or thigh, usually from running) ----
 KQCARE['IT band']={s:['Cut the running back, or stop it for a few days.','Easy walking on the flat is fine.'],b:['Side-lying leg raises, slow. 3 × 12 each side, once a day.','Glute bridges. 3 × 10.','Gentle foam roll on the front and back of the thigh, not hard on the band itself.'],n:['No downhill running or running on a slanted road or pitch edge.','Don\'t push through pain on the outside of the knee.'],r:'Run again, short and on the flat, when you can walk briskly and do 10 single-leg squats with no pain on the outside of the knee.'};
 AREA_REGS['IT band']=['glutes','quads'];KQAVP['IT band']=['pigeon','fig4'];
+
+// ================= 23 Dec (fix 140) =================
+// Today's Food tile judges the day on the three macros he aims for, each with a +/-10% band where over and under both count as off.
+// It shows a word (On target / Carbs high / Protein low / On the way) and three bars with the target line, not a percent.
+// Calories aren't the grade: food totals match the Food tab, drinks included.
+const K140N={protein:'Protein',carbs:'Carbs',fat:'Fat'},K140S={protein:'Protein',carbs:'Carbs',fat:'Fat'};
+function k140Food(k){const d=D()[k]||{};const dt=dayTypeFor(k);const ft=foodTotals(Object.assign({date:k},d));const H=new Date().getHours();const late=H>=19;
+  const m=['protein','carbs','fat'].map(x=>{const g=nutTarget(x,dt)||{};const t=g.t||g.hi||g.lo||0;const e=+ft[x]||0;const r=t?e/t:0;return {x,t,e,r,inb:r>=.9&&r<=1.1,over:r>1.1,under:r<.9}});
+  const any=(d.food||[]).length>0;let word,state;
+  if(!any){word='Nothing yet';state='none'}
+  else{const ov=m.filter(v=>v.over).sort((a,b)=>b.r-a.r)[0];const un=m.filter(v=>v.under).sort((a,b)=>a.r-b.r)[0];
+    if(ov){word=K140N[ov.x]+' high';state='off'}else if(!un){word='On target';state='on'}else if(late){word=K140N[un.x]+' low';state='off'}else{word='On the way';state='way'}}
+  const h=any?Math.round(m.reduce((a,v)=>a+Math.max(0,1-Math.abs(1-Math.min(v.r,2))),0)/3*100):0;
+  return {word,state,h,m,late,kcal:Math.round(ft.kcal||0)}}
+function k140Bars(F){return `<span class="k140b">${F.m.map(v=>{const w=Math.min(v.r,1.25)/1.25*100;const c=v.inb?'in':(v.over||(F.late&&v.under))?'out':'';return `<span class="k140r ${c}"><small>${K140S[v.x]}</small><span class="k140t"><i style="width:${w.toFixed(1)}%"></i><b></b></span></span>`}).join('')}</span>`}
+kqTileLevel=(function(old){return function(m,w){const t=((m.querySelector('.pmMl')||m).textContent||'').trim();if(/^Food/i.test(t)){try{const k=iso(sampleMode?SAMPLE.now:todayDate());const F=k140Food(k);
+  const n=m.querySelector('.num');if(n)n.textContent=F.word;m.classList.add('k140');m.dataset.k140=F.state;const bar=m.querySelector('.pmBar');if(bar)bar.remove();
+  if(!m.querySelector('.k140b'))m.insertAdjacentHTML('beforeend',k140Bars(F));
+  m.setAttribute('aria-label',`Food: ${F.word}. `+F.m.map(v=>`${K140N[v.x]} ${Math.round(v.e)} of ${Math.round(v.t)} grams`).join(', '));
+  return {h:F.h,note:''}}catch(e){}}return old.apply(this,arguments)}})(kqTileLevel);
+(function(){const st=document.createElement('style');st.textContent=`.pmMini.k140 .num{display:block;font-size:16px !important;line-height:1.25;white-space:nowrap;letter-spacing:-.01em}
+.pmMini.k140[data-k140="on"] .num{color:var(--k-green,#34E3A0)}.pmMini.k140[data-k140="off"] .num{color:var(--k-amber,#FFB547)}
+.k140b{position:relative;z-index:1;align-self:stretch;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.k140r{display:flex;width:100%;align-items:center;gap:6px;min-width:0}.k140r small{width:44px;flex:none;font-size:12px;color:var(--muted,#9095A3)}
+.k140t{display:block;position:relative;flex:1 1 auto;min-width:20px;height:5px;border-radius:3px;background:rgba(127,127,140,.25)}
+.k140t i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--muted,#9095A3)}
+.k140r.in .k140t i{background:var(--k-green,#34E3A0)}.k140r.out .k140t i{background:var(--k-amber,#FFB547)}
+.k140t b{position:absolute;left:80%;top:-2px;bottom:-2px;width:2px;border-radius:1px;background:var(--text,#fff);opacity:.7}
+html[data-look="keellight"] .k140t b{background:#1a1c24}`;document.head.appendChild(st)})();
 })();
