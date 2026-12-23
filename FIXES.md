@@ -828,3 +828,12 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 
 ## 138 (open, 23 Dec): "Did this instead?"
 - When you log a different session on a day with something planned (e.g. an easy run instead of the Hyrox class), offer one tap: "Did this instead of the Hyrox class?" so the planned card is marked swapped, not missed.
+
+## 139 (PROPOSED 23 Dec, mock-up shown): You page brought up to the standard of the other pages
+- Header like Recover (name, goal and club, 16-week bar, three month numbers); plan settings as a 2x2 tile grid like Progress; everything else as Recover-style rows (icon, name, one-line status, chip or arrow); no inline fold-outs (Team, Appearance open sheets); sign out as quiet text at the bottom; privacy note under Your data. Mock-up: https://claude.ai/artifact/GLUG7oLT32fXfKwzY3kuR8
+
+## 140 (open, 23 Dec): Today's Food tile reads 94% when he's 442 kcal over
+- The tile isn't calories. It's the average of kcal, protein, carbs and fat, each capped at 100%, counting food only (drinks with calories left out, from fix 102). So it tops out near 100 and can't show "over". The Food tab says 3,372 / 2,930. Proposal: tile shows the same calories figure as the Food tab (115%), and a short note under it when over ("442 over").
+
+## 141 (open, 23 Dec): Ask Koach errors on a full session request
+- Ask Koach caps its reply at 900 tokens and wants it back as JSON. A full compromised running class (sled, SkiErg, rower, wall balls) runs past that, the reply is cut short, the JSON breaks, and it shows "Could not work that out. Try again." Every retry hits the same wall. Fix: allow a longer reply when he asks for a session, keep whatever text came back if it's cut short, and offer "Put it on tomorrow" so it lands as the planned session.
