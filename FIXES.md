@@ -819,3 +819,6 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 - Koach leads with the event on Today and Plan on those days (a Sunday review prompt still wins).
 - Niggles: nothing swaps by itself any more. Koach suggests the swap ("Want the swap?") with "Yes, swap it"; 8/10 says rest and get it looked at, still your call (Darren 22 Dec).
 - Old checks (batch64, batch67, session_rules) now test the swaps once accepted. Check: tools/qa/koach135.py.
+
+## 136 (PUSHED 23 Dec as p164): IT band niggles get their own mend advice
+- Do: side-lying leg raises, glute bridges, gentle foam roll on the front and back of the thigh. Don't: downhill or cambered running, pushing through outside-knee pain. Back to running when brisk walking and 10 single-leg squats are pain-free. Counts as a leg niggle for swap suggestions. Check: tools/qa/itband136.py.

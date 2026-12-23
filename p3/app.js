@@ -9120,7 +9120,7 @@ const KQNIGR={
   'Groin / adductor':[[/copenhagen/i,'swap','Adductor squeeze hold','3 × 20 s','','Ball or rolled towel between the knees, squeeze at 7 out of 10.','Copenhagens load the groin hard'],[/lateral bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips.','side-to-side jumps load the groin']],
   'Knee':[[/pogo|hurdle hop|bound/i,'swap','Kettlebell swing','3 × 10','KB, about 16 kg','Snap the hips, knees soft.','landings load the knee']]};
 // the careful answer wins (7 Dec): any active niggle from the lower back down means no sprints, lighter weights, easy running only, on every page
-const KQLEG=/hamstring|groin|quad|calf|achilles|knee|ankle|foot|hip|glute|lower back|shin/i;
+const KQLEG=/hamstring|groin|quad|calf|achilles|knee|ankle|foot|hip|glute|lower back|shin|it band/i;
 const KQLEGR=[[/^accelerations?$|^sprints?$/i,'swap','Easy bike or brisk walk','1 × 5 min','','Just to get warm. No fast running today.','no sprints on a niggle'],[/sprint|pogo|hurdle hop|bound/i,'swap','Glute bridge','3 × 10','','Squeeze at the top, slow on the way down.','no jumps on a niggle'],
   [/deadlift/i,'light','RPE 6'],[/split squat/i,'light','light']];
 const kqNigR=a=>[...(KQNIGR[a]||[]),...(KQLEG.test(a)?KQLEGR:[])];
@@ -9143,7 +9143,7 @@ function kqNigTop(k){return kqNig(k).sort((x,y)=>(y.act-x.act)||((y.now||y.max)-
 function kqNigStop(k){return kqAround(k)==='rest'}
 function kqCareful(k){return !kqNigOff(k)&&(!!kqBig(k)||kqNig(k).some(n=>n.act&&KQLEG.test(n.area)))}
 function kqNigOff(k){try{return localStorage.getItem('kqnigon:'+k)!=='1'}catch(e){return true}}// Stage B: swaps only once you say yes
-function kqAreaWord(a){return {'Calf / Achilles':'calf','Groin / adductor':'groin','Lower back':'lower back','Hip / glute':'hip'}[a]||a.toLowerCase()}
+function kqAreaWord(a){return {'Calf / Achilles':'calf','Groin / adductor':'groin','Lower back':'lower back','Hip / glute':'hip','IT band':'IT band'}[a]||a.toLowerCase()}
 p3PlanWorkout=(function(old){return function(k){const a=old(k);if(!a)return a;const lg=L()[k];const dn=lg&&['done','partial'].includes(lg.status);if(dn&&!lg.eased&&lg.sets)return a; // sets already logged stay as they were
   const ar=dn?lg.around:kqAround(k);if(ar&&KQAR[ar].length){let on=false;try{const z=JSON.parse(localStorage.getItem(p3WKey(a.assignment,k))||'null');on=!dn&&z&&z.sets&&z.kqar!==ar&&z.sets.flat().some(x=>x.done)&&z.sets.length!==KQAR[ar].length;if(z&&z.sets&&!on&&z.sets.length!==KQAR[ar].length)localStorage.removeItem(p3WKey(a.assignment,k))}catch(e){}
     if(!on){a.kqar=ar;a.exercises=[];const D0=a.programme.plan.weeks[0].days[0];D0.min=30;D0.rpe=4;D0.items=KQAR[ar].map(([tag,nm,dose,load,cue])=>{const id='p:'+p3Slug(nm),d=p3ParseDose(dose);a.exercises.push({id,name:nm,cues:cue});return {ex:id,sets:d.sets,reps:d.reps,load,note:'',rest:'',tag,kqlight:1}});return a}}
@@ -11919,4 +11919,7 @@ kqDayCard=(function(old){return function(m){const art=old.apply(this,arguments);
     if(st)st.insertAdjacentHTML('beforebegin',q);else ln&&ln.insertAdjacentHTML('afterend',q)}}catch(e){}return art}})(kqDayCard);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-k135pv]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=iso(sel);const v=b.dataset.k135pv;try{if(v==='normal')localStorage.removeItem('k135pv:'+k);else localStorage.setItem('k135pv:'+k,v)}catch(z){}
   toast(v==='heavy'?'Short version: mobility and 3 sprints. Keep the day steady, eat and drink well.':v==='done'?'Just a loosen today: mobility and a few easy strides.':'Full primer: 15 to 20 minutes.',3200);render()},true);
+// ---- fix 136: IT band niggles get their own advice (sore on the outside of the knee or thigh, usually from running) ----
+KQCARE['IT band']={s:['Cut the running back, or stop it for a few days.','Easy walking on the flat is fine.'],b:['Side-lying leg raises, slow. 3 × 12 each side, once a day.','Glute bridges. 3 × 10.','Gentle foam roll on the front and back of the thigh, not hard on the band itself.'],n:['No downhill running or running on a slanted road or pitch edge.','Don\'t push through pain on the outside of the knee.'],r:'Run again, short and on the flat, when you can walk briskly and do 10 single-leg squats with no pain on the outside of the knee.'};
+AREA_REGS['IT band']=['glutes','quads'];KQAVP['IT band']=['pigeon','fig4'];
 })();
