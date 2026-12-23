@@ -4262,7 +4262,7 @@ Be direct and specific. Do not tell them to "look at it" or "talk to your GP" as
 Plain words, no jargon; keep it short, under 110 words, unless they ask for more.
 ${p3AskCtx()}
 ${hist?'Earlier in this chat:\n'+hist+'\n':''}Question: ${q}
-Reply as JSON: {"answer":"..."}`,{maxTokens:900,fast:true});
+Reply as JSON: {"answer":"..."}`,{maxTokens:1500,fast:true}).catch(e=>{const m=e&&e.code==='invalid_json'&&String(e.text||'').match(/"answer"\s*:\s*"([\s\S]*)/);if(m)return {answer:m[1].replace(/"\s*\}?\s*$/,'').replace(/\\n/g,'\n').replace(/\\"/g,'"').trim()};throw e});
     const a=String(out&&out.answer||'').trim()||'Sorry, I could not answer that. Try asking another way.';const h=p3AskHist();const n=new Date();h.push({q,a,at:fmtD(n,{day:'numeric',month:'short'})+' '+fmtT(n.getHours()*60+n.getMinutes())});p3AskSave(h);P3ASK={busy:false,q:''}}
   catch(e){P3ASK={busy:false,q};toast(foodErr(e),5000)}p3AskDraw()}
 document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;
@@ -11943,4 +11943,57 @@ kqTileLevel=(function(old){return function(m,w){const t=((m.querySelector('.pmMl
   m.setAttribute('aria-label',`Food: ${F.word}. `+F.m.map(v=>`${K140N[v.x]} ${Math.round(v.e)} of ${Math.round(v.t)} grams`).join(', '));
   return {h:F.h,note}}catch(e){}}return old.apply(this,arguments)}})(kqTileLevel);
 (function(){const st=document.createElement('style');st.textContent=`.pmMini.k140 .num{white-space:nowrap}`;document.head.appendChild(st)})();
+
+// ================= 23 Dec (fix 142, stage 1) =================
+// Koach can build a session from chat. Ask for a session ("compromised running class tomorrow with sled, SkiErg, rower,
+// wall balls") and Koach drafts it inside the plan rules, shows it as a card, and only puts it on the plan on "Do it".
+// "Change it" sends the next message as a change to the draft. The session shows on the day card and sets that day's food.
+// Also fix 141: a normal answer that runs long is kept, not thrown away as an error.
+const K142={draft:null,rev:false,busy:false};
+function k142Want(q){q=String(q||'');if(K142.draft&&K142.rev)return true;
+  return /\b(session|class|workout|wod|circuit|programme|program|hyrox|run(?:ning)? (?:session|class))\b/i.test(q)&&/\b(build|make|prepare|prep|give|plan|create|design|put|set up|write|need|want|can you|could you|swap|change|replace)\b/i.test(q)}
+function k142Days(){const t=todayDate();const o=[];for(let i=0;i<7;i++){const d=addD(t,i),k=iso(d),p=planFor(d);o.push(`${k} ${fmtD(d,{weekday:'long'})}${i===0?' (today)':i===1?' (tomorrow)':''}: planned ${p?TNAME[p.type]||p.type:'nothing'}${L()[k]?' (already logged)':''}`)}return o.join('\n')}
+function k142Ok(s){if(!s||typeof s!=='object')return null;const k=String(s.date||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||k<iso(todayDate()))return null;
+  const ty=String(s.type||'H').toUpperCase();if(!'SEHTXBR'.includes(ty)||ty.length!==1)return null;
+  const blocks=(Array.isArray(s.blocks)?s.blocks:[]).map(b=>({title:String(b&&b.title||'').slice(0,60),rows:(Array.isArray(b&&b.rows)?b.rows:[]).map(r=>({nm:String(r&&r.nm||'').slice(0,60),dose:String(r&&r.dose||'').slice(0,30),cue:String(r&&r.cue||'').slice(0,140)})).filter(r=>r.nm)})).filter(b=>b.rows.length);
+  if(!blocks.length)return null;return {date:k,type:ty,name:String(s.name||'Koach session').slice(0,50),mins:Math.max(5,Math.min(240,Math.round(+s.mins||60))),rpe:Math.max(1,Math.min(10,Math.round(+s.rpe||7))),blocks,note:String(s.note||'').slice(0,200)}}
+function k142Card(D0){const s=D0.s;const pl=planFor(parse(s.date));const d=parse(s.date);const was=pl?TNAME[pl.type]||'':'';
+  const day=s.date===iso(todayDate())?'Today':s.date===iso(addD(todayDate(),1))?'Tomorrow':fmtD(d,{weekday:'long',day:'numeric',month:'short'});
+  return `<div class="k142c" style="--c:var(${TVAR[s.type]||'--k-violet'})"><div class="k142h"><span class="k142d">Koach's draft · ${esc(day)}</span><b>${esc(s.name)}</b><span class="k142s">${s.mins}' · effort ${s.rpe}/10${was&&pl.type!==s.type?` · replaces ${esc(was.toLowerCase())}`:was?` · in place of the planned ${esc(was.toLowerCase())}`:''}</span></div>
+  ${D0.reply?`<p class="k142r">${esc(D0.reply)}</p>`:''}<div class="sbody">${s.blocks.map(b=>`${b.title?`<div class="label">${esc(b.title)}</div>`:''}${b.rows.map(r=>exRow('',r.nm,r.cue,r.dose)).join('')}`).join('')}</div>
+  ${s.note?`<div class="note">${esc(s.note)}</div>`:''}
+  <div class="k142a"><button type="button" class="primary" data-k142do>Do it</button><button type="button" class="ghost" data-k142chg>${K142.rev?'Changing…':'Change it'}</button><button type="button" class="linkbtn" data-k142x>Bin it</button></div></div>`}
+p3AskHTML=(function(old){return function(){const h=old.apply(this,arguments);if(!K142.draft)return h;return h.replace('<div class="p3askl">',k142Card(K142.draft)+'<div class="p3askl">')}})(p3AskHTML);
+p3AskGo=(function(old){return async function(){const t=$('#p3askT');const q=(t&&t.value||'').trim();if(!q||!k142Want(q))return old.apply(this,arguments);try{stopListen()}catch(e){}
+  P3ASK={busy:true,q};p3AskDraw();const prev=K142.draft&&K142.rev?K142.draft.s:null;
+  try{const out=await sample.json(`You are Koach, the coach in a training and food app. ${userName()||'The user'} wants you to build or change one training session on their plan. Build exactly what they ask for, using their own numbers below.
+Rules: a session is about 30 to 75 minutes unless they ask otherwise. Respect any niggle in the data: pain 5 or more out of 10 means work around that body part; 8 or more means no training. If they've been sick in the last week, keep it at 6 out of 10 or under. The day before a match, keep it short and sharp. If what they ask for breaks a rule, still build it but say so in "note" in one plain sentence.
+Use plain names for exercises and doses a person can follow on the floor: distances in m or km, reps, minutes, kg where it matters. Warm-up and cool-down are blocks of their own.
+Pick the date from their words, using these days. If they don't say a day, use tomorrow.
+${k142Days()}
+Type codes: H hard class or circuit (Hyrox, compromised running, conditioning), E easy run or easy cardio, S strength in the gym, T threshold or tempo run, X speed and long run, B easy cycle, R rest.
+${p3AskCtx()}
+${prev?'Their current draft (change it as they ask, keep the rest):\n'+JSON.stringify(prev)+'\n':''}What they said: ${q}
+Reply as JSON only: {"reply":"one short sentence to them","session":{"date":"YYYY-MM-DD","type":"H","name":"short name","mins":60,"rpe":7,"note":"","blocks":[{"title":"Warm-up","rows":[{"nm":"Easy jog","dose":"10 min","cue":"short tip"}]}]}}`,{maxTokens:4000});
+    const s=k142Ok(out&&out.session);if(!s)throw {code:'invalid_json',message:'No session'};
+    K142.draft={q,s,reply:String(out.reply||'').slice(0,200)};K142.rev=false;P3ASK={busy:false,q:''}}
+  catch(e){P3ASK={busy:false,q};toast(e&&e.code==='invalid_json'?'Koach could not build that one. Try saying it another way.':foodErr(e),5000)}p3AskDraw()}})(p3AskGo);
+document.addEventListener('click',async e=>{const c=s=>e.target.closest&&e.target.closest(s);
+  if(c('[data-k142x]')){e.stopImmediatePropagation();K142.draft=null;K142.rev=false;p3AskDraw();return}
+  if(c('[data-k142chg]')){e.stopImmediatePropagation();K142.rev=true;p3AskDraw();const t=$('#p3askT');if(t){t.placeholder='What should change? e.g. swap the sled for burpees, make it 45 minutes';t.focus()}return}
+  if(c('[data-k142do]')){e.stopImmediatePropagation();const D0=K142.draft;if(!D0)return;const s=D0.s,k=s.date;const pl=planFor(parse(k));
+    const all=Object.assign({},k110All());all[k]=Object.assign({},all[k]||{},{koach:s,at:new Date().toISOString()});delete all[k].ex;delete all[k].min;await persistMeta('sessEdits',{days:all});
+    if(pl&&s.type!==pl.type){const orig=pl.adj&&pl.adj.was;if(orig&&orig===s.type)await undoAdjust(k);else await applyAdjust([{date:k,type:s.type,note:'Koach: '+s.name}],'edit')}
+    const h=p3AskHist();const n=new Date();h.push({q:D0.q,a:`Put on your plan for ${fmtD(parse(k),{weekday:'long',day:'numeric',month:'short'})}: ${s.name}, ${s.mins} min.`,at:fmtD(n,{day:'numeric',month:'short'})+' '+fmtT(n.getHours()*60+n.getMinutes())});p3AskSave(h);
+    K142.draft=null;K142.rev=false;p3AskDraw();toast('On your plan.');render();return}},true);
+function k142Body(s){return s.blocks.map(b=>`${b.title?`<div class="label" style="margin-top:12px">${esc(b.title)}</div>`:''}${b.rows.map(r=>exRow('',r.nm,r.cue,r.dose)).join('')}`).join('')+(s.note?`<div class="note">${esc(s.note)}</div>`:'')}
+sessionHTML=(function(old){return function(d,pl){const h=old.apply(this,arguments);try{const ed=d&&k110Ed(iso(d));const s=ed&&ed.koach;if(!s)return h;
+  let o=h.replace(/<h2>[\s\S]*?<\/h2><div class="sub">[\s\S]*?<\/div><\/div>/,`<h2>${esc(s.name)}</h2><div class="sub">${s.mins}' · effort ${s.rpe}/10 · built by Koach</div></div>`);
+  const a=o.indexOf('<div class="sbody">');if(a<0)return o;let i=a,depth=0;const re=/<\/?div\b[^>]*>/g;re.lastIndex=a;let m;while((m=re.exec(o))){depth+=m[0][1]==='/'?-1:1;if(depth===0){i=m.index+m[0].length;break}}
+  return o.slice(0,a)+`<div class="sbody">${k142Body(s)}</div>`+o.slice(i)}catch(e){return h}}})(sessionHTML);
+sessionBrief=(function(old){return function(d,p){try{const s=d&&(k110Ed(iso(d))||{}).koach;if(s)return `${s.name}: ${s.mins} min`}catch(e){}return old.apply(this,arguments)}})(sessionBrief);
+p1Sheet=(function(old){return function(h){try{if(typeof h==='string'&&h.includes('kqseesh')&&h.includes('built by Koach')){const m=h.match(/<article[\s\S]*?<h2>([\s\S]*?)<\/h2>/);if(m)h=h.replace(/(<div class="kshead"><div><h2>)[\s\S]*?(<\/h2>)/,'$1'+m[1]+'$2')}}catch(e){}return old.apply(this,[h].concat([].slice.call(arguments,1)))}})(p1Sheet);
+(function(){const st=document.createElement('style');st.textContent=`.k142c{border:1px solid var(--line,#262935);border-left:0;border-radius:16px;padding:14px 14px 12px;margin:12px 0;background:var(--card,rgba(255,255,255,.03))}
+.k142h{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.k142d{font-size:12px;color:var(--c,var(--k-violet));font-weight:600}.k142h b{font-size:18px}.k142s{font-size:13px;color:var(--muted,#9095A3)}
+.k142r{margin:6px 0 4px;font-size:14px}.k142c .sbody{margin-top:4px}.k142a{display:flex;gap:8px;align-items:center;margin-top:12px}.k142a .primary,.k142a .ghost{flex:1;min-height:44px}.k142a .linkbtn{flex:none}`;document.head.appendChild(st)})();
 })();
