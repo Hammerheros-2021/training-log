@@ -822,3 +822,9 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 
 ## 136 (PUSHED 23 Dec as p164): IT band niggles get their own mend advice
 - Do: side-lying leg raises, glute bridges, gentle foam roll on the front and back of the thigh. Don't: downhill or cambered running, pushing through outside-knee pain. Back to running when brisk walking and 10 single-leg squats are pain-free. Counts as a leg niggle for swap suggestions. Check: tools/qa/itband136.py.
+
+## 137 (PUSHED 23 Dec as p165): an easy session during the sick-week ramp still lifts food to light-day targets
+- Darren cancelled the Hyrox class, did an easy session rated 4/10 and logged it; carbs stayed at 100 g (rest). The ramp easing only stood back for sessions rated 5+. Now any logged session counts, and the day type decides the food: easy = light day (125 g carbs), proper = training (150 g). With nothing logged the ramp still holds food at rest targets. Check: tools/qa/food133.py.
+
+## 138 (open, 23 Dec): "Did this instead?"
+- When you log a different session on a day with something planned (e.g. an easy run instead of the Hyrox class), offer one tap: "Did this instead of the Hyrox class?" so the planned card is marked swapped, not missed.

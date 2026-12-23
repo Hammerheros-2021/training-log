@@ -11779,11 +11779,11 @@ function kqMob3Paint(cv){const on=new Set((cv.dataset.on||'').split(',').filter(
 new MutationObserver(()=>{document.querySelectorAll('canvas[data-p3bp3]:not([data-pd]),canvas[data-bm3m]:not([data-pd])').forEach(cv=>{cv.dataset.pd='0';cv.dataset.p3bp3?p3bp3Paint(cv):kqMob3Paint(cv)})}).observe(document.documentElement,{childList:true,subtree:true});
 // ---- fix 133: food follows what you actually did. The back-from-sick easing only trims food when you haven't trained hard that day ----
 function k133Did(k){const l=L()[k];const d=D()[k]||{};const ex=(d.extras||[]).filter(x=>x&&(x.dur||x.rpe||x.desc));
-  if(l&&(l.status==='done'||l.status==='partial')&&!(+l.rpe&&+l.rpe<=4))return true;
-  return ex.some(x=>!(+x.rpe&&+x.rpe<=4)&&!/walk|stretch|mobility|yoga|recovery/i.test((x.kind||'')+' '+(x.desc||'')))}
+  if(l&&(l.status==='done'||l.status==='partial'))return true;   // fix 137: any session you did counts, easy ones included; the day type then sets the food
+  return ex.some(x=>!/walk|stretch|mobility|yoga|recovery/i.test((x.kind||'')+' '+(x.desc||'')))}
 function k133Eff(k,dt,r){try{if(r===undefined)r=kwRamp(k);if(!r||k133Did(k))return {dt,eased:false};
   if(r.pct<=60&&dt!=='rest'&&DAYT.rest)return {dt:'rest',eased:true,pct:r.pct};if(r.pct<=80&&dt==='training'&&DAYT.light)return {dt:'light',eased:true,pct:r.pct}}catch(e){}return {dt,eased:false}}
-kqFoodBanner=(function(old){return function(k){let h=old.apply(this,arguments);try{const dt=dayTypeFor(k);const e=k133Eff(k,dt);if(e.eased){const lab=DAYT[e.dt].label.replace(/ day$/,'');h=h.replace(/<div class="kqfdt">[\s\S]*?<\/div>/,`<div class="kqfdt"><b>${esc(lab)} targets</b> · easy week after being sick. A proper session today switches them back up.</div>`)}}catch(e){}return h}})(kqFoodBanner);
+kqFoodBanner=(function(old){return function(k){let h=old.apply(this,arguments);try{const dt=dayTypeFor(k);const e=k133Eff(k,dt);if(e.eased){const lab=DAYT[e.dt].label.replace(/ day$/,'');h=h.replace(/<div class="kqfdt">[\s\S]*?<\/div>/,`<div class="kqfdt"><b>${esc(lab)} targets</b> · easy week after being sick. Log any session and they go up to match it.</div>`)}}catch(e){}return h}})(kqFoodBanner);
 // ---- fix 130: closing a session never loses it. All sets done = saved as done; half or more = saved as partly done (you can still carry on) ----
 async function k130Log(status){const {a,k,items,sets}=P3W;const dur=Math.max(5,Math.min(240,Math.round((Date.now()-P3W.t0)/60000)));
   const rows=items.map((it,i)=>{const e2=(a.exercises||[]).find(z=>z.id===it.ex)||{};return {ex:it.ex,name:e2.name||'',target:{sets:it.sets,reps:it.reps,load:it.load},done:sets[i].filter(z=>z.done).map(z=>({kg:+z.kg,reps:+z.reps}))}});
