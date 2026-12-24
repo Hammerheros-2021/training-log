@@ -836,11 +836,11 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 - Built: tile shows how many of protein, carbs and fat are within 10% of target (3/3) in plain colour, with a two-word note. First version with bars rejected ("awful").
 - The tile isn't calories. It's the average of kcal, protein, carbs and fat, each capped at 100%, counting food only (drinks with calories left out, from fix 102). So it tops out near 100 and can't show "over". The Food tab says 3,372 / 2,930. Proposal: tile shows the same calories figure as the Food tab (115%), and a short note under it when over ("442 over").
 
-## 141 (built 23 Dec with 142, p167): Ask Koach errors on a full session request
+## 141 (PUSHED 24 Dec with 142, p167): Ask Koach errors on a full session request
 - Built: session requests go to 142 with room for a long reply; a normal answer that runs long is kept, not thrown away.
 - Ask Koach caps its reply at 900 tokens and wants it back as JSON. A full compromised running class (sled, SkiErg, rower, wall balls) runs past that, the reply is cut short, the JSON breaks, and it shows "Could not work that out. Try again." Every retry hits the same wall. Fix: allow a longer reply when he asks for a session, keep whatever text came back if it's cut short, and offer "Put it on tomorrow" so it lands as the planned session.
 
-## 142 (stage 1 built 23 Dec, p167, preview shown): Koach can change the plan from chat
+## 142 (stage 1 PUSHED 24 Dec, p167): Koach can change the plan from chat
 - Stage 1 built: ask for a session, Koach drafts it (date from your words, tomorrow if none), card with Do it / Change it / Bin it. Do it puts it on that day (type changes if needed, food follows), day card and sheet show Koach's session. Stage 2 (whole week) still to do.
 - Known gap: the Koach line at the top of the day still names the session by type (e.g. "Hyrox class Thursday").
 - Ask Koach only answers today. Darren wants to talk to it and have it act: "build me a compromised running class for tomorrow", "scrap this week, I've only 2 days, you pick", "here's what I want".
