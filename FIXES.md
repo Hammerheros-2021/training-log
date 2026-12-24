@@ -851,3 +851,10 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 ## 143 (PUSHED 24 Dec, p168): painting the day misses a logged session, and Training sits behind More
 - A session only painted in if a start time had been typed. The hour it starts in is painted too (Darren, 24 Dec). Now: the time you gave, else the planned training time, else a guess from when it was saved.
 - All activities (Training, Asleep, On feet, House, Rest) show at once. No More button.
+
+## 144 (PUSHED 24 Dec, p169): the 23 Dec review batch (12 items, Darren's call)
+- Bedtime: once tonight's time has passed (after midnight too), Today, Koach's read, the Keel and Sleep sheets, the toast and Patterns say "Bed as soon as you can". Same for a wind-down time that has gone.
+- Protein: a hit only at 100%, on the Today Food tile, the Food "i" sheet and Koach's "closes the gap" lines. Going over protein never marks the day down. Carbs and fat keep 10%.
+- Repeats: dark digits stop at the water; Log sheet's last four in one slim row ("Unwell"); no greyed-out main button on Check-in or Unwell; month key lists only what's on show, "Your own" included; same date pill on Day, Week and Month, and "Today" instead of the bare arrow; one name per exercise (split squat, back foot up; Nordic curl); follow-along buttons in one centred row; Training day line and Supps text inset; Drinks above the meals with a full-width Add row; 2,700 with its comma.
+- Check: tools/qa/batch144.py, in run_all.
+- The other 21 items from the 23 Dec review wait (in the Keel app review doc).

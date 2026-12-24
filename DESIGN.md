@@ -221,3 +221,8 @@ Check every change against this list before showing a preview. Add a dated line 
 ## No hidden options (24 Dec, fix 143)
 - Don't hide everyday choices behind a "More" button. If he uses it, it shows.
 - Anything the app already knows (a logged session, sleep and wake times) is filled in for him, not left for him to paint or type.
+
+## Fix 144 rules (24 Dec)
+- Protein counts as hit only at 100%, on every screen. Carbs and fat keep the 10% leeway on the Today Food tile.
+- Koach never gives a time that has already passed.
+- An exercise has one plain name everywhere: overview, steps and "Next".

@@ -1839,7 +1839,7 @@ function planSum(full){const I=planInfo(),a=I.a,canEdit=!!(I.P&&I.P.answers);
   const rows=[[0,'You',[userName()||'Add your name',a.age&&a.age+' years',a.weight&&a.weight+' kg'].filter(Boolean).join(' · ')],[1,'Goal',[I.goal,a.targetWeight&&`target ${a.targetWeight} kg`,a.success].filter(Boolean).join(' · ')],
     [2,'Moving',`${I.days.length} days a week · ${I.days.map(d=>String(d).charAt(0).toUpperCase()+String(d).slice(1,3).toLowerCase()).join(', ')}${a.fixed?' · '+a.fixed:''}`],
     [3,'Your day',[a.job,a.jobDesc,a.start&&'started '+fmtD(parse(a.start))].filter(Boolean).join(' · ')||'Not set yet'],
-    [4,'Food',`${capF(typeof APPROACH!=='undefined'?APPROACH:'Higher protein, lower carb')} · about ${DAYT.training.kcal} kcal on active days and ${DAYT.rest.kcal} on rest days${I.fh?` · ${I.fh} h overnight fast`:''}`]];
+    [4,'Food',`${capF(typeof APPROACH!=='undefined'?APPROACH:'Higher protein, lower carb')} · about ${(+DAYT.training.kcal||0).toLocaleString('en-IE')} kcal on active days and ${(+DAYT.rest.kcal||0).toLocaleString('en-IE')} on rest days${I.fh?` · ${I.fh} h overnight fast`:''}`]];
   if(!full)return `<article class="card kplan"><span class="label">Your plan</span><div class="khead"><span class="heading">${esc(I.goal)}</span><span class="data">${I.line}</span></div>
     <p class="kbody">${esc(rows[1][2])}. ${esc(rows[3][2].split(' · ').slice(0,2).join(', '))}.</p><button type="button" class="ghost kfull" data-pnav="plan">See or change your plan</button></article>`;
   return `<article class="card kplan"><span class="label">Your plan</span><div class="khead"><span class="heading">${esc(I.goal)}</span><span class="data">${I.line}</span></div>
@@ -3019,7 +3019,7 @@ function p2Curve(k,S){const W=320,H=90;const wk=S.wake,bd=bedMin(S.bed)||wk+16*6
   return `<svg class="p2curve" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-label="Expected energy through the day"><defs><linearGradient id="p2cg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--fade-blue)"/><stop offset=".5" style="stop-color:var(--fade-green)"/><stop offset="1" style="stop-color:var(--fade-magenta)"/></linearGradient></defs><path d="${d}L${W},${H}L0,${H}Z" fill="url(#p2cg)" opacity=".18"/><path d="${d}" fill="none" stroke="url(#p2cg)" stroke-width="2.5"/>${lab(3.5,'Sharpest')}${lab(7.5,'Dip')}${lab(10.5,'Second wind')}${nx?`<line x1="${nx}" x2="${nx}" y1="16" y2="${H}" stroke="currentColor" stroke-dasharray="3 3" opacity=".6"/>`:''}</svg><div class="p2cx num"><span>Up ${hm(wk)}</span><span>Bed ${S.bed}</span></div>`}
 function p2SleepCard(k){if(sampleMode)return '';const S=p2Sleep(k);const cw=S.cons==null?'Needs a week':S.cons>=80?'Steady':S.cons>=60?'A bit mixed':'All over the place';
   const tip=S.debt>=3?'Bank a little extra this week: 20-30 minutes earlier to bed for a few nights works better than one long lie-in.':S.cons!=null&&S.cons<60?'Getting up at the same time every day, weekends too, is the quickest way to sleep better.':'Keep the room cool and dark, and the phone out of reach.';
-  return `<details class="card p1fold2 p2sleep" data-ms="p2sleep"><summary>${ico('moon')}<b>Sleep</b><small>Bed by ${S.bed}${S.debt>=0.5?` · ${S.debt} h behind`:''}</small></summary>
+  return `<details class="card p1fold2 p2sleep" data-ms="p2sleep"><summary>${ico('moon')}<b>Sleep</b><small>${k===iso(todayDate())&&k144Late()?'Bed as soon as you can':`Bed by ${S.bed}`}${S.debt>=0.5?` · ${S.debt} h behind`:''}</small></summary>
     <div class="p2sb">${p2Curve(k,S)}
       <div class="p2st"><div><b class="num">${S.debt}<small>h</small></b><span>sleep debt, 7 days</span></div><div><b>${cw}</b><span>bed and wake times${S.cons!=null?` · ${S.cons}/100`:''}</span></div><div><b class="num">${S.cut}</b><span>no coffee after</span></div></div>
       <p class="p2tip"><b>Tonight:</b> start winding down at ${S.wind}, lights out by ${S.bed}${S.why.length?`, a bit earlier because ${S.why.join(' and ')}`:''}. ${tip}</p></div></details>`}
@@ -7225,7 +7225,7 @@ function howSheet(){const sx=p3Sex();const col=sx==='f'?1:0;const who=sx==='f'?'
   <p>Training days and match days add what the session or match costs. For fat loss Keel takes off about 300-500 kcal a day; for putting on muscle it adds about 200-400 kcal.</p>
   <div class="hwt"><div><b class="num">${R.kcal.toLocaleString('en-IE')}</b><small>Rest day</small></div><div><b class="num">${T.kcal.toLocaleString('en-IE')}</b><small>Training day</small></div><div><b class="num">${M.kcal.toLocaleString('en-IE')}</b><small>Match day</small></div></div>
   <p class="ds">On track means within 10% of the day's figure. Calorie counts from food photos and labels are rarely closer than that.</p></section>
-  <section class="hw"><h3>Protein, carbs and fat</h3><p><b>Protein:</b> 1.6-2.2 g per kg of body weight, the range sports nutrition bodies use for people who train. It's the same every day, as repair goes on whether you train or not. Counts as on track from 90% up.</p>
+  <section class="hw"><h3>Protein, carbs and fat</h3><p><b>Protein:</b> 1.6-2.2 g per kg of body weight, the range sports nutrition bodies use for people who train. It's the same every day, as repair goes on whether you train or not. It counts once you reach the full target.</p>
   <p><b>Carbs:</b> set by how much you train, highest on match days (${M.carbs} g) and lowest on rest days (${R.carbs} g). On track up to 10% over.</p>
   <p><b>Fat:</b> what's left of the calories once protein and carbs are in. On track within 10% either side.</p></section>
   <section class="hw"><h3>Vitamins and minerals</h3><p>Targets are for ${sx?`${who}, from the sex in your profile`:'adult men until you add your sex in your profile'}. The reference column is the official EU value from EFSA, which the FSAI uses for Ireland. Where Keel aims differently, it says why.</p>
@@ -7630,7 +7630,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 // Every lever compares the player's own nights (hard training days matched), shows how many days back it,
 // and only shows a number once there's enough data. Weeks 0-2: no numbers. Weeks 2-6: early, with ranges. 6+: full.
 const P3G_LEV=[
- {id:'sleep7',t:r=>r.sleep==null?null:r.sleep>=7,v:'bal',same:true,act:()=>{const b=p3GBed();return b?`In bed by ${b}`:'7 hours or more of sleep tonight'},why:'7h+ nights'},
+ {id:'sleep7',t:r=>r.sleep==null?null:r.sleep>=7,v:'bal',same:true,act:()=>{const b=p3GBed();return b?(k144Late()?'Bed as soon as you can':`In bed by ${b}`):'7 hours or more of sleep tonight'},why:'7h+ nights'},
  {id:'nodrink',t:r=>(r.food>0||r.drinks>0)?r.drinks<2:null,v:'next',act:()=>'No drinks tonight',why:'nights without drinks'},
  {id:'nocaf',t:r=>(r.food>0)?!r.lateCaf:null,v:'next',act:()=>'No coffee after 2pm',why:'days with no late coffee'},
  {id:'prot',t:r=>r.protOk,v:'next',act:()=>'Hit your protein today',why:'days you hit protein'},
@@ -8664,7 +8664,8 @@ render=(function(old){return function(){old.apply(this,arguments);try{if((locati
 // month: date, a colour bar per session, a tick when done; a legend underneath
 p3MonthHTML=(function(old){return function(){let h=old.apply(this,arguments);try{
   h=h.replace(/<i class="p3tag" style="--c:var\(([^)]+)\)">([^<]*)<\/i>/g,(m,c,t)=>t==='Rest'?'<i class="kqbar rest"></i>':`<i class="kqbar" style="--c:var(${c})" title="${t}"></i>`).replace(/<span class="p3mteam">S&amp;C<\/span>/g,'<span class="kqsc" title="Team S&amp;C"></span>').replace(/<em>✓<\/em>/g,'<em class="kqdone">✓</em>');
-  const leg=`<div class="kqleg">${[['S','Strength'],['E','Easy'],['H','Class'],['T','Threshold'],['X','Long']].map(([k,l])=>`<span><i style="background:var(${TVAR[k]})"></i>${l}</span>`).join('')}<span><i class="sc"></i>Team S&amp;C</span></div>`;
+  const on=new Set([...h.matchAll(/class="kqbar" style="--c:var\(([^)]+)\)"/g)].map(m=>m[1]));const sc=h.includes('class="kqsc"');/* fix 144: the key lists only the kinds on show, your own sessions and skipped days included */
+  const leg=`<div class="kqleg">${[['S','Strength'],['E','Easy'],['H','Class'],['T','Threshold'],['X','Long']].map(([k,l])=>[TVAR[k],l]).concat([['--o','Your own'],['--line','Skipped']]).filter(([v])=>on.has(v)).map(([v,l])=>`<span><i style="background:var(${v})"></i>${l}</span>`).join('')}${sc?'<span><i class="sc"></i>Team S&amp;C</span>':''}</div>`;
   h=h.replace('</div>'+p3DayPeek(P3WK.sel),'</div>'+leg+p3DayPeek(P3WK.sel))}catch(e){}return h}})(p3MonthHTML);
 
 // ================= 3 Dec (evening): cleaner check-in, effort per kind of work, phone away fits under bedtime =================
@@ -8939,7 +8940,8 @@ drawPlayer=(function(old){return function(){old();if(!pl)return;const host=docum
   const ctl=host.querySelector('.plctl');if(!ctl)return;const pz=host.querySelector('#plPause');if(pz){pz.classList.remove('primary');pz.classList.add('kqB')}
   if(pl.waiting){const pause=host.querySelector('#plPause');if(pause)pause.outerHTML=`<button type="button" class="kqB" data-kqplgo>I'm ready</button>`;
     ctl.insertAdjacentHTML('beforebegin',`<div class="kqgr"><span>Get-ready time${kqIsNew(pl.steps[pl.i])?' <small>+10 s for a new move</small>':''}</span>${KQGR_OPTS.map(v=>`<button type="button" data-kqgr="${v}" aria-pressed="${kqGR()===v}">${v} s</button>`).join('')}</div>`)}
-  else if(pl.phase==='ready'&&!pl.paused){ctl.insertAdjacentHTML('beforebegin',`${pl.i===0?`<div class="kqgr"><span>Get-ready time${kqIsNew(pl.steps[0])?' <small>+10 s for a new move</small>':''}</span>${KQGR_OPTS.map(v=>`<button type="button" data-kqgr="${v}" aria-pressed="${kqGR()===v}">${v} s</button>`).join('')}</div>`:''}<button type="button" class="kqlink kqplnow" data-kqplnow>I'm ready, start now</button>`)}}})(drawPlayer);
+  else if(pl.phase==='ready'&&!pl.paused){ctl.insertAdjacentHTML('beforebegin',`${pl.i===0?`<div class="kqgr"><span>Get-ready time${kqIsNew(pl.steps[0])?' <small>+10 s for a new move</small>':''}</span>${KQGR_OPTS.map(v=>`<button type="button" data-kqgr="${v}" aria-pressed="${kqGR()===v}">${v} s</button>`).join('')}</div>`:''}`);if(pz)pz.insertAdjacentHTML('afterend',`<button type="button" class="kqB k144now" data-kqplnow aria-label="I'm ready, start now">I'm ready</button>`);}ctl.classList.add('k144r');/* fix 144: one centred row, in every phase */
+  const pv=host.querySelector('#plPrev');if(pv&&!pl.i)pv.remove();else if(pv){pv.textContent='‹';pv.classList.add('k144bk')}}})(drawPlayer);
 window.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q);let x;if(!pl)return;
   if(c('[data-kqplgo]')){e.stopImmediatePropagation();pl.waiting=false;pl.paused=false;pl.left=0;nextPhase();return}
   if(c('[data-kqplnow]')){e.stopImmediatePropagation();pl.left=0;nextPhase();return}
@@ -9396,7 +9398,7 @@ function kqFoodMsg(k){const d=D()[k]||{};const ft=foodTotals(d);const dt=dayType
   const gotS=[...document.querySelectorAll('main details.p1meal')].map(x=>String(x.dataset.ms||'').replace(/^meal/,'').toLowerCase());const next=pd?(pd.meals||[]).map((m,ix)=>({m,ix})).find(x=>!/fasted|drink/i.test(x.m.slot||'')&&!planLogged(k,x.ix)&&!gotS.some(g=>g&&String(x.m.slot||'').toLowerCase().includes(g))&&(!isT||!x.m.time||(+x.m.time.slice(0,2)*60+ +x.m.time.slice(3,5))>=nowM-90)):null;
   const gap=Math.round(pt-ft.protein);const lbl=isT?'food':fmtD(parse(k),{weekday:'short',day:'numeric',month:'short'});
   if(!ft.n)return kqMsg(lbl,isT?'Nothing logged yet.':'Nothing logged.',next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. Tap it when it’s eaten.`:'Snap your first plate, or say what you had.');
-  if(gap>0)return kqMsg(lbl,`${gap} g protein to go.`,next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. ${Math.round(+next.m.protein||0)>=gap*.7?'It closes the gap. ':''}Tap it when it’s eaten.`:((D()[k]||{}).food||[]).some(f=>f&&/dinner/i.test(f.meal||''))?(gap<=15?'A glass of milk or a yoghurt gets you there.':gap<=25?'Greek yoghurt, milk or a couple of eggs gets you there.':'A protein snack before bed closes some of it.'):'A chicken, fish or beef dinner gets you there.');
+  if(gap>0)return kqMsg(lbl,`${gap} g protein to go.`,next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. ${Math.round(+next.m.protein||0)>=gap?'It closes the gap. ':''}Tap it when it’s eaten.`:((D()[k]||{}).food||[]).some(f=>f&&/dinner/i.test(f.meal||''))?(gap<=15?'A glass of milk or a yoghurt gets you there.':gap<=25?'Greek yoghurt, milk or a couple of eggs gets you there.':'A protein snack before bed closes some of it.'):'A chicken, fish or beef dinner gets you there.');
   const over=kt&&ft.kcal>kt*1.12;return kqMsg(lbl,'Protein’s covered.',over?`You’re ${Math.round(ft.kcal-kt)} kcal over today. Keep the rest light.`:next?`${next.m.slot||'Next'}’s planned: ${next.m.name}. Tap it when it’s eaten.`:kqFoodTail(k))}
 // fix 126: sick days: Koach's Food line doesn't chase protein or calories (N10)
 kqFoodMsg=(function(old){return function(k){try{if(k111Sick(k)){const sk=(D()[k]||{}).sick||{};const t=(sk.types||[])[0];return kqMsg('Koach',"Rest, and eat what you can.",(t&&SICKFOOD[t])?SICKFOOD[t]:'Fluids first, then little and often. No targets today.')}}catch(e){}return old.apply(this,arguments)}})(kqFoodMsg);
@@ -9433,7 +9435,7 @@ function kqMealPage(){if(tab()!=='food'||fView!=='plan')return;const m=document.
   if(!nx){kqPut(m,kqMsg('meal plan',p&&p.days&&p.days.length?'Your plan’s used up.':'Plan the next 3 days.','Built around your training and the food you have.'));return}
   const mm=nx.m;const isT=nx.k===t;const eve=kqMin(mm.time)>=17*60;const when=isT?(eve?'Tonight':(mm.slot||'Next')):(nx.k===iso(addD(todayDate(),1))?'Tomorrow':fmtD(parse(nx.k),{weekday:'long'}))+' · '+(mm.slot||'');
   const d=D()[t]||{};const ft=foodTotals(d);const gap=Math.round((nutTarget('protein',dayTypeFor(t)).t||0)-ft.protein);
-  const pdN=(p.days||[]).find(x=>x.date>nx.k&&x.note);const k101pl=isT?k101PlanLeft(p,t):0;const k101short=isT&&ft.n>0&&gap>10&&k101pl<gap*.9;const closes=isT&&ft.n>0&&gap>10&&+mm.protein>=gap*.7;kqPut(m,kqMsg('meal plan',!ft.n&&isT?'Today’s plan covers your targets.':closes?`${isT&&eve?'Tonight':'This'} closes your protein gap.`:k101short?`${gap} g protein still to go today.`:'Your plan’s on track.',`${!ft.n&&isT?`Start with ${esc(mm.name)}. `:closes?'':k101short?'Add a yogurt or a shake to close it. ':''}Tap Ate it when it’s eaten.${pdN?' '+pdN.note.charAt(0).toUpperCase()+pdN.note.slice(1).replace(/\.?$/,'.'):''}`));
+  const pdN=(p.days||[]).find(x=>x.date>nx.k&&x.note);const k101pl=isT?k101PlanLeft(p,t):0;const k101short=isT&&ft.n>0&&gap>10&&k101pl<gap;const closes=isT&&ft.n>0&&gap>10&&Math.round(+mm.protein||0)>=gap;kqPut(m,kqMsg('meal plan',!ft.n&&isT?'Today’s plan covers your targets.':closes?`${isT&&eve?'Tonight':'This'} closes your protein gap.`:k101short?`${gap} g protein still to go today.`:'Your plan’s on track.',`${!ft.n&&isT?`Start with ${esc(mm.name)}. `:closes?'':k101short?'Add a yogurt or a shake to close it. ':''}Tap Ate it when it’s eaten.${pdN?' '+pdN.note.charAt(0).toUpperCase()+pdN.note.slice(1).replace(/\.?$/,'.'):''}`));
   const can=nx.k<=t;const canRecipe=typeof recipeSheet==='function'&&!(mm.where&&mm.where!=='Home'&&!(mm.method||[]).length);const ops=(mm.options||[]).length;
   const card=`<section class="card kqtonight"><div class="kqtph"><small>${esc(when.toUpperCase())}</small><b>${esc(mm.name)}</b><span class="kqtm"><i>${Math.round(+mm.protein||0)} g protein</i><i>${Math.round(+mm.carbs||0)} g carbs</i><i>${Math.round(+mm.fat||0)} g fat</i></span></div>
     <div class="kqtbd"><div class="kqtln">${kcalOf(mm)} kcal · ${Math.round(+mm.protein||0)} g protein${mm.time?' · '+esc(mm.time):''}</div>
@@ -9827,7 +9829,7 @@ const _p4FDH=p3FoodDrinksHTML;p3FoodDrinksHTML=function(k){if(!P4V2)return _p4FD
   return `<article class="card p3fdr p4fdr"><div class="p4fdh"><span class="mico" aria-hidden="true">${ico('cup-soda')}</span><b>Drinks</b><span class="num ds">${[`${f.t} L${tg&&today?` of ${tg}`:''}`,its.length?`${Math.round(its.reduce((a,x)=>a+(+kcalOf(x)||0),0))} kcal`:'',sd?`${sd} std`:''].filter(Boolean).join(' · ')}</span></div>
     ${L_?`<div class="p4just"><span class="p4jt">${ico('check')}</span><span class="p4jx"><b>Added ${esc(p4Name(L_).t)}</b><small>${esc([p4Name(L_).s,L_.at?'at '+L_.at:''].filter(Boolean).join(' · '))}</small></span><button type="button" data-p4fdel="${P4D.flast.ix}">Undo</button></div>`:''}
     ${today?`<div class="p4fat"><span class="ds">Had it</span><button type="button" class="p2tc" data-p4fat aria-label="Set the time for the next drink">${ico('clock')}<span>${P4D.fat?esc(P4D.fat):'Now'}</span></button>${P4D.fat?'<button type="button" class="p4fatx" data-p4fatnow>Now</button>':''}</div>`:''}
-    ${today?`<div class="p4row p4fq">${fv.map((x,i)=>{const nm=p4Name(x);return `<button type="button" class="p4tile" data-p4fq="${i}" aria-label="Add ${esc(x.name)}"><b>${esc(nm.t)}</b><small>${esc(nm.s||'\u00a0')}</small><i aria-hidden="true">+</i></button>`}).join('')}<button type="button" class="p4tile p4else" data-p3ring="drinks"><b>${fv.length?'Something else':'Add a drink'}</b><small>${alcOn()?'Coffee, tea, alcohol…':'Coffee, tea…'}</small><i aria-hidden="true">›</i></button></div>`:''}
+    ${today?`<div class="p4row p4fq">${fv.map((x,i)=>{const nm=p4Name(x);return `<button type="button" class="p4tile" data-p4fq="${i}" aria-label="Add ${esc(x.name)}"><b>${esc(nm.t)}</b><small>${esc(nm.s||'\u00a0')}</small><i aria-hidden="true">+</i></button>`}).join('')}</div><div class="k144add"><button type="button" class="p4tile p4else" data-p3ring="drinks"><b>${fv.length?'Something else':'Add a drink'}</b><small>${alcOn()?'Coffee, tea, alcohol…':'Coffee, tea…'}</small><i aria-hidden="true">›</i></button></div>`:''}
     ${its.length?`<details class="p4fdl"${L_?' open':''}><summary>${its.length} drink${its.length>1?'s':''} today ${p3Chev()}</summary>${its.map(row).join('')}</details>`:''}
     </article>`};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-p4fq],[data-p4fdel]');if(!b||b.closest('#p1Host'))return;e.preventDefault();e.stopImmediatePropagation();const k=iso(todayDate());
@@ -10056,12 +10058,12 @@ function p8Tide(got,body,exp){const g=Math.max(0,Math.min(100,got));const lv=v=>
   exp=exp==null?p8Exp():exp;const ey=lv(exp);const ew=Math.sqrt(Math.max(0,82*82-(ey-110)**2));
   const T=`<text x="110" y="122" text-anchor="middle" class="p9n">${g}</text><text x="110" y="146" text-anchor="middle" class="p9l">${P9N[0]}</text>`;
   const A=300,arcL=C*A/360;
-  return `<svg class="p9tide" viewBox="0 0 220 230" aria-hidden="true"><defs><linearGradient id="p9g" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="200" y2="200"><stop offset="0" stop-color="#E23D9E"/><stop offset=".5" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient><linearGradient id="p9w" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E23D9E"/><stop offset=".55" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient><clipPath id="p9c"><circle cx="110" cy="110" r="82"/></clipPath><clipPath id="p9lq"><path class="p9wv" d="${w}"/></clipPath></defs>
+  return `<svg class="p9tide" viewBox="0 0 220 230" aria-hidden="true"><defs><linearGradient id="p9g" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="200" y2="200"><stop offset="0" stop-color="#E23D9E"/><stop offset=".5" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient><linearGradient id="p9w" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E23D9E"/><stop offset=".55" stop-color="#5B6CFF"/><stop offset="1" stop-color="#34E3A0"/></linearGradient><clipPath id="p9c"><circle cx="110" cy="110" r="82"/></clipPath><clipPath id="p9lq"><path class="p9wv" d="${w}"/></clipPath><clipPath id="p9ab"><path class="p9wv" d="${w.replace(' V230 H-210 Z',' V-20 H-210 Z')}"/></clipPath></defs>
     <circle cx="110" cy="110" r="82" class="p9trk"/><g clip-path="url(#p9c)"><path class="p9wv2" d="${w2}" fill="url(#p9w)" opacity=".4"/><path class="p9wv" d="${w}" fill="url(#p9w)"/></g>
     ${exp>g+3&&exp<98?`<line x1="${(110-ew+6).toFixed(1)}" y1="${ey.toFixed(1)}" x2="${(110+ew-6).toFixed(1)}" y2="${ey.toFixed(1)}" class="p9mark"/>`:''}
     <circle cx="110" cy="110" r="100" fill="none" class="p9trk2" stroke-width="10" stroke-linecap="round" stroke-dasharray="${arcL.toFixed(1)} ${C.toFixed(1)}" transform="rotate(120 110 110)"/><circle cx="110" cy="110" r="100" fill="none" stroke="url(#p9g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(bf*arcL).toFixed(1)} ${C.toFixed(1)}" transform="rotate(120 110 110)"/>
     ${body==null?'':`<text x="110" y="210" text-anchor="middle" class="p9bn">${body}</text><text x="110" y="227" text-anchor="middle" class="p9bl">${P9N[1]}</text>`}
-    <g class="p9dk">${T}</g><g clip-path="url(#p9lq)" class="p9wt">${T}</g></svg>`}
+    <g clip-path="url(#p9ab)" class="p9dk">${T}</g><g clip-path="url(#p9lq)" class="p9wt">${T}</g></svg>`}
 
 // Keel row: one round icon per item under the circle; lit when banked. Replaces the daily five card on Today.
 const P9I={ci:'check',ses:'dumbbell',mov:'footprints',rest:'hand-heart',pro:'beef',food:'utensils',wat:'glass-water',rec:'wind',bed:'moon'};
@@ -10092,7 +10094,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(id==='fuel'){p1Sheet(null);sel=todayDate();fView='today';location.hash='food';return}
   if(id==='food'||id==='pro'){p1Sheet(null);sel=todayDate();fView='today';location.hash='food';return}
   if(id==='wat'){const d=document.querySelector('.pmMini[data-p3ring="drinks"]');if(d){d.click();return}sel=todayDate();fView='today';location.hash='food';return}
-  if(id==='bed'){toast(`Bank it tonight: in bed by ${fmtT(p8BedTarget())}. Keel ticks it from tomorrow's check-in.`,4500);return}},true);
+  if(id==='bed'){toast(k144Late()?'Bed as soon as you can. Every bit of sleep helps tomorrow.':`Bank it tonight: in bed by ${fmtT(p8BedTarget())}. Keel ticks it from tomorrow's check-in.`,4500);return}},true);
 // favourites layouts being compared (A tabs + 2 across, B swipe rows, C 3 across)
 let P4FV='A';
 function p4Tile(x,i,full){const nm=p4Name(x);return `<button type="button" class="p4tile" ${P4D.fedit?`data-p4fdel="${i}"`:`data-p3us="${i}"`} aria-label="${P4D.fedit?'Remove':'Log'} ${esc(x.name)}"><b>${esc(nm.t)}</b>${nm.s?`<small>${esc(nm.s)}</small>`:'<small>&nbsp;</small>'}${P4D.fedit?`<i class="p4del" aria-hidden="true">${ico('x')}</i>`:`<i aria-hidden="true">+</i>`}</button>`}
@@ -10144,7 +10146,7 @@ function kqSleepSheetCard(k,h){try{const t=document.createElement('template');t.
   const sm=R.querySelector('summary small');if(sm)sm.textContent=sm.textContent.replace(/\s*·\s*[\d.]+\s*h behind/,'');
   const sb=R.querySelector('.p2sb');if(sb)sb.insertAdjacentHTML('afterbegin',sh!=null?`<div class="kqslh"><b class="num">${(Math.round(sh*10)/10).toFixed(1)}<small> h</small></b><span>slept last night, ${kqSleepWord(sh)}</span></div>`:`<div class="kqslh"><span>Last night isn't logged yet. Check in to add it.</span></div>`);
   const tip=R.querySelector('.p2tip');if(tip){const x=tip.textContent;const wd=(x.match(/winding down at (\d{1,2}:\d{2})/)||[])[1],lo=(x.match(/lights out by (\d{1,2}:\d{2})/)||[])[1];
-    const debt=/sleep debt/.test(x);if(wd&&lo)tip.innerHTML=`<b>Tonight:</b> wind down at ${wd}, lights out by ${lo}.${debt?'<br>To clear the debt, go to bed 20-30 min earlier for a few nights.':''}`;if(debt)tip.insertAdjacentHTML('afterend','<p class="kqslnote">One long lie-in won’t clear it. It takes the edge off the tiredness, but your body recovers better from a few steady nights at your usual times.</p>')}
+    const debt=/sleep debt/.test(x);if(wd&&lo)tip.innerHTML=`<b>Tonight:</b> ${k===iso(todayDate())&&k144Late(lo)?'bed as soon as you can':k===iso(todayDate())&&k144Late(wd)?`start winding down now, lights out by ${lo}`:`wind down at ${wd}, lights out by ${lo}`}.${debt?'<br>To clear the debt, go to bed 20-30 min earlier for a few nights.':''}`;if(debt)tip.insertAdjacentHTML('afterend','<p class="kqslnote">One long lie-in won’t clear it. It takes the edge off the tiredness, but your body recovers better from a few steady nights at your usual times.</p>')}
   return t.innerHTML}catch(e){return h}}
 (function(){const st=document.createElement('style');st.textContent=`.kqslh{display:flex;align-items:baseline;gap:10px;margin:2px 0 12px}.kqslh b{font-size:40px;line-height:1;color:var(--k-violet);font-weight:600}.kqslh b small{font-size:18px;color:var(--k-violet)}.kqslh span{font-size:14px;color:var(--muted)}.kqslnote{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}`;document.head.appendChild(st)})();
 
@@ -10174,7 +10176,7 @@ p3WDraw=(function(old){return function(){const r=old.apply(this,arguments);try{c
 (function(){const st=document.createElement('style');st.textContent=`.kqovw>.kqsess{padding-top:0!important;margin-top:-4px}.kqovw>.kqsess>.kqgo:first-child{margin-top:0!important}`;document.head.appendChild(st)})();
 
 // fix 93.10: on a step, long exercise names get their short form so the name stays on one line and the B1/B2 chips sit on one row
-const KQSHORT=[[/^Rear-foot elevated split squat/i,'RFE split squat'],[/^Single-leg Romanian deadlift/i,'Single-leg RDL'],[/^Romanian deadlift/i,'RDL'],[/^Nordic hamstring curl/i,'Nordic curl'],[/^Copenhagen (adductor )?plank/i,'Copenhagen plank'],[/^Bulgarian split squat/i,'Bulgarian split squat']];
+const KQSHORT=[[/^Rear-foot elevated split squat/i,'Split squat, back foot up'],[/^Single-leg Romanian deadlift/i,'Single-leg RDL'],[/^Romanian deadlift/i,'RDL'],[/^Nordic hamstring curl/i,'Nordic curl'],[/^Copenhagen (adductor )?plank/i,'Copenhagen plank'],[/^Bulgarian split squat/i,'Bulgarian split squat']];
 function kqShort(n){n=String(n||'');for(const [re,to] of KQSHORT)if(re.test(n))return n.replace(re,to);return n}
 p3WDraw=(function(old){return function(){const r=old.apply(this,arguments);try{if(P3W.ov)return r;const h=document.querySelector('#p1Host .kqsess');if(!h)return r;
   h.querySelectorAll('.kqblk > span, h3.kqex').forEach(el=>{const t=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t){const v=kqShort(t.textContent.trim());if(v!==t.textContent.trim()){el.title=t.textContent.trim();t.textContent=v}}})}catch(e){}return r}})(p3WDraw);
@@ -10243,15 +10245,15 @@ rotFridgeSheet=(function(old){return function(){const r=old.apply(this,arguments
 .kqwtei{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--text) 7%,transparent)}.kqwtei svg{width:20px;height:20px}
 .kqwteback{margin-top:10px}`;document.head.appendChild(st)})();
 
-// fix 95 Food: Log and Plan under Food; logging starts higher (one day picker, in the header); meals straight under the log bar; Drinks below the meals; the day line last
+// fix 95 Food: Log and Plan under Food; logging starts higher (one day picker, in the header); Drinks, then the meals, under the log bar; the day line last
 function kqFoodOrder(){if(tab()!=='food')return;const m=document.querySelector('main');if(!m)return;
   const nav=m.querySelector(':scope > nav.p1nav');if(nav)nav.querySelectorAll('b,span,strong').forEach(x=>{if(x.childElementCount===0&&x.textContent.trim()==='Meal plan')x.textContent='Plan'});
   if(fView==='plan'){const hd=m.querySelector(':scope > .kqplhd'),n3=m.querySelector(':scope > .kqnext3')||m.querySelector(':scope > .kqtonight');if(hd&&n3){const nx=m.querySelector(':scope > .kqnext3');if(nx){if(hd.nextElementSibling!==nx)nx.insertAdjacentElement('beforebegin',hd)}else if(n3.nextElementSibling!==hd)n3.insertAdjacentElement('afterend',hd)}const fl=m.querySelector(':scope > .kqpl');if(fl){[...m.children].forEach(c=>{if(c!==fl&&!c.matches('nav.p1nav,.pmBackBar,section.pmMsg'))c.classList.add('kqhide')});const b=m.querySelector(':scope > section.pmMsg');if(b){const H=b.querySelector('.pmMsgH'),B=b.querySelector('.pmMsgB');const w=KQPL.step==='eat'?['Plan the next 3 days.','Meals out stay flexible: targets and a couple of good options, not recipes.']:KQPL.got==='yes'?['Plan the next 3 days.','Snap the fridge or the shopping, or just say it. Each plan starts a fresh list.']:['Plan the next 3 days.','Two quick questions, then I build it around your training.'];if(H)H.textContent=w[0];if(B)B.textContent=w[1]}}}
   if(fView!=='today')return;const day=m.querySelector(':scope > .kuzday');if(day)day.classList.add('kqhide');
   const lb=m.querySelector(':scope > .kqlogbar'),ml=m.querySelector(':scope > article.p1meals'),dr=m.querySelector(':scope > article.p3fdr'),dl=m.querySelector(':scope > section.pmDay');
   if(ml&&lb&&lb.nextElementSibling!==ml)lb.insertAdjacentElement('afterend',ml);
-  if(dr&&ml)ml.insertAdjacentElement('afterend',dr);
-  if(dl){const last=dr||ml;if(last)last.insertAdjacentElement('afterend',dl)}}
+  if(dr&&ml)ml.insertAdjacentElement('beforebegin',dr);/* fix 144: Drinks never sit below the food */
+  if(dl){const last=ml||dr;if(last)last.insertAdjacentElement('afterend',dl)}}
 
 // fix 95 Meal plan: a clean 2-step flow. 1) Got your food in? (fresh list from photos or voice, or plan around a shop)  2) Where are you eating?  Then the plan.
 const KQPL={step:null,got:null,items:[],busy:false,msg:'',req:''};
@@ -10445,7 +10447,7 @@ kqPatternsPage=(function(old){return function(){old.apply(this,arguments);try{if
   const bf=m.querySelector(':scope > .p3balf');if(bf)bf.classList.add('kqhide');
   const hits=m.querySelector(':scope > .kqhits');if(hits&&!hits.querySelector('.kqpi')){const h=hits.querySelector('h2,h3');if(h)h.insertAdjacentHTML('afterend','<button type="button" class="linkbtn kqinfo kqpi" data-kqpinfo aria-label="How this is worked out"><span>i</span></button>')}
   const msg=m.querySelector(':scope > section.pmMsg');if(msg&&!msg.dataset.kq96){msg.dataset.kq96='1';const H=msg.querySelector('.pmMsgH'),B=msg.querySelector('.pmMsgB');const hd=H?H.textContent:'';
-    let act='';if(/sleep/i.test(hd)){let b='';try{b=p3GBed()||''}catch(e){}act=b?`In bed by ${b} tonight gets you the 7 hours.`:'Aim for 7 hours tonight.'}else if(/hard days/i.test(hd))act='Keep an easy day after every hard one.';else if(/drink/i.test(hd))act='Keep it to one or two the night before training.';else if(/coffee/i.test(hd))act='Last coffee by 2 pm.';else if(/protein/i.test(hd))act='Protein at every meal, especially after training.';
+    let act='';if(/sleep/i.test(hd)){let b='';try{b=p3GBed()||''}catch(e){}act=k144Late()?'Bed as soon as you can. Every bit of sleep helps tomorrow.':b?`In bed by ${b} tonight gets you the 7 hours.`:'Aim for 7 hours tonight.'}else if(/hard days/i.test(hd))act='Keep an easy day after every hard one.';else if(/drink/i.test(hd))act='Keep it to one or two the night before training.';else if(/coffee/i.test(hd))act='Last coffee by 2 pm.';else if(/protein/i.test(hd))act='Protein at every meal, especially after training.';
     if(B&&act)B.textContent=act}}catch(e){}}})(kqPatternsPage);
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-kqpinfo]')))return;e.preventDefault();e.stopImmediatePropagation();const m=document.querySelector('main');
   const bd=[...(m.querySelectorAll('.kqtiles > *')||[])].find(c=>/BEST DAYS/i.test(c.textContent));const bf=m.querySelector('.p3balf');
@@ -10874,7 +10876,7 @@ render=(function(old){return function(){const r=old.apply(this,arguments);try{if
 
 
 // ================= 14 Dec (fix 104): Today ticks match the rest of the app =================
-// Protein counts as met at 90% of target (same as Food's On target). Recovery counts a breathing or recover session, or a Pilates, yoga, stretch or mobility class.
+// Protein counts as met at 100% of target (fix 144: one rule on every screen). Recovery counts a breathing or recover session, or a Pilates, yoga, stretch or mobility class.
 function k104Rec(d){d=d||{};return (d.recovery||[]).length>0||(d.mobility||[]).length>0/* fix 129: a finished follow-along ticks Recover */||(d.extras||[]).some(x=>/mobil|stretch|yoga|pilates|breath|recover|foam|sauna|ice bath|cold/i.test((x.kind||'')+' '+(x.desc||'')))}
 p3Tiles=(function(old){return function(){let h=old.apply(this,arguments);try{const d=D()[iso(todayDate())]||{};if(k104Rec(d))h=h.replace(/<button type="button" class="p1tile p3tile( done)?" data-p1tile="rec">[\s\S]*?<\/button>/,`<button type="button" class="p1tile p3tile done" data-p1tile="rec"><span class="p1ti">${ico('check')}</span><span class="p3tlab"><b>Recover</b><small>Done</small></span></button>`)}catch(e){}return h}})(p3Tiles);
 
@@ -11377,7 +11379,7 @@ p8Build=function(k){const d=D()[k]||{};const kind=p8Kind(k);const W=K126W[kind]|
   add('wat','Water',f.t/wt,`${Math.max(0,Math.round((wt-f.t)*10)/10)} L to go`);
   add('rec','Recovery',rec?1:0,kind==='sick'?'A gentle stretch or legs up the wall':'10 minutes of mobility');
   add('mind','Mind',mind?1:0,'Breathing or a calm few minutes');
-  add('bed','Bed on time',bed?1:0,(nx?`In bed by ${bt}`:`In bed by ${bt}. Ticks at tomorrow’s check-in`));
+  add('bed','Bed on time',bed?1:0,(nx?`In bed by ${bt}`:k===iso(todayDate())&&k144Late()?'Bed as soon as you can':`In bed by ${bt}. Ticks at tomorrow’s check-in`));
   const got=it.reduce((a,x)=>a+x.got,0);return {kind,it,got,bt}};
 // Keel row taps for the new parts: Fuel goes to Food, Mind goes to Recover
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p9do]');if(!b)return;const id=b.dataset.p9do;
@@ -11924,12 +11926,12 @@ KQCARE['IT band']={s:['Cut the running back, or stop it for a few days.','Easy w
 AREA_REGS['IT band']=['glutes','quads'];KQAVP['IT band']=['pigeon','fig4'];
 
 // ================= 23 Dec (fix 140) =================
-// Today's Food tile judges the day on the three macros he aims for, each with a +/-10% band where over and under both count as off.
+// Today's Food tile judges the day on the three macros he aims for. Protein counts only at 100% (fix 144); carbs and fat have a +/-10% band where over and under both count as off.
 // It shows how many of the three are on target (3/3) in plain text, with a two-word note: On target / Carbs high / Protein low (from 7pm) / Keep going.
 // Calories aren't the grade: food totals match the Food tab, drinks included.
 const K140N={protein:'Protein',carbs:'Carbs',fat:'Fat'},K140S={protein:'Protein',carbs:'Carbs',fat:'Fat'};
 function k140Food(k){const d=D()[k]||{};const dt=dayTypeFor(k);const ft=foodTotals(Object.assign({date:k},d));const H=new Date().getHours();const late=H>=19;
-  const m=['protein','carbs','fat'].map(x=>{const g=nutTarget(x,dt)||{};const t=g.t||g.hi||g.lo||0;const e=+ft[x]||0;const r=t?e/t:0;return {x,t,e,r,inb:r>=.9&&r<=1.1,over:r>1.1,under:r<.9}});
+  const m=['protein','carbs','fat'].map(x=>{const g=nutTarget(x,dt)||{};const t=g.t||g.hi||g.lo||0;const e=+ft[x]||0;const r=t?e/t:0;if(x==='protein'){const hit=t>0&&Math.round(e)>=Math.round(t);return {x,t,e,r,inb:hit,over:false,under:!hit}}/* fix 144: protein counts only at the full target, and going over it never marks the day down */return {x,t,e,r,inb:r>=.9&&r<=1.1,over:r>1.1,under:r<.9}});
   const any=(d.food||[]).length>0;let word,state;
   if(!any){word='Nothing logged';state='none'}
   else{const ov=m.filter(v=>v.over).sort((a,b)=>b.r-a.r)[0];const un=m.filter(v=>v.under).sort((a,b)=>a.r-b.r)[0];
@@ -12002,4 +12004,33 @@ p1Sheet=(function(old){return function(h){try{if(typeof h==='string'&&h.includes
 // planned training time, then a guess from when it was saved), and every activity shows at once, no More button.
 function k143SessT(k,at){if(at&&at.src==='set')return at.t;const d=D()[k]||{};let plan=null;try{plan=p2T(d.trainTime)||p2T(trainTimeFor(k))}catch(e){}if(plan)return plan;return at&&at.t||null}
 p3PaintOpen=(function(old){return function(){const r=old.apply(this,arguments);if(P3PNT&&!P3PNT.more){P3PNT.more=true;p3PaintDraw()}return r}})(p3PaintOpen);
+
+// ================= 24 Dec (fix 144): the 23 Dec review batch =================
+// Bedtime: once tonight's time has passed (up to 7 h after, so past midnight too) nothing gives a clock time that's gone; it says "Bed as soon as you can".
+function k144Late(t){try{const b=t!=null?tmin(t):p8BedTarget();if(b==null||sampleMode)return false;const n=new Date();const d=(n.getHours()*60+n.getMinutes()-b+2880)%1440;return d>0&&d<420}catch(e){return false}}
+render=(function(old){return function(){const r=old.apply(this,arguments);try{
+  if(tab()==='dashboard'&&k144Late()){const b=document.querySelector('main#app .pmMsg .pmMsgB');if(b&&/bed on time/.test(b.textContent))b.textContent=b.textContent.replace(/Eat well and get to bed on time/i,'Bed as soon as you can').replace(/get to bed on time/,'get to bed as soon as you can')}
+  if(tab()==='training'||tab()==='reports')k144Names(document.querySelector('main#app'))}catch(e){}return r}})(render);
+// Exercise names: the same plain name on the overview, the steps, "Next" and the plan
+const K144N=KQSHORT.map(([re,to])=>[new RegExp(re.source.replace(/^\^/,'\\b'),'gi'),to]);
+function k144Names(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=n.nodeValue;if(v.length<8||!/split squat|deadlift|hamstring curl|copenhagen/i.test(v))continue;let x=v;K144N.forEach(([re,to])=>{x=x.replace(re,to)});if(x!==v)n.nodeValue=x}}
+p3WDraw=(function(old){return function(){const r=old.apply(this,arguments);try{k144Names(document.getElementById('p1Host'))}catch(e){}return r}})(p3WDraw);
+// Plan header: the same date pill on Day, Week and Month. On Week and Month it opens today; on another day the way back says "Today", not a bare arrow.
+p1Hdr=(function(old){return function(){let h=old.apply(this,arguments);try{
+  if(tab()==='training'&&(tView==='plan'||tView==='month')&&!sampleMode)return `<button type="button" class="p1hm" data-k144today aria-label="Open today">${ico('calendar')}Today ${fmtD(todayDate(),{day:'numeric',month:'short'})} <small>›</small></button>`;
+  h=h.replace(/class="p1hn p1ht" id="goToday" aria-label="Back to today">↺</,'class="p1hm k144bt" id="goToday" aria-label="Back to today">Today<')}catch(e){}return h}})(p1Hdr);
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-k144today]')))return;e.preventDefault();e.stopImmediatePropagation();sel=todayDate();P3WK.sel=iso(sel);tView='today';render();window.scrollTo(0,0)},true);
+// Log sheet: the last four sit in one slim row, one word each
+p1Sheet=(function(old){return function(){const r=old.apply(this,arguments);try{const b=document.querySelector('#p1Host .k101lg [data-pmlog="sick"] b');if(b)b.textContent='Unwell'}catch(e){}return r}})(p1Sheet);
+(()=>{const st=document.createElement('style');st.textContent=`
+#p1Host .k101lg:has([data-k106new]) .pmLt{min-height:0!important;height:76px;padding:8px 4px!important;gap:6px!important}#p1Host .k101lg:has([data-k106new]) .pmLi{width:30px!important;height:30px!important}#p1Host .k101lg:has([data-k106new]) .pmLi svg{width:17px;height:17px}#p1Host .k101lg:has([data-k106new]) .pmLt b{white-space:nowrap}
+/* a main button that can't be pressed yet isn't a button: it's one quiet line saying what's missing */
+html[data-look] #p1Host #p1CiSave:disabled,html[data-look] #p1Host .p3ngsave:disabled{background:none!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;opacity:1!important;font-size:14px!important;font-weight:500!important;min-height:40px!important}html[data-look] #p1Host #p1CiSave:disabled::before,html[data-look] #p1Host #p1CiSave:disabled::after,html[data-look] #p1Host .p3ngsave:disabled::before,html[data-look] #p1Host .p3ngsave:disabled::after{display:none!important}
+html[data-look] #app article.kmac .kqfdt{padding:0 16px;box-sizing:border-box;width:100%}
+html[data-look] #app .p3supin .p6rec{padding:12px 14px!important}html[data-look] #app .p3supin .p6rec .p6ok summary{padding-left:0}
+.k144add{margin:0 0 8px}.k144add .p4tile{width:100%;min-height:50px}
+.k144bt{padding:0 10px}
+@media (max-width:330px){#p1hdr .p1hm{padding:0 6px;font-size:12px;gap:3px}#p1hdr .p1hm .ki,#p1hdr .p1hm small{display:none}#p1hdr .k144bt{font-size:0;width:30px;flex:none;justify-content:center;padding:0}#p1hdr .k144bt::before{content:'↺';font-size:15px}}
+.plctl.k144r{gap:8px;justify-content:center}.plctl.k144r button{flex:0 1 auto!important;min-width:0;padding:0 16px!important;font-size:15px!important;white-space:nowrap}.plctl.k144r .k144bk{width:44px;padding:0!important;font-size:20px!important}.plctl.k144r:has(.k144now) #plPause{background:transparent!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--fg)!important}
+html[data-look="keellight"] .p9tide .p9wv2{opacity:.25}`;document.head.appendChild(st)})();
 })();
