@@ -848,6 +848,6 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 - Absorbs 141 (a session request becomes a plan change, not a long text reply).
 - Food targets follow the new plan automatically.
 
-## 143 (built 24 Dec, p168, preview shown): painting the day misses a logged session, and Training sits behind More
-- A session only painted in if a start time had been typed. Now: the time you gave, else the planned training time, else a guess from when it was saved.
+## 143 (PUSHED 24 Dec, p168): painting the day misses a logged session, and Training sits behind More
+- A session only painted in if a start time had been typed. The hour it starts in is painted too (Darren, 24 Dec). Now: the time you gave, else the planned training time, else a guess from when it was saved.
 - All activities (Training, Asleep, On feet, House, Rest) show at once. No More button.

@@ -11105,7 +11105,7 @@ function k111Ov(a,z,h){if(a==null||z==null)return 0;const s=h*60,e=s+60;return M
 function k111Derived(k){const out={};const d=D()[k]||{};const nk=iso(addD(parse(k),1));const nd=D()[nk]||{};
   const put=(h,id)=>{if(P3PTH.includes(h)&&!out[h])out[h]=id};
   // training first: the session at its logged time, then anything added or logged as extra
-  try{const l=L()[k];const at=typeof p3SessAt==='function'?p3SessAt(k):null;const t143=k143SessT(k,at);if(l&&['done','partial'].includes(l.status)&&t143){const a=tmin(t143);const z=a+(+l.dur||60);P3PTH.forEach(h=>{if(k111Ov(a,z,h)>=30)put(h,'train')})}}catch(e){}
+  try{const l=L()[k];const at=typeof p3SessAt==='function'?p3SessAt(k):null;const t143=k143SessT(k,at);if(l&&['done','partial'].includes(l.status)&&t143){const a=tmin(t143);put(Math.floor(a/60),'train');const z=a+(+l.dur||60);P3PTH.forEach(h=>{if(k111Ov(a,z,h)>=30)put(h,'train')})}}catch(e){}
   try{(d.extras||[]).forEach(x=>{const t=p2T(x.at||x.time);if(!t)return;const a=tmin(t),z=a+(+x.dur||+x.min||60);P3PTH.forEach(h=>{if(k111Ov(a,z,h)>=30)put(h,'train')})})}catch(e){}
   try{if((d.extras||[]).length)kqAdded(k).forEach(x=>{const t=p2T(x.at);if(!t)return;const a=tmin(t),z=a+(+x.dur||+x.min||60);P3PTH.forEach(h=>{if(k111Ov(a,z,h)>=30)put(h,'train')})})}catch(e){}
   // naps from Recover: the hour the nap sits in

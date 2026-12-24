@@ -12,7 +12,7 @@ with browser() as b:
           logs[y]={date:y,status:'done',type:'E',slot:'E',rpe:4,dur:45,savedAt:new Date(todayDate().getTime()-2*3600e3).toISOString()};return 1})()""")
         a.ev("(()=>{p3PaintOpen(iso(addD(todayDate(),-1)));return 1})()");a.wait(800)
         hrs=a.ev("JSON.stringify(P3PNT.hrs)")
-        ok('"7":"train"' in hrs or '"8":"train"' in hrs,f'{look}: training painted in from the session ({hrs})')
+        ok('"7":"train"' in hrs and '"8":"train"' in hrs,f'{look}: training painted in from the session ({hrs})')
         chips=a.js("[...document.querySelectorAll('#p1Host .p3ptt [data-p3pt]')].map(x=>x.textContent.trim())")
         ok(not a.js("!!document.querySelector('#p1Host [data-p3ptmore]')"),f'{look}: no More button')
         ok(any('Training' in c for c in chips) and any('Asleep' in c for c in chips) and any('Rest' in c for c in chips),f'{look}: every activity shows {chips}')
