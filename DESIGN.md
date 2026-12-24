@@ -217,3 +217,7 @@ Check every change against this list before showing a preview. Add a dated line 
 - Tile figures stay plain text colour (white in dark, black in light), whatever the progress. No green or amber on the figure.
 - The note under a tile figure is two words, direct: "On target", "Carbs high", "Protein low", "Keep going". No sentences.
 - Tiles match each other: one figure, one short note, same height. No mini bars or extra rows crammed into a small tile.
+
+## No hidden options (24 Dec, fix 143)
+- Don't hide everyday choices behind a "More" button. If he uses it, it shows.
+- Anything the app already knows (a logged session, sleep and wake times) is filled in for him, not left for him to paint or type.

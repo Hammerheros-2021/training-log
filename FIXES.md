@@ -847,3 +847,7 @@ Darren's screenshots 22 Dec 08:53, Week 6 Build legs session, 17 of 17 sets done
 - Koach reads the request, drafts the change (one session or the whole week) inside the plan rules (niggles, sick ramp, match week, 80/20), shows it as a card with before/after, and it's only saved on "Do it". "Change it" goes back to the chat.
 - Absorbs 141 (a session request becomes a plan change, not a long text reply).
 - Food targets follow the new plan automatically.
+
+## 143 (built 24 Dec, p168, preview shown): painting the day misses a logged session, and Training sits behind More
+- A session only painted in if a start time had been typed. Now: the time you gave, else the planned training time, else a guess from when it was saved.
+- All activities (Training, Asleep, On feet, House, Rest) show at once. No More button.

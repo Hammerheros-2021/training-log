@@ -11105,7 +11105,7 @@ function k111Ov(a,z,h){if(a==null||z==null)return 0;const s=h*60,e=s+60;return M
 function k111Derived(k){const out={};const d=D()[k]||{};const nk=iso(addD(parse(k),1));const nd=D()[nk]||{};
   const put=(h,id)=>{if(P3PTH.includes(h)&&!out[h])out[h]=id};
   // training first: the session at its logged time, then anything added or logged as extra
-  try{const l=L()[k];const at=typeof p3SessAt==='function'?p3SessAt(k):null;if(l&&['done','partial'].includes(l.status)&&at&&at.src==='set'){const a=tmin(at.t);const z=a+(+l.dur||60);P3PTH.forEach(h=>{if(k111Ov(a,z,h)>=30)put(h,'train')})}}catch(e){}
+  try{const l=L()[k];const at=typeof p3SessAt==='function'?p3SessAt(k):null;const t143=k143SessT(k,at);if(l&&['done','partial'].includes(l.status)&&t143){const a=tmin(t143);const z=a+(+l.dur||60);P3PTH.forEach(h=>{if(k111Ov(a,z,h)>=30)put(h,'train')})}}catch(e){}
   try{(d.extras||[]).forEach(x=>{const t=p2T(x.at||x.time);if(!t)return;const a=tmin(t),z=a+(+x.dur||+x.min||60);P3PTH.forEach(h=>{if(k111Ov(a,z,h)>=30)put(h,'train')})})}catch(e){}
   try{if((d.extras||[]).length)kqAdded(k).forEach(x=>{const t=p2T(x.at);if(!t)return;const a=tmin(t),z=a+(+x.dur||+x.min||60);P3PTH.forEach(h=>{if(k111Ov(a,z,h)>=30)put(h,'train')})})}catch(e){}
   // naps from Recover: the hour the nap sits in
@@ -11996,4 +11996,10 @@ p1Sheet=(function(old){return function(h){try{if(typeof h==='string'&&h.includes
 (function(){const st=document.createElement('style');st.textContent=`.k142c{border:1px solid var(--line,#262935);border-left:0;border-radius:16px;padding:14px 14px 12px;margin:12px 0;background:var(--card,rgba(255,255,255,.03))}
 .k142h{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.k142d{font-size:12px;color:var(--c,var(--k-violet));font-weight:600}.k142h b{font-size:18px}.k142s{font-size:13px;color:var(--muted,#9095A3)}
 .k142r{margin:6px 0 4px;font-size:14px}.k142c .sbody{margin-top:4px}.k142a{display:flex;gap:8px;align-items:center;margin-top:12px}.k142a .primary,.k142a .ghost{flex:1;min-height:44px}.k142a .linkbtn{flex:none}`;document.head.appendChild(st)})();
+
+// ================= 24 Dec (fix 143) =================
+// Painting the day: a logged session fills its hours even when no start time was typed in (the time you gave, then the
+// planned training time, then a guess from when it was saved), and every activity shows at once, no More button.
+function k143SessT(k,at){if(at&&at.src==='set')return at.t;const d=D()[k]||{};let plan=null;try{plan=p2T(d.trainTime)||p2T(trainTimeFor(k))}catch(e){}if(plan)return plan;return at&&at.t||null}
+p3PaintOpen=(function(old){return function(){const r=old.apply(this,arguments);if(P3PNT&&!P3PNT.more){P3PNT.more=true;p3PaintDraw()}return r}})(p3PaintOpen);
 })();
